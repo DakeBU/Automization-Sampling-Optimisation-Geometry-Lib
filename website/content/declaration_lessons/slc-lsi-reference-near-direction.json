@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceNearDirection.referenceNearDirection_crossing_le",
+      "title": "Average the slab crossing bound over near-direction observations",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS1",
+          "label": "Zhou–Suzuki, §7.1 proof of Theorem 8",
+          "scope": "The intersection of the slab crossing event with the qualifying near-direction event, just after Eq. (67)."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS5",
+          "label": "Zhou–Suzuki, Lemma 7.4",
+          "scope": "Fixed-observation spherical section estimate."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiReferenceNearDirection"
+      ],
+      "boundary": "Only the product-measure averaging of Lemma 7.4 in the near-direction branch. The actual reference run's factorization and measurability, the source energy-test and shell geometry, the far case, Eq. (66), and Theorem 8 remain separate.",
+      "assumptions": [
+        "μ is a probability on a measurable observation space. The observation event G and the vector maps x,y into ℝⁿ are measurable, with n a positive integer.",
+        "σ is the normalized Euclidean surface probability on the unit sphere, viewed in the ambient space. The joint law in this result is the product μ⊗σ, so the direction is independent of the observation.",
+        "For every a in G, both vector norms lie in [(3/4)√n,(9/10)√n]. The minimum of the two signed distances between the normalized vectors is strictly below ρ, with 0<ρ≤1/4."
+      ],
+      "statement": "Draw an observation a from a probability law μ and, independently, a uniform unit direction v. On a measurable set G of observations, suppose the two associated vectors x(a) and y(a) meet the shell and projective distance conditions. The joint event that a belongs to G and v crosses the two slabs has probability at most 256ρ² times μ(G), and thus at most 256ρ².",
+      "formula": "\\begin{aligned}\nA_G&=\\left\\{(a,v):a\\in G,\\ \n |\\langle v,x(a)\\rangle|>\\tfrac9{20},\\\n |\\langle v,y(a)\\rangle|\\le\\tfrac7{25}\\right\\},\\\\\n(\\mu\\otimes\\sigma)(A_G)&\\le256\\rho^2\\,\\mu(G)\\le256\\rho^2 .\n\\end{aligned}",
+      "reader_note": "In the paper, a records the coefficients, initial point, seed and output, while x and y are the last blocks of the initial point and output. Membership in the energy test is already part of the paper's G. This result does not justify replacing an actual correlated warm-input law by the product.",
+      "steps": [
+        {
+          "title": "Take a section at one observation",
+          "text": "The two slab inequalities are measurable on the product by measurability of x and y and continuity of the Euclidean inner product and absolute value. If a is not in G, its section is empty. If a is in G, the two vectors are fixed and satisfy Lemma 7.4. The strict near cutoff implies the weak cutoff used by that lemma.",
+          "formula": "\\sigma\\big(\\{v:(a,v)\\in A_G\\}\\big)\n\\ \\le\\ 256\\rho^2\\,\\mathbf 1_G(a).",
+          "lean": "Define the event by the conjunction of measurable conditions. Split on membership in G, apply the exact compiled fixed-point bound on G, and convert the real mass to its finite nonnegative measure value."
+        },
+        {
+          "title": "Integrate the sections in the independent law",
+          "text": "Tonelli evaluates the measurable event under the product law by integrating its section masses. The right-hand side integrates to the constant times μ(G); since μ is a probability, μ(G)≤1. This retains the probability factor rather than discarding it before averaging.",
+          "formula": "\\begin{aligned}\n(\\mu\\otimes\\sigma)(A_G)\n&=\\int \\sigma\\big(\\{v:(a,v)\\in A_G\\}\\big)\\,\\mu(da)\\\\\n&\\le \\int 256\\rho^2\\,\\mathbf 1_G(a)\\,\\mu(da)\n=256\\rho^2\\,\\mu(G)\\le256\\rho^2 .\n\\end{aligned}",
+          "lean": "Use the product measure's section formula, monotonicity of the nonnegative integral, and the constant set integral. The factor laws are finite probabilities, so passage to real masses preserves the bounds."
+        }
+      ],
+      "lean_statement": "Measurable observation maps and the qualifying set are inputs. The statement builds the actual normalized sphere and its product with μ; it does not assume the conclusion of the fixed-point theorem.",
+      "lean_proof": "Use the exact bound in each section of the product event, then integrate its indicator bound and take real masses.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab.hiddenDirection_slabCrossing_le"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.toSphere_ne_zero",
+        "MeasureTheory.Measure.prod_apply",
+        "MeasureTheory.lintegral_mono",
+        "MeasureTheory.lintegral_indicator",
+        "MeasureTheory.setLIntegral_const",
+        "MeasureTheory.measureReal_le_one"
+      ],
+      "dependency_notes": "The fixed-point bound is an actual Lean dependency. Independence of the paper's observable run and the hidden direction is an incoming application obligation, not a certified consequence of the arbitrary observation parameters."
+    }
+  ]
+}

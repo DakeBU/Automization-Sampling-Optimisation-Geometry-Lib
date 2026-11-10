@@ -1,0 +1,140 @@
+{
+  "id": "ASTIS-RT-20261110-SlcLsiReferenceNearDirection",
+  "state": "draft",
+  "source": {
+    "source_id": "slc-lsi-complexity-2026",
+    "anchor": "arXiv:2611.05813v1 §7.1 proof of Theorem 8, near-direction intersection bound following Eq. (67)",
+    "url": "https://arxiv.org/html/2611.05813v1#S7.SS1",
+    "original_text": "Near-direction step of Theorem 8: under the reference law, the hidden direction is uniform on the unit sphere and independent of the coefficients, initial point, algorithm seed and output. On the measurable near event G the last blocks of the initial point and output have both norms in [(3/4)√n,(9/10)√n] and the smaller signed distance between their normalized directions is less than ρ, where 0<ρ≤1/4. For A the crossing event on G given by the initial absolute projection strictly exceeding 9/20 and the output absolute projection at most 7/25, the probability of that intersection is at most 256ρ² times the probability of G and hence at most 256ρ². This is the integration step given the product factorization and geometry, not their proof for the actual run.",
+    "text_sha256": "6de4ebc4789b673a9d5ac7c1ca0aa5991103237c50c9d591930c9329932bcfc7"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceNearDirection.referenceNearDirection_crossing_le",
+    "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceNearDirection.lean",
+    "statement": "∀ {Ω : Type*} [MeasurableSpace Ω]\n    (n : ℕ+) (μ : Measure Ω) [IsProbabilityMeasure μ]\n    (x y : Ω → EuclideanSpace ℝ (Fin n.val)) (_hx : Measurable x) (_hy : Measurable y)\n    (G : Set Ω) (_hG : MeasurableSet G) (ρ : ℝ) (_hρpos : 0 < ρ) (_hρmax : ρ ≤ 1 / 4)\n    (_hgood : ∀ a ∈ G,\n      ‖x a‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val) ∧\n      ‖y a‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val) ∧\n      min ‖NormedSpace.normalize (x a) - NormedSpace.normalize (y a)‖\n        ‖NormedSpace.normalize (x a) + NormedSpace.normalize (y a)‖ < ρ),\n    let τ := (volume : Measure (EuclideanSpace ℝ (Fin n.val))).toSphere\n    let σ : Measure (EuclideanSpace ℝ (Fin n.val)) := (τ Set.univ)⁻¹ • τ.map Subtype.val\n    let A : Set (Ω × EuclideanSpace ℝ (Fin n.val)) :=\n      {z | z.1 ∈ G ∧ (9 / 20 : ℝ) < |inner ℝ z.2 (x z.1)| ∧\n        |inner ℝ z.2 (y z.1)| ≤ (7 / 25 : ℝ)}\n    (μ.prod σ).real A ≤ (256 * ρ ^ 2) * μ.real G ∧\n      (μ.prod σ).real A ≤ 256 * ρ ^ 2",
+    "statement_sha256": "9397d026884a7c0149390099d018fc3f03837602fdd317c7aa9aa193ab167fac",
+    "compiled": true,
+    "formalizer": "/root",
+    "decoder_context": [
+      "ℕ+ denotes positive integers. Fin n indexes n coordinates. EuclideanSpace ℝ (Fin n) is real Euclidean n-space. The norm and inner product are Euclidean, and n is cast to a real inside the square root.",
+      "NormedSpace.normalize divides a nonzero vector by its norm and is zero on zero. Set.Icc contains both endpoints. IsProbabilityMeasure means total mass one.",
+      "volume.toSphere is the cone-induced Euclidean surface measure on the unit sphere. Subtype.val embeds the sphere into the ambient space and Measure.map pushes a measure forward. Multiplying by the reciprocal full sphere mass gives uniform sphere probability.",
+      "Measure.prod is the product measure (joint law of independent coordinates for probability factors), Prod.fst and Prod.snd select the corresponding coordinates, and Measure.real is the real value of the set's mass."
+    ]
+  },
+  "verdict": "pending",
+  "source_review": {
+    "state": "pending"
+  },
+  "publication_binding_sha256": "ba5fbced037f6df1cde0ea5f8dc535c457b5f5bd4d1eb2f1da0da19931c0ec18",
+  "publication_context": {
+    "file": "c3810b1ac8f0586c36760faa6691e3df6a613807a291b5ed1b15899764336dcd",
+    "current_lean_module": "/-\nCopyright (c) 2026 Samplinglib contributors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\n-/\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab\n\n/-! The near-direction averaging step in the proof of Zhou–Suzuki,\narXiv:2611.05813v1 Theorem 8, §7.1 after Eq. (67) (CC BY 4.0).\nThis uses an independent spherical direction factor. It does not construct\nthe paper's oracle run or identify its observable law. -/\n\nnamespace AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceNearDirection\n\nopen MeasureTheory\nopen scoped ENNReal\nopen AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab\n\nnoncomputable section\n\n/-- Integrate the fixed-point crossing estimate over qualifying observations\nin the product law with an independent, uniform hidden direction. -/\ntheorem referenceNearDirection_crossing_le {Ω : Type*} [MeasurableSpace Ω]\n    (n : ℕ+) (μ : Measure Ω) [IsProbabilityMeasure μ]\n    (x y : Ω → EuclideanSpace ℝ (Fin n.val)) (hx : Measurable x) (hy : Measurable y)\n    (G : Set Ω) (hG : MeasurableSet G) (ρ : ℝ) (hρpos : 0 < ρ) (hρmax : ρ ≤ 1 / 4)\n    (hgood : ∀ a ∈ G,\n      ‖x a‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val) ∧\n      ‖y a‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val) ∧\n      min ‖NormedSpace.normalize (x a) - NormedSpace.normalize (y a)‖\n        ‖NormedSpace.normalize (x a) + NormedSpace.normalize (y a)‖ < ρ) :\n    let τ := (volume : Measure (EuclideanSpace ℝ (Fin n.val))).toSphere\n    let σ : Measure (EuclideanSpace ℝ (Fin n.val)) := (τ Set.univ)⁻¹ • τ.map Subtype.val\n    let A : Set (Ω × EuclideanSpace ℝ (Fin n.val)) :=\n      {z | z.1 ∈ G ∧ (9 / 20 : ℝ) < |inner ℝ z.2 (x z.1)| ∧\n        |inner ℝ z.2 (y z.1)| ≤ (7 / 25 : ℝ)}\n    (μ.prod σ).real A ≤ (256 * ρ ^ 2) * μ.real G ∧\n      (μ.prod σ).real A ≤ 256 * ρ ^ 2 := by\n  intro τ σ A\n  let E := EuclideanSpace ℝ (Fin n.val)\n  let _ : NeZero n.val := ⟨n.ne_zero⟩\n  let _ : NeZero τ := ⟨Measure.toSphere_ne_zero volume⟩\n  let η : Measure (Metric.sphere (0 : E) 1) := (τ Set.univ)⁻¹ • τ\n  let _ : IsProbabilityMeasure η := inferInstance\n  have hσ : σ = η.map Subtype.val := by rw [Measure.map_smul]\n  let _ : IsProbabilityMeasure σ := hσ.symm ▸\n    Measure.isProbabilityMeasure_map measurable_subtype_coe.aemeasurable\n  have hX : Measurable (fun z : Ω × E ↦ |inner ℝ z.2 (x z.1)|) :=\n    continuous_abs.measurable.comp (Measurable.inner (𝕜 := ℝ) measurable_snd\n      (hx.comp measurable_fst))\n  have hY : Measurable (fun z : Ω × E ↦ |inner ℝ z.2 (y z.1)|) :=\n    continuous_abs.measurable.comp (Measurable.inner (𝕜 := ℝ) measurable_snd\n      (hy.comp measurable_fst))\n  have hA : MeasurableSet A := (hG.preimage measurable_fst).inter\n    ((measurableSet_lt measurable_const hX).inter (measurableSet_le hY measurable_const))\n  let c : ℝ := 256 * ρ ^ 2\n  have hc : 0 ≤ c := by positivity\n  have hSections (a : Ω) :\n      σ (Prod.mk a ⁻¹' A) ≤ G.indicator (fun _ ↦ ENNReal.ofReal c) a := by\n    by_cases ha : a ∈ G\n    · have hSet : Prod.mk a ⁻¹' A =\n          {v : E | (9 / 20 : ℝ) < |inner ℝ v (x a)| ∧\n            |inner ℝ v (y a)| ≤ (7 / 25 : ℝ)} := by\n        ext v\n        change (a ∈ G ∧ _) ↔ _\n        exact ⟨And.right, fun h ↦ ⟨ha, h⟩⟩\n      rw [hSet, Set.indicator_of_mem ha]\n      obtain ⟨hxa, hya, hclose⟩ := hgood a ha\n      have h := hiddenDirection_slabCrossing_le n (x a) (y a) ρ hxa hya hρpos hρmax hclose.le\n      have h' := ENNReal.ofReal_le_ofReal h\n      change ENNReal.ofReal (σ.real _) ≤ ENNReal.ofReal c at h'\n      simpa only [measureReal_def, ENNReal.ofReal_toReal (measure_ne_top σ _)] using h'\n    · have hSet : Prod.mk a ⁻¹' A = ∅ := by\n        ext v\n        change (a ∈ G ∧ _) ↔ v ∈ (∅ : Set E)\n        simp [ha]\n      simp [hSet, Set.indicator_of_notMem ha]\n  have hBound : (μ.prod σ) A ≤ ENNReal.ofReal c * μ G := by\n    rw [Measure.prod_apply hA, ← setLIntegral_const G (ENNReal.ofReal c),\n      ← lintegral_indicator hG]\n    exact lintegral_mono hSections\n  have hReal := ENNReal.toReal_mono\n    (ENNReal.mul_ne_top ENNReal.ofReal_ne_top (measure_ne_top μ G)) hBound\n  rw [ENNReal.toReal_mul, ENNReal.toReal_ofReal hc] at hReal\n  exact ⟨hReal, hReal.trans (mul_le_of_le_one_right hc measureReal_le_one)⟩\n\nend\n\nend AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceNearDirection\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "id": "slc-lsi-complexity-2026",
+      "url": "https://arxiv.org/html/2611.05813v1#S7.SS1",
+      "anchor": "§7.1 proof of Theorem 8, near-direction intersection bound following Eq. (67)",
+      "edition": "arXiv:2611.05813v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Zhou and Suzuki, CC BY 4.0. Samplinglib isolates the product averaging in the conditional near-direction estimate."
+    },
+    "statement": "Draw an observation a from a probability law μ and, independently, a uniform unit direction v. On a measurable set G of observations, suppose the two associated vectors x(a) and y(a) meet the shell and projective distance conditions. The joint event that a belongs to G and v crosses the two slabs has probability at most 256ρ² times μ(G), and thus at most 256ρ².",
+    "formulae": [
+      {
+        "label": "The near-direction bound with its event factor",
+        "tex": "\\begin{aligned}\nA_G&=\\left\\{(a,v):a\\in G,\\ \n |\\langle v,x(a)\\rangle|>\\tfrac9{20},\\\n |\\langle v,y(a)\\rangle|\\le\\tfrac7{25}\\right\\},\\\\\n(\\mu\\otimes\\sigma)(A_G)&\\le256\\rho^2\\,\\mu(G)\\le256\\rho^2 .\n\\end{aligned}"
+      }
+    ],
+    "assumptions": [
+      "μ is a probability on a measurable observation space. The observation event G and the vector maps x,y into ℝⁿ are measurable, with n a positive integer.",
+      "σ is the normalized Euclidean surface probability on the unit sphere, viewed in the ambient space. The joint law in this result is the product μ⊗σ, so the direction is independent of the observation.",
+      "For every a in G, both vector norms lie in [(3/4)√n,(9/10)√n]. The minimum of the two signed distances between the normalized vectors is strictly below ρ, with 0<ρ≤1/4."
+    ],
+    "obligations": [
+      {
+        "id": "reference-near-direction-averaging",
+        "label": "Integrate the fixed-point slab bound on the qualifying observation event in the product reference law"
+      }
+    ],
+    "lesson": {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceNearDirection.referenceNearDirection_crossing_le",
+      "title": "Average the slab crossing bound over near-direction observations",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS1",
+          "label": "Zhou–Suzuki, §7.1 proof of Theorem 8",
+          "scope": "The intersection of the slab crossing event with the qualifying near-direction event, just after Eq. (67)."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS5",
+          "label": "Zhou–Suzuki, Lemma 7.4",
+          "scope": "Fixed-observation spherical section estimate."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiReferenceNearDirection"
+      ],
+      "assumptions": [
+        "μ is a probability on a measurable observation space. The observation event G and the vector maps x,y into ℝⁿ are measurable, with n a positive integer.",
+        "σ is the normalized Euclidean surface probability on the unit sphere, viewed in the ambient space. The joint law in this result is the product μ⊗σ, so the direction is independent of the observation.",
+        "For every a in G, both vector norms lie in [(3/4)√n,(9/10)√n]. The minimum of the two signed distances between the normalized vectors is strictly below ρ, with 0<ρ≤1/4."
+      ],
+      "statement": "Draw an observation a from a probability law μ and, independently, a uniform unit direction v. On a measurable set G of observations, suppose the two associated vectors x(a) and y(a) meet the shell and projective distance conditions. The joint event that a belongs to G and v crosses the two slabs has probability at most 256ρ² times μ(G), and thus at most 256ρ².",
+      "formula": "\\begin{aligned}\nA_G&=\\left\\{(a,v):a\\in G,\\ \n |\\langle v,x(a)\\rangle|>\\tfrac9{20},\\\n |\\langle v,y(a)\\rangle|\\le\\tfrac7{25}\\right\\},\\\\\n(\\mu\\otimes\\sigma)(A_G)&\\le256\\rho^2\\,\\mu(G)\\le256\\rho^2 .\n\\end{aligned}",
+      "reader_note": "In the paper, a records the coefficients, initial point, seed and output, while x and y are the last blocks of the initial point and output. Membership in the energy test is already part of the paper's G. This result does not justify replacing an actual correlated warm-input law by the product.",
+      "steps": [
+        {
+          "title": "Take a section at one observation",
+          "text": "The two slab inequalities are measurable on the product by measurability of x and y and continuity of the Euclidean inner product and absolute value. If a is not in G, its section is empty. If a is in G, the two vectors are fixed and satisfy Lemma 7.4. The strict near cutoff implies the weak cutoff used by that lemma.",
+          "formula": "\\sigma\\big(\\{v:(a,v)\\in A_G\\}\\big)\n\\ \\le\\ 256\\rho^2\\,\\mathbf 1_G(a).",
+          "lean": "Define the event by the conjunction of measurable conditions. Split on membership in G, apply the exact compiled fixed-point bound on G, and convert the real mass to its finite nonnegative measure value."
+        },
+        {
+          "title": "Integrate the sections in the independent law",
+          "text": "Tonelli evaluates the measurable event under the product law by integrating its section masses. The right-hand side integrates to the constant times μ(G); since μ is a probability, μ(G)≤1. This retains the probability factor rather than discarding it before averaging.",
+          "formula": "\\begin{aligned}\n(\\mu\\otimes\\sigma)(A_G)\n&=\\int \\sigma\\big(\\{v:(a,v)\\in A_G\\}\\big)\\,\\mu(da)\\\\\n&\\le \\int 256\\rho^2\\,\\mathbf 1_G(a)\\,\\mu(da)\n=256\\rho^2\\,\\mu(G)\\le256\\rho^2 .\n\\end{aligned}",
+          "lean": "Use the product measure's section formula, monotonicity of the nonnegative integral, and the constant set integral. The factor laws are finite probabilities, so passage to real masses preserves the bounds."
+        }
+      ],
+      "lean_statement": "Measurable observation maps and the qualifying set are inputs. The statement builds the actual normalized sphere and its product with μ; it does not assume the conclusion of the fixed-point theorem.",
+      "lean_proof": "Use the exact bound in each section of the product event, then integrate its indicator bound and take real masses.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab.hiddenDirection_slabCrossing_le"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.toSphere_ne_zero",
+        "MeasureTheory.Measure.prod_apply",
+        "MeasureTheory.lintegral_mono",
+        "MeasureTheory.lintegral_indicator",
+        "MeasureTheory.setLIntegral_const",
+        "MeasureTheory.measureReal_le_one"
+      ],
+      "dependency_notes": "The fixed-point bound is an actual Lean dependency. Independence of the paper's observable run and the hidden direction is an incoming application obligation, not a certified consequence of the arbitrary observation parameters."
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceNearDirection.referenceNearDirection_crossing_le",
+      "role": "proof-edge",
+      "supports": [
+        "reference-near-direction-averaging"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "In §7.1 the direction is independent of the observed coefficients, initial point, seed and algorithm output under the reference law.",
+        "lean": "Form the product of an observation probability with the exact normalized spherical measure."
+      },
+      {
+        "source": "On the qualifying event both last blocks satisfy the radius bounds and the projective distance is strictly less than ρ*.",
+        "lean": "The same pointwise geometry on a measurable G, with an abstract positive tolerance at most 1/4."
+      },
+      {
+        "source": "The source applies Lemma 7.4 after conditioning on the observation.",
+        "lean": "Measurable x,y,G and the normalized product permit explicit evaluation of each measurable event section."
+      }
+    ]
+  }
+}

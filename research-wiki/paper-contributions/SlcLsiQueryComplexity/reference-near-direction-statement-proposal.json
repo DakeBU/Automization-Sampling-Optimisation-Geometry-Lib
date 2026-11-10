@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S7.SS1",
+  "source_title": "Towards the Query Complexity of Sampling under Strong Log-Concavity and Log-Sobolev Inequalities",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "Theorem 8 proof in §7.1, just the product-measure averaging step for the near-direction event A∩𝒢. Does not prove that the paper's actual observable run law has the stated product factorization, the energy-test/shell implications, the far-direction case, or Eq. (66).",
+  "namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceNearDirection",
+  "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceNearDirection.lean",
+  "signature": "theorem referenceNearDirection_crossing_le {Ω : Type*} [MeasurableSpace Ω]\n    (n : ℕ+) (μ : Measure Ω) [IsProbabilityMeasure μ]\n    (x y : Ω → EuclideanSpace ℝ (Fin n.val)) (hx : Measurable x) (hy : Measurable y)\n    (G : Set Ω) (hG : MeasurableSet G) (ρ : ℝ) (hρpos : 0 < ρ) (hρmax : ρ ≤ 1 / 4)\n    (hgood : ∀ a ∈ G,\n      ‖x a‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val) ∧\n      ‖y a‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val) ∧\n      min ‖NormedSpace.normalize (x a) - NormedSpace.normalize (y a)‖\n        ‖NormedSpace.normalize (x a) + NormedSpace.normalize (y a)‖ < ρ) :\n    let τ := (volume : Measure (EuclideanSpace ℝ (Fin n.val))).toSphere\n    let σ : Measure (EuclideanSpace ℝ (Fin n.val)) := (τ Set.univ)⁻¹ • τ.map Subtype.val\n    let A : Set (Ω × EuclideanSpace ℝ (Fin n.val)) :=\n      {z | z.1 ∈ G ∧ (9 / 20 : ℝ) < |inner ℝ z.2 (x z.1)| ∧\n        |inner ℝ z.2 (y z.1)| ≤ (7 / 25 : ℝ)}\n    (μ.prod σ).real A ≤ (256 * ρ ^ 2) * μ.real G ∧\n      (μ.prod σ).real A ≤ 256 * ρ ^ 2",
+  "binder_audit": {
+    "SOURCE": [
+      "Under the reference experiment the hidden direction is independent of the observations used for both last blocks; this packet constructs the product of an observation probability and the exact normalized sphere measure, not a caller-supplied independence conclusion.",
+      "For each observation in G the two shell inequalities and strict projective closeness hold; these properties are established outside this step in the source. The tolerance is positive and at most 1/4 as needed by Lemma 7.4."
+    ],
+    "TYPING": [
+      "Positive n, measurable observation space, actual probability measure, measurable last-block maps and event G. These make the Tonelli section calculation legitimate. The observation space is abstract; instantiate it by the law of the coefficient, initial point, seed and output."
+    ],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Normalized sphere is a probability; crossing event is measurable; each section is bounded by the fixed-point theorem; the product probability bound (with μ(G)) is obtained by integration."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "objects": [
+      "Ambient normalized sphere from volume.toSphere; observation law times this sphere law; product event of G and the two paper slab inequalities. On G, the paper's condition Y∈T_Ξ is already included; A∩G thus does not require an extra membership test."
+    ]
+  },
+  "source_regions": [
+    {
+      "id": "source-events",
+      "source": "§7.1 after Eq. (67), definitions of A and 𝒢",
+      "disposition": "NODE",
+      "claim": "Inside 𝒢, membership in the energy test is already present, so the remaining requirements of A are exactly the two slab inequalities."
+    },
+    {
+      "id": "reference-product",
+      "source": "§7.1 preceding conditional bound, hidden direction independence",
+      "disposition": "NODE",
+      "claim": "The averaging step starts from the product of the observation law with the hidden spherical direction law; independence of the actual reference run is a separate incoming proof edge."
+    },
+    {
+      "id": "fixed-pair-geometry",
+      "source": "§7.1 statement about the radii and projective distance on 𝒢",
+      "disposition": "NODE",
+      "claim": "Both last-block norms are in the required shell and the projective distance is strictly less than ρ*. This is a separate incoming proof edge for the application to the source test."
+    },
+    {
+      "id": "fixed-direction-bound",
+      "source": "Lemma 7.4 / §7.5",
+      "disposition": "NODE",
+      "claim": "At each qualifying observation the spherical measure of the section is at most 256ρ²."
+    },
+    {
+      "id": "conditional-integration",
+      "source": "§7.1 displayed P̂(A∩𝒢) ≤ 256ρ*² P̂(𝒢) ≤ 256ρ*²",
+      "disposition": "SOURCE_GAP",
+      "claim": "The paper invokes conditioning. For the product law, evaluate the measurable event by sections, zero off G, and integrate the constant times the indicator of G. Use probability normalization for the last inequality."
+    },
+    {
+      "id": "complement-and-comparison",
+      "source": "§7.1 next display and Eq. (68)–(69)",
+      "disposition": "EXCLUDED",
+      "reason": "Far case, outside-shell term, comparison under the true warm-input law and final TV/query conclusion are distinct mathematical consumers."
+    }
+  ],
+  "source_edges": [
+    {
+      "from": [
+        "source-events",
+        "fixed-pair-geometry"
+      ],
+      "to": "fixed-direction-bound",
+      "use": "In each section over G use the fixed two last blocks and weaken strict closeness to the non-strict threshold in Lemma 7.4."
+    },
+    {
+      "from": [
+        "reference-product",
+        "source-events",
+        "fixed-direction-bound"
+      ],
+      "to": "conditional-integration",
+      "use": "Tonelli for the independent direction; outside G the section is empty, inside G Lemma 7.4 bounds it."
+    }
+  ],
+  "reuse_search": [
+    "Samplinglib HiddenDirectionSlab.hiddenDirection_slabCrossing_le exact VERIFIED parent.",
+    "Pinned Mathlib Measure.prod_apply and indicator integral, normalized surface probability via finite nonzero toSphere. No existing specialized probabilistic lift found.",
+    "Open PRs #403–406 and #385 do not own this proof; no duplicate Frontier Cell or branch."
+  ],
+  "truth_boundary": "Theorem 8 proof in §7.1, just the product-measure averaging step for the near-direction event A∩𝒢. Does not prove that the paper's actual observable run law has the stated product factorization, the energy-test/shell implications, the far-direction case, or Eq. (66)."
+}

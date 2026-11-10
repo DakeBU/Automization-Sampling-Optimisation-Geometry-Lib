@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S7.SS5",
+  "source_title": "Towards the Query Complexity of Sampling under Strong Log-Concavity and Log-Sobolev Inequalities",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "Lemma 7.4 and its complete proof in §7.5: the exact hidden-direction slab crossing probability for two fixed points. Does not include independence of a random algorithm output or the warm-start lower bound.",
+  "namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab",
+  "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/HiddenDirectionSlab.lean",
+  "signature": "theorem hiddenDirection_slabCrossing_le (n : ℕ+)\n    (x y : EuclideanSpace ℝ (Fin n.val)) (ρ : ℝ)\n    (hx : ‖x‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val))\n    (hy : ‖y‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val))\n    (hρpos : 0 < ρ) (hρmax : ρ ≤ 1 / 4)\n    (hclose : min ‖NormedSpace.normalize x - NormedSpace.normalize y‖\n      ‖NormedSpace.normalize x + NormedSpace.normalize y‖ ≤ ρ) :\n    let τ := (volume : Measure (EuclideanSpace ℝ (Fin n.val))).toSphere\n    let σ : Measure (EuclideanSpace ℝ (Fin n.val)) := (τ Set.univ)⁻¹ • τ.map Subtype.val\n    σ.real {v | (9 / 20 : ℝ) < |inner ℝ v x| ∧ |inner ℝ v y| ≤ (7 / 25 : ℝ)} ≤ 256 * ρ ^ 2",
+  "binder_audit": {
+    "SOURCE": [
+      "Two fixed vectors x,y with both norms in [3/4,9/10] times √n, 0<ρ≤1/4, and the minimum of the two normalized signed distances at most ρ.",
+      "Exactly the event |⟨v,x⟩|>9/20 and |⟨v,y⟩|≤7/25, with bound 256ρ²."
+    ],
+    "TYPING": [
+      "Positive dimension n gives a nonempty unit sphere. The measure is normalized Euclidean surface measure embedded in the ambient Borel space; Measure.real is the real value of its finite event mass."
+    ],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Both norms nonzero; surface measure positive, finite and normalized; event measurability; projection moment and Markov bound. No isotropy, variance or independence assumption."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "objects": [
+      "Unit sphere surface law is cone-induced Lebesgue surface measure divided by its full mass, pushed forward by the subtype inclusion. This is the exact existing SphereHaar normalized surface expression, not an arbitrary isotropic measure.",
+      "NormedSpace.normalize is x/‖x‖ at the nonzero points supplied by the positive-radius premises. No mathematical choice of a representative is needed."
+    ]
+  },
+  "source_regions": [
+    {
+      "id": "contract",
+      "source": "§7.1 Lemma 7.4 statement",
+      "disposition": "NODE",
+      "claim": "Radius bands, projective separation, exact slab event and coefficient 256."
+    },
+    {
+      "id": "projective",
+      "source": "§7.5 first paragraph, normalized vectors",
+      "disposition": "NODE",
+      "claim": "The projective distance controls |α| through 2(1−|α|)≤ρ²."
+    },
+    {
+      "id": "projection-residual",
+      "source": "§7.5 first paragraph and its display",
+      "disposition": "NODE",
+      "claim": "For c=⟨y,x⟩/‖x‖² and e=y−cx with e⊥x, |c|≥(5/6)(1−ρ²/2) and ‖e‖²=‖y‖²(1−α²)≤nρ²."
+    },
+    {
+      "id": "event-threshold",
+      "source": "§7.5 second paragraph and its display",
+      "disposition": "NODE",
+      "claim": "The crossing event implies |⟨v,e⟩|>1/16; use ρ≤1/4 and the displayed lower bound 533/6400."
+    },
+    {
+      "id": "sphere-isotropy",
+      "source": "§7.5 last paragraph, first sentence",
+      "disposition": "SOURCE_GAP",
+      "claim": "The paper infers E[vvᵀ]=I/n by rotation invariance. Explain scalar moment via finite averaging of Haar columns and Parseval, and prove probability and integrability rather than assuming them."
+    },
+    {
+      "id": "projection-moment",
+      "source": "§7.5 final prose sentence before Markov",
+      "disposition": "NODE",
+      "claim": "Contract the second-moment matrix with e to obtain E[(vᵀe)²]=‖e‖²/n≤ρ²."
+    },
+    {
+      "id": "markov",
+      "source": "§7.5 final display",
+      "disposition": "NODE",
+      "claim": "Measurable event inclusion and Markov applied to the nonnegative squared projection at threshold (1/16)²."
+    },
+    {
+      "id": "use-in-warm-start",
+      "source": "§7.1 proof of Theorem 8, near-direction case",
+      "disposition": "EXCLUDED",
+      "reason": "Downstream consumer: conditions on the run under the reference law, where the hidden direction is independent of it, and derives the near-case distance/radius estimates. This does not assert that independence under the actual warm-input law."
+    }
+  ],
+  "source_edges": [
+    {
+      "from": [
+        "contract"
+      ],
+      "to": "projective",
+      "use": "Apply the source projective condition to the two unit-normalized vectors."
+    },
+    {
+      "from": [
+        "contract",
+        "projective"
+      ],
+      "to": "projection-residual",
+      "use": "Use both radius bands and the lower bound on |α| to estimate the projection and its residual."
+    },
+    {
+      "from": [
+        "projection-residual",
+        "contract"
+      ],
+      "to": "event-threshold",
+      "use": "Use the two slab inequalities and ρ≤1/4 inside the event inclusion."
+    },
+    {
+      "from": [
+        "contract"
+      ],
+      "to": "sphere-isotropy",
+      "use": "Moment is with respect to the actual uniform direction law; the radius normalization of v is one."
+    },
+    {
+      "from": [
+        "sphere-isotropy",
+        "projection-residual"
+      ],
+      "to": "projection-moment",
+      "use": "Evaluate the quadratic form at e and use the source residual norm bound."
+    },
+    {
+      "from": [
+        "event-threshold",
+        "projection-moment"
+      ],
+      "to": "markov",
+      "use": "Insert the residual moment bound into the Markov estimate on the containing event."
+    }
+  ],
+  "implementation_route": "Use the same residual-to-crossing-to-Markov structure. Prefer Haar column averaging and Parseval for the isotropy gap. A shorter signed-rescaling residual, if used, is an alternate Lean geometry argument, not a claim about the source topology.",
+  "reuse_search": [
+    "Mathlib finite Euclidean orthonormal bases and Parseval, normalized sphere mass, and Markov; no exact slab theorem located.",
+    "Samplinglib SphereHaar.column_map_eq_normalized_surface and OrthogonalHaar.orthogonalHaar_spec, already in origin/main. No duplicate surface definition and no overlap in current open PRs/Frontier Cells."
+  ],
+  "truth_boundary": "Lemma 7.4 and its complete proof in §7.5: the exact hidden-direction slab crossing probability for two fixed points. Does not include independence of a random algorithm output or the warm-start lower bound."
+}

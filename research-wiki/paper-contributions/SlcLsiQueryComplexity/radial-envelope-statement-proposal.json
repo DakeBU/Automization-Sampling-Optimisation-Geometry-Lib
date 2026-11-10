@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S4.E16",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "§4.1.1 Eq. (16) and footnote 2: literal C_i, [0,1] range, and χ plateau [0.7,0.95]; continuity used before the spatial integration after Eq. (51).",
+  "namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope",
+  "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/RadialEnvelope.lean",
+  "signature": "theorem radialCutoff_continuous_mem_Icc_eq_one (n : ℕ+) (h : ℕ) (i : Fin (h + 1)) :\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let r := fun (x : Fin (h + 1) → EuclideanSpace ℝ (Fin n.val))\n        (j : Fin (h - i.val + 1)) ↦\n      ‖x ⟨i.val + j.val, by omega⟩‖ / Real.sqrt n.val\n    let C := fun x ↦ ∏ j, χ (r x j)\n    Continuous C ∧ (∀ x, C x ∈ Set.Icc (0 : ℝ) 1) ∧\n      ∀ x, (∀ j, r x j ∈ Set.Icc (7 / 10 : ℝ) (19 / 20)) → C x = 1",
+  "binder_audit": {
+    "TYPING": [
+      "n is positive; h is a natural number; i is one of 0,…,h. The conclusion ranges over the full tuple of Euclidean n-blocks."
+    ],
+    "STANDING": [
+      "No large-n or prescribed h(n) hypothesis is needed for this isolated finite product. The scalar norm-radius uses the exact positive-dimensional sqrt(n) normalization."
+    ],
+    "SOURCE": [
+      "Only plateau equality uses the hypothesis that all trailing radii lie in the exact footnote-2 plateau. Continuity and range have no shell premise."
+    ],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Both denominators are strictly positive, the quotients take values in [0,1], the product has its full range, and its continuity follows also at zero spatial blocks. No differentiability of the norm is used."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "body": "χ is the literal unscaled product of rho fractions in footnote 2, with rho=expNegInvGlue and the rational breakpoints 13/20,7/10,19/20,1. C is the product over trailing blocks, reindexed by j↦i+j, exactly Eq. (16), not a Chewi cutoff, not a new model or a definition of G_i."
+  },
+  "source_regions": [
+    {
+      "id": "scalar-cutoff",
+      "locator": "§4.1.1 Eq. (16), footnote 2",
+      "status": "NODE",
+      "meaning": "Literal radial cutoff χ and the exact closed plateau."
+    },
+    {
+      "id": "cutoff-domain",
+      "locator": "Footnote 2, quotient formula",
+      "status": "SOURCE_GAP",
+      "meaning": "Each pair of glue arguments sums to 1/20, so at least one argument is positive. All denominators are nonzero before any quotient or continuity reasoning."
+    },
+    {
+      "id": "trailing-product",
+      "locator": "Eq. (16)",
+      "status": "NODE",
+      "meaning": "Apply χ to the norm of each participating block divided by sqrt(n), multiply over j≥i."
+    },
+    {
+      "id": "range-and-plateau",
+      "locator": "§6.1 after Eq. (51); §7 Eq. (70)–(71) reference initial-point law",
+      "status": "NODE",
+      "meaning": "The product takes values in [0,1]; it is one on the source shell because every participating radius lies in the scalar plateau."
+    },
+    {
+      "id": "continuous-cutoff-product",
+      "locator": "Footnote 2 smooth scalar χ and Eq. (16); omitted measurability before M",
+      "status": "SOURCE_GAP",
+      "meaning": "Finite product, continuous norm and constant scaling justify global continuity of C_i even when some blocks vanish."
+    },
+    {
+      "id": "out-of-scope",
+      "locator": "Footnote 2 support/derivative bounds, Lemma 4.1, §6/§7 beyond the range and plateau",
+      "status": "EXCLUDED",
+      "reason": "No differentiability/Hessian bound, topological support, gate regularity, random-field regularity, normalizer, first or second mass moment, tilted law, or lower bound."
+    }
+  ],
+  "source_edges": [
+    {
+      "parents": [
+        "scalar-cutoff",
+        "cutoff-domain",
+        "trailing-product"
+      ],
+      "consumer": "range-and-plateau",
+      "use_site": "In each quotient nonnegative numerator ≤ positive denominator; on plateau the complementary numerators vanish and the active numerators are strictly positive; finite product."
+    },
+    {
+      "parents": [
+        "scalar-cutoff",
+        "cutoff-domain",
+        "trailing-product"
+      ],
+      "consumer": "continuous-cutoff-product",
+      "use_site": "Continuous glue, safe division, norm/scale maps and finite products."
+    }
+  ],
+  "reuse_search": [
+    "Existing Chewi radial cutoff has distinct construction. Existing radial and weighted law inline the same χ and C_i but do not establish continuity/range/plateau.",
+    "Pinned Mathlib expNegInvGlue.nonneg, pos_of_pos, zero_of_nonpos and ContDiff imply the scalar facts. Continuous.div, continuous_apply, continuous_finsetProd, Finset.prod_nonneg, prod_le_one, prod_eq_one handle composition. No duplicate generic lemma."
+  ],
+  "truth_boundary": "Only the actual deterministic cutoff product's continuity, range, and plateau. The narrower source shell [3/4,9/10] implies the plateau premise by interval inclusion. No probabilistic field claim.",
+  "consumer": "The spatial envelope immediately after Eq. (51) and the tilted reference marginal in §7 following Eq. (71). Both use the same cutoff product; there is not yet a Lean consumer beyond the focused test."
+}

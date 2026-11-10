@@ -1,0 +1,91 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S7.E71",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "§7.3 Eq. (71), its probability assertion, and the subsequent reference initial-point marginal. Actual linear weight and shared M from Eq. (70) and Eq. (51).",
+  "namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw",
+  "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceLocationLaw.lean",
+  "signature": "theorem referenceLaw_isProbabilityMeasure_map_snd (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let w := fun z : Ω × X ↦ Real.exp (-(∑ i : L, β i * H z.2 z.1 i))\n    let m := fun x : X ↦ ∫ ξ, w (ξ, x) ∂μ\n    let M := ∫ x, m x ∂γ\n    let Q := (μ.prod γ).withDensity (fun z ↦ ENNReal.ofReal (w z / M))\n    IsProbabilityMeasure Q ∧\n      Q.map Prod.snd = γ.withDensity (fun x ↦ ENNReal.ofReal (m x / M))",
+  "binder_audit": {
+    "TYPING": [
+      "Positive dimension n, finite natural depth h, deterministic real weights β. Coefficient and spatial measures, actual weight, normalizer, joint and projected law are explicitly defined."
+    ],
+    "STANDING": [
+      "The source chooses sufficiently large n, particular depth and positive weights. This isolated normalization and marginal identity requires none of the asymptotic/admissibility regime and specializes the paper exactly."
+    ],
+    "SOURCE": [],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Positivity and finiteness of M and each coefficient-section expectation; nonnegative jointly Borel density; normalized mass one; exact pushforward to the position coordinate. No positive shell mass, regular conditional distribution or independent centered shift assumed."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "body": "Copy actual ordered Gaussian, spatial independent variance-2/3 Gaussian, angularDegreeComponent, cutoff/zero-extension, and positive linear weight from the verified Eq. (70) packet. M is the location-outer integral, already equal to Eq. (70). Q is the density L/M against the independent product as Eq. (71). map Prod.snd takes the spatial position, not the coefficient marginal. ENNReal.ofReal converts the nonnegative real density exactly."
+  },
+  "source_regions": [
+    {
+      "id": "actual-linear-reference-input",
+      "locator": "Eq. (70), §6.1 Eq. (51), Eq. (13)–(16)",
+      "status": "NODE",
+      "meaning": "Actual coefficient- and location-Gaussians, positive linear field weight L and identified finite M."
+    },
+    {
+      "id": "normalize-reference-joint-law",
+      "locator": "Eq. (71)",
+      "status": "NODE",
+      "meaning": "Divide L by M against μ_n×γ_n to give a probability measure."
+    },
+    {
+      "id": "measure-level-normalization",
+      "locator": "Implicit in Eq. (71)",
+      "status": "SOURCE_GAP",
+      "meaning": "Prove density measurable and nonnegative, M strictly positive, show its lintegral one using actual Bochner integral and Mathlib conversion."
+    },
+    {
+      "id": "initial-point-marginal",
+      "locator": "Reference initial-point law following Eq. (71)",
+      "status": "NODE",
+      "meaning": "Push Q forward to its spatial coordinate; the density against γ_n is the coefficient expectation m(x) divided by the same M."
+    },
+    {
+      "id": "marginal-on-measurable-sets",
+      "locator": "Implicit when integrating Eq. (71) over Ξ",
+      "status": "SOURCE_GAP",
+      "meaning": "For an arbitrary measurable spatial set restrict the product along the second projection and apply Tonelli to the nonnegative density. Every fixed coefficient section is integrable, so its density integral equals the finite real m(x)/M."
+    },
+    {
+      "id": "outside",
+      "locator": "Conditional Gaussian coefficients, tail and TV comparison in §7.3",
+      "status": "EXCLUDED",
+      "reason": "No conditional law or shifted tensor construction, no shell tail, no nonlinear Gibbs/admissibility, no algorithm budget or query lower bound."
+    }
+  ],
+  "source_edges": [
+    {
+      "parents": [
+        "actual-linear-reference-input",
+        "measure-level-normalization"
+      ],
+      "consumer": "normalize-reference-joint-law",
+      "use_site": "Integral of L/M equals M/M=1; positivity from earlier envelope."
+    },
+    {
+      "parents": [
+        "normalize-reference-joint-law",
+        "actual-linear-reference-input",
+        "marginal-on-measurable-sets"
+      ],
+      "consumer": "initial-point-marginal",
+      "use_site": "Integrate out coefficients with product Tonelli on each measurable set and use equality of measures."
+    }
+  ],
+  "reuse_search": [
+    "Samplinglib exact JointLinearMoment, SpatialMoment, WeightedRadialMGF and shared RadonNikodym.isProbabilityMeasure_withDensity_of_lintegral_eq_one; no actual Eq. (71) duplicate.",
+    "Pinned Mathlib Measure.map_apply, withDensity_apply, Measure.prod_restrict, lintegral_prod_symm', ofReal_integral_eq_lintegral_ofReal and integral_div."
+  ],
+  "truth_boundary": "Actual normalized linear joint reference law and exact position marginal only. The conditional Gaussian law, shell tail, nonlinear Gibbs normalization and comparison, and lower bounds are excluded.",
+  "consumer": "The position marginal and probability law are used for reference shell probability and the actual warm-start reference experiment. A separately verified conditional Gaussian law is still required."
+}

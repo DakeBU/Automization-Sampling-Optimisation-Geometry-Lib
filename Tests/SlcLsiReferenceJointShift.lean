@@ -7,7 +7,7 @@ open AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift
 
 noncomputable section
 
-/-- Check the complete reference experiment and its reverse, with no
+/-- Check the coefficient-position reference law and its reverse, with no
 caller-supplied probability laws or location density. -/
 example :
   ∀ (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ),

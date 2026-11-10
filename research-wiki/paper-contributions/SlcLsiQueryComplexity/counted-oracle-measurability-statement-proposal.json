@@ -1,0 +1,93 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+  "source_title": "Towards the Query Complexity of Sampling under Strong Log-Concavity and Log-Sobolev Inequalities",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "The finite-run measurable-map step used in the last paragraph of Zhou–Suzuki §7.3, with the adaptive inputs described in §2.2. A shared implementation lemma for the existing counted interpreter. The terminal state records whatever history the calling state stores; an exact source-program encoding, actual parameterized first-order replies, reference independence, and the law comparison in Eq. (66), including its extension to run events are not proved here.",
+  "namespace": "AutoSamplingTheory.TechnicalLemmas.Analysis.CountedOracleMeasurability",
+  "file": "AutoSamplingTheory/TechnicalLemmas/Analysis/CountedOracleMeasurability.lean",
+  "signature": "theorem measurable_run_with_parameter_and_count_le {Θ S Q A X : Type*}\n    [MeasurableSpace Θ] [MeasurableSpace S] [MeasurableSpace Q]\n    [MeasurableSpace A] [MeasurableSpace X]\n    (next : S → X ⊕ Q) (update : S → Q → A → S) (reply : Θ → Q → A)\n    (hnext : Measurable next)\n    (hupdate : Measurable (fun z : S × Q × A ↦ update z.1 z.2.1 z.2.2))\n    (hreply : Measurable (fun z : Θ × Q ↦ reply z.1 z.2))\n    (fuel : ℕ) :\n    let obs := fun z : Θ × S ↦\n      let r := QuadraticRegularizationOracle.run next update (reply z.1) fuel z.2\n      ((r.1.1, (Equiv.optionEquivSumPUnit X r.1.2 : X ⊕ PUnit)), r.2)\n    Measurable obs ∧ ∀ z, (obs z).2 ≤ fuel",
+  "binder_audit": {
+    "SOURCE": [
+      "A fixed algorithm uses measurable decisions on its available state (seed, optional initial sample and history) and measurable history updates. The coefficient/oracle instance enters only through the reply map. The deterministic cap is finite."
+    ],
+    "TYPING": [
+      "Abstract measurable state, instance, query, reply and output spaces. hreply is joint measurability on instance × query and must be supplied by the actual oracle construction. No standard-Borel requirement is needed for the finite composition lemma."
+    ],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Joint measurability of the actual finite interpreter output, terminal state and count, and the pointwise budget bound. Exhaustion is distinct from a successful output even if the final count equals the budget."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "objects": [
+      "Reuse the merged definition QuadraticRegularizationOracle.run with no change. Its options are represented by the injective equivalence some x↦inl x, none↦inr unit for the measurable coproduct. This is not an implementation of the source's default-origin truncation.",
+      "A state may store the transcript. A known cap in the source is implemented by setting fuel correctly, not by adding a paper-specific assumption to this lemma."
+    ]
+  },
+  "source_regions": [
+    {
+      "id": "available-history",
+      "source": "§2.2 Algorithms and Warm start",
+      "disposition": "NODE",
+      "claim": "Decisions are fixed Borel maps of the seed, available history and, only for warm start, initial sample. A decision either stops or asks a query."
+    },
+    {
+      "id": "oracle-update",
+      "source": "§2.2 Oracle and round update",
+      "disposition": "NODE",
+      "claim": "A query obtains one reply from the chosen instance; append the query and reply to the history. Parameter enters by the reply, not a hidden input to the decision."
+    },
+    {
+      "id": "cap",
+      "source": "§7.1 opening of Theorem 8 proof and §7.3 last paragraph",
+      "disposition": "NODE",
+      "claim": "The §7.1 cap of fewer than Q queries uses fuel Q−1, still accepting a halt after those calls and mapping only exhaustion to the specified origin. The origin fallback is an outer adapter."
+    },
+    {
+      "id": "joint-measurability",
+      "source": "§7.3 last paragraph, shared measurable run map",
+      "disposition": "SOURCE_GAP",
+      "claim": "Prove finite recursive execution measurability in parameter and initial state: measurable stop or query branch; measurable update and recursive tail; measurable tag encoding. No separately measurable substitute."
+    },
+    {
+      "id": "source-specific-adapter",
+      "source": "§2.2 first-order oracle and history model, §7.3 use with V_h^Xi",
+      "disposition": "EXCLUDED",
+      "reason": "Encode the time-indexed maps with a measurable disjoint union of histories, including the seed and initial point, and prove joint measurability of the exact value/gradient reply on the actual instance domain. The hidden direction is not a direct run input."
+    },
+    {
+      "id": "comparison",
+      "source": "§7.3 last paragraph, applying comparison to inverse images",
+      "disposition": "EXCLUDED",
+      "reason": "Only the measurable-map prerequisite; no law comparison, unbounded stopping, or source query lower bound."
+    }
+  ],
+  "source_edges": [
+    {
+      "from": [
+        "available-history",
+        "oracle-update",
+        "cap"
+      ],
+      "to": "joint-measurability",
+      "use": "At a finite step, assemble two measurable cases and recurse through the updated state after a single reply; the count increases by one only on a query."
+    },
+    {
+      "from": [
+        "joint-measurability"
+      ],
+      "to": "comparison",
+      "use": "Future use: adjoin the output of the same run map to the retained base tuple under both laws, then take the inverse image of the joint event. This is not discharged here."
+    }
+  ],
+  "reuse_search": [
+    "Samplinglib QuadraticRegularizationOracle.run and simulate_regularized: preserve the existing deterministic interpreter. The latter proves a count bound for a special reply simulation, not joint measurability for a family of replies.",
+    "Mathlib MeasureTheory MeasurableSpace Constructions, Embedding and Instances: sums, products, PUnit, measurable product/sum distributivity. No shared theorem about the ASTIS interpreter.",
+    "Remote main and open PRs #385, #403–406 checked; no overlapping oracle-measurability Cell or branch."
+  ],
+  "truth_boundary": "The finite-run measurable-map step used in the last paragraph of Zhou–Suzuki §7.3, with the adaptive inputs described in §2.2. A shared implementation lemma for the existing counted interpreter. The terminal state records whatever history the calling state stores; an exact source-program encoding, actual parameterized first-order replies, reference independence, and the law comparison in Eq. (66), including its extension to run events are not proved here."
+}

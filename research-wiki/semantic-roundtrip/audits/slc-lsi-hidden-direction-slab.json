@@ -1,0 +1,154 @@
+{
+  "id": "ASTIS-RT-20261110-SlcLsiHiddenDirectionSlab",
+  "state": "draft",
+  "source": {
+    "source_id": "slc-lsi-complexity-2026",
+    "anchor": "arXiv:2611.05813v1 §7.1 Lemma 7.4 and §7.5, fixed-point hidden-direction slab crossing",
+    "url": "https://arxiv.org/html/2611.05813v1#S7.SS5",
+    "original_text": "Let n be a positive integer and fix x,y∈ℝⁿ with both norms in [(3/4)√n,(9/10)√n]. Write u=x/‖x‖ and w=y/‖y‖. If 0<ρ≤1/4 and min(‖u−w‖,‖u+w‖)≤ρ, then for v uniformly distributed on the unit sphere the event |⟨v,x⟩|>9/20 and |⟨v,y⟩|≤7/25 has probability at most 256ρ².",
+    "text_sha256": "b9b2b1bd6abcf66ed9a8830c0733d8e83fe9b1be72190a65e7cb39cd0c808b54"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab.hiddenDirection_slabCrossing_le",
+    "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/HiddenDirectionSlab.lean",
+    "statement": "∀ (n : ℕ+)\n    (x y : EuclideanSpace ℝ (Fin n.val)) (ρ : ℝ)\n    (_hx : ‖x‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val))\n    (_hy : ‖y‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val))\n    (_hρpos : 0 < ρ) (_hρmax : ρ ≤ 1 / 4)\n    (_hclose : min ‖NormedSpace.normalize x - NormedSpace.normalize y‖\n      ‖NormedSpace.normalize x + NormedSpace.normalize y‖ ≤ ρ),\n    let τ := (volume : Measure (EuclideanSpace ℝ (Fin n.val))).toSphere\n    let σ : Measure (EuclideanSpace ℝ (Fin n.val)) := (τ Set.univ)⁻¹ • τ.map Subtype.val\n    σ.real {v | (9 / 20 : ℝ) < |inner ℝ v x| ∧ |inner ℝ v y| ≤ (7 / 25 : ℝ)} ≤ 256 * ρ ^ 2",
+    "statement_sha256": "41a2b5d1cb88c76b5265f33ad15f1ffa66b1ce478cd34bfbece373fe5d1940e4",
+    "compiled": true,
+    "formalizer": "/root",
+    "decoder_context": [
+      "ℕ+ denotes positive integers. Fin n indexes n real coordinates; EuclideanSpace ℝ (Fin n) carries the ordinary Euclidean norm and real inner product. Natural dimensions are cast to real numbers inside the square root.",
+      "For a nonzero Euclidean vector NormedSpace.normalize x is x divided by its norm, and its value on zero is zero. Set.Icc includes both endpoints.",
+      "volume is Euclidean Lebesgue measure. Its toSphere is cone-induced Euclidean surface measure on the unit sphere centered at zero. A measure map is pushforward, and Subtype.val embeds a sphere point into the ambient space.",
+      "The inverse-mass scalar multiplies the entire measure, giving normalized uniform surface probability in positive dimension. Measure.real is the real value of the measure on the displayed set, here the probability of the event."
+    ]
+  },
+  "verdict": "pending",
+  "source_review": {
+    "state": "pending"
+  },
+  "publication_binding_sha256": "a770f958240ef40f1a1da55c4f4dd4199b7585ba198e6baa2f438d27e5f9187d",
+  "publication_context": {
+    "file": "cc220c32d44140ebe4de9248f899f0d7dc590c7033bf4b4cd1fe644f5aa3d418",
+    "current_lean_module": "/-\nCopyright (c) 2026 Samplinglib contributors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\n-/\nimport AutoSamplingTheory.TechnicalLemmas.Probability.SphereHaar\nimport Mathlib.Analysis.Normed.Module.Normalize\nimport Mathlib.MeasureTheory.Function.SpecialFunctions.Inner\n\n/-! The fixed-point hidden-direction crossing estimate in Zhou–Suzuki,\narXiv:2611.05813v1, Lemma 7.4 and §7.5 (CC BY 4.0).\nThe direction has the actual normalized Euclidean surface law. -/\n\nnamespace AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab\n\nopen MeasureTheory Matrix\nopen scoped BigOperators ENNReal\nopen AutoSamplingTheory.TechnicalLemmas.Probability.OrthogonalHaar\nopen AutoSamplingTheory.TechnicalLemmas.Probability.SphereHaar\n\nnoncomputable section\n\n/-- Each column of a Haar orthogonal basis has the same spherical law.\nParseval and averaging over the columns give its projection moment. -/\nprivate theorem surface_inner_sq (n : ℕ+) (e : EuclideanSpace ℝ (Fin n.val)) :\n    let τ := (volume : Measure (EuclideanSpace ℝ (Fin n.val))).toSphere\n    let σ : Measure (EuclideanSpace ℝ (Fin n.val)) := (τ Set.univ)⁻¹ • τ.map Subtype.val\n    IsProbabilityMeasure σ ∧ Integrable (fun v ↦ inner ℝ v e ^ 2) σ ∧\n      (∫ v, inner ℝ v e ^ 2 ∂σ) = ‖e‖ ^ 2 / n.val := by\n  classical\n  intro τ σ\n  let E := EuclideanSpace ℝ (Fin n.val)\n  let G := Matrix.orthogonalGroup (Fin n.val) ℝ\n  let μ := orthogonalHaar n.val\n  let _ : IsProbabilityMeasure μ := (orthogonalHaar_spec n.val).1\n  let col (j : Fin n.val) (O : G) : E :=\n    WithLp.toLp 2 (fun i ↦ (O : Matrix (Fin n.val) (Fin n.val) ℝ) i j)\n  have hCol (j : Fin n.val) : Continuous (col j) :=\n    (PiLp.continuous_toLp 2 (fun _ : Fin n.val ↦ ℝ)).comp\n      (continuous_pi (fun i ↦ continuous_subtype_val.matrix_elem i j))\n  have hMap (j : Fin n.val) : μ.map (col j) = σ :=\n    column_map_eq_normalized_surface j\n  have hProb : IsProbabilityMeasure σ := by\n    let j : Fin n.val := ⟨0, n.pos⟩\n    rw [← hMap j]\n    exact Measure.isProbabilityMeasure_map (hCol j).measurable.aemeasurable\n  let _ : IsProbabilityMeasure σ := hProb\n  have hSphere : ∀ᵐ v ∂σ, ‖v‖ = 1 := by\n    let η : Measure (Metric.sphere (0 : E) 1) := (τ Set.univ)⁻¹ • τ\n    have hσ : σ = η.map Subtype.val := by rw [Measure.map_smul]\n    rw [hσ]\n    apply (ae_map_iff measurable_subtype_coe.aemeasurable\n      (isClosed_eq continuous_norm continuous_const).measurableSet).2\n    exact Filter.Eventually.of_forall (fun v ↦ mem_sphere_zero_iff_norm.mp v.property)\n  let f : E → ℝ := fun v ↦ inner ℝ v e ^ 2\n  have hf : Continuous f := (continuous_id.inner continuous_const).pow 2\n  have hInt : Integrable f σ := by\n    refine (integrable_const (‖e‖ ^ 2 : ℝ)).mono' hf.aestronglyMeasurable ?_\n    filter_upwards [hSphere] with v hv\n    change ‖inner ℝ v e ^ 2‖ ≤ ‖e‖ ^ 2\n    rw [Real.norm_eq_abs, abs_of_nonneg (sq_nonneg _), ← sq_abs (inner ℝ v e)]\n    have hvBound := abs_real_inner_le_norm v e\n    rw [hv, one_mul] at hvBound\n    exact pow_le_pow_left₀ (abs_nonneg _) hvBound 2\n  have hIntCol (j : Fin n.val) : Integrable (fun O ↦ f (col j O)) μ := by\n    have h : Integrable f (μ.map (col j)) := by rw [hMap j]; exact hInt\n    exact (integrable_map_measure hf.aestronglyMeasurable\n      (hCol j).measurable.aemeasurable).mp h\n  have hParseval (O : G) : ∑ j : Fin n.val, f (col j O) = ‖e‖ ^ 2 := by\n    let U : unitary (E →L[ℝ] E) :=\n      ⟨Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin n.val)\n        (O : Matrix (Fin n.val) (Fin n.val) ℝ),\n        Unitary.map_mem (Matrix.toEuclideanCLM (𝕜 := ℝ) (n := Fin n.val)) O.property⟩\n    let b := (EuclideanSpace.basisFun (Fin n.val) ℝ).map (Unitary.linearIsometryEquiv U)\n    have hColBasis (j : Fin n.val) : b j = col j O := by\n      rw [show b j = (Unitary.linearIsometryEquiv U) (EuclideanSpace.basisFun (Fin n.val) ℝ j)\n        from OrthonormalBasis.map_apply _ _ _, EuclideanSpace.basisFun_apply]\n      apply (WithLp.equiv 2 (Fin n.val → ℝ)).injective\n      change (O : Matrix (Fin n.val) (Fin n.val) ℝ) *ᵥ Pi.single j 1 = fun i ↦\n        (O : Matrix (Fin n.val) (Fin n.val) ℝ) i j\n      rw [Matrix.mulVec_single_one]\n      rfl\n    simpa only [f, hColBasis] using b.sum_sq_inner_right e\n  have hAvg : ‖e‖ ^ 2 = (n.val : ℝ) * (∫ v, f v ∂σ) := by\n    calc\n      ‖e‖ ^ 2 = ∫ _ : G, ‖e‖ ^ 2 ∂μ := by rw [integral_const, probReal_univ, one_smul]\n      _ = ∫ O, ∑ j : Fin n.val, f (col j O) ∂μ :=\n        integral_congr_ae (Filter.Eventually.of_forall fun O ↦ (hParseval O).symm)\n      _ = ∑ j : Fin n.val, ∫ O, f (col j O) ∂μ :=\n        integral_finsetSum _ (fun j _ ↦ hIntCol j)\n      _ = ∑ _ : Fin n.val, ∫ v, f v ∂σ := by\n        refine Finset.sum_congr rfl fun j _ ↦ ?_\n        rw [← hMap j, integral_map (hCol j).measurable.aemeasurable\n          hf.aestronglyMeasurable]\n      _ = (n.val : ℝ) * (∫ v, f v ∂σ) := by simp\n  refine ⟨hProb, hInt, ?_⟩\n  exact (eq_div_iff (Nat.cast_ne_zero.mpr n.ne_zero)).2 (by\n    simpa only [mul_comm] using hAvg.symm)\n\n/-- The fixed-point slab-crossing probability with the source's exact\nnorm bands, projective distance, thresholds and constant. -/\ntheorem hiddenDirection_slabCrossing_le (n : ℕ+)\n    (x y : EuclideanSpace ℝ (Fin n.val)) (ρ : ℝ)\n    (hx : ‖x‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val))\n    (hy : ‖y‖ ∈ Set.Icc (3 / 4 * Real.sqrt n.val) (9 / 10 * Real.sqrt n.val))\n    (hρpos : 0 < ρ) (hρmax : ρ ≤ 1 / 4)\n    (hclose : min ‖NormedSpace.normalize x - NormedSpace.normalize y‖\n      ‖NormedSpace.normalize x + NormedSpace.normalize y‖ ≤ ρ) :\n    let τ := (volume : Measure (EuclideanSpace ℝ (Fin n.val))).toSphere\n    let σ : Measure (EuclideanSpace ℝ (Fin n.val)) := (τ Set.univ)⁻¹ • τ.map Subtype.val\n    σ.real {v | (9 / 20 : ℝ) < |inner ℝ v x| ∧ |inner ℝ v y| ≤ (7 / 25 : ℝ)} ≤ 256 * ρ ^ 2 := by\n  intro τ σ\n  have hn : (0 : ℝ) < n.val := by exact_mod_cast n.pos\n  have hsqrt := Real.sqrt_pos.2 hn\n  have hxpos : 0 < ‖x‖ := (by positivity : 0 < 3 / 4 * Real.sqrt n.val).trans_le hx.1\n  have hypos : 0 < ‖y‖ := (by positivity : 0 < 3 / 4 * Real.sqrt n.val).trans_le hy.1\n  let u := NormedSpace.normalize x\n  let w := NormedSpace.normalize y\n  let α := inner ℝ u w\n  have hu : ‖u‖ = 1 := NormedSpace.norm_normalize (norm_pos_iff.mp hxpos)\n  have hw : ‖w‖ = 1 := NormedSpace.norm_normalize (norm_pos_iff.mp hypos)\n  have hρsq : ρ ^ 2 ≤ (1 / 4 : ℝ) ^ 2 :=\n    pow_le_pow_left₀ hρpos.le hρmax 2\n  have hα : 1 - ρ ^ 2 / 2 ≤ |α| := by\n    change min ‖u - w‖ ‖u + w‖ ≤ ρ at hclose\n    rcases min_le_iff.mp hclose with hd | hd\n    · have hp := pow_le_pow_left₀ (norm_nonneg (u - w)) hd 2\n      rw [norm_sub_sq_real, hu, hw] at hp\n      change 1 ^ 2 - 2 * α + 1 ^ 2 ≤ ρ ^ 2 at hp\n      linarith [le_abs_self α]\n    · have hp := pow_le_pow_left₀ (norm_nonneg (u + w)) hd 2\n      rw [norm_add_sq_real, hu, hw] at hp\n      change 1 ^ 2 + 2 * α + 1 ^ 2 ≤ ρ ^ 2 at hp\n      linarith [neg_le_abs α]\n  have hαEq : α = inner ℝ x y / (‖x‖ * ‖y‖) := by\n    dsimp [α, u, w, NormedSpace.normalize]\n    rw [real_inner_smul_left, real_inner_smul_right]\n    field_simp [hxpos.ne', hypos.ne']\n  let c := inner ℝ x y / ‖x‖ ^ 2\n  let e := y - c • x\n  have hcEq : c = (‖y‖ / ‖x‖) * α := by\n    rw [hαEq]\n    dsimp [c]\n    field_simp [hxpos.ne', hypos.ne']\n  have hRatio : (5 / 6 : ℝ) ≤ ‖y‖ / ‖x‖ := by\n    apply (le_div_iff₀ hxpos).2\n    linarith [hx.2, hy.1]\n  have hSlack : 0 < 1 - ρ ^ 2 / 2 := by nlinarith only [hρsq]\n  have hc : (5 / 6 : ℝ) * (1 - ρ ^ 2 / 2) ≤ |c| := by\n    rw [hcEq, abs_mul, abs_of_pos (div_pos hypos hxpos)]\n    exact mul_le_mul hRatio hα hSlack.le (by positivity)\n  have heEq : ‖e‖ ^ 2 = ‖y‖ ^ 2 * (1 - α ^ 2) := by\n    change ‖y - c • x‖ ^ 2 = _\n    rw [norm_sub_sq_real, real_inner_smul_right, real_inner_comm x y,\n      norm_smul, Real.norm_eq_abs, mul_pow, sq_abs, hαEq]\n    dsimp [c]\n    field_simp [hxpos.ne', hypos.ne']\n    ring\n  have hαsq : (1 - ρ ^ 2 / 2) ^ 2 ≤ α ^ 2 := by\n    rw [← sq_abs α]\n    exact pow_le_pow_left₀ hSlack.le hα 2\n  have heFactor : 1 - α ^ 2 ≤ ρ ^ 2 := by\n    nlinarith only [hαsq, sq_nonneg (ρ ^ 2)]\n  have hySq : ‖y‖ ^ 2 ≤ (n.val : ℝ) := by\n    have hyRoot : ‖y‖ ≤ Real.sqrt n.val := by linarith [hy.2]\n    simpa only [Real.sq_sqrt hn.le] using pow_le_pow_left₀ (norm_nonneg y) hyRoot 2\n  have heBound : ‖e‖ ^ 2 ≤ (n.val : ℝ) * ρ ^ 2 := by\n    rw [heEq]\n    exact (mul_le_mul_of_nonneg_left heFactor (sq_nonneg _)).trans\n      (mul_le_mul_of_nonneg_right hySq (sq_nonneg _))\n  let event : Set (EuclideanSpace ℝ (Fin n.val)) :=\n    {v | (9 / 20 : ℝ) < |inner ℝ v x| ∧ |inner ℝ v y| ≤ (7 / 25 : ℝ)}\n  let f : EuclideanSpace ℝ (Fin n.val) → ℝ := fun v ↦ inner ℝ v e ^ 2\n  have hEvent : event ⊆ {v | (1 / 16 : ℝ) ^ 2 ≤ f v} := by\n    intro v hv\n    change (9 / 20 : ℝ) < |inner ℝ v x| ∧ |inner ℝ v y| ≤ (7 / 25 : ℝ) at hv\n    have hId : c * inner ℝ v x = inner ℝ v y - inner ℝ v e := by\n      simp [e, inner_sub_right, real_inner_smul_right]\n    have hTriangle : |c| * |inner ℝ v x| ≤ |inner ℝ v y| + |inner ℝ v e| := by\n      rw [← abs_mul, hId]\n      exact abs_sub _ _\n    have hcPos : 0 < |c| := (mul_pos (by norm_num) hSlack).trans_le hc\n    have hProd : (5 / 6 : ℝ) * (1 - ρ ^ 2 / 2) * (9 / 20) <\n        |c| * |inner ℝ v x| :=\n      (mul_le_mul_of_nonneg_right hc (by norm_num)).trans_lt\n        (mul_lt_mul_of_pos_left hv.1 hcPos)\n    have hThreshold : (1 / 16 : ℝ) < |inner ℝ v e| := by\n      nlinarith only [hProd, hTriangle, hv.2, hρsq]\n    change (1 / 16 : ℝ) ^ 2 ≤ inner ℝ v e ^ 2\n    rw [← sq_abs (inner ℝ v e)]\n    exact pow_le_pow_left₀ (by norm_num) hThreshold.le 2\n  obtain ⟨hProb, hInt, hMoment⟩ := surface_inner_sq n e\n  let _ : IsProbabilityMeasure σ := hProb\n  have hInt' : Integrable f σ := hInt\n  have hMarkov := mul_meas_ge_le_integral_of_nonneg\n    (Filter.Eventually.of_forall (fun v ↦ sq_nonneg (inner ℝ v e))) hInt' ((1 / 16 : ℝ) ^ 2)\n  have hMomentBound : (∫ v, f v ∂σ) ≤ ρ ^ 2 := by\n    change (∫ v, inner ℝ v e ^ 2 ∂σ) ≤ ρ ^ 2\n    rw [show (∫ v, inner ℝ v e ^ 2 ∂σ) = ‖e‖ ^ 2 / n.val from hMoment]\n    exact (div_le_iff₀ hn).2 (by simpa only [mul_comm] using heBound)\n  change σ.real event ≤ 256 * ρ ^ 2\n  calc\n    σ.real event ≤ σ.real {v | (1 / 16 : ℝ) ^ 2 ≤ f v} := measureReal_mono hEvent\n    _ ≤ 256 * ρ ^ 2 := by nlinarith only [hMarkov, hMomentBound]\n\nend\n\nend AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "id": "slc-lsi-complexity-2026",
+      "url": "https://arxiv.org/html/2611.05813v1#S7.SS5",
+      "anchor": "§7.1 Lemma 7.4 and §7.5, fixed-point hidden-direction slab crossing",
+      "edition": "arXiv:2611.05813v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Zhou and Suzuki, CC BY 4.0. Samplinglib expands the scalar spherical second moment and Markov step."
+    },
+    "statement": "Fix two vectors x and y in a positive-dimensional Euclidean space, both in the stated shell. If their normalized directions are within ρ after possibly reversing a sign, the chance that a uniformly random unit direction sees x outside the wider slab but y inside the narrower slab is at most 256ρ².",
+    "formulae": [
+      {
+        "label": "Probability of crossing the two slabs",
+        "tex": "\\mathbb P_{v\\sim{\\rm Unif}(S^{n-1})}\n \\!\\left(|\\langle v,x\\rangle|>\\frac9{20},\\quad\n          |\\langle v,y\\rangle|\\le\\frac7{25}\\right)\\le256\\rho^2."
+      }
+    ],
+    "assumptions": [
+      "Positive integer dimension n; x and y are deterministic, with both norms in the closed interval [(3/4)√n, (9/10)√n]. In particular they are nonzero.",
+      "With u=x/‖x‖ and w=y/‖y‖, assume min(‖u−w‖,‖u+w‖)≤ρ and 0<ρ≤1/4. The minimum makes the distance insensitive to flipping the sign of one direction.",
+      "The law of v is the actual uniform probability on the unit sphere: normalized Euclidean surface measure, viewed in the ambient Euclidean space. No moment or independence premise is supplied."
+    ],
+    "obligations": [
+      {
+        "id": "hidden-direction-slab-crossing",
+        "label": "Prove the exact fixed-point crossing estimate for the true uniform direction"
+      }
+    ],
+    "lesson": {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab.hiddenDirection_slabCrossing_le",
+      "title": "A hidden direction rarely crosses both slabs at nearby points",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS1",
+          "label": "Zhou–Suzuki, Lemma 7.4",
+          "scope": "Both shell constraints, projective distance, the two event thresholds and 256ρ²."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS5",
+          "label": "Zhou–Suzuki, §7.5",
+          "scope": "Orthogonal residual, the threshold estimate, the spherical moment and Markov."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiHiddenDirectionSlab"
+      ],
+      "assumptions": [
+        "Positive integer dimension n; x and y are deterministic, with both norms in the closed interval [(3/4)√n, (9/10)√n]. In particular they are nonzero.",
+        "With u=x/‖x‖ and w=y/‖y‖, assume min(‖u−w‖,‖u+w‖)≤ρ and 0<ρ≤1/4. The minimum makes the distance insensitive to flipping the sign of one direction.",
+        "The law of v is the actual uniform probability on the unit sphere: normalized Euclidean surface measure, viewed in the ambient Euclidean space. No moment or independence premise is supplied."
+      ],
+      "statement": "Fix two vectors x and y in a positive-dimensional Euclidean space, both in the stated shell. If their normalized directions are within ρ after possibly reversing a sign, the chance that a uniformly random unit direction sees x outside the wider slab but y inside the narrower slab is at most 256ρ².",
+      "formula": "\\mathbb P_{v\\sim{\\rm Unif}(S^{n-1})}\n \\!\\left(|\\langle v,x\\rangle|>\\frac9{20},\\quad\n          |\\langle v,y\\rangle|\\le\\frac7{25}\\right)\\le256\\rho^2.",
+      "reader_note": "Closeness only up to sign is sufficient because both slabs use absolute inner products. The argument measures how much of y lies perpendicular to x, rather than estimating a probability for arbitrary unrelated points.",
+      "steps": [
+        {
+          "title": "Project y onto x",
+          "text": "The squared distance between the normalized vectors, with the better sign, is 2(1−|α|) for α=⟨u,w⟩. Thus |α|≥1−ρ²/2. Write y=cx+e with c=⟨x,y⟩/‖x‖². This makes e orthogonal to x. The lower radius for y and the upper radius for x give a ratio of at least 5/6. Expanding the squared norm of e gives the second estimate below, using ‖y‖≤√n and 1−α²≤ρ².",
+          "formula": "\\begin{aligned}\nc&=\\frac{\\|y\\|}{\\|x\\|}\\alpha,\\qquad\n|c|\\ge\\tfrac56(1-\\rho^2/2),\\\\\n\\|e\\|^2&=\\|y\\|^2(1-\\alpha^2)\n\\le\\|y\\|^2\\rho^2\\le n\\rho^2.\n\\end{aligned}",
+          "lean": "Expand the squared norms for the two possible signs and use `norm_normalize` after deriving both norms positive. Expand the residual norm by `norm_sub_sq_real`; the inner-product and norm identities reduce to real algebra."
+        },
+        {
+          "title": "A crossing forces a large residual projection",
+          "text": "If v sees x outside the wider slab and y inside the narrower slab, the reverse triangle inequality applied to ⟨v,e⟩=⟨v,y⟩−c⟨v,x⟩ forces a large projection on e. Using ρ≤1/4 gives the fixed threshold below. All these events are Borel because the linear functionals and absolute value are continuous.",
+          "formula": "|\\langle v,e\\rangle|>\n \\tfrac38(1-\\rho^2/2)-\\tfrac7{25}\n \\ \\ge\\ \\tfrac{533}{6400}\\ >\\ \\tfrac1{16}.",
+          "lean": "The proof uses the resulting set inclusion into the event where the squared projection is at least (1/16)², rather than replacing either endpoint of the original event."
+        },
+        {
+          "title": "Average the squared projection over the sphere",
+          "text": "The paper invokes rotation invariance. For the scalar moment needed here, draw a Haar orthogonal matrix. Its columns form an orthonormal basis, and every column separately has the actual normalized sphere law. Parseval makes the sum of their squared projections equal to ‖e‖² for each matrix. The integrands are bounded on the sphere by ‖e‖², so integrating that finite sum gives n copies of the same moment. No independence between columns is used.",
+          "formula": "\\sum_{j=1}^{n}\\langle Oe_j,e\\rangle^2=\\|e\\|^2,\\qquad\n\\mathbb E_{v}\\langle v,e\\rangle^2=\\frac{\\|e\\|^2}{n}\\le\\rho^2.",
+          "lean": "Reuse the Haar probability and the exact Haar column surface law. Map the Euclidean basis by the orthogonal linear isometry, use Mathlib’s Parseval identity, then integrate and use the column pushforwards."
+        },
+        {
+          "title": "Apply Markov to the squared projection",
+          "text": "The original event is contained in the squared-projection tail. Markov's inequality bounds that tail by the nonnegative second moment divided by the squared threshold. This is a bound on event probability under the true spherical measure.",
+          "formula": "\\mathbb P(\\text{crossing})\\le\n \\mathbb P\\big(\\langle v,e\\rangle^2\\ge (1/16)^2\\big)\n \\le 256\\,\\mathbb E_v\\langle v,e\\rangle^2\n \\le 256\\rho^2.",
+          "lean": "Use measure monotonicity and Mathlib’s real-integral Markov inequality. The sphere law is a probability measure, so `Measure.real` is genuine finite probability."
+        }
+      ],
+      "lean_statement": "Use positive-dimensional Euclidean space and `volume.toSphere` normalized and mapped into the ambient space. The statement quantifies over deterministic x,y and ρ and gives the source event with its exact inequalities.",
+      "lean_proof": "Reduce to the tail of the squared projection of the orthogonal residual. The private spherical moment proof averages Parseval through the exact Haar-column pushforward, then Markov closes the bound.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.SphereHaar.column_map_eq_normalized_surface",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.OrthogonalHaar.orthogonalHaar_spec"
+      ],
+      "mathlib_dependencies": [
+        "OrthonormalBasis.sum_sq_inner_right",
+        "Unitary.linearIsometryEquiv",
+        "Matrix.mulVec_single_one",
+        "MeasureTheory.integral_finsetSum",
+        "MeasureTheory.integral_map",
+        "MeasureTheory.measureReal_mono",
+        "MeasureTheory.mul_meas_ge_le_integral_of_nonneg"
+      ],
+      "dependency_notes": "The column law is shared with the Gaussian Complexity route. The spherical moment proof is a private provider for this paper inequality, not a second public surface law. Reference-run independence is not assumed or proved here."
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab.hiddenDirection_slabCrossing_le",
+      "role": "proof-edge",
+      "supports": [
+        "hidden-direction-slab-crossing"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "x and y in the stated closed shell; their directions are close after a sign flip; 0<ρ≤1/4.",
+        "lean": "Exact radius intervals and minimum of the two normalized distances, with the same range for ρ."
+      },
+      {
+        "source": "Draw a uniform direction on the unit sphere.",
+        "lean": "Normalize volume.toSphere and push it into the ambient space. Probability and the scalar moment follow from the same Haar column law."
+      },
+      {
+        "source": "The two slab endpoints and the probability bound are those of Lemma 7.4.",
+        "lean": "The event has the strict 9/20 lower threshold and weak 7/25 upper threshold, with bound 256ρ²."
+      }
+    ]
+  }
+}

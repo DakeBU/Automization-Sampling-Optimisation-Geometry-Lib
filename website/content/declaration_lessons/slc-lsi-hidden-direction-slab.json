@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.HiddenDirectionSlab.hiddenDirection_slabCrossing_le",
+      "title": "A hidden direction rarely crosses both slabs at nearby points",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS1",
+          "label": "Zhou–Suzuki, Lemma 7.4",
+          "scope": "Both shell constraints, projective distance, the two event thresholds and 256ρ²."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS5",
+          "label": "Zhou–Suzuki, §7.5",
+          "scope": "Orthogonal residual, the threshold estimate, the spherical moment and Markov."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiHiddenDirectionSlab"
+      ],
+      "boundary": "Lemma 7.4 for two fixed vectors only. Applying it to the algorithm’s random input/output under the reference law requires the separate hidden-direction independence, radius and distance results. This does not prove the Eq. (66) comparison or Theorem 8.",
+      "assumptions": [
+        "Positive integer dimension n; x and y are deterministic, with both norms in the closed interval [(3/4)√n, (9/10)√n]. In particular they are nonzero.",
+        "With u=x/‖x‖ and w=y/‖y‖, assume min(‖u−w‖,‖u+w‖)≤ρ and 0<ρ≤1/4. The minimum makes the distance insensitive to flipping the sign of one direction.",
+        "The law of v is the actual uniform probability on the unit sphere: normalized Euclidean surface measure, viewed in the ambient Euclidean space. No moment or independence premise is supplied."
+      ],
+      "statement": "Fix two vectors x and y in a positive-dimensional Euclidean space, both in the stated shell. If their normalized directions are within ρ after possibly reversing a sign, the chance that a uniformly random unit direction sees x outside the wider slab but y inside the narrower slab is at most 256ρ².",
+      "formula": "\\mathbb P_{v\\sim{\\rm Unif}(S^{n-1})}\n \\!\\left(|\\langle v,x\\rangle|>\\frac9{20},\\quad\n          |\\langle v,y\\rangle|\\le\\frac7{25}\\right)\\le256\\rho^2.",
+      "reader_note": "Closeness only up to sign is sufficient because both slabs use absolute inner products. The argument measures how much of y lies perpendicular to x, rather than estimating a probability for arbitrary unrelated points.",
+      "steps": [
+        {
+          "title": "Project y onto x",
+          "text": "The squared distance between the normalized vectors, with the better sign, is 2(1−|α|) for α=⟨u,w⟩. Thus |α|≥1−ρ²/2. Write y=cx+e with c=⟨x,y⟩/‖x‖². This makes e orthogonal to x. The lower radius for y and the upper radius for x give a ratio of at least 5/6. Expanding the squared norm of e gives the second estimate below, using ‖y‖≤√n and 1−α²≤ρ².",
+          "formula": "\\begin{aligned}\nc&=\\frac{\\|y\\|}{\\|x\\|}\\alpha,\\qquad\n|c|\\ge\\tfrac56(1-\\rho^2/2),\\\\\n\\|e\\|^2&=\\|y\\|^2(1-\\alpha^2)\n\\le\\|y\\|^2\\rho^2\\le n\\rho^2.\n\\end{aligned}",
+          "lean": "Expand the squared norms for the two possible signs and use `norm_normalize` after deriving both norms positive. Expand the residual norm by `norm_sub_sq_real`; the inner-product and norm identities reduce to real algebra."
+        },
+        {
+          "title": "A crossing forces a large residual projection",
+          "text": "If v sees x outside the wider slab and y inside the narrower slab, the reverse triangle inequality applied to ⟨v,e⟩=⟨v,y⟩−c⟨v,x⟩ forces a large projection on e. Using ρ≤1/4 gives the fixed threshold below. All these events are Borel because the linear functionals and absolute value are continuous.",
+          "formula": "|\\langle v,e\\rangle|>\n \\tfrac38(1-\\rho^2/2)-\\tfrac7{25}\n \\ \\ge\\ \\tfrac{533}{6400}\\ >\\ \\tfrac1{16}.",
+          "lean": "The proof uses the resulting set inclusion into the event where the squared projection is at least (1/16)², rather than replacing either endpoint of the original event."
+        },
+        {
+          "title": "Average the squared projection over the sphere",
+          "text": "The paper invokes rotation invariance. For the scalar moment needed here, draw a Haar orthogonal matrix. Its columns form an orthonormal basis, and every column separately has the actual normalized sphere law. Parseval makes the sum of their squared projections equal to ‖e‖² for each matrix. The integrands are bounded on the sphere by ‖e‖², so integrating that finite sum gives n copies of the same moment. No independence between columns is used.",
+          "formula": "\\sum_{j=1}^{n}\\langle Oe_j,e\\rangle^2=\\|e\\|^2,\\qquad\n\\mathbb E_{v}\\langle v,e\\rangle^2=\\frac{\\|e\\|^2}{n}\\le\\rho^2.",
+          "lean": "Reuse the Haar probability and the exact Haar column surface law. Map the Euclidean basis by the orthogonal linear isometry, use Mathlib’s Parseval identity, then integrate and use the column pushforwards."
+        },
+        {
+          "title": "Apply Markov to the squared projection",
+          "text": "The original event is contained in the squared-projection tail. Markov's inequality bounds that tail by the nonnegative second moment divided by the squared threshold. This is a bound on event probability under the true spherical measure.",
+          "formula": "\\mathbb P(\\text{crossing})\\le\n \\mathbb P\\big(\\langle v,e\\rangle^2\\ge (1/16)^2\\big)\n \\le 256\\,\\mathbb E_v\\langle v,e\\rangle^2\n \\le 256\\rho^2.",
+          "lean": "Use measure monotonicity and Mathlib’s real-integral Markov inequality. The sphere law is a probability measure, so `Measure.real` is genuine finite probability."
+        }
+      ],
+      "lean_statement": "Use positive-dimensional Euclidean space and `volume.toSphere` normalized and mapped into the ambient space. The statement quantifies over deterministic x,y and ρ and gives the source event with its exact inequalities.",
+      "lean_proof": "Reduce to the tail of the squared projection of the orthogonal residual. The private spherical moment proof averages Parseval through the exact Haar-column pushforward, then Markov closes the bound.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.SphereHaar.column_map_eq_normalized_surface",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.OrthogonalHaar.orthogonalHaar_spec"
+      ],
+      "mathlib_dependencies": [
+        "OrthonormalBasis.sum_sq_inner_right",
+        "Unitary.linearIsometryEquiv",
+        "Matrix.mulVec_single_one",
+        "MeasureTheory.integral_finsetSum",
+        "MeasureTheory.integral_map",
+        "MeasureTheory.measureReal_mono",
+        "MeasureTheory.mul_meas_ge_le_integral_of_nonneg"
+      ],
+      "dependency_notes": "The column law is shared with the Gaussian Complexity route. The spherical moment proof is a private provider for this paper inequality, not a second public surface law. Reference-run independence is not assumed or proved here."
+    }
+  ]
+}

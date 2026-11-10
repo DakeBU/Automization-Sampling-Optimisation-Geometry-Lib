@@ -1,0 +1,251 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-38eeb3b8c74a900c",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "/root",
+    "blind_decoder": "/root/anonymous_20261110_oracle1",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "slc-lsi-complexity-2026",
+    "anchor": "arXiv:2611.05813v1 §2.2 fixed measurable adaptive decisions and §7.3 last paragraph, finite-run measurable-map prerequisite",
+    "original_text": "The source uses a common measurable run map for a globally capped algorithm. In the existing abstract interpreter let theta be an instance parameter, s the state of a fixed measurable decision rule, and let its measurable state update use a reply jointly measurable in (theta,query). With any fixed finite query budget, the execution inspects a stop even at zero remaining fuel; on a request with no fuel it returns exhaustion without a call, and otherwise consumes one reply and recurses after a state update. The run record consisting of terminal state, tagged optional output and query count is jointly measurable in (theta,s), and the count is at most the budget for every input. This is the finite interpreter ingredient; the concrete value-and-gradient reply, history/initial-point encoding, specified truncation output, and law comparison are separate.",
+    "text_sha256": "b97b0b02298bc2d06b9781bfce4bf19a1040bc3132f717d9d6a3c34a583b7d53"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.TechnicalLemmas.Analysis.CountedOracleMeasurability.measurable_run_with_parameter_and_count_le",
+    "file": "AutoSamplingTheory/TechnicalLemmas/Analysis/CountedOracleMeasurability.lean",
+    "statement": "∀ {Θ S Q A X : Type*}\n    [MeasurableSpace Θ] [MeasurableSpace S] [MeasurableSpace Q]\n    [MeasurableSpace A] [MeasurableSpace X]\n    (next : S → X ⊕ Q) (update : S → Q → A → S) (reply : Θ → Q → A)\n    (_hnext : Measurable next)\n    (_hupdate : Measurable (fun z : S × Q × A ↦ update z.1 z.2.1 z.2.2))\n    (_hreply : Measurable (fun z : Θ × Q ↦ reply z.1 z.2))\n    (fuel : ℕ),\n    let exec (θ : Θ) : ℕ → S → (S × Option X) × ℕ :=\n      Nat.rec\n        (fun s ↦ match next s with\n          | .inl x => ((s, some x), 0)\n          | .inr _ => ((s, none), 0))\n        (fun _ tail s ↦ match next s with\n          | .inl x => ((s, some x), 0)\n          | .inr q =>\n            let r := tail (update s q (reply θ q))\n            (r.1, r.2 + 1))\n    let obs := fun z : Θ × S ↦\n      let r := exec z.1 fuel z.2\n      ((r.1.1, (Equiv.optionEquivSumPUnit X r.1.2 : X ⊕ PUnit)), r.2)\n    Measurable obs ∧ ∀ z, (obs z).2 ≤ fuel",
+    "statement_sha256": "d420e39ddaa7b205f1d5a18285d8a953ff8a3e2c5fb557afb8b5ab88a57058a0",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "Let \\(\\Theta,S,Q,A,X\\) be arbitrary measurable spaces, and let\n\\(\\mathrm{next}:S\\to X\\sqcup Q\\), \\(\\mathrm{update}:S\\to Q\\to A\\to S\\), and \\(\\mathrm{reply}:\\Theta\\to Q\\to A\\). Assume that \\(\\mathrm{next}\\) and the uncurried maps\n\\[\n(s,(q,a))\\mapsto\\mathrm{update}(s,q,a),\n\\qquad\n(\\theta,q)\\mapsto\\mathrm{reply}(\\theta,q)\n\\]\nare measurable for the canonical product and disjoint-union measurable structures.\n\nFor each fixed \\(\\theta\\in\\Theta\\), define \\(E^\\theta_n(s)\\in(S\\times\\operatorname{Option}X)\\times\\mathbb N\\) recursively. At any fuel \\(n\\), if \\(\\mathrm{next}(s)=\\operatorname{inl}(x)\\), return \\(((s,\\operatorname{some}(x)),0)\\). If \\(\\mathrm{next}(s)=\\operatorname{inr}(q)\\) and \\(n=0\\), return \\(((s,\\operatorname{none}),0)\\) without replying or updating. If \\(\\mathrm{next}(s)=\\operatorname{inr}(q)\\) and the fuel is \\(n+1\\), set \\(s'=\\mathrm{update}(s,q,\\mathrm{reply}(\\theta,q))\\); if \\(E^\\theta_n(s')=((t,o),k)\\), return \\(((t,o),k+1)\\).\n\nThen for every fuel \\(N\\in\\mathbb N\\), the observation map\n\\[\n\\mathrm{obs}_N:\\Theta\\times S\\longrightarrow\n   (S\\times(X\\sqcup\\mathrm{PUnit}))\\times\\mathbb N,\\qquad\n(\\theta,s)\\longmapsto ((t,\\iota(o)),k)\n\\]\nis measurable, where \\(((t,o),k)=E^\\theta_N(s)\\), \\(\\iota(\\operatorname{some}(x))=\\operatorname{inl}(x)\\), and \\(\\iota(\\operatorname{none})=\\operatorname{inr}(\\star)\\) for the unique point \\(\\star\\) of \\(\\mathrm{PUnit}\\). The count \\(k\\) is at most \\(N\\) for every input \\((\\theta,s)\\), pointwise. It counts query/reply/update steps, not checks of \\(\\mathrm{next}\\): even at zero fuel the current state is checked, and it yields a left-tagged result if \\(\\mathrm{next}\\) returns one. The right tag means that the current state called for a query when no fuel remained; the theorem does not guarantee a left-tagged result.",
+    "text_sha256": "2adc9df97bcbea5ad641fd1840305dc9902e6e827155490e5dcec87708953038",
+    "decoder": "/root/anonymous_20261110_oracle1",
+    "decoder_packet_sha256": "856120b40fb4f43a2432d7504ca5b370368621d82d4fd5cbee22ec6bf48a9e4f",
+    "decoder_run_sha256": "040903153fe61ec47b830519c8231687aa6d91258d42975d5b84c03cd0f081a1",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "069bd819993217971d8a2b1a8bb2a12954a3d89f6767477cfd63df640463f58d",
+  "candidate_publication_context": {
+    "file": "effb0ae33d22f37c703a0ef25ee45ed15f63089924f95c0bc1ce1c1233176a62",
+    "current_lean_module": "/-\nCopyright (c) 2026 Samplinglib contributors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\n-/\nimport AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationOracle\nimport Mathlib.MeasureTheory.MeasurableSpace.Embedding\nimport Mathlib.MeasureTheory.MeasurableSpace.Instances\n\n/-! A measurable execution interface for the existing finite adaptive\ninterpreter. This supplies an abstract ingredient of the common capped run\nused in Zhou–Suzuki, arXiv:2611.05813v1 §2.2 and §7.3 (CC BY 4.0). -/\n\nnamespace AutoSamplingTheory.TechnicalLemmas.Analysis.CountedOracleMeasurability\n\nopen MeasureTheory\n\n/-- The full tagged run record is jointly measurable in the oracle parameter\nand initial state. Only an oracle call consumes one unit of fuel. -/\ntheorem measurable_run_with_parameter_and_count_le {Θ S Q A X : Type*}\n    [MeasurableSpace Θ] [MeasurableSpace S] [MeasurableSpace Q]\n    [MeasurableSpace A] [MeasurableSpace X]\n    (next : S → X ⊕ Q) (update : S → Q → A → S) (reply : Θ → Q → A)\n    (hnext : Measurable next)\n    (hupdate : Measurable (fun z : S × Q × A ↦ update z.1 z.2.1 z.2.2))\n    (hreply : Measurable (fun z : Θ × Q ↦ reply z.1 z.2))\n    (fuel : ℕ) :\n    let obs := fun z : Θ × S ↦\n      let r := QuadraticRegularizationOracle.run next update (reply z.1) fuel z.2\n      ((r.1.1, (Equiv.optionEquivSumPUnit X r.1.2 : X ⊕ PUnit)), r.2)\n    Measurable obs ∧ ∀ z, (obs z).2 ≤ fuel := by\n  let T := Θ × S\n  let R := (S × (X ⊕ PUnit)) × ℕ\n  let obs (k : ℕ) (z : T) : R :=\n    let r := QuadraticRegularizationOracle.run next update (reply z.1) k z.2\n    ((r.1.1, Equiv.optionEquivSumPUnit X r.1.2), r.2)\n  change Measurable (obs fuel) ∧ ∀ z, (obs fuel z).2 ≤ fuel\n  let split := MeasurableEquiv.prodSumDistrib T X Q\n  have hLeft (z : T) (x : X) : split (z, Sum.inl x) = Sum.inl (z, x) := rfl\n  have hRight (z : T) (q : Q) : split (z, Sum.inr q) = Sum.inr (z, q) := rfl\n  have hDecision : Measurable (fun z : T ↦ split (z, next z.2)) :=\n    split.measurable.comp (measurable_id.prodMk (hnext.comp measurable_snd))\n  let halt (z : T × X) : R := ((z.1.2, Sum.inl z.2), 0)\n  let exhausted (z : T × Q) : R := ((z.1.2, Sum.inr PUnit.unit), 0)\n  have hHalt : Measurable halt :=\n    (measurable_fst.snd.prodMk (measurable_inl.comp measurable_snd)).prodMk measurable_const\n  have hExhausted : Measurable exhausted :=\n    (measurable_fst.snd.prodMk measurable_const).prodMk measurable_const\n  let assemble (g : T × Q → R) (z : T) : R :=\n    Sum.elim halt g (split (z, next z.2))\n  have hAssemble {g : T × Q → R} (hg : Measurable g) : Measurable (assemble g) :=\n    (hHalt.sumElim hg).comp hDecision\n  let advance (z : T × Q) : T :=\n    (z.1.1, update z.1.2 z.2 (reply z.1.1 z.2))\n  have hAdvance : Measurable advance :=\n    measurable_fst.fst.prodMk (hupdate.comp (measurable_fst.snd.prodMk\n      (measurable_snd.prodMk (hreply.comp (measurable_fst.fst.prodMk measurable_snd)))))\n  let increment (r : R) : R := (r.1, r.2 + 1)\n  have hIncrement : Measurable increment :=\n    measurable_fst.prodMk ((measurable_of_countable (fun k : ℕ ↦ k + 1)).comp measurable_snd)\n  have hZero : obs 0 = assemble exhausted := by\n    funext z\n    cases hz : next z.2 <;>\n      (conv_lhs => dsimp only [obs]; rw [QuadraticRegularizationOracle.run, hz]) <;>\n      simp [assemble, halt, exhausted, hz, hLeft, hRight]\n  have hSucc (k : ℕ) : obs (k + 1) = assemble (increment ∘ obs k ∘ advance) := by\n    funext z\n    cases hz : next z.2 <;>\n      (conv_lhs => dsimp only [obs]; rw [QuadraticRegularizationOracle.run, hz]) <;>\n      simp [obs, assemble, halt, increment, advance, hz, hLeft, hRight]\n  induction fuel with\n  | zero =>\n    rw [hZero]\n    refine ⟨hAssemble hExhausted, ?_⟩\n    intro z\n    cases hz : next z.2 <;> simp [assemble, halt, exhausted, hz, hLeft, hRight]\n  | succ k ih =>\n    rw [hSucc]\n    refine ⟨hAssemble (hIncrement.comp (ih.1.comp hAdvance)), ?_⟩\n    intro z\n    cases hz : next z.2 with\n    | inl x => simp [assemble, halt, hz, hLeft]\n    | inr q =>\n      simpa [assemble, increment, hz, hRight] using Nat.succ_le_succ (ih.2 (advance (z, q)))\n\nend AutoSamplingTheory.TechnicalLemmas.Analysis.CountedOracleMeasurability\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "id": "slc-lsi-complexity-2026",
+      "url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+      "anchor": "§2.2 fixed measurable adaptive decisions and §7.3 last paragraph, finite-run measurable-map prerequisite",
+      "edition": "arXiv:2611.05813v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Zhou and Suzuki, CC BY 4.0. Samplinglib supplies the abstract measurability bridge for its existing counted interpreter."
+    },
+    "statement": "Fix a finite query budget and an adaptive interpreter whose next decision and state update are measurable. If the reply is jointly measurable in the oracle parameter and query, the terminal state, tagged optional output and actual query count are jointly measurable in the parameter and initial state. The number of replies consumed is pointwise at most the budget.",
+    "formulae": [
+      {
+        "label": "Tagged observation and query budget",
+        "tex": "\\begin{aligned}\nF_k(\\theta,s)&=\\bigl(s_{\\rm end},\\operatorname{tag}(o),N\\bigr),\\\\\n\\operatorname{tag}(\\mathrm{some}\\ x)&=\\mathrm{inl}(x),\\qquad\n\\operatorname{tag}(\\mathrm{none})=\\mathrm{inr}(*),\\qquad\nN\\le k .\n\\end{aligned}"
+      }
+    ],
+    "assumptions": [
+      "The state, instance parameter, query, reply, and output spaces carry measurable structures. The control is a fixed measurable map from state to the disjoint sum of output and query.",
+      "The update is jointly measurable in (state, query, reply). The oracle reply is jointly measurable in (instance parameter, query), not merely separately measurable. The instance is not an extra argument to the control or update.",
+      "The budget k is a fixed natural number. The existing interpreter checks for a halt even at zero remaining budget; if it encounters another request when the budget is zero, it gives no output and does not call the oracle."
+    ],
+    "obligations": [
+      {
+        "id": "counted-oracle-joint-measurability",
+        "label": "Establish joint measurability and a pointwise fuel bound for the finite state-level interpreter"
+      }
+    ],
+    "lesson": {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Analysis.CountedOracleMeasurability.measurable_run_with_parameter_and_count_le",
+      "title": "A capped adaptive oracle run is jointly measurable",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S2.SS2",
+          "label": "Zhou–Suzuki, §2.2",
+          "scope": "Measurable decisions, observed inputs and exact value/gradient reply convention."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+          "label": "Zhou–Suzuki, §7.3 final paragraph",
+          "scope": "The shared measurable run is an input to the comparison of laws on transcripts and outputs."
+        }
+      ],
+      "tests": [
+        "lake build Tests.CountedOracleMeasurability"
+      ],
+      "assumptions": [
+        "The state, instance parameter, query, reply, and output spaces carry measurable structures. The control is a fixed measurable map from state to the disjoint sum of output and query.",
+        "The update is jointly measurable in (state, query, reply). The oracle reply is jointly measurable in (instance parameter, query), not merely separately measurable. The instance is not an extra argument to the control or update.",
+        "The budget k is a fixed natural number. The existing interpreter checks for a halt even at zero remaining budget; if it encounters another request when the budget is zero, it gives no output and does not call the oracle."
+      ],
+      "statement": "Fix a finite query budget and an adaptive interpreter whose next decision and state update are measurable. If the reply is jointly measurable in the oracle parameter and query, the terminal state, tagged optional output and actual query count are jointly measurable in the parameter and initial state. The number of replies consumed is pointwise at most the budget.",
+      "formula": "\\begin{aligned}\nF_k(\\theta,s)&=\\bigl(s_{\\rm end},\\operatorname{tag}(o),N\\bigr),\\\\\n\\operatorname{tag}(\\mathrm{some}\\ x)&=\\mathrm{inl}(x),\\qquad\n\\operatorname{tag}(\\mathrm{none})=\\mathrm{inr}(*),\\qquad\nN\\le k .\n\\end{aligned}",
+      "reader_note": "Keep the stopping decision separate from the fuel check. A genuine halt reached just after the last permitted reply is still a successful halt. The abstract terminal state is the history only if the calling state was defined to store it.",
+      "steps": [
+        {
+          "title": "Keep the branch label and the observation together",
+          "text": "At a state s, the controller returns a tagged output x or a tagged request q. Pair the decision with (θ,s), then distribute the product over the two tagged cases. On a halt the terminal state is s, the output is x, and no further query is counted. At zero fuel a request retains s, records exhaustion, and also counts zero. These maps are measurable on their own branches.",
+          "formula": "\\begin{aligned}\n\\mathrm{halt}(x)&:\\quad (s,\\mathrm{inl}(x),0),\\\\\n\\mathrm{query}(q)\\text{ at }k=0&:\\quad (s,\\mathrm{inr}(*),0).\n\\end{aligned}",
+          "lean": "Use the measurable equivalence distributing a product over a sum, then combine the branch maps with Measurable.sumElim. The output equivalence preserves some versus none; it introduces no new run semantics."
+        },
+        {
+          "title": "One query advances the state and spends one unit",
+          "text": "In a query branch with k+1 units, read the reply at (θ,q) and form the new state. Joint measurability of reply and update makes the new pair (θ,s′) measurable. The induction hypothesis makes the tail observation measurable, and increasing its discrete count by one is measurable. The tail count is at most k; therefore the total count is at most k+1. The halt branch still has count zero.",
+          "formula": "s'=U\\bigl(s,q,R(\\theta,q)\\bigr),\\qquad\nF_k(\\theta,s')=(s_{\\rm end},o,N)\n\\ \\Longrightarrow\\\nF_{k+1}(\\theta,s)=(s_{\\rm end},o,N+1),\\quad N+1\\le k+1.",
+          "lean": "Use the actual run equation once per branch and induct on fuel. Composing the measurable transition, inductive run and count increment supplies the query branch without defining a second interpreter."
+        }
+      ],
+      "lean_statement": "The observed triple is the terminal state and count of QuadraticRegularizationOracle.run, with its optional output represented in a measurable disjoint sum. Both measurable dependence on (instance, initial state) and the count bound are proved.",
+      "lean_proof": "Split by the next decision; handle zero fuel explicitly; prove joint measurability and the budget bound together by induction.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationOracle.run"
+      ],
+      "mathlib_dependencies": [
+        "MeasurableEquiv.prodSumDistrib",
+        "Measurable.sumElim",
+        "measurable_of_countable",
+        "Equiv.optionEquivSumPUnit"
+      ],
+      "dependency_notes": "This is actual reuse of the merged counted interpreter from the optimisation route. The original paper's time-indexed decisions and complete histories must still be encoded in the state; this lemma does not assert that the chosen oracle family is itself jointly measurable."
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Analysis.CountedOracleMeasurability.measurable_run_with_parameter_and_count_le",
+      "role": "proof-edge",
+      "supports": [
+        "counted-oracle-joint-measurability"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "The globally capped run in §7.3 is a measurable function of the instance and available inputs.",
+        "lean": "The capped interpreter is a jointly measurable map of the instance and initial state when the state operations and parameterized reply are jointly measurable."
+      },
+      {
+        "source": "In §7.1 the truncated algorithm returns the origin when a further query would exceed the strict cap.",
+        "lean": "The interpreter retains a distinct exhaustion tag and proves the count bound for a finite budget."
+      },
+      {
+        "source": "Under both input laws the same deterministic run uses only the information available to the algorithm.",
+        "lean": "The control and update are fixed. The instance parameter enters the interpreter only through its reply map; the initial state is an explicit argument."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "98b1fc90cbfcaa643118fb914ae84265f2f70f260ef3359c15d18f9ceba4bcd0"
+}

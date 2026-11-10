@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-d420e39ddaa7b205",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "∀ {Θ S Q A X : Type*}\n    [MeasurableSpace Θ] [MeasurableSpace S] [MeasurableSpace Q]\n    [MeasurableSpace A] [MeasurableSpace X]\n    (next : S → X ⊕ Q) (update : S → Q → A → S) (reply : Θ → Q → A)\n    (_hnext : Measurable next)\n    (_hupdate : Measurable (fun z : S × Q × A ↦ update z.1 z.2.1 z.2.2))\n    (_hreply : Measurable (fun z : Θ × Q ↦ reply z.1 z.2))\n    (fuel : ℕ),\n    let exec (θ : Θ) : ℕ → S → (S × Option X) × ℕ :=\n      Nat.rec\n        (fun s ↦ match next s with\n          | .inl x => ((s, some x), 0)\n          | .inr _ => ((s, none), 0))\n        (fun _ tail s ↦ match next s with\n          | .inl x => ((s, some x), 0)\n          | .inr q =>\n            let r := tail (update s q (reply θ q))\n            (r.1, r.2 + 1))\n    let obs := fun z : Θ × S ↦\n      let r := exec z.1 fuel z.2\n      ((r.1.1, (Equiv.optionEquivSumPUnit X r.1.2 : X ⊕ PUnit)), r.2)\n    Measurable obs ∧ ∀ z, (obs z).2 ≤ fuel",
+    "statement_sha256": "d420e39ddaa7b205f1d5a18285d8a953ff8a3e2c5fb557afb8b5ab88a57058a0",
+    "compiled": true,
+    "approved_definition_context": [
+      "A measurable space is a carrier with a sigma algebra. Products and disjoint sums have their canonical measurable structures, and natural numbers are discrete.",
+      "Option X represents some x or no value. Equiv.optionEquivSumPUnit is the bijection that sends some x to the left tag and none to the right tag containing a unique point.",
+      "Nat.rec starts with the function for zero and builds its successor function from the preceding function. A record of type (S × Option X) × ℕ has projections for S, optional X, and a natural count."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "856120b40fb4f43a2432d7504ca5b370368621d82d4fd5cbee22ec6bf48a9e4f"
+}

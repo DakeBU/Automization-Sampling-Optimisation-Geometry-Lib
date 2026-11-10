@@ -1,0 +1,61 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Analysis.CountedOracleMeasurability.measurable_run_with_parameter_and_count_le",
+      "title": "A capped adaptive oracle run is jointly measurable",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S2.SS2",
+          "label": "Zhou–Suzuki, §2.2",
+          "scope": "Measurable decisions, observed inputs and exact value/gradient reply convention."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+          "label": "Zhou–Suzuki, §7.3 final paragraph",
+          "scope": "The shared measurable run is an input to the comparison of laws on transcripts and outputs."
+        }
+      ],
+      "tests": [
+        "lake build Tests.CountedOracleMeasurability"
+      ],
+      "boundary": "The abstract, finite counted run only. The paper-specific encoding of histories and exact value/gradient reply, default-origin truncation, the actual reference law and its independence, Eq. (66) and the query lower bounds remain separate.",
+      "assumptions": [
+        "The state, instance parameter, query, reply, and output spaces carry measurable structures. The control is a fixed measurable map from state to the disjoint sum of output and query.",
+        "The update is jointly measurable in (state, query, reply). The oracle reply is jointly measurable in (instance parameter, query), not merely separately measurable. The instance is not an extra argument to the control or update.",
+        "The budget k is a fixed natural number. The existing interpreter checks for a halt even at zero remaining budget; if it encounters another request when the budget is zero, it gives no output and does not call the oracle."
+      ],
+      "statement": "Fix a finite query budget and an adaptive interpreter whose next decision and state update are measurable. If the reply is jointly measurable in the oracle parameter and query, the terminal state, tagged optional output and actual query count are jointly measurable in the parameter and initial state. The number of replies consumed is pointwise at most the budget.",
+      "formula": "\\begin{aligned}\nF_k(\\theta,s)&=\\bigl(s_{\\rm end},\\operatorname{tag}(o),N\\bigr),\\\\\n\\operatorname{tag}(\\mathrm{some}\\ x)&=\\mathrm{inl}(x),\\qquad\n\\operatorname{tag}(\\mathrm{none})=\\mathrm{inr}(*),\\qquad\nN\\le k .\n\\end{aligned}",
+      "reader_note": "Keep the stopping decision separate from the fuel check. A genuine halt reached just after the last permitted reply is still a successful halt. The abstract terminal state is the history only if the calling state was defined to store it.",
+      "steps": [
+        {
+          "title": "Keep the branch label and the observation together",
+          "text": "At a state s, the controller returns a tagged output x or a tagged request q. Pair the decision with (θ,s), then distribute the product over the two tagged cases. On a halt the terminal state is s, the output is x, and no further query is counted. At zero fuel a request retains s, records exhaustion, and also counts zero. These maps are measurable on their own branches.",
+          "formula": "\\begin{aligned}\n\\mathrm{halt}(x)&:\\quad (s,\\mathrm{inl}(x),0),\\\\\n\\mathrm{query}(q)\\text{ at }k=0&:\\quad (s,\\mathrm{inr}(*),0).\n\\end{aligned}",
+          "lean": "Use the measurable equivalence distributing a product over a sum, then combine the branch maps with Measurable.sumElim. The output equivalence preserves some versus none; it introduces no new run semantics."
+        },
+        {
+          "title": "One query advances the state and spends one unit",
+          "text": "In a query branch with k+1 units, read the reply at (θ,q) and form the new state. Joint measurability of reply and update makes the new pair (θ,s′) measurable. The induction hypothesis makes the tail observation measurable, and increasing its discrete count by one is measurable. The tail count is at most k; therefore the total count is at most k+1. The halt branch still has count zero.",
+          "formula": "s'=U\\bigl(s,q,R(\\theta,q)\\bigr),\\qquad\nF_k(\\theta,s')=(s_{\\rm end},o,N)\n\\ \\Longrightarrow\\\nF_{k+1}(\\theta,s)=(s_{\\rm end},o,N+1),\\quad N+1\\le k+1.",
+          "lean": "Use the actual run equation once per branch and induct on fuel. Composing the measurable transition, inductive run and count increment supplies the query branch without defining a second interpreter."
+        }
+      ],
+      "lean_statement": "The observed triple is the terminal state and count of QuadraticRegularizationOracle.run, with its optional output represented in a measurable disjoint sum. Both measurable dependence on (instance, initial state) and the count bound are proved.",
+      "lean_proof": "Split by the next decision; handle zero fuel explicitly; prove joint measurability and the budget bound together by induction.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationOracle.run"
+      ],
+      "mathlib_dependencies": [
+        "MeasurableEquiv.prodSumDistrib",
+        "Measurable.sumElim",
+        "measurable_of_countable",
+        "Equiv.optionEquivSumPUnit"
+      ],
+      "dependency_notes": "This is actual reuse of the merged counted interpreter from the optimisation route. The original paper's time-indexed decisions and complete histories must still be encoded in the state; this lemma does not assert that the chosen oracle family is itself jointly measurable."
+    }
+  ]
+}

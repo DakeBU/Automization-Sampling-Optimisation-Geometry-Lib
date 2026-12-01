@@ -4,6 +4,7 @@ import json
 import re
 import sys
 import unittest
+from urllib.parse import parse_qs, urlsplit
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -150,6 +151,19 @@ class CompanionTests(unittest.TestCase):
                         with self.subTest(theorem=theorem["id"], item=item):
                             self.assertIn(item, items)
                             self.assertTrue(set(step["compiled_support"]) <= items[item])
+
+    def test_composition_live_links_open_each_step_in_the_sphmc_workspace(self):
+        model = companion.load()
+        composition = model["composition"]
+        theorem = composition["theorems"][0]
+        html = companion.theorem_html(model, composition, theorem)
+        queries = [parse_qs(urlsplit(url).query) for url in
+                   re.findall(r'href="([^"]*live/index[.]html[?][^"]+)"', html)]
+        expected = {"workspace": ["ASTIS-SW-SPHMC-2026"], "theorem": [theorem["id"]]}
+        self.assertEqual(queries, [expected, *[
+            {**expected, "step": [f'{theorem["id"]}-step-{i:02d}']}
+            for i in range(1, len(theorem["steps"]) + 1)
+        ]])
 
     def test_every_theorem_has_adjacent_closed_lean_folds(self):
         m=companion.load()

@@ -1,6 +1,6 @@
 # Companion-paper formalization handoff
 
-## One-step density of the actual PBPS output (2026-12-01)
+## PBPS output density and microscopic block (2026-12-01)
 
 For the actual reflected kernel `K` and its observable operator `C`, let the
 input probability ν have density h in real L² of the invariant augmented law J.
@@ -18,9 +18,16 @@ the checked proof, the assumptions and all five mathematical proof steps.
 PR 447's A.9 lesson is public and its exact source downloaded and copied on
 desktop and mobile. The deployment-wide Lean gate is reported separately on
 the website. The intermediate observable and adjoint factorization is tracked
-in PR 448. The next proof edge explains how the conditional half-turn acts on
-the range and kernel of the conditional projection in the second equality of
-(B.7). Theorem 3.5, truncation, initialization, Theorem 4.3 and Corollary 4.4,
+in PR 448. The same-witness microscopic proof is included in PR 449.
+It gives HP = PH = P, QHQ = H − P for Q = I − P, and
+the second observable factorization C = U[P + (1−ρ)QHQ]. For an input with
+Pf = 0 it gives ‖Cf‖ ≤ (1−ρ)‖f‖. The focused build passed 3,262 jobs.
+The independent reviewer also checked norm preservation for a macroscopic
+input, which distinguishes the one-step estimate from the eventual block
+rate. The next estimate to prove is the ordinary energy identity (B.18).
+[Microscopic block](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/dec85edd79cc436f91c300013915fd2e1bd68401/AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean) · [Review](../runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-k.json)
+
+Theorem 3.5, truncation, initialization, Theorem 4.3 and Corollary 4.4,
 and the actual-law cost of the composition remain open. Complete papers 0/4.
 [Public A.9 evidence](../research-wiki/paper-contributions/PBPS/actual-augmented-half-turn-public-reader.json)
 

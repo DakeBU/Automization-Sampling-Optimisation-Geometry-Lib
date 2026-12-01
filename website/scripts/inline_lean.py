@@ -49,18 +49,17 @@ discarding part of its proposition.
     return source, ''
 
 
-def display_source(source: str) -> str:
-    """Drop a following declaration's top-level docstring from display code.
-
-    The source inventory is deliberately conservative and ends one declaration
-    at the next declaration token.  Consequently, the next declaration's
-    column-zero docstring can be part of the stored slice.  It is useful while
-    scanning, but it does not belong in the current declaration's Lean fold.
-    Nested/indented docstrings remain untouched.
-    """
-    marker = source.rfind('\n/--')
-    if marker >= 0 and re.fullmatch(r'/--[\s\S]*?-/', source[marker + 1:].strip()):
-        return source[:marker].rstrip()
+def display_source(source: str, *, trim_following_docstring: bool = True) -> str:
+    """Exclude trailing commands belonging to the surrounding module from a copied declaration."""
+    if trim_following_docstring:
+        marker = source.rfind('\n/--')
+        if marker >= 0 and re.fullmatch(r'/--[\s\S]*?-/', source[marker + 1:].strip()):
+            source = source[:marker].rstrip()
+    # The inventory ends at the next declaration or EOF. A column-zero named
+    # scope closure is a command outside the theorem, including in final modules.
+    trailing = re.search(r"(?:\nend[ \t]+[\w.']+[ \t\r\n]*)+\Z", source)
+    if trailing:
+        return source[:trailing.start()].rstrip()
     return source
 
 
@@ -75,8 +74,7 @@ def disclosure(name: str, *, role: str, explanation: str,
                page: str, helpers: tuple[str, ...] = (),
                trim_following_docstring: bool = False) -> str:
     declaration = declarations()[name]
-    exact_source = (display_source(declaration.source_text)
-                    if trim_following_docstring else declaration.source_text)
+    exact_source = display_source(declaration.source_text, trim_following_docstring=trim_following_docstring)
     signature, body = split_statement(exact_source)
     code = signature if role == 'statement' else exact_source
     label = 'Lean statement' if role == 'statement' else 'Lean proof / instance' if declaration.kind == 'instance' else 'Lean proof' if declaration.kind in {'theorem', 'lemma'} else 'Lean construction'

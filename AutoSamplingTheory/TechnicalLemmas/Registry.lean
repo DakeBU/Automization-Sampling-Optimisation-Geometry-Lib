@@ -143,6 +143,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -187,6 +188,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAffineDuhamel"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel.actual_affine_duhamel"
+    upstreamDecl := "Affine Duhamel formula and its half-turn specialization in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Lemma C.3 and (C.12)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum", "Bochner integral"]
+    saldUse := "Identifies the half-turn error on affine observables used in the proof of Proposition C.2."
+    note := "Test the two stationary integral equations against real linear functionals. Integrating the derivative of a rotating linear combination solves the forced oscillator. Testing against every vector recovers the Hilbert-space identity. At time π the homogeneous position changes sign."
+  },
   {
     key := "pbps.actualAffineMomentumBochner"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner.actual_affine_momentum_bochner"

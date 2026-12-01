@@ -99,6 +99,64 @@ class SourceIndexTests(unittest.TestCase):
             'AutoSamplingTheory.TechnicalLemmas.Analysis.StrongConvexFirstOrder.'
             'firstOrder_lower_bound_of_strongConvexOn', forward.dependencies)
 
+        marked = by_name["AutoSamplingTheory.ExampleCases.ProximalBPS."
+                         "ActualMarkedBounceCompensator.actual_marked_bounce_compensator"]
+        self.assertNotIn("AutoSamplingTheory.TechnicalLemmas.Geometry.LogConcavity.LogConcaveOn.mul",
+                         marked.dependencies)
+        self.assertIn("AutoSamplingTheory.ExampleCases.ProximalBPS."
+                      "ActualAbsoluteNextEventTime.actual_absolute_next_event_time_law", marked.dependencies)
+        half_turn = by_name["AutoSamplingTheory.ExampleCases.ProximalBPS."
+                            "ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2"]
+        self.assertNotIn("AutoSamplingTheory.TechnicalLemmas.Geometry.LogConcavity.LogConcaveOn.prod",
+                         half_turn.dependencies)
+
+    def test_registry_matches_qualified_names_without_guessing_dot_receivers(self) -> None:
+        # The lexical fixture includes deliberately ambiguous and unresolved spellings.
+        sources = [
+            ("AutoSamplingTheory/Geometry.lean", """namespace Geometry
+theorem LogConcaveOn.mul := 1
+theorem LogConcaveOn.prod := 2
+end Geometry"""),
+            ("AutoSamplingTheory/Other.lean", """namespace Other
+theorem Pair.prod := 3
+theorem Geometry.LogConcaveOn.prod := 4
+end Other"""),
+            ("AutoSamplingTheory/Use.lean", """import AutoSamplingTheory.Geometry
+import AutoSamplingTheory.Other
+namespace Use
+theorem projected (hG hD : Prop) := (hG.mul hD, (id hG).mul hD, hG.prod hD)
+-- LogConcaveOn.mul, Other.Pair.prod
+theorem exactNames := (LogConcaveOn.mul, _root_.Geometry.LogConcaveOn.prod)
+theorem partialName := Pair.prod
+theorem chained := LogConcaveOn.mul.mp
+theorem absolute := Geometry.LogConcaveOn.prod
+theorem wrongRoot := _root_.LogConcaveOn.prod
+theorem ambiguous := prod
+end Use
+namespace Geometry.LogConcaveOn
+theorem localName := prod
+end Geometry.LogConcaveOn
+namespace Geometry.LogConcaveOn.Inner
+theorem parentScope := prod
+end Geometry.LogConcaveOn.Inner"""),
+        ]
+        modules, declarations = astis_site.scan_project_sources(sources)
+        entries = [RegistryEntry(d.full_name, d.full_name, "", "", "formalizedLocal", [], "", "")
+                   for d in declarations]
+        with patch.object(astis_site, "scan_project_sources", return_value=(modules, declarations)), \
+                patch.object(astis_site, "source_index", side_effect=lambda: source_index_from_project_scan(astis_site)):
+            astis_site.enrich_entries(entries)
+        deps = {entry.local_decl: set(entry.dependencies) for entry in entries}
+        self.assertEqual(deps["Use.projected"], set())
+        self.assertEqual(deps["Use.exactNames"], {"Geometry.LogConcaveOn.mul", "Geometry.LogConcaveOn.prod"})
+        self.assertEqual(deps["Use.partialName"], {"Other.Pair.prod"})
+        self.assertEqual(deps["Use.chained"], {"Geometry.LogConcaveOn.mul"})
+        self.assertEqual(deps["Use.absolute"], {"Geometry.LogConcaveOn.prod"})
+        self.assertEqual(deps["Use.wrongRoot"], set())
+        self.assertEqual(deps["Use.ambiguous"], set())
+        self.assertEqual(deps["Geometry.LogConcaveOn.localName"], {"Geometry.LogConcaveOn.prod"})
+        self.assertEqual(deps["Geometry.LogConcaveOn.Inner.parentScope"], {"Geometry.LogConcaveOn.prod"})
+
     def test_dotted_local_name_keeps_enclosing_namespace(self) -> None:
         indexed, _ = source_index_from_project_scan(astis_site)
         self.assertIn(

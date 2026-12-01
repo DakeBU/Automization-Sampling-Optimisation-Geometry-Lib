@@ -568,24 +568,38 @@ def enrich_entries(entries: list[RegistryEntry]) -> tuple[list[RegistryEntry], d
     for entry in entries:
         if entry.local_decl and entry.source_text:
             local_by_short[entry.short_name].append(entry)
+    # Read complete Lean name chains. A projection such as hG.mul or (f x).mul
+    # gives no source evidence for a declaration in the LogConcaveOn namespace.
+    name_chain = re.compile(r"(?<![\w'.])[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
     for entry in entries:
         if not entry.source_text:
             continue
         deps: set[str] = set()
         visible = visible_modules(entry.source_file)
-        for short, candidates in local_by_short.items():
-            # A dot-method name such as const_mul may belong to Mathlib, not
-            # an unrelated ASTIS declaration. Imports are a necessary bound;
-            # ambiguous visible short names still cannot certify an edge.
-            candidates = [candidate for candidate in candidates
-                          if module_by_file.get(candidate.source_file) in visible]
-            if len(candidates) != 1:
-                continue
-            full = candidates[0].local_decl
-            if full == entry.local_decl:
-                continue
-            if re.search(rf"(?<![A-Za-z0-9_']){re.escape(short)}(?![A-Za-z0-9_'])", entry.source_text):
-                deps.add(full)
+        for spelling in set(name_chain.findall(sanitize_lean(entry.source_text))):
+            rooted = spelling.startswith("_root_.")
+            name = spelling.removeprefix("_root_.")
+            # In Namespace.theorem_name.mp the referenced constant may be
+            # a prefix. Dropping the receiver would turn a projection into a name.
+            while name:
+                prefix, _, short = name.rpartition(".")
+                candidates = {
+                    candidate.local_decl for candidate in local_by_short.get(short, ())
+                    if module_by_file.get(candidate.source_file) in visible
+                    and (candidate.local_decl == name or
+                         (not rooted and candidate.local_decl.endswith("." + name)))
+                }
+                if candidates:
+                    # Prefer the nearest enclosing namespace, including the root.
+                    in_scope = [full for full in candidates
+                                if (entry.namespace + ".").startswith(full.removesuffix(name))]
+                    if in_scope:
+                        deps.add(max(in_scope, key=len))
+                    elif len(candidates) == 1:
+                        deps.update(candidates)
+                    break
+                name = prefix
+        deps.discard(entry.local_decl)
         entry.dependencies = sorted(deps)
     by_decl = {entry.local_decl: entry for entry in entries if entry.local_decl}
     for entry in entries:

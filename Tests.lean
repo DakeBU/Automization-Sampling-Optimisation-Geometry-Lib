@@ -335,6 +335,7 @@ import Tests.ProximalBPSActualOneStepEnergy
 import Tests.ProximalBPSAffineForcingL2
 import Tests.ProximalBPSActualAffinePositionEvolution
 import Tests.ProximalBPSActualAffinePositionExpectation
+import Tests.ProximalBPSActualAffinePositionBochner
 
 import Tests.GaussianComplexityBlockFamily
 import Tests.GaussianComplexityDeterminantCancellation

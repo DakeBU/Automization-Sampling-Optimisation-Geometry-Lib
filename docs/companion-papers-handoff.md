@@ -12,9 +12,9 @@ it first changes to the reflected coordinate. Joint detailed balance and
 self-adjointness are proved for the half-turn.
 
 The focused Lean 4.33.0 build passed 3,258 jobs. Independent source and compiler
-review examined commit `9a9ccfa5fed67934501fe2937430e61073145237`.
+review examined commit `85bc5dd0394a2827704d13fac78668b8e2fa0cbe`.
 The formal review and its scope are in
-[runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-c.json](../runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-c.json).
+[runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-d.json](../runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-d.json).
 Consult the PR and current deployment for integration and reader status.
 
 The next edge identifies the observable action and adjoint density update for the

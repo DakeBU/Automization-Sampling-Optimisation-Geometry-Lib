@@ -180,7 +180,7 @@ def write_archive(output: Path, paper: ReplayPaper) -> None:
     case = next(case for case in model["cases"] if case["id"] == paper.case)
     if case.get("numbered_statements"):
         import paper_number_index
-        source_rows = paper_number_index.resolve(case, source, items, data)
+        source_rows = paper_number_index.resolve(case, source, items, data, route_theorems=workspace["theorems"])
         rows.extend(paper_number_index.markdown(source_rows, index, SITE, paper.page))
         rows.extend(["## Verified Lean declarations", ""])
     numbers = {(r["item"], r["declaration"]): n for n, r in enumerate(index, 1)}
@@ -286,7 +286,8 @@ def validate_archive(output: Path, archive: zipfile.ZipFile, paper: ReplayPaper)
     case = next(case for case in model["cases"] if case["id"] == paper.case)
     if case.get("numbered_statements"):
         import paper_number_index
-        rows = paper_number_index.resolve(case, model["sources"][case["source_ids"][0]], publication.load(), data)
+        rows = paper_number_index.resolve(case, model["sources"][case["source_ids"][0]], publication.load(), data,
+                                         route_theorems=workspace["theorems"])
         section = "\n".join(paper_number_index.markdown(rows, index, SITE, paper.page))
         page = (output / paper.page).read_text(encoding="utf-8")
         if section not in markdown or any(page.count(f'id="{row["id"]}"') != 1 or

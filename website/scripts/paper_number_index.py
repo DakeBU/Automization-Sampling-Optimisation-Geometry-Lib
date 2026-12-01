@@ -6,12 +6,12 @@ from itertools import groupby
 import astis_publication as publication
 
 
-def resolve(case, source, items, data):
+def resolve(case, source, items, data, *, route_theorems=None):
     """Resolve every cited item against the same audited catalog used by the replay."""
     import publication_reader
 
     catalog = {item["id"]: item for item in items}
-    routes = {theorem["id"] for theorem in case["theorems"]}
+    routes = {theorem["id"] for theorem in (case["theorems"] if route_theorems is None else route_theorems)}
     labels, fragments, rows = set(), set(), []
     for statement in case["numbered_statements"]:
         kind, number = statement["label"].split()
@@ -44,11 +44,12 @@ def resolve(case, source, items, data):
 
 def coverage(rows):
     counts = Counter(row["kind"] for row in rows)
-    results = len(rows) - counts["Definition"] - counts["Remark"]
+    results = sum(counts[kind] for kind in ("Theorem", "Proposition", "Lemma", "Corollary"))
     matched = sum(bool(row.get("conclusion_item")) for row in rows)
+    other = [f"{counts[kind]} {kind.lower()}s" for kind in ("Definition", "Algorithm", "Remark") if counts[kind]]
     return (f"{results} numbered results. {matched} have a matching checked conclusion. "
             f"{results - matched} have remaining proof steps or await a full source match. "
-            f"The index also includes {counts['Definition']} definitions and {counts['Remark']} remarks.")
+            f"The index also includes {' and '.join(other)}.")
 
 
 def html(rows, prefix, blob):

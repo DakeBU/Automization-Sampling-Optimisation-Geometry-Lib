@@ -236,7 +236,10 @@ def enrich_site(output: Path) -> None:
             if case := numbered_cases.get(rel):
                 import paper_number_index
                 source = research_model["sources"][case["source_ids"][0]]
-                rows = paper_number_index.resolve(case, source, catalog, publication.inputs())
+                routes = list(case["theorems"])
+                if case.get("include_composition"):
+                    routes.extend(research_model["composition"]["theorems"])
+                rows = paper_number_index.resolve(case, source, catalog, publication.inputs(), route_theorems=routes)
                 revision = astis_site.git_context().commit
                 blob = f"{paper_replay.REPOSITORY}/blob/{revision}/"
                 number_index = paper_number_index.html(rows, astis_site.relative_prefix(rel), blob)

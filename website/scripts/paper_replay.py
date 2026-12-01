@@ -189,6 +189,8 @@ def write_archive(output: Path, paper: ReplayPaper) -> None:
                  "The links below identify the specific steps with a verified declaration in this index.", ""])
     for theorem in workspace["theorems"]:
         rows.append(f"- [{theorem['title']}]({SITE}{paper.page}#{theorem['id']})")
+        for reference in research_workspace.theorem_sources(workspace, theorem):
+            rows.append(f"  - [{reference['title']}]({reference['url']})")
         for step in theorem["steps"]:
             for name in step["compiled_support"]:
                 number = numbers.get((step.get("support_item"), name))
@@ -197,7 +199,8 @@ def write_archive(output: Path, paper: ReplayPaper) -> None:
     rows.append("")
     entries["PAPER-INDEX.md"] = "\n".join(rows).encode()
     entries["MANIFEST.json"] = json_bytes(dict(schema_version="2.0", workspace_id=paper.case, revision=revision,
-        source_metadata=MODEL, source=source, conversion_window=paper.window, entries=index,
+        source_metadata=MODEL, source=source, source_records=workspace["source_records"],
+        conversion_window=paper.window, entries=index,
         compiled_support_modules=[{"path": p, "sha256": h} for p, h in sorted(support.items())],
         build_target=paper.target, boundary=paper.boundary))
     entries["workspace.json"] = json_bytes(workspace)
@@ -243,6 +246,8 @@ def validate_archive(output: Path, archive: zipfile.ZipFile, paper: ReplayPaper)
     context = json.loads((output / "downloads" / f"{paper.slug}-research-context.json").read_bytes())
     if workspace != context:
         errors.append(f"{paper.name} replay theorem routes differ from the paper workspace")
+    if manifest.get("source_records") != context["source_records"]:
+        errors.append(f"{paper.name} replay bibliography differs from the original paper reader")
     revision = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     if (manifest.get("workspace_id"), manifest.get("revision"), manifest.get("build_target"), manifest.get("conversion_window")) != (
             paper.case, revision, paper.target, paper.window):

@@ -27,6 +27,15 @@ class PaperReplayTests(unittest.TestCase):
                                  (case, paper.target, paper.window))
                 self.assertIn(paper.window, archive.namelist())
                 self.assertLessEqual(theorem_prefixes, {t["title"].split(". ", 1)[0] for t in workspace["theorems"]})
+                if paper.name == "SPHMC":
+                    references = {r["id"]: r["url"] for r in manifest["source_records"]}
+                    self.assertEqual(references, {"sphmc-2026": "https://arxiv.org/html/2609.06906v1",
+                                                  "pbps-2026": "https://arxiv.org/html/2609.06905v1"})
+                    for theorem in workspace["theorems"]:
+                        expected = list(references) if theorem["id"] == "cold-high-accuracy" else ["sphmc-2026"]
+                        self.assertEqual(theorem["source_ids"], expected)
+                    composition = archive.read("workspace.html").decode().split("Theorem 1.3.", 1)[1]
+                    self.assertTrue(all(f'href="{url}"' in composition for url in references.values()))
                 rows = [(n, r) for n, r in enumerate(manifest["entries"], 1) if r["item"] == support_item]
                 self.assertEqual(len(rows), 1)
                 number, row = rows[0]

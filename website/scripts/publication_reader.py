@@ -10,6 +10,7 @@ import astis_publication as publication
 import astis_site
 import declaration_lessons
 import source_lineage
+import pbps_replay
 import samplewiki_navigation
 
 SOURCE_EDGE = 'source correspondence; not a Lean dependency'
@@ -183,11 +184,16 @@ def companion_publication_block(items: list[dict], page: str) -> str:
                        + escape(item['title']) + '</summary><ul>' + units + '</ul>'
                        + f'<p><a href="{escape(target)}">Read full statement and proof →</a></p>'
                        + '<p>Source assumptions, verification evidence and optional Lean are beside the proof on that page.</p></details>')
+    replay = ""
+    if page == pbps_replay.PAGE:
+        href = astis_site.relative_prefix(page) + pbps_replay.DOWNLOAD
+        replay = (f'<p><a href="{escape(href)}" download>Download the Lean replay ZIP</a> '
+                  'with the numbered source index, tests and clean build instructions.</p>')
     return ('<section id="paper-lean-progress" class="paper-checked-work"><h2>3. What has been verified?</h2>'
             f'<p>{len(names)} source-mapped declarations; {len(reviewed)} independently reviewed. '
             'These are building blocks, not completed paper results.</p>'
             '<details class="paper-verified-index"><summary>Browse statements and their mathematical proofs</summary>'
-            + ''.join(entries) + '</details></section>')
+            + ''.join(entries) + '</details>' + replay + '</section>')
 
 
 def enrich_site(output: Path) -> None:

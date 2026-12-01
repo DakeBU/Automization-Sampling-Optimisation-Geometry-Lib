@@ -16,6 +16,7 @@ from html import escape
 from pathlib import Path
 
 import samplewiki_companions
+import pbps_replay
 import project_licensing
 
 
@@ -305,6 +306,9 @@ def _support_sources(output: Path, workspace: dict[str, object]) -> list[dict[st
 def _write_workspace_bundle(
     output: Path, workspace: dict[str, object], json_text: str, markdown: str
 ) -> None:
+    if workspace["id"] == pbps_replay.CASE:
+        pbps_replay.write_archive(output)
+        return
     downloads = output / "downloads"
     slug = workspace["slug"]
     support_sources = _support_sources(output, workspace)
@@ -396,6 +400,8 @@ def validate_site(output: Path) -> list[str]:
         if bundle.is_file():
             with zipfile.ZipFile(bundle) as archive:
                 names = set(archive.namelist())
+                if workspace["id"] == pbps_replay.CASE:
+                    errors.extend(pbps_replay.validate_archive(output, archive))
                 for required in project_licensing.LICENSE_FILES:
                     if required not in names:
                         errors.append(f"{bundle.name}: missing {required}")

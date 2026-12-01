@@ -319,7 +319,10 @@ def project_lean_paths() -> list[Path]:
     return [path for path in paths if path.exists()]
 
 
-def scan_project_sources() -> tuple[list[SourceModule], list[SourceDeclaration]]:
+def scan_project_sources(
+    sources: Iterable[tuple[str, str]] | None = None,
+) -> tuple[list[SourceModule], list[SourceDeclaration]]:
+    """Scan project-relative Lean source texts, defaulting to this checkout."""
     declaration_re = re.compile(
         r"^\s*(?:@\[[^\]]*\]\s*)*"
         r"(?:(?:noncomputable|private|protected|local|unsafe)\s+)*"
@@ -328,10 +331,11 @@ def scan_project_sources() -> tuple[list[SourceModule], list[SourceDeclaration]]
     )
     modules: list[SourceModule] = []
     declarations: list[SourceDeclaration] = []
-    for path in project_lean_paths():
-        rel = path.relative_to(ROOT).as_posix()
-        module_name = lean_module_from_path(path)
-        text = path.read_text(encoding="utf-8")
+    if sources is None:
+        sources = ((path.relative_to(ROOT).as_posix(), path.read_text(encoding="utf-8"))
+                   for path in project_lean_paths())
+    for rel, text in sources:
+        module_name = lean_module_from_path(ROOT / rel)
         lines = text.splitlines()
         clean_lines = sanitize_lean(text).splitlines()
         imports = []

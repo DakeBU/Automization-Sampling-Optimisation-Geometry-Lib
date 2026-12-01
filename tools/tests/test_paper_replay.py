@@ -39,6 +39,16 @@ class PaperReplayTests(unittest.TestCase):
                             source_index = index.split("## Verified Lean declarations", 1)[0]
                             self.assertIn(f"[entry {n}](#entry-{n})", source_index)
                 if paper.name == "SPHMC":
+                    original_index = index.split("## Verified Lean declarations", 1)[0]
+                    self.assertEqual(original_index.count("### "), 62)
+                    self.assertEqual(original_index.count("### Theorem 1.3 ·"), 1)
+                    composition_row = original_index.split("### Theorem 1.3 ·", 1)[1].split("### Remark 1.4", 1)[0]
+                    self.assertIn("#cold-high-accuracy)", composition_row)
+                    tv_rows = [n for n, r in enumerate(manifest["entries"], 1)
+                               if r["item"] == "sphmc-markov-tv-contraction"]
+                    self.assertEqual(len(tv_rows), 1)
+                    self.assertIn(f"[entry {tv_rows[0]}](#entry-{tv_rows[0]})", composition_row)
+                    self.assertNotIn("Checked conclusion", composition_row)
                     references = {r["id"]: r["url"] for r in manifest["source_records"]}
                     self.assertEqual(references, {"sphmc-2026": "https://arxiv.org/html/2609.06906v1",
                                                   "pbps-2026": "https://arxiv.org/html/2609.06905v1"})
@@ -95,6 +105,30 @@ class PaperReplayTests(unittest.TestCase):
                 self.assertIn(f'href="#{route}"', page)
         with self.assertRaisesRegex(ValueError, "no reviewed publication"):
             paper_number_index.resolve(case, model["sources"]["pbps-2026"], [], data)
+
+    def test_sphmc_original_numbers_separate_algorithms_and_share_the_composition_route(self):
+        import paper_number_index
+        import samplewiki_companions
+
+        model = samplewiki_companions.load()
+        case = next(case for case in model["cases"] if case["id"] == "ASTIS-SW-SPHMC-2026")
+        routes = case["theorems"] + model["composition"]["theorems"]
+        rows = paper_number_index.resolve(case, model["sources"]["sphmc-2026"], paper_replay.publication.load(),
+                                          paper_replay.publication.inputs(), route_theorems=routes)
+        sections = [("1", "S1", 4), ("3", "S3", 4), ("4", "S4", 17), ("5", "S5", 9),
+                    ("6", "S6", 6), ("7", "S7", 2), ("A", "A1", 4), ("B", "A2", 2),
+                    ("C", "A3", 8), ("D", "A4", 4), ("E", "A5", 2)]
+        expected = [(f"{number}.{i}", f"{section}.Thmtheorem{i}")
+                    for number, section, count in sections for i in range(1, count + 1)]
+        self.assertEqual([(row["number"], row["fragment"]) for row in rows], expected)
+        self.assertEqual([r["number"] for r in rows if r["kind"] == "Algorithm"],
+                         ["3.1", "3.2", "3.3", "3.4", "A.3", "D.2", "E.1"])
+        self.assertEqual([r["number"] for r in rows if r["kind"] == "Remark"], ["1.4", "4.12"])
+        self.assertIn("53 numbered results.", paper_number_index.coverage(rows))
+        composition = next(row for row in rows if row["number"] == "1.3")
+        self.assertEqual(composition["route"], model["composition"]["theorems"][0]["id"])
+        self.assertNotIn("conclusion_item", composition)
+        self.assertEqual(composition["support_items"], ["sphmc-markov-tv-contraction"])
 
     def test_sphmc_composition_uses_one_canonical_tv_declaration(self):
         self.check_paper("ASTIS-SW-SPHMC-2026", "sphmc-markov-tv-contraction", "Tests.KernelTotalVariation",

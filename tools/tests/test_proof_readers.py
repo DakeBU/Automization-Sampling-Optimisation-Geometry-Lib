@@ -50,7 +50,7 @@ class ProofReaderTests(unittest.TestCase):
     def test_copy_excludes_named_scope_closures(self):
         decl = 'theorem example_result : True := by\n  trivial'
         source = decl + "\n\nend Outer.Inner\n\nend Outer\n"
-        self.assertEqual(inline_lean.display_source(source, trim_following_docstring=False), decl)
+        self.assertEqual(inline_lean.display_source(source), decl)
         self.assertEqual(inline_lean.display_source(source + '/-- Next theorem. -/'), decl)
 
     def test_statement_retains_nested_local_definitions(self):

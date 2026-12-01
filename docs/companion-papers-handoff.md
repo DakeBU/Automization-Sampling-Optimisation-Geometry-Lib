@@ -1,5 +1,29 @@
 # Companion-paper formalization handoff
 
+## PBPS one-step observable and its Hilbert adjoint (2026-12-01)
+
+The actual reflected transition (3.11) acts on observables by
+`C = U (ρP + (1−ρ)H)`, the first equality of (B.7). Its Hilbert adjoint is
+`C* = (ρP + (1−ρ)H) U`. The proof carries the same conditional terminal law
+from the simulated path through the full kernel and identifies its integral on
+each real square-integrable representative almost everywhere. The conditional
+half-turn is reversible. The reflected transition preserves the joint law.
+[Reviewed Lean declaration](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/bc7d9ce49d00256d330c6a3e639a2e91dc2f78da/AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepObservable.lean#L34)
+
+The Lean 4.33.0 focused test passed 3,260 jobs. A source-blind reader
+reconstructed the two products. An independent reviewer compared them with
+arXiv:2609.06905v1 and checked the compiler, the actual kernels and all four
+proof steps. The review distinguishes the path construction in (A.1)–(A.2),
+the lifted half-turn in (A.9), and the observable identity in (B.7).
+[Review](../runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-h.json) · [PR 448](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/pull/448)
+
+The preceding (A.9) proof merged at `c44c5c8704b7f29591b094ccba275827d9a10a9e`
+in PR 447. The next measure-theoretic edge identifies the law of the same
+reflected step for every probability input with square-integrable density.
+The second, microscopic equality of (B.7), the quantitative contraction of
+Theorem 3.5, implementation error and actual-input expected costs remain open.
+The four complete paper deliveries and the sampler composition remain open.
+
 ## PBPS augmented half-turn on joint L² (2026-12-01)
 
 [PR 447](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/pull/447)

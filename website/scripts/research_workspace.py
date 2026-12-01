@@ -16,7 +16,7 @@ from html import escape
 from pathlib import Path
 
 import samplewiki_companions
-import pbps_replay
+import paper_replay
 import project_licensing
 
 
@@ -39,7 +39,10 @@ def build_payload(model: dict[str, object] | None = None) -> dict[str, object]:
     for row in source["cases"]:
         source_records = [sources[source_id] for source_id in row["source_ids"]]
         theorems: list[dict[str, object]] = []
-        for theorem in row["theorems"]:
+        source_theorems = list(row["theorems"])
+        if row.get("include_composition"):
+            source_theorems.extend(source["composition"]["theorems"])
+        for theorem in source_theorems:
             steps: list[dict[str, object]] = []
             for index, step in enumerate(theorem["steps"]):
                 support = list(step.get("compiled_support", []))
@@ -313,8 +316,8 @@ def _support_sources(output: Path, workspace: dict[str, object]) -> list[dict[st
 def _write_workspace_bundle(
     output: Path, workspace: dict[str, object], json_text: str, markdown: str
 ) -> None:
-    if workspace["id"] == pbps_replay.CASE:
-        pbps_replay.write_archive(output)
+    if paper := paper_replay.PAPERS.get(workspace["id"]):
+        paper_replay.write_archive(output, paper)
         return
     downloads = output / "downloads"
     slug = workspace["slug"]
@@ -407,8 +410,8 @@ def validate_site(output: Path) -> list[str]:
         if bundle.is_file():
             with zipfile.ZipFile(bundle) as archive:
                 names = set(archive.namelist())
-                if workspace["id"] == pbps_replay.CASE:
-                    errors.extend(pbps_replay.validate_archive(output, archive))
+                if paper := paper_replay.PAPERS.get(workspace["id"]):
+                    errors.extend(paper_replay.validate_archive(output, archive, paper))
                 for required in project_licensing.LICENSE_FILES:
                     if required not in names:
                         errors.append(f"{bundle.name}: missing {required}")

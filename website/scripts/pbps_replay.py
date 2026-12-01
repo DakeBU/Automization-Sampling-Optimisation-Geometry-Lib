@@ -12,7 +12,6 @@ from pathlib import Path
 
 import astis_publication as publication
 import astis_site
-import project_licensing
 
 ROOT = Path(__file__).resolve().parents[2]
 CASE = "ASTIS-SW-PBPS-2026"
@@ -21,7 +20,12 @@ DOWNLOAD = "downloads/proximal-bouncy-particle-research-pack.zip"
 REPOSITORY = "https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib"
 MODEL = "website/content/samplewiki_companion_frontiers.json"
 WINDOW = "conversion-windows/ASTIS-SW-PBPS-2026.md"
-PROJECT_FILES = (*project_licensing.LICENSE_FILES, "lakefile.lean", "lean-toolchain", "lake-manifest.json", WINDOW)
+
+
+def project_files() -> tuple[str, ...]:
+    from project_licensing import LICENSE_FILES
+
+    return (*LICENSE_FILES, "lakefile.lean", "lean-toolchain", "lake-manifest.json", WINDOW)
 
 
 def json_bytes(obj) -> bytes:
@@ -30,7 +34,7 @@ def json_bytes(obj) -> bytes:
 
 def snapshot(revision: str) -> dict[str, bytes]:
     # Read committed blobs even when a researcher is previewing a dirty checkout.
-    paths = [*PROJECT_FILES, "AutoSamplingTheory.lean", "Tests.lean", "AutoSamplingTheory", "Tests", MODEL,
+    paths = [*project_files(), "AutoSamplingTheory.lean", "Tests.lean", "AutoSamplingTheory", "Tests", MODEL,
              "website/content/publications", "website/content/declaration_lessons", "research-wiki/frontier-cells"]
     tar = subprocess.check_output(["git", "archive", "--format=tar", revision, "--", *paths], cwd=ROOT)
     with tarfile.open(fileobj=io.BytesIO(tar)) as archive:
@@ -98,7 +102,7 @@ def write_archive(output: Path) -> None:
                 path = declaration.source_file
                 support[path] = hashlib.sha256(files[path]).hexdigest()
 
-    entries = {name: files[name] for name in PROJECT_FILES}
+    entries = {name: files[name] for name in project_files()}
     todo = list(targets)
     external = set()
     while todo:
@@ -168,7 +172,7 @@ def validate_archive(output: Path, archive: zipfile.ZipFile) -> list[str]:
     href = astis_site.relative_prefix(PAGE) + DOWNLOAD
     if f'href="{href}" download' not in (output / PAGE).read_text(encoding="utf-8"):
         errors.append("PBPS reader is missing its replay download")
-    required = {"PAPER-INDEX.md", "MANIFEST.json", "Tests/PBPSReplay.lean", "SHA256SUMS", *PROJECT_FILES}
+    required = {"PAPER-INDEX.md", "MANIFEST.json", "Tests/PBPSReplay.lean", "SHA256SUMS", *project_files()}
     paths = set(archive.namelist())
     if missing := required - paths:
         return errors + ["PBPS replay is missing " + ", ".join(sorted(missing))]

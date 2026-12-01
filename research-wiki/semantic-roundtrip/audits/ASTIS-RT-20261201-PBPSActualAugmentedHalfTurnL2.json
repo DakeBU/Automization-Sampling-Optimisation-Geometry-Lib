@@ -1,16 +1,204 @@
 {
-  "kind": "artifact-backed-audit",
   "id": "ASTIS-RT-20261201-PBPSActualAugmentedHalfTurnL2",
-  "state": "accepted",
-  "reviewer_packet": "runs/semantic-roundtrip/ASTIS-REVIEW-input-20261201-c.json",
-  "decoder_packet": "runs/semantic-roundtrip/ASTIS-BLIND-input-20261201-a.json",
-  "decoder_result": "runs/semantic-roundtrip/ASTIS-BLIND-result-20261201-a.json",
-  "review_result": "runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-c.json",
-  "delta_slots": {
-    "euclidean-coordinates": "domains",
-    "clock-completion": "scopes",
-    "representative-scope": "quantifiers",
-    "reflected-step-witness": "objects",
-    "detailed-balance-proof": "conclusion"
+  "state": "draft",
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "url": "https://arxiv.org/html/2609.06905v1#A1.E9",
+    "anchor": "Proposition A.2 and equation (A.9), with Proposition 3.2, the augmented law of §2.2 and the step in equation (3.11).",
+    "original_text": "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\). Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\). Select any \\(0<\\rho<1\\) for the full step that uses the same conditional update. The half-turn formula is independent of this mixing probability. Let \\(X\\) have density proportional to \\(e^{-V}\\), and let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\) for an independent standard Gaussian \\(G\\). For fixed \\(y\\), put \\(q_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\). The transition \\(H_y(x,dx\\prime)\\) returns the time-\\(\\pi\\) position from Algorithm 1, drawing the reference point from \\(q_y\\), independent Gaussian momentum and unit exponential clocks. Keeping \\(y\\) fixed gives a jointly reversible kernel on \\(J\\). For every real \\(f\\in L^2(J)\\), the integral below exists for \\(J\\)-almost every starting state. It represents a self-adjoint contraction that preserves nonnegativity and the constant one. (Af)(x,y)=\\int_E f(x\\prime,y)\\,H_y(x,dx\\prime),\\qquad A^*=A,\\quad \\|A\\|\\le1.",
+    "text_sha256": "e9afb35255372b110d2db494fa0cf7484af61c8ef8d794520b2402b251533a4e"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAugmentedHalfTurnL2.lean",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1)\n    (ρ : ℝ) (hρpos : 0 < ρ) (hρlt : ρ < 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ : Measure E := stdGaussian E\n    let M : E → Measure ((E × E) × (ℕ → ℝ)) := fun y => ((q y).prod γ).prod P\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let J : Measure (E × E) := Measure.map\n      (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    IsProbabilityMeasure μ ∧ ∃ jointProbability : IsProbabilityMeasure J,\n    letI := jointProbability\n    ∃ Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → (E × E),\n      Measurable (fun a : ((E × E) × (E × E)) × ℝ≥0 × (ℕ → ℝ) =>\n        Z a.1.1.1 a.1.1.2 a.1.2 a.2.1 a.2.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        ∀ n : ℕ, ∀ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) →\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) →\n          record y xRef z₀ (ε sample) n = Sum.inl a →\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        (¬ ∃ n : ℕ, eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)) →\n          Z y xRef z₀ t sample = z₀) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ᵐ sample ∂P,\n        (∀ t : ℝ≥0, ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) ∧\n          record y xRef z₀ (ε sample) n = Sum.inl a ∧ a.1 ≤ t ∧\n          ((t - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y xRef a.2 (ε sample n) ∧\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n        Z y xRef z₀ 0 sample = z₀) ∧\n      ∃ R : Kernel E E, IsMarkovKernel R ∧ (∀ y : E, R y = q y) ∧\n      ∃ H : Kernel (E × E) E, IsMarkovKernel H ∧\n      (∀ y : E, (H.comap (fun x : E => (y, x)) (by fun_prop)).IsReversible (q y)) ∧\n      (∀ y x : E, H (y, x) = Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => (Z y w.1.1 (x, w.1.2) tπ w.2).1)\n        (M y)) ∧\n      (∀ y x : E, Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => Z y w.1.1 (x, w.1.2) 0 w.2)\n        (M y) = (Measure.dirac x).prod γ) ∧\n      (∀ y x : E, ∀ᵐ w ∂M y,\n        Z y w.1.1 (x, w.1.2) 0 w.2 = (x, w.1.2) ∧\n        ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y w.1.1 (x, w.1.2) (ε w.2) n ≤ (tπ : WithTop ℝ≥0) ∧\n          (tπ : WithTop ℝ≥0) < eventTime y w.1.1 (x, w.1.2) (ε w.2) (n + 1) ∧\n          record y w.1.1 (x, w.1.2) (ε w.2) n = Sum.inl a ∧ a.1 ≤ tπ ∧\n          ((tπ - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y w.1.1 a.2 (ε w.2 n) ∧\n          Z y w.1.1 (x, w.1.2) tπ w.2 = Φ y w.1.1 ((tπ - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (J.map Prod.swap).IsCondKernel R ∧\n      ∃ K : Kernel (E × E) (E × E), IsMarkovKernel K ∧ K.Invariant J ∧\n        (∀ z : E × E, K z =\n          (ENNReal.ofReal ρ • q ((2 : ℝ) • z.1 - z.2) +\n            ENNReal.ofReal (1 - ρ) • H ((2 : ℝ) • z.1 - z.2, z.1)).prod\n          (Measure.dirac ((2 : ℝ) • z.1 - z.2))) ∧\n      ∃ B : Kernel (E × E) (E × E), IsMarkovKernel B ∧\n        (∀ z : E × E, B z = (H (z.2, z.1)).prod (Measure.dirac z.2)) ∧\n        B.IsReversible J ∧\n        ∃ A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J, IsSelfAdjoint A ∧ ‖A‖ ≤ 1 ∧\n          (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n            (∀ᵐ z ∂J, Integrable (fun x' => f (x', z.2)) (H (z.2, z.1))) ∧\n            (A (hf.toLp f) : E × E → ℝ) =ᵐ[J]\n              fun z => ∫ x', f (x', z.2) ∂H (z.2, z.1)) ∧\n          (∀ f : Lp ℝ 2 J, (∀ᵐ z ∂J, 0 ≤ f z) → ∀ᵐ z ∂J, 0 ≤ A f z) ∧\n          A (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ)",
+    "statement_sha256": "3485b7e473c38de138ffa27806c7f29398c85a9cbb29af0524a00fd402a03188",
+    "compiled": true,
+    "formalizer": "huanjian_pbps_20261201",
+    "decoder_context": [
+      "Finite-dimensional real inner-product Borel space with canonical volume, including rank zero; gradient is the real Hilbert gradient and fderiv the totalized Frechet derivative. The supplied C2 and Hessian assumptions are literal theorem binders.",
+      "Real division by zero is zero; Real.toNNReal is positive part; subtraction in nonnegative reals is truncated. WithTop adds top, untopD 0 returns the finite value or zero for top. Sum.inl is the live time/state record and Sum.inr the stopped record.",
+      "Measure.tilted mu h is the probability-normalized exponential tilt: mu.withDensity(x -> ENNReal.ofReal(exp(h(x))/integral exp(h) dmu)); the integral is a totalized real integral. The let definition itself does not assert positivity or finiteness of that normalizer.",
+      "hittingAfter f D 0 a is the infimum of nonnegative times t at which f t a lies in D, in WithTop nonnegative reals; the empty infimum is top.",
+      "Measure.infinitePi forms the displayed countable product law; expMeasure 1 is the unit-rate exponential probability law on real numbers. Function spaces have the coordinate-product measurable structure; stdGaussian E is centered identity-covariance Gaussian. Product measures use exactly the displayed coordinate order.",
+      "Kernel A B is a measurable map from A to measures on B. IsMarkovKernel means every fiber is a probability measure. Kernel.comap i hi precomposes the index with the measurable map i. Measure.map F mu is the measurable-map pushforward; an explicit equality to it is a conclusion, not a law about temporal conditional distributions.",
+      "Kernel.IsReversible k mu means: for every pair of measurable sets A,B, the ENNReal set-lintegral of k(x,B) over A with measure mu equals the set-lintegral of k(x,A) over B. It is a measurable-rectangle detailed-balance predicate, not a countable-state singleton assertion.",
+      "All almost-everywhere assertions have exactly the displayed parameter scope. The literal let bindings define objects; their presence does not itself prove the properties suggested by their names.",
+      "Kernel.Invariant k mu means mu.bind k = mu, equality of measures; it is one-step invariance, not convergence or invariance of another process. Measure.fst is the first marginal. Measure.IsCondKernel nu R means nu.fst compProd R = nu: R disintegrates nu; this predicate alone does not characterize a conditional version pointwise on null marginal fibers.",
+      "Scalar multiplication and addition on measures use the displayed nonnegative extended-real weights. In the final product the first factor is the returned position law and the second is the retained auxiliary coordinate.",
+      "MemLp f 2 J requires a strongly measurable representative almost everywhere and finite L² norm. Its toLp forms the equivalence class. IsSelfAdjoint A is equality to the Hilbert adjoint; the order on representatives is almost everywhere."
+    ]
+  },
+  "reconstruction": {
+    "text": "Let E be any finite-dimensional real inner-product space with its Borel measurable structure and canonical volume dx, allowing dimension zero. Let V:E→ℝ be twice continuously Fréchet differentiable. Take finite nonnegative real numbers α, β with 0<α≤β such that, for all x,v∈E,\n  α‖v‖² ≤ D²V(x)[v,v] ≤ β‖v‖².\nTake any η>0 with βη≤1 and any real ρ with 0<ρ<1.\n\nFor a function h write Tilt(h) for the measure with density exp(h(x))/∫exp(h(u))du relative to volume, with the totalized integral and division conventions. Set μ=Tilt(−V), q_y=Tilt(x↦−V(x)−‖x−y‖²/(2η)), and let γ be the centered identity-covariance Gaussian on E. Put J=Law(X,X+√η G) as a pushforward of μ⊗γ by (x,g)↦(x,x+√η g). On the space of real sequences with the coordinate product measurable structure, let P be the countable product of unit-rate exponential laws and set e_k(ω)=max(0,ω_k). Write M_y=(q_y⊗γ)⊗P on triples ((r,g),ω) in this order.\n\nFor y,r∈E, define c=y−η∇V(r). For z=(x,v)∈E² and real s define the flow\n  Φ(y,r,s,z)=(c+cos(s)(x−c)+√η sin(s)v, −sin(s)(x−c)/√η+cos(s)v).\nWith d=∇V(x)−∇V(r), put S(r,z)=(x,v−(2⟨v,d⟩/‖d‖²)d) and λ(r,z)=√η max(0,⟨v,d⟩). Division by zero gives zero, so S fixes z if d=0. For t,e≥0 set Λ(y,r,z,t)=∫₀ᵗ λ(r,Φ(y,r,s,z))ds and τ(y,r,z,e)=inf{t≥0:Λ(y,r,z,t)≥e} in [0,∞], where an empty set has infimum ∞.\n\nFor any nonnegative sequence e, initial z₀∈E² and fixed y,r, start record 0 live at (0,z₀). When record k is live at (u,b), use the wait h=τ(y,r,b,e_k). For finite h, record k+1 is live at (u+h,S(r,Φ(y,r,h,b))). For h=∞ it is stopped, and a stopped record remains stopped. Write T_k for the recorded time if live, and ∞ if stopped. Times, waits and elapsed time arguments of the path are nonnegative; differences of nonnegative times are truncated at zero. In the path assertions below the records and T_k use the thresholds e(ω).\n\nBoth μ and J are probability measures. There exists a single jointly measurable map Z(y,r,z₀,t,ω)∈E² for y,r∈E, z₀∈E², t∈[0,∞), and ω∈ℝ^ℕ, with these properties. For every choice of these arguments, every n∈ℕ and every live record n=(u,b), if T_n≤t<T_{n+1}, then Z(y,r,z₀,t,ω)=Φ(y,r,t−u,b). For every choice of the arguments, if no n satisfies T_n≤t<T_{n+1}, the value is z₀. For each fixed y,r,z₀, for P-almost every ω, simultaneously for all t≥0 there are n and a live record n=(u,b) satisfying T_n≤t<T_{n+1}, u≤t, t−u<τ(y,r,b,e_n(ω)), and Z(y,r,z₀,t,ω)=Φ(y,r,t−u,b). On the same full-measure set Z(y,r,z₀,0,ω)=z₀.\n\nThere exist Markov kernels R:E→Prob(E) and H:E²→Prob(E). R(y)=q_y for every y. For every y the kernel x↦H(y,x) satisfies detailed balance for q_y. For every y,x, H(y,x) is the pushforward of M_y by ((r,g),ω)↦pr₁ Z(y,r,(x,g),π,ω). The pushforward of M_y by the full state ((r,g),ω)↦Z(y,r,(x,g),0,ω) is δ_x⊗γ. For each fixed y,x, for M_y-almost every ((r,g),ω), the initial state is exactly (x,g) and there exist n and a live record n=(u,b), for y,r,z₀=(x,g),e(ω), with T_n≤π<T_{n+1}, u≤π, π−u<τ(y,r,b,e_n(ω)), and Z(y,r,(x,g),π,ω)=Φ(y,r,π−u,b).\n\nIf ν is J pushed forward by coordinate swap, then ν.fst compProd R=ν. In other words, taking ν's first marginal and adjoining a draw from R at that coordinate recovers ν as a joint measure. There exists a Markov kernel K:E²→Prob(E²) satisfying J.bind K=J. For every (x,y) and a=2x−y its law is\n  K(x,y)=(ρ q_a+(1−ρ)H(a,x))⊗δ_a.\nThere also exists a Markov kernel B:E²→Prob(E²) with B(x,y)=H(y,x)⊗δ_y for every (x,y) and detailed balance for J. In both detailed-balance assertions, for every two measurable sets C,D the measure of transitions from C to D under the stated reference law equals that of transitions from D to C.\n\nThere exists a bounded real-linear A:L²(J;ℝ)→L²(J;ℝ) with A=A* and operator norm at most one. For every real f on E² that belongs to L²(J) (strongly measurable almost everywhere with finite L² norm), for J-almost every (x,y) the function x′↦f(x′,y) is integrable under H(y,x). A applied to the equivalence class of f is represented J-almost everywhere by (x,y)↦∫f(x′,y)H(y,x)(dx′). For every F∈L²(J;ℝ), if F≥0 J-almost everywhere then AF≥0 J-almost everywhere. A fixes the class of the constant function one.",
+    "text_sha256": "30f90965b2bb50c5e519f19de7f87d9d941d164bca06f5a59f3fc3a15b8cc39a",
+    "decoder": "/root/reader_95ac12",
+    "decoder_run_sha256": "f91c1606788496f8486dccefa3ad87723ba06033487ecf8d49b75c94e7ab5213",
+    "decoder_packet_sha256": "d3a3f2550ab63805a26c746f63d2058e4bba9f78ed4134537e2c38dc5cc5b19e",
+    "source_text_visible": false,
+    "lean_statement_sha256": "3485b7e473c38de138ffa27806c7f29398c85a9cbb29af0524a00fd402a03188",
+    "input_artifacts": [
+      "lean-statement",
+      "approved-definition-context"
+    ],
+    "run_artifact": "runs/semantic-roundtrip/ASTIS-BLIND-result-20261201-a.json"
+  },
+  "semantic_slots": {},
+  "deltas": [],
+  "verdict": "pending",
+  "source_review": {
+    "state": "pending"
+  },
+  "repairs": [],
+  "publication_binding_sha256": "eea60f7a69065e55758cb5373203825137b221374c5274f2a17cb42dbe59a3e0",
+  "publication_context": {
+    "file": "403544c624c84405464edea3d1775dddf6af82facd04c743e2f5f8815beb6613",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedKernelInvariance\nimport AutoSamplingTheory.TechnicalLemmas.Probability.KernelRetainedReversibility\nimport AutoSamplingTheory.TechnicalLemmas.Probability.KernelL2\n\nopen MeasureTheory ProbabilityTheory\nopen scoped ENNReal NNReal\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2\n\nprivate theorem reversible_coordinate_change {X Y : Type*}\n    [MeasurableSpace X] [MeasurableSpace Y]\n    (e : X ≃ᵐ Y) {L : Kernel X X} {ν : Measure X} (hL : L.IsReversible ν) :\n    ((L.comap e.symm e.symm.measurable).map e).IsReversible (ν.map e) := by\n  let B := (L.comap e.symm e.symm.measurable).map e\n  have law (x : X) (s : Set Y) (hs : MeasurableSet s) :\n      B (e x) s = L x (e ⁻¹' s) := by\n    simp [B, Kernel.map_apply' _ e.measurable _ hs, Kernel.comap_apply]\n  intro s t hs ht\n  change (∫⁻ y in s, B y t ∂ν.map e) = ∫⁻ y in t, B y s ∂ν.map e\n  rw [setLIntegral_map hs (B.measurable_coe ht) e.measurable,\n    setLIntegral_map ht (B.measurable_coe hs) e.measurable]\n  simpa only [law _ _ ht, law _ _ hs] using hL (e.measurable hs) (e.measurable ht)\n\n/-- The actual half-turn fixes the auxiliary coordinate and acts by (A.9) on joint real L².\nThe same path and conditional transition also witness the reflected one-step law (3.11). -/\ntheorem actual_augmented_half_turn_l2\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1)\n    (ρ : ℝ) (hρpos : 0 < ρ) (hρlt : ρ < 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ : Measure E := stdGaussian E\n    let M : E → Measure ((E × E) × (ℕ → ℝ)) := fun y => ((q y).prod γ).prod P\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let J : Measure (E × E) := Measure.map\n      (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    IsProbabilityMeasure μ ∧ ∃ jointProbability : IsProbabilityMeasure J,\n    letI := jointProbability\n    ∃ Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → (E × E),\n      Measurable (fun a : ((E × E) × (E × E)) × ℝ≥0 × (ℕ → ℝ) =>\n        Z a.1.1.1 a.1.1.2 a.1.2 a.2.1 a.2.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        ∀ n : ℕ, ∀ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) →\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) →\n          record y xRef z₀ (ε sample) n = Sum.inl a →\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        (¬ ∃ n : ℕ, eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)) →\n          Z y xRef z₀ t sample = z₀) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ᵐ sample ∂P,\n        (∀ t : ℝ≥0, ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) ∧\n          record y xRef z₀ (ε sample) n = Sum.inl a ∧ a.1 ≤ t ∧\n          ((t - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y xRef a.2 (ε sample n) ∧\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n        Z y xRef z₀ 0 sample = z₀) ∧\n      ∃ R : Kernel E E, IsMarkovKernel R ∧ (∀ y : E, R y = q y) ∧\n      ∃ H : Kernel (E × E) E, IsMarkovKernel H ∧\n      (∀ y : E, (H.comap (fun x : E => (y, x)) (by fun_prop)).IsReversible (q y)) ∧\n      (∀ y x : E, H (y, x) = Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => (Z y w.1.1 (x, w.1.2) tπ w.2).1)\n        (M y)) ∧\n      (∀ y x : E, Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => Z y w.1.1 (x, w.1.2) 0 w.2)\n        (M y) = (Measure.dirac x).prod γ) ∧\n      (∀ y x : E, ∀ᵐ w ∂M y,\n        Z y w.1.1 (x, w.1.2) 0 w.2 = (x, w.1.2) ∧\n        ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y w.1.1 (x, w.1.2) (ε w.2) n ≤ (tπ : WithTop ℝ≥0) ∧\n          (tπ : WithTop ℝ≥0) < eventTime y w.1.1 (x, w.1.2) (ε w.2) (n + 1) ∧\n          record y w.1.1 (x, w.1.2) (ε w.2) n = Sum.inl a ∧ a.1 ≤ tπ ∧\n          ((tπ - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y w.1.1 a.2 (ε w.2 n) ∧\n          Z y w.1.1 (x, w.1.2) tπ w.2 = Φ y w.1.1 ((tπ - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (J.map Prod.swap).IsCondKernel R ∧\n      ∃ K : Kernel (E × E) (E × E), IsMarkovKernel K ∧ K.Invariant J ∧\n        (∀ z : E × E, K z =\n          (ENNReal.ofReal ρ • q ((2 : ℝ) • z.1 - z.2) +\n            ENNReal.ofReal (1 - ρ) • H ((2 : ℝ) • z.1 - z.2, z.1)).prod\n          (Measure.dirac ((2 : ℝ) • z.1 - z.2))) ∧\n      ∃ B : Kernel (E × E) (E × E), IsMarkovKernel B ∧\n        (∀ z : E × E, B z = (H (z.2, z.1)).prod (Measure.dirac z.2)) ∧\n        B.IsReversible J ∧\n        ∃ A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J, IsSelfAdjoint A ∧ ‖A‖ ≤ 1 ∧\n          (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n            (∀ᵐ z ∂J, Integrable (fun x' => f (x', z.2)) (H (z.2, z.1))) ∧\n            (A (hf.toLp f) : E × E → ℝ) =ᵐ[J]\n              fun z => ∫ x', f (x', z.2) ∂H (z.2, z.1)) ∧\n          (∀ f : Lp ℝ 2 J, (∀ᵐ z ∂J, 0 ≤ f z) → ∀ᵐ z ∂J, 0 ≤ A f z) ∧\n          A (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ) := by\n  classical\n  intro P ε c Φ S rate Λ τ next record eventTime q γ M tπ μ J\n  obtain ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw⟩ :=\n    ActualAugmentedKernelInvariance.actual_augmented_kernel_invariant\n      hα hαβ hV hH hη hβη ρ hρpos hρlt\n  let : IsProbabilityMeasure J := hJ\n  let : IsMarkovKernel R := hR\n  let : IsMarkovKernel H := hHk\n  refine ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw, ?_⟩\n  let ν := J.map Prod.swap\n  let : IsProbabilityMeasure ν := Measure.isProbabilityMeasure_map measurable_swap.aemeasurable\n  let : ν.IsCondKernel R := hcond\n  let L := (Kernel.deterministic Prod.fst measurable_fst) ×ₖ H\n  have hL : L.IsReversible ν := by\n    have hfibre : ∀ y, (H.comap (fun x => (y, x)) (by fun_prop)).IsReversible (R y) :=\n      fun y => hRq y ▸ hHrev y\n    have hlift := TechnicalLemmas.Probability.KernelRetainedReversibility.retained_coordinate_isReversible\n      ν.fst R H (Filter.Eventually.of_forall hfibre)\n    rwa [ν.disintegrate R] at hlift\n  let B := (L.comap Prod.swap measurable_swap).map Prod.swap\n  let : IsMarkovKernel B := Kernel.IsMarkovKernel.map _ measurable_swap\n  have hrev : B.IsReversible J := by\n    have he := reversible_coordinate_change (MeasurableEquiv.prodComm : E × E ≃ᵐ E × E) hL\n    change B.IsReversible ((J.map Prod.swap).map Prod.swap) at he\n    simpa only [Measure.map_map measurable_swap measurable_swap, Prod.swap_swap_eq,\n      Measure.map_id] using he\n  have hB (z : E × E) : B z = (H (z.2, z.1)).prod (Measure.dirac z.2) := by\n    rw [show B z = (L z.swap).map Prod.swap by\n      rw [Kernel.map_apply _ measurable_swap, Kernel.comap_apply]]\n    rw [show L z.swap = (Measure.dirac z.2).prod (H (z.2, z.1)) by\n      rw [Kernel.prod_apply, Kernel.deterministic_apply]; rfl, Measure.prod_swap]\n  obtain ⟨A, hnorm, hrep, hpos, hone, _, hself⟩ :=\n    TechnicalLemmas.Probability.KernelL2.invariant_kernel_l2_operator J B hrev.invariant\n  refine ⟨B, inferInstance, hB, hrev, A, hself hrev, hnorm, ?_, hpos, hone⟩\n  intro f hf\n  obtain ⟨hint, hae⟩ := hrep f hf\n  constructor\n  · filter_upwards [hint] with z hz\n    rw [hB, Measure.prod_dirac] at hz\n    exact (measurableEmbedding_prod_mk_right (β := E) z.2).integrable_map_iff.mp hz\n  · filter_upwards [hae] with z hz\n    rw [hz, hB, Measure.prod_dirac]\n    exact (measurableEmbedding_prod_mk_right (β := E) z.2).integral_map f\n\nend AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A1.E9",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Proposition A.2 and equation (A.9), with Proposition 3.2, the augmented law of §2.2 and the step in equation (3.11)."
+    },
+    "statement": "Let \\(X\\) have density proportional to \\(e^{-V}\\), and let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\) for an independent standard Gaussian \\(G\\). For fixed \\(y\\), put \\(q_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\). The transition \\(H_y(x,dx\\prime)\\) returns the time-\\(\\pi\\) position from Algorithm 1, drawing the reference point from \\(q_y\\), independent Gaussian momentum and unit exponential clocks. Keeping \\(y\\) fixed gives a jointly reversible kernel on \\(J\\). For every real \\(f\\in L^2(J)\\), the integral below exists for \\(J\\)-almost every starting state. It represents a self-adjoint contraction that preserves nonnegativity and the constant one.",
+    "formulae": [
+      {
+        "label": "Augmented half-turn on observables",
+        "tex": "(Af)(x,y)=\\int_E f(x\\prime,y)\\,H_y(x,dx\\prime),\\qquad A^*=A,\\quad \\|A\\|\\le1."
+      }
+    ],
+    "assumptions": [
+      "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\).",
+      "Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\). Select any \\(0<\\rho<1\\) for the full step that uses the same conditional update. The half-turn formula is independent of this mixing probability."
+    ],
+    "obligations": [
+      {
+        "id": "actual-augmented-half-turn-l2",
+        "label": "Realize (A.9) on all joint real L² representatives of the actual half-turn."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "The half-turn on the augmented space",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.E9",
+          "label": "Proposition A.2 and equation (A.9), with Proposition 3.2, the augmented law of §2.2 and the step in equation (3.11).",
+          "scope": "Joint measurability and the self-adjoint Markov contraction in equation (A.9)."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualAugmentedHalfTurnL2"
+      ],
+      "assumptions": [
+        "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\).",
+        "Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\). Select any \\(0<\\rho<1\\) for the full step that uses the same conditional update. The half-turn formula is independent of this mixing probability."
+      ],
+      "statement": "Let \\(X\\) have density proportional to \\(e^{-V}\\), and let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\) for an independent standard Gaussian \\(G\\). For fixed \\(y\\), put \\(q_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\). The transition \\(H_y(x,dx\\prime)\\) returns the time-\\(\\pi\\) position from Algorithm 1, drawing the reference point from \\(q_y\\), independent Gaussian momentum and unit exponential clocks. Keeping \\(y\\) fixed gives a jointly reversible kernel on \\(J\\). For every real \\(f\\in L^2(J)\\), the integral below exists for \\(J\\)-almost every starting state. It represents a self-adjoint contraction that preserves nonnegativity and the constant one.",
+      "lean_statement": "Let \\(X\\) have density proportional to \\(e^{-V}\\), and let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\) for an independent standard Gaussian \\(G\\). For fixed \\(y\\), put \\(q_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\). The transition \\(H_y(x,dx\\prime)\\) returns the time-\\(\\pi\\) position from Algorithm 1, drawing the reference point from \\(q_y\\), independent Gaussian momentum and unit exponential clocks. Keeping \\(y\\) fixed gives a jointly reversible kernel on \\(J\\). For every real \\(f\\in L^2(J)\\), the integral below exists for \\(J\\)-almost every starting state. It represents a self-adjoint contraction that preserves nonnegativity and the constant one.",
+      "formula": "(Af)(x,y)=\\int_E f(x\\prime,y)\\,H_y(x,dx\\prime),\\qquad A^*=A,\\quad \\|A\\|\\le1.",
+      "steps": [
+        {
+          "title": "Keep the simulated transition",
+          "text": "Use the conditional law and returned position from the existing one-step construction. In particular, the very same \\(H\\) appears in the reflected algorithm with \\(y\\prime=2x-y\\).",
+          "formula": "K((x,y),du\\,dv)=[\\rho q_{y\\prime}(du)+(1-\\rho)H_{y\\prime}(x,du)]\\delta_{y\\prime}(dv).",
+          "detail": "The existential witnesses include the measurable path, its value on each covered flight, the exceptional-clock convention, initialization and the literal terminal-position law. The proof carries these witnesses through the new conclusion.",
+          "lean": "  classical\n  intro P ε c Φ S rate Λ τ next record eventTime q γ M tπ μ J\n  obtain ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw⟩ :=\n    ActualAugmentedKernelInvariance.actual_augmented_kernel_invariant\n      hα hαβ hV hH hη hβη ρ hρpos hρlt\n  let : IsProbabilityMeasure J := hJ\n  let : IsMarkovKernel R := hR\n  let : IsMarkovKernel H := hHk\n  refine ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw, ?_⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAugmentedHalfTurnL2.lean",
+            "source_raw_sha256": "403544c624c84405464edea3d1775dddf6af82facd04c743e2f5f8815beb6613",
+            "exact_code_raw_sha256": "2030b765379b2fd7e5214c40dbc873ead29aeb3873ea18c6c325bef999f4333e",
+            "start_line": 133,
+            "end_line": 143
+          }
+        },
+        {
+          "title": "Integrate conditional detailed balance",
+          "text": "In the order \\((y,x)\\), the starting law is \\(\\nu(dy,dx)=J^Y(dy)q_y(dx)\\). For measurable joint sets \\(S,T\\), write \\(S_y=\\{x:(y,x)\\in S\\}\\). At each \\(y\\), reversibility of the conditional half-turn exchanges the two sections. Integrate this equality in \\(y\\).",
+          "formula": "\\int J^Y(dy)\\int_{S_y} H_y(x,T_y)\\,q_y(dx)=\\int J^Y(dy)\\int_{T_y} H_y(x,S_y)\\,q_y(dx).",
+          "detail": "The retained-coordinate lemma applies to the actual disintegration witness R. It accepts almost-everywhere balance, supplied here for every fibre.",
+          "lean": "  let ν := J.map Prod.swap\n  let : IsProbabilityMeasure ν := Measure.isProbabilityMeasure_map measurable_swap.aemeasurable\n  let : ν.IsCondKernel R := hcond\n  let L := (Kernel.deterministic Prod.fst measurable_fst) ×ₖ H\n  have hL : L.IsReversible ν := by\n    have hfibre : ∀ y, (H.comap (fun x => (y, x)) (by fun_prop)).IsReversible (R y) :=\n      fun y => hRq y ▸ hHrev y\n    have hlift := TechnicalLemmas.Probability.KernelRetainedReversibility.retained_coordinate_isReversible\n      ν.fst R H (Filter.Eventually.of_forall hfibre)\n    rwa [ν.disintegrate R] at hlift\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAugmentedHalfTurnL2.lean",
+            "source_raw_sha256": "403544c624c84405464edea3d1775dddf6af82facd04c743e2f5f8815beb6613",
+            "exact_code_raw_sha256": "27115f184b31f0c3fe392c2d357f49c58dc6cdeca29aa44d74f5c2ab2d67adc2",
+            "start_line": 144,
+            "end_line": 153
+          }
+        },
+        {
+          "title": "Return to the paper’s coordinate order",
+          "text": "Let \\(e(y,x)=(x,y)\\). Transporting the input law and both endpoints by \\(e\\) sends each flux from \\(S\\) to \\(T\\) to the flux between their preimages. Symmetry survives this change of variables.",
+          "formula": "B((x,y),du\\,dv)=H_y(x,du)\\,\\delta_y(dv).",
+          "detail": "In Lean the output measure is pushed forward and the input is pulled back by the inverse swap. Evaluating the resulting kernel identifies the precise point mass in the retained coordinate.",
+          "lean": "  let B := (L.comap Prod.swap measurable_swap).map Prod.swap\n  let : IsMarkovKernel B := Kernel.IsMarkovKernel.map _ measurable_swap\n  have hrev : B.IsReversible J := by\n    have he := reversible_coordinate_change (MeasurableEquiv.prodComm : E × E ≃ᵐ E × E) hL\n    change B.IsReversible ((J.map Prod.swap).map Prod.swap) at he\n    simpa only [Measure.map_map measurable_swap measurable_swap, Prod.swap_swap_eq,\n      Measure.map_id] using he\n  have hB (z : E × E) : B z = (H (z.2, z.1)).prod (Measure.dirac z.2) := by\n    rw [show B z = (L z.swap).map Prod.swap by\n      rw [Kernel.map_apply _ measurable_swap, Kernel.comap_apply]]\n    rw [show L z.swap = (Measure.dirac z.2).prod (H (z.2, z.1)) by\n      rw [Kernel.prod_apply, Kernel.deterministic_apply]; rfl, Measure.prod_swap]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAugmentedHalfTurnL2.lean",
+            "source_raw_sha256": "403544c624c84405464edea3d1775dddf6af82facd04c743e2f5f8815beb6613",
+            "exact_code_raw_sha256": "330e63b89b54f92079edc209e384994a501a9c8fdc5a9e604d4d716101ac4abb",
+            "start_line": 154,
+            "end_line": 165
+          }
+        },
+        {
+          "title": "Identify the operator on every representative",
+          "text": "The joint reversible Markov kernel gives an invariant-kernel contraction on \\(L^2(J)\\). Detailed balance makes it self-adjoint. For a representative \\(f\\), integration against \\(B((x,y),\\cdot)\\) is integration along the measurable embedding \\(u\\mapsto(u,y)\\).",
+          "formula": "(Af)(x,y)=\\int_E f(x\\prime,y)\\,H_y(x,dx\\prime),\\qquad A^*=A,\\quad \\|A\\|\\le1.",
+          "detail": "The embedding transports both the fibre integrability statement and its integral. The exceptional set may depend on \\(f\\). If a representative is nonnegative \\(J\\)-almost everywhere, its image is also nonnegative \\(J\\)-almost everywhere. The Markov kernel also preserves the constant one.",
+          "lean": "  obtain ⟨A, hnorm, hrep, hpos, hone, _, hself⟩ :=\n    TechnicalLemmas.Probability.KernelL2.invariant_kernel_l2_operator J B hrev.invariant\n  refine ⟨B, inferInstance, hB, hrev, A, hself hrev, hnorm, ?_, hpos, hone⟩\n  intro f hf\n  obtain ⟨hint, hae⟩ := hrep f hf\n  constructor\n  · filter_upwards [hint] with z hz\n    rw [hB, Measure.prod_dirac] at hz\n    exact (measurableEmbedding_prod_mk_right (β := E) z.2).integrable_map_iff.mp hz\n  · filter_upwards [hae] with z hz\n    rw [hz, hB, Measure.prod_dirac]\n    exact (measurableEmbedding_prod_mk_right (β := E) z.2).integral_map f\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAugmentedHalfTurnL2.lean",
+            "source_raw_sha256": "403544c624c84405464edea3d1775dddf6af82facd04c743e2f5f8815beb6613",
+            "exact_code_raw_sha256": "f27ab0dc3a33d969bb606c63f7607ac3e62ae9b5828824f57ae3f9ebc02cc7ba",
+            "start_line": 166,
+            "end_line": 177
+          }
+        }
+      ],
+      "lean_proof": "Disintegrate over the auxiliary coordinate, exchange the two fibre sections by detailed balance, swap coordinates and evaluate the joint kernel integral on each real L² representative.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedKernelInvariance.actual_augmented_kernel_invariant",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.KernelRetainedReversibility.retained_coordinate_isReversible",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.KernelL2.invariant_kernel_l2_operator"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.setLIntegral_map",
+        "MeasureTheory.Measure.disintegrate",
+        "MeasureTheory.Measure.prod_swap",
+        "MeasureTheory.Measure.prod_dirac",
+        "MeasurableEmbedding.integral_map",
+        "MeasurableEmbedding.integrable_map_iff"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2",
+      "role": "proof-edge",
+      "supports": [
+        "actual-augmented-half-turn-l2"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Euclidean state and source curvature and scale regime.",
+        "lean": "Finite-dimensional real inner-product Borel state, including dimension zero, with the same curvature and scale inequalities."
+      },
+      {
+        "source": "Equation (A.9) is a statement on equivalence classes in joint L².",
+        "lean": "For every real representative with finite L² norm the fibre integral exists almost everywhere and agrees there with the operator."
+      },
+      {
+        "source": "The full transition uses a fixed mixture probability in (3.11).",
+        "lean": "For each mixing probability in (0,1) the same path and H give both the half-turn and the invariant reflected transition."
+      },
+      {
+        "source": "Algorithm 1 uses the almost surely nonexplosive event path.",
+        "lean": "The measurable total path retains the initial value on uncovered inputs and agrees with the literal process on the parameterwise probability-one event."
+      }
+    ]
   }
 }

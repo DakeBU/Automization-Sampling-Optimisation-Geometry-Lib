@@ -121,7 +121,14 @@ class CompanionTests(unittest.TestCase):
 
     def test_proxy_and_oracle_distinctions_are_preserved(self):
         m=companion.load()
-        w2,proxy=next(c for c in m['cases'] if c['id']=='ASTIS-SW-SPHMC-2026')['theorems']
+        paper = next(c for c in m['cases'] if c['id'] == 'ASTIS-SW-SPHMC-2026')
+        theorems = {t['id']: t for t in paper['theorems']}
+        w2, proxy = theorems['sphmc-w2'], theorems['sphmc-proxy']
+        moments = theorems['sphmc-wq']
+        self.assertIn(r'\widehat R_\eta', w2['statement'])
+        self.assertIn(r'W_q(\widehat\pi_\eta,\pi_\eta)', moments['formula'])
+        self.assertIn('gradient-only', moments['statement'])
+        self.assertTrue(paper['include_composition'])
         self.assertIn('prox',w2['formula'])
         self.assertIn('dagger',proxy['formula'])
         self.assertIn('Only the proxy',proxy['boundary'])

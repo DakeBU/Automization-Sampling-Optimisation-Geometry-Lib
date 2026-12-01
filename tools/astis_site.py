@@ -564,30 +564,111 @@ def enrich_entries(entries: list[RegistryEntry]) -> tuple[list[RegistryEntry], d
             entry.docstring = str(record["docstring"])
         entry.explicit_test = entry.short_name in tests_text
 
+    by_decl = {entry.local_decl: entry for entry in entries if entry.local_decl}
     local_by_short: dict[str, list[RegistryEntry]] = defaultdict(list)
     for entry in entries:
         if entry.local_decl and entry.source_text:
             local_by_short[entry.short_name].append(entry)
+    # Read complete Lean name chains. A projection such as hG.mul or (f x).mul
+    # gives no source evidence for a declaration in the LogConcaveOn namespace.
+    ident = r"[^\W\d][\w']*"
+    qualified = rf"{ident}(?:\.{ident})*"
+    name_chain = re.compile(rf"(?<![\w'.]){qualified}")
+    simple_binder = re.compile(rf"\(\s*({ident})\s*:\s*({qualified})(?:\s+{ident})*\s*\)")
+    simple_application = re.compile(rf"\(\s*({qualified})((?:\s+{ident})+)\s*\)\.({ident})(?![\w'])")
+    group = re.compile(r"\([^()\[\]{}]*\)|\[[^()\[\]{}]*\]|\{[^()\[\]{}]*\}")
+    parameter = re.compile(rf"[({{\[]\s*({ident}(?:\s+{ident})*)\s*:")
+
+    def choose_name(name: str, namespace: str, candidates: set[str]) -> str | None:
+        in_scope = [full for full in candidates if (namespace + ".").startswith(full.removesuffix(name))]
+        if in_scope:
+            return max(in_scope, key=len)
+        return next(iter(candidates)) if len(candidates) == 1 else None
+
+    def source_name(spelling: str, namespace: str, visible: set[str]) -> str | None:
+        name = spelling.removeprefix("_root_.")
+        candidates = {
+            str(rec["full_name"]) for rec in by_short.get(name.rsplit(".", 1)[-1], ())
+            if rec["module"] in visible and (rec["full_name"] == name or
+                (spelling == name and str(rec["full_name"]).endswith("." + name)))
+        }
+        return choose_name(name, namespace, candidates)
+
+    def applied_result(function: str, arity: int) -> str | None:
+        # Collapse balanced arguments in the signature. Count explicit parameters
+        # and require a complete result of the form "TypeName arg ...".
+        def collapse(match: re.Match[str]) -> str:
+            names = parameter.match(match[0])
+            return " @ " * len(names[1].split()) if names and match[0].startswith("(") else " _ "
+
+        header = sanitize_lean(str(indexed[function]["source_text"])).partition(":=")[0]
+        bound = {var for names in parameter.findall(header) for var in names.split()}
+        header = header.replace("@[", "[")
+        while group.search(header):
+            header = group.sub(collapse, header)
+        parameters, _, result = header.partition(":")
+        head = re.fullmatch(rf"\s*({qualified})(?:\s+{qualified})*\s*", result)
+        if parameters.count("@") != arity or not head or head[1].split(".", 1)[0] in bound:
+            return None
+        return head[1]
+
     for entry in entries:
         if not entry.source_text:
             continue
         deps: set[str] = set()
         visible = visible_modules(entry.source_file)
-        for short, candidates in local_by_short.items():
-            # A dot-method name such as const_mul may belong to Mathlib, not
-            # an unrelated ASTIS declaration. Imports are a necessary bound;
-            # ambiguous visible short names still cannot certify an edge.
-            candidates = [candidate for candidate in candidates
-                          if module_by_file.get(candidate.source_file) in visible]
-            if len(candidates) != 1:
+        source = sanitize_lean(entry.source_text)
+        spellings = Counter(name_chain.findall(source))
+        # Resolve explicit binder types in the caller's scope, even when it
+        # imports the receiver namespace. Another bare use might rebind the name.
+        header = source.partition(":=")[0]
+        bound = {var for names in parameter.findall(header) for var in names.split()}
+        receivers = {
+            var: owner for var, typ in simple_binder.findall(header)
+            if spellings[var] == 1 and typ.split(".", 1)[0] not in bound
+            and (owner := source_name(typ, entry.namespace, visible))
+        }
+        methods = set()
+        calls = simple_application.findall(source)
+        call_counts = Counter(callee for callee, _, _ in calls)
+        for callee, args, method in calls:
+            # Account for every occurrence of the callee before treating it as
+            # a global name; a local binder of the same name would add another.
+            if call_counts[callee] != spellings[callee]:
                 continue
-            full = candidates[0].local_decl
-            if full == entry.local_decl:
+            function = source_name(callee, entry.namespace, visible)
+            if function and (result := applied_result(function, len(args.split()))):
+                owner = source_name(result, function.rpartition(".")[0],
+                                    visible_modules(str(indexed[function]["file"])))
+                if owner:
+                    methods.add(owner + "." + method)
+        for spelling in spellings:
+            receiver, dot, method = spelling.partition(".")
+            if dot and receiver in receivers:
+                methods.add(receivers[receiver] + "." + method.split(".", 1)[0])
                 continue
-            if re.search(rf"(?<![A-Za-z0-9_']){re.escape(short)}(?![A-Za-z0-9_'])", entry.source_text):
-                deps.add(full)
+            rooted = spelling.startswith("_root_.")
+            name = spelling.removeprefix("_root_.")
+            # In Namespace.theorem_name.mp the referenced constant may be
+            # a prefix. Dropping the receiver would turn a projection into a name.
+            while name:
+                prefix, _, short = name.rpartition(".")
+                candidates = {
+                    candidate.local_decl for candidate in local_by_short.get(short, ())
+                    if module_by_file.get(candidate.source_file) in visible
+                    and (candidate.local_decl == name or
+                         (not rooted and candidate.local_decl.endswith("." + name)))
+                }
+                if candidates:
+                    if resolved := choose_name(name, entry.namespace, candidates):
+                        deps.add(resolved)
+                    break
+                name = prefix
+        # Evidence for a method does not itself name the receiver type.
+        deps.update(full for full in methods
+                    if full in by_decl and module_by_file.get(by_decl[full].source_file) in visible)
+        deps.discard(entry.local_decl)
         entry.dependencies = sorted(deps)
-    by_decl = {entry.local_decl: entry for entry in entries if entry.local_decl}
     for entry in entries:
         for dep in entry.dependencies:
             if dep in by_decl:

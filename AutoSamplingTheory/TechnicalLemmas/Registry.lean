@@ -135,6 +135,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy
+import AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -179,6 +180,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.affineForcingL2"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2.affine_forcing_l2"
+    upstreamDecl := "Square integrability of the affine forcing and observables"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Lemma C.3"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional Gaussian", "affine observable", "integrability"]
+    saldUse := "Provides the three L² inputs to Lemma C.3 on the standardized conditional phase space."
+    note := "For each fixed auxiliary position, reference and direction, the positive-part bounce forcing is dominated by a quadratic Gaussian momentum factor times a linear conditional position factor. The product combines the fourth momentum moment with the second position moment."
+  },
   {
     key := "pbps.actualOneStepEnergy"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy.actual_one_step_energy"

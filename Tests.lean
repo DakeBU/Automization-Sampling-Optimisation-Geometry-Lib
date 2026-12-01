@@ -332,6 +332,7 @@ import Tests.ProximalBPSActualOneStepObservable
 import Tests.ProximalBPSActualOneStepDensity
 import Tests.ProximalBPSActualMicroscopicBlock
 import Tests.ProximalBPSActualOneStepEnergy
+import Tests.ProximalBPSAffineForcingL2
 
 import Tests.GaussianComplexityBlockFamily
 import Tests.GaussianComplexityDeterminantCancellation

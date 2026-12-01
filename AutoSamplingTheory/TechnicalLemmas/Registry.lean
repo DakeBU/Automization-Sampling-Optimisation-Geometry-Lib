@@ -140,6 +140,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -184,6 +185,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualMarkedBounceCompensator"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator.actual_marked_bounce_compensator"
+    upstreamDecl := "Marked bounce intensity used in the second equation of Lemma C.3 and the expected count of Proposition 3.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix A.1, Proposition 3.3 and Appendix C.2"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "compensator"]
+    saldUse := "Averages nonnegative marks on the incoming phases of the actual clock and specializes to the expected bounce count."
+    note := "The distribution of the next live event and the probability of surviving to a time on the same flight supply the two sides of the formula. Tonelli sums their nonnegative contributions. The positive and negative parts of a signed momentum jump still require finite integrals before subtraction."
+  },
   {
     key := "pbps.actualAffineMomentumEvolution"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution.actual_affine_momentum_evolution"

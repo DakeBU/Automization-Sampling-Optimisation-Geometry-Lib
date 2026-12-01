@@ -40,7 +40,6 @@ example
       let μy := (volume : Measure E).tilted (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))
       let ν := μy.prod (stdGaussian E)
       let wbar := ∫ w, w ∂(μy.map (fun x => (Real.sqrt η)⁻¹ • (x - y)))
-      let ℓ := fun z : E × E => inner ℝ a ((Real.sqrt η)⁻¹ • (z.1 - y) - wbar)
       let v := fun z : E × E => inner ℝ a z.2
       let A := (physical.choose_spec.2.2.2.2.2.2 y xRef).choose
       let normalize := fun x : E => (Real.sqrt η)⁻¹ • (x-y)
@@ -57,7 +56,7 @@ example
             IntervalIntegrable (fun u : ℝ => B u.toNNReal (hvw.toLp v)) volume (s : ℝ) (t : ℝ) ∧
             B t (hℓw.toLp ℓw) - B s (hℓw.toLp ℓw) =
               ∫ u in (s : ℝ)..(t : ℝ), B u.toNNReal (hvw.toLp v) := by
-  intro physical y wRef a xRef μy ν wbar ℓ v A normalize denormalize νw ℓw
+  intro physical y wRef a xRef μy ν wbar v A normalize denormalize νw ℓw
   obtain ⟨_,_,hn,hd,h⟩ := actual_affine_position_bochner hα hαβ hV hH hη hβη y wRef a
   refine ⟨hn,hd,?_⟩
   intro U S B

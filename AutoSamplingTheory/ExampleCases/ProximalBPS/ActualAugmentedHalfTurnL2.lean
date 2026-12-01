@@ -75,7 +75,7 @@ theorem actual_augmented_half_turn_l2
     let J : Measure (E × E) := Measure.map
       (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)
     IsProbabilityMeasure μ ∧ ∃ jointProbability : IsProbabilityMeasure J,
-    let := jointProbability
+    letI := jointProbability
     ∃ Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → (E × E),
       Measurable (fun a : ((E × E) × (E × E)) × ℝ≥0 × (ℕ → ℝ) =>
         Z a.1.1.1 a.1.1.2 a.1.2 a.2.1 a.2.2) ∧

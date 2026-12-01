@@ -570,13 +570,28 @@ def enrich_entries(entries: list[RegistryEntry]) -> tuple[list[RegistryEntry], d
             local_by_short[entry.short_name].append(entry)
     # Read complete Lean name chains. A projection such as hG.mul or (f x).mul
     # gives no source evidence for a declaration in the LogConcaveOn namespace.
-    name_chain = re.compile(r"(?<![\w'.])[^\W\d][\w']*(?:\.[^\W\d][\w']*)*")
+    ident = r"[^\W\d][\w']*"
+    qualified = rf"{ident}(?:\.{ident})*"
+    name_chain = re.compile(rf"(?<![\w'.]){qualified}")
+    simple_binder = re.compile(rf"\(\s*({ident})\s*:\s*({qualified})(?:\s+{ident})*\s*\)")
     for entry in entries:
         if not entry.source_text:
             continue
         deps: set[str] = set()
         visible = visible_modules(entry.source_file)
-        for spelling in set(name_chain.findall(sanitize_lean(entry.source_text))):
+        source = sanitize_lean(entry.source_text)
+        spellings = Counter(name_chain.findall(source))
+        # In a method namespace, (hf : LogConcaveOn s f) identifies hf's
+        # receiver type. Only accept simple header types with no other bare use
+        # of the binder name, so a later local binding cannot shadow it.
+        typed_receivers = {
+            var for var, typ in simple_binder.findall(source.partition(":=")[0])
+            if spellings[var] == 1 and (entry.namespace == typ or entry.namespace.endswith("." + typ))
+        }
+        for spelling in spellings:
+            receiver, dot, method = spelling.partition(".")
+            if dot and receiver in typed_receivers:
+                spelling = "_root_." + entry.namespace + "." + method
             rooted = spelling.startswith("_root_.")
             name = spelling.removeprefix("_root_.")
             # In Namespace.theorem_name.mp the referenced constant may be

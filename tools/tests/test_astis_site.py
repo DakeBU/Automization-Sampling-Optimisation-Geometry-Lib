@@ -109,6 +109,9 @@ class SourceIndexTests(unittest.TestCase):
                             "ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2"]
         self.assertNotIn("AutoSamplingTheory.TechnicalLemmas.Geometry.LogConcavity.LogConcaveOn.prod",
                          half_turn.dependencies)
+        log_concavity = "AutoSamplingTheory.TechnicalLemmas.Geometry.LogConcavity.LogConcaveOn."
+        for method in ("quasiconcaveOn", "restrict_superlevel"):
+            self.assertIn(log_concavity + "convex_superlevel", by_name[log_concavity + method].dependencies)
 
     def test_registry_matches_qualified_names_without_guessing_dot_receivers(self) -> None:
         # The lexical fixture includes deliberately ambiguous and unresolved spellings.
@@ -135,6 +138,9 @@ theorem ambiguous := prod
 end Use
 namespace Geometry.LogConcaveOn
 theorem localName := prod
+theorem typedReceiver (hf : LogConcaveOn s f) := hf.mul
+theorem foreignReceiver (hG : Measurable G) := hG.mul
+theorem rebound (hf : LogConcaveOn s f) := fun hf => hf.mul
 end Geometry.LogConcaveOn
 namespace Geometry.LogConcaveOn.Inner
 theorem parentScope := prod
@@ -156,6 +162,9 @@ end Geometry.LogConcaveOn.Inner"""),
         self.assertEqual(deps["Use.ambiguous"], set())
         self.assertEqual(deps["Geometry.LogConcaveOn.localName"], {"Geometry.LogConcaveOn.prod"})
         self.assertEqual(deps["Geometry.LogConcaveOn.Inner.parentScope"], {"Geometry.LogConcaveOn.prod"})
+        self.assertEqual(deps["Geometry.LogConcaveOn.typedReceiver"], {"Geometry.LogConcaveOn.mul"})
+        self.assertEqual(deps["Geometry.LogConcaveOn.foreignReceiver"], set())
+        self.assertEqual(deps["Geometry.LogConcaveOn.rebound"], set())
 
     def test_dotted_local_name_keeps_enclosing_namespace(self) -> None:
         indexed, _ = source_index_from_project_scan(astis_site)

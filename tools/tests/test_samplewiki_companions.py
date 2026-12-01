@@ -136,6 +136,21 @@ class CompanionTests(unittest.TestCase):
         pbps=next(row for row in m['cases'] if row['id']=='ASTIS-SW-PBPS-2026')['theorems'][0]
         self.assertIn('discrete augmented',pbps['boundary'])
 
+    def test_paper_support_links_resolve_to_the_named_declarations(self):
+        model = companion.load()
+        items = {
+            item["id"]: {binding["declaration"] for binding in item["bindings"]}
+            for path in (ROOT / "website/content/publications").glob("*.json")
+            for item in json.loads(path.read_text(encoding="utf-8"))["items"]
+        }
+        for paper in [*model["cases"], model["composition"]]:
+            for theorem in paper["theorems"]:
+                for step in theorem["steps"]:
+                    if item := step.get("support_item"):
+                        with self.subTest(theorem=theorem["id"], item=item):
+                            self.assertIn(item, items)
+                            self.assertTrue(set(step["compiled_support"]) <= items[item])
+
     def test_every_theorem_has_adjacent_closed_lean_folds(self):
         m=companion.load()
         for row in [*m['cases'],m['composition']]:

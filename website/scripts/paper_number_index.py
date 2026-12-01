@@ -61,7 +61,7 @@ def html(rows, prefix, blob):
             out.append(f'<details class="paper-number-row" id="{escape(row["id"])}">'
                        f'<summary>{escape(row["label"])} · {escape(row["title"])}{matched}</summary>'
                        f'<p>{escape(row["scope"])}</p><p><a href="{escape(row["url"])}">'
-                       f'Original {escape(row["label"].lower())}</a>')
+                       f'Original {escape(row["kind"].lower())} {escape(row["number"])}</a>')
             if route := row.get("route"):
                 out.append(f' · <a href="#{escape(route)}">Statement and proof route</a>')
             if test := row["test"]:
@@ -83,7 +83,7 @@ def markdown(rows, entries, site, page):
     for row in rows:
         matched = ' · Checked conclusion' if row.get("conclusion_item") else ''
         out.extend([f'### {row["label"]} · {row["title"]}{matched}', '', row["scope"], '',
-                    f'- [Original {row["label"].lower()}]({row["url"]})'])
+                    f'- [Original {row["kind"].lower()} {row["number"]}]({row["url"]})'])
         if test := row["test"]:
             if not any(test.module in entries[n - 1]["tests"] for n in by_item[row["conclusion_item"]]):
                 raise ValueError(f"The replay omits the bound conclusion test {test.full_name}")

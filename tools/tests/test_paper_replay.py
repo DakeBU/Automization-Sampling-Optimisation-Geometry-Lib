@@ -83,6 +83,7 @@ class PaperReplayTests(unittest.TestCase):
         test = next(r["test"] for r in rows if r["number"] == "B.3")
         self.assertEqual(test.full_name, "Tests.ProximalBPSSharpCorrectorEnergy.genuine_actual_modified_energy_equivalence")
         self.assertIn(f'href="{blob}{test.source_file}#L{test.source_line}"', page)
+        self.assertIn("Original lemma B.3", page)
         self.assertNotIn('class="paper-verified-index"', page)
         self.assertNotIn('class="paper-verified-unit"', page)
         for row in rows:

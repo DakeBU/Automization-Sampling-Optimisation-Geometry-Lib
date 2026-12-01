@@ -1,0 +1,329 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-d022ed673f6809ca",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "density_writer",
+    "blind_decoder": "decode_496f",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "anchor": "Appendix C.2, proof of Lemma C.3, second time-integrated operator identity for the momentum observable.",
+    "original_text": "Let \\(V\\in C^2(\\mathbb R^d)\\) with \\(\\alpha I\\preceq\\nabla^2 V(x)\\preceq\\beta I\\), \\(0<\\alpha\\leq\\beta\\). Fix \\(0<\\eta\\leq1/\\beta\\), \\(y\\), a normalized reference \\(\\widetilde w\\), and an affine direction \\(a\\). The physical reference is \\(x_{\\mathrm{ref}}=y+\\sqrt\\eta\\widetilde w\\). The physical stationary law is the product of the conditional position \\(\\mu_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\) and standard Gaussian momentum \\(\\gamma\\). Push the position forward by \\(n(x)=(x-y)/\\sqrt\\eta\\) to obtain \\(q_y\\). Write \\(\\bar w_y=\\mathbb E_{q_y}W\\), \\(\\ell(w)=\\langle a,w-\\bar w_y\\rangle\\), and \\(v(w,p)=\\langle a,p\\rangle\\). Put \\(g_y(w)=\\sqrt\\eta\\,\\nabla V(y+\\sqrt\\eta\\,w)\\) and \\(d=g_y(w)-g_y(\\widetilde w)\\). The forcing is \\(F=-\\ell+k\\), where \\(k(w,p)=-\\langle a,\\bar w_y+g_y(\\widetilde w)\\rangle-2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with the quotient zero at \\(d=0\\). Let \\(B_s\\) act by clock expectation for the fixed-reference process in normalized coordinates. For every finite \\(T\\ge0\\), the orbit \\(B_s[F]\\) is Bochner integrable on \\([0,T]\\) and its integral equals the momentum increment in \\(L^2(q_y\\otimes\\gamma)\\). B_T[v]-[v]=\\int_0^T B_s[-\\ell+k]\\,ds\\qquad\\text{in }L^2(q_y\\otimes\\gamma).",
+    "text_sha256": "8f3da1c71707183565b4a28c7708de76b120ae01fc36e233c399ed74087d5caa"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner.actual_affine_momentum_bochner",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumBochner.lean",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let physical := prior_witness hα hαβ hV hH hη hβη\n    ∀ y wRef a : E,\n      let xRef := y + Real.sqrt η • wRef\n      let μy := (volume : Measure E).tilted (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))\n      let ν := μy.prod (stdGaussian E)\n      let normalize := fun x : E => (Real.sqrt η)⁻¹ • (x - y)\n      let denormalize := fun w : E => y + Real.sqrt η • w\n      let q := μy.map normalize\n      let νw := q.prod (stdGaussian E)\n      let wbar := ∫ w, w ∂q\n      let ℓ := fun w : E => inner ℝ a (w - wbar)\n      let v := fun z : E × E => inner ℝ a z.2\n      let g := fun w : E => Real.sqrt η • gradient V (denormalize w)\n      let d := fun w : E => g w - g wRef\n      let k := fun w p : E => -inner ℝ a (wbar + g wRef) -\n        2 * (max (inner ℝ p (d w)) 0)^2 * (inner ℝ a (d w) / ‖d w‖^2)\n      let F := fun z : E × E => -ℓ z.1 + k z.1 z.2\n      let A := (physical.choose_spec.2.2.2.2.2.2 y xRef).choose\n      ∃ hn : MeasurePreserving (Prod.map normalize id) ν νw,\n      ∃ hd : MeasurePreserving (Prod.map denormalize id) νw ν,\n        let U := Lp.compMeasurePreservingₗᵢ ℝ (Prod.map denormalize id) hd (p := 2) (E := ℝ)\n        let S := Lp.compMeasurePreservingₗᵢ ℝ (Prod.map normalize id) hn (p := 2) (E := ℝ)\n        let B := fun t : ℝ≥0 => U.toContinuousLinearMap.comp ((A t).comp S.toContinuousLinearMap)\n        ∃ hv : MemLp v 2 νw, ∃ hF : MemLp F 2 νw,\n          ∀ T : ℝ≥0,\n            IntervalIntegrable (fun s : ℝ => B s.toNNReal (hF.toLp F)) volume 0 (T : ℝ) ∧\n            B T (hv.toLp v) - hv.toLp v =\n              ∫ s in (0 : ℝ)..(T : ℝ), B s.toNNReal (hF.toLp F)",
+    "statement_sha256": "0ac603eb0462d0bddec80d08e7839adbf47eaad6d93d246063f08db3d78cf17c",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "Let E be a finite-dimensional real inner-product space with its induced norm, Borel measurable structure and volume measure. Let V:E→ℝ be C². Suppose 0<α≤β with α,β nonnegative real numbers, and suppose that for all x,u∈E one has α‖u‖²≤D²V(x)[u,u]≤β‖u‖². Let η>0 satisfy βη≤1. Fix the physical trajectory witness selected by the imported existence result at these parameters.\n\nFor each y,wRef,a∈E, set r=y+√η wRef. Let μy be the probability measure with density proportional to exp(−V(x)−‖x−y‖²/(2η)) with respect to volume on E. Write γ for the standard centered Gaussian on E with covariance the identity, and ν=μy⊗γ for the physical phase measure. Use n(x)=(x−y)/√η and m(w)=y+√η w. Put q=n₍*₎μy, νw=q⊗γ, and w̄=∫w q(dw), where the mean is a vector Bochner integral.\n\nWrite A_t for the selected physical trajectory expectation operator at center parameter y and physical reference r on real L²(ν), t≥0. It averages an observable of the time-t phase over the random clocks for a given initial phase. The underlying witness uses harmonic flights about c=y−η∇V(r). From phase (x,p) the flight at elapsed time u has position c+cos(u)(x−c)+√η sin(u)p and momentum −sin(u)(x−c)/√η+cos(u)p. Along the flight, each independent unit exponential clock sets a threshold for the integrated intensity √η max(⟨p,∇V(x)−∇V(r)⟩,0), evaluated at the current phase. At an event the momentum is reflected across the orthogonal complement of the gradient difference, with identity reflection for zero difference. The witness interpolates the flights at physical times and returns the initial phase outside its live intervals; for each fixed input those intervals almost surely cover all finite times.\n\nDefine ℓ(w)=⟨a,w−w̄⟩, v(w,p)=⟨a,p⟩, g(w)=√η ∇V(m(w)), and d(w)=g(w)−g(wRef). Put\nk(w,p)=−⟨a,w̄+g(wRef)⟩−2 [max(⟨p,d(w)⟩,0)]² ⟨a,d(w)⟩/‖d(w)‖²\nand F(w,p)=−ℓ(w)+k(w,p). The quotient in k is taken to be zero at d(w)=0.\n\nThere exist witnesses that N(x,p)=(n(x),p) preserves measure from ν to νw and M(w,p)=(m(w),p) preserves measure from νw to ν. Let U:L²(ν)→L²(νw) be pullback along M, and S:L²(νw)→L²(ν) pullback along N, using these witnesses. Both are real linear isometries. For t≥0 define the continuous linear operator B_t=U∘A_t∘S on L²(νw). The observables v and F belong to L²(νw). Write [v] and [F] for the respective almost-everywhere classes. For every nonnegative real T the function s↦B_{max(s,0)}[F] of real s is Bochner integrable on the interval from 0 to T with respect to real volume, and in L²(νw) one has\nB_T[v] − [v] = ∫₀ᵀ B_{max(s,0)}[F] ds.",
+    "text_sha256": "bb19fd4eeb717a47df305d2eaf2db946ac7dfa6d9cf997fae271d8fa4995bf1a",
+    "decoder": "decode_496f",
+    "decoder_packet_sha256": "915488b55e41fadab8431aafdf7b65162a41fcdbca48c8f3f688199254a25543",
+    "decoder_run_sha256": "0c7666e306f0534ad25cc16602a4cbac9c744ef4cd0bd8c2a860e1482e9c595e",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "5754fd61b1916108dfbc13dcc89b094d8ec53b3a3950155ab1c822fc09902d3b",
+  "candidate_publication_context": {
+    "file": "17b9385d8f9d2bc832f3e9378c8d0ca76b32545e5f5af86ca412dff754de4502",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation\nimport AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner\nimport Batteries.Tactic.OpenPrivate\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner\n\nopen MeasureTheory ProbabilityTheory\nopen scoped ENNReal NNReal Topology Interval\nopen private section_integral from AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner\n\nnoncomputable section\nset_option maxHeartbeats 2400000\nset_option maxRecDepth 12000\n\n/-- The integrated momentum equation of Lemma C.3 on the normalized stationary fibre. -/\ntheorem actual_affine_momentum_bochner\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let physical := ActualL2StrongContinuity.actual_l2_strong_continuity hα hαβ hV hH hη hβη\n    ∀ y wRef a : E,\n      let xRef := y + Real.sqrt η • wRef\n      let μy := (volume : Measure E).tilted (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))\n      let ν := μy.prod (stdGaussian E)\n      let normalize := fun x : E => (Real.sqrt η)⁻¹ • (x - y)\n      let denormalize := fun w : E => y + Real.sqrt η • w\n      let q := μy.map normalize\n      let νw := q.prod (stdGaussian E)\n      let wbar := ∫ w, w ∂q\n      let ℓ := fun w : E => inner ℝ a (w - wbar)\n      let v := fun z : E × E => inner ℝ a z.2\n      let g := fun w : E => Real.sqrt η • gradient V (denormalize w)\n      let d := fun w : E => g w - g wRef\n      let k := fun w p : E => -inner ℝ a (wbar + g wRef) -\n        2 * (max (inner ℝ p (d w)) 0)^2 * (inner ℝ a (d w) / ‖d w‖^2)\n      let F := fun z : E × E => -ℓ z.1 + k z.1 z.2\n      let A := (physical.choose_spec.2.2.2.2.2.2 y xRef).choose\n      ∃ hn : MeasurePreserving (Prod.map normalize id) ν νw,\n      ∃ hd : MeasurePreserving (Prod.map denormalize id) νw ν,\n        let U := Lp.compMeasurePreservingₗᵢ ℝ (Prod.map denormalize id) hd (p := 2) (E := ℝ)\n        let S := Lp.compMeasurePreservingₗᵢ ℝ (Prod.map normalize id) hn (p := 2) (E := ℝ)\n        let B := fun t : ℝ≥0 => U.toContinuousLinearMap.comp ((A t).comp S.toContinuousLinearMap)\n        ∃ hv : MemLp v 2 νw, ∃ hF : MemLp F 2 νw,\n          ∀ T : ℝ≥0,\n            IntervalIntegrable (fun s : ℝ => B s.toNNReal (hF.toLp F)) volume 0 (T : ℝ) ∧\n            B T (hv.toLp v) - hv.toLp v =\n              ∫ s in (0 : ℝ)..(T : ℝ), B s.toNNReal (hF.toLp F) := by\n  classical\n  intro physical y wRef a xRef μy ν normalize denormalize q νw wbar ℓ v g d k F A\n  obtain ⟨_, hvp, hn, hd, coordinate⟩ :=\n    ActualAffinePositionBochner.actual_affine_position_bochner hα hαβ hV hH hη hβη y wRef a\n  refine ⟨hn, hd, ?_⟩\n  intro U S B\n  obtain ⟨hℓ, hvw, hsu, _, _, huv, _⟩ := coordinate\n  change ∀ f : Lp ℝ 2 ν, S (U f) = f at hsu\n  obtain ⟨R, _, _, hrow, hforce⟩ := AffineForcingL2.affine_forcing_l2\n    (α := (α : ℝ)) (β := (β : ℝ)) hα hαβ hV hH hη\n  have hZ := (GibbsAugmentation.normalized_augmentation_density\n    hα hV (fun x v => (hH x v).1) hη).1\n  have hi : Integrable (fun x => Real.exp (-V x)) (volume : Measure E) :=\n    Integrable.of_integral_ne_zero hZ.ne'\n  have hRy : R y = μy := by\n    rw [hrow y, tilted_tilted hi]\n    congr 1\n    funext x\n    dsimp [μy]\n    ring\n  have hk := (hforce y wRef a).2.1\n  rw [hRy] at hk\n  change MemLp (fun z : E × E => k z.1 z.2) 2 νw at hk\n  have hFw : MemLp F 2 νw := hℓ.neg.add hk\n  refine ⟨hvw, hFw, ?_⟩\n  let fp := F ∘ Prod.map normalize id\n  have hFp : MemLp fp 2 ν := hFw.comp_measurePreserving hn\n  have hclass : S (hFw.toLp F) = hFp.toLp fp := rfl\n  have hgrad : Continuous (gradient V) :=\n    TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one\n      (hV.of_le (by norm_num))\n  have hFM : Measurable F := by\n    dsimp [F, ℓ, k, d, g, denormalize]\n    fun_prop\n  have hfpM : Measurable fp := hFM.comp hn.measurable\n  have hvM : Measurable v := (innerSL ℝ a).continuous.measurable.comp measurable_snd\n  let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n  let Z := physical.choose\n  let op := fun (f : E × E → ℝ) (t : ℝ≥0) (z : E × E) => ∫ w, f (Z y xRef z t w) ∂P\n  let scalar := fun s : ℝ => op fp s.toNNReal\n  let G := fun s : ℝ => A s.toNNReal (hFp.toLp fp)\n  have hop := (physical.choose_spec.2.2.2.2.2.1 fp hfpM).1\n  have hm : Measurable scalar.uncurry :=\n    hop.comp (show Measurable (fun u : ℝ × (E × E) => (((y,xRef),u.2),u.1.toNNReal)) by fun_prop)\n  have hA := (physical.choose_spec.2.2.2.2.2.2 y xRef).choose_spec.2.2.1\n  have hsec (s : ℝ) : ⇑(G s) =ᵐ[ν] scalar s := by\n    obtain ⟨hf, he⟩ := ((hA s.toNNReal).2 fp hFp).2.1\n    change G s = hf.toLp (scalar s) at he\n    exact he ▸ hf.coeFn_toLp\n  have hC (s : ℝ) : ‖G s‖ ≤ ‖hFp.toLp fp‖ := by\n    exact ((A s.toNNReal).le_opNorm _).trans\n      ((mul_le_mul_of_nonneg_right (hA s.toNNReal).1 (norm_nonneg _)).trans_eq (one_mul _))\n  have row (f : E × E → ℝ) (hf : Measurable f) (t : ℝ≥0) (z : E × E) :\n      (∫ u, f u ∂P.map (Z y xRef z t)) = op f t z := by\n    have hz : Measurable (Z y xRef z t) := physical.choose_spec.1.comp\n      (show Measurable (fun w : ℕ → ℝ => (((y,xRef),z),t,w)) by fun_prop)\n    exact integral_map hz.aemeasurable hf.aestronglyMeasurable\n  have pointwise (T : ℝ≥0) (z : E × E) :\n      op v T z - v z = ∫ s in (0 : ℝ)..(T : ℝ), scalar s z := by\n    have eqn := (ActualAffineMomentumExpectation.actual_affine_momentum_expectation\n      hα hαβ hV hH hη hβη y wRef a z T).2.2.2.2.2.2.2.2.2\n    change (∫ u, v u ∂P.map (Z y xRef z T)) - v z =\n      ∫ s in (0 : ℝ)..(T : ℝ), ∫ u, fp u ∂P.map (Z y xRef z s.toNNReal) at eqn\n    simpa only [row v hvM, row fp hfpM] using eqn\n  have : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩\n  have : IsFiniteMeasure μy := by dsimp [μy]; infer_instance\n  have : IsFiniteMeasure ν := by dsimp [ν]; infer_instance\n  have : MeasurableSpace.CountablyGenerated (E × E) := inferInstance\n  have : IsSeparable ν := isSeparable_of_sigmaFinite ν\n  have : SecondCountableTopology (Lp ℝ 2 ν) := Lp.SecondCountableTopology\n  intro T\n  let σ := (volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) (T : ℝ))\n  have : IsFiniteMeasure σ := by dsimp [σ]; infer_instance\n  have heq : op v T - v = fun z => ∫ s, scalar s z ∂σ := by\n    funext z\n    simpa only [σ, Pi.sub_apply, intervalIntegral.integral_of_le T.coe_nonneg] using pointwise T z\n  obtain ⟨hvT, hvEq⟩ := ((hA T).2 v hvp).2.1\n  change A T (hvp.toLp v) = hvT.toLp (op v T) at hvEq\n  have hI : MemLp (fun z => ∫ s, scalar s z ∂σ) 2 ν := heq ▸ hvT.sub hvp\n  have endpoint : A T (hvp.toLp v) - hvp.toLp v = hI.toLp _ := by\n    rw [hvEq, ← hvT.toLp_sub hvp]\n    apply Lp.ext\n    filter_upwards [(hvT.sub hvp).coeFn_toLp, hI.coeFn_toLp] with z hz hz'\n    exact hz.trans ((congrFun heq z).trans hz'.symm)\n  obtain ⟨hiG, hiEq⟩ := section_integral ν σ G scalar hm hsec _ hC hI\n  have he : A T (hvp.toLp v) - hvp.toLp v = ∫ s, G s ∂σ := endpoint.trans hiEq\n  refine ⟨?_, ?_⟩\n  · apply (intervalIntegrable_iff_integrableOn_Ioc_of_le T.coe_nonneg).2\n    change IntegrableOn (fun s : ℝ => U (A s.toNNReal (S (hFw.toLp F)))) _ _\n    simp only [hclass]\n    exact U.toContinuousLinearMap.integrable_comp hiG\n  · rw [← huv]\n    change U (A T (S (U (hvp.toLp v)))) - U (hvp.toLp v) =\n      ∫ s in (0 : ℝ)..(T : ℝ), U (A s.toNNReal (S (hFw.toLp F)))\n    simp only [hsu, hclass, ← map_sub, he, intervalIntegral.integral_of_le T.coe_nonneg]\n    exact (U.integral_comp_comm G).symm\n\nend\nend AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A3.Thmtheorem3",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Appendix C.2, proof of Lemma C.3, second time-integrated operator identity for the momentum observable."
+    },
+    "statement": "Write \\(\\bar w_y=\\mathbb E_{q_y}W\\), \\(\\ell(w)=\\langle a,w-\\bar w_y\\rangle\\), and \\(v(w,p)=\\langle a,p\\rangle\\). Put \\(g_y(w)=\\sqrt\\eta\\,\\nabla V(y+\\sqrt\\eta\\,w)\\) and \\(d=g_y(w)-g_y(\\widetilde w)\\). The forcing is \\(F=-\\ell+k\\), where \\(k(w,p)=-\\langle a,\\bar w_y+g_y(\\widetilde w)\\rangle-2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with the quotient zero at \\(d=0\\). Let \\(B_s\\) act by clock expectation for the fixed-reference process in normalized coordinates. For every finite \\(T\\ge0\\), the orbit \\(B_s[F]\\) is Bochner integrable on \\([0,T]\\) and its integral equals the momentum increment in \\(L^2(q_y\\otimes\\gamma)\\).",
+    "formulae": [
+      {
+        "label": "Bochner momentum equation for the fixed normalized reference",
+        "tex": "B_T[v]-[v]=\\int_0^T B_s[-\\ell+k]\\,ds\\qquad\\text{in }L^2(q_y\\otimes\\gamma)."
+      }
+    ],
+    "assumptions": [
+      "Let \\(V\\in C^2(\\mathbb R^d)\\) with \\(\\alpha I\\preceq\\nabla^2 V(x)\\preceq\\beta I\\), \\(0<\\alpha\\leq\\beta\\). Fix \\(0<\\eta\\leq1/\\beta\\), \\(y\\), a normalized reference \\(\\widetilde w\\), and an affine direction \\(a\\). The physical reference is \\(x_{\\mathrm{ref}}=y+\\sqrt\\eta\\widetilde w\\).",
+      "The physical stationary law is the product of the conditional position \\(\\mu_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\) and standard Gaussian momentum \\(\\gamma\\). Push the position forward by \\(n(x)=(x-y)/\\sqrt\\eta\\) to obtain \\(q_y\\)."
+    ],
+    "obligations": [
+      {
+        "id": "hilbert-momentum-time-integral",
+        "label": "Prove Bochner integrability of the true forcing orbit and identify its integral as the normalized momentum increment."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "The integrated momentum equation in stationary phase space",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner.actual_affine_momentum_bochner",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Thmtheorem3",
+          "label": "Lemma C.3, second integrated equation",
+          "scope": "The original proof integrates the generator on the two affine observables and then solves the resulting forced oscillator at the fixed reference."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.SS1",
+          "label": "Appendix A.1, physical construction",
+          "scope": "Translated harmonic flights, integrated hazard thresholds, event records and position-preserving momentum reflection."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.SS2",
+          "label": "Appendix C.2, normalized conditional position",
+          "scope": "Normalization about the auxiliary coordinate and the conditional-mean centering of the affine observable."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualAffineMomentumBochner"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2(\\mathbb R^d)\\) with \\(\\alpha I\\preceq\\nabla^2 V(x)\\preceq\\beta I\\), \\(0<\\alpha\\leq\\beta\\). Fix \\(0<\\eta\\leq1/\\beta\\), \\(y\\), a normalized reference \\(\\widetilde w\\), and an affine direction \\(a\\). The physical reference is \\(x_{\\mathrm{ref}}=y+\\sqrt\\eta\\widetilde w\\).",
+        "The physical stationary law is the product of the conditional position \\(\\mu_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\) and standard Gaussian momentum \\(\\gamma\\). Push the position forward by \\(n(x)=(x-y)/\\sqrt\\eta\\) to obtain \\(q_y\\)."
+      ],
+      "statement": "Write \\(\\bar w_y=\\mathbb E_{q_y}W\\), \\(\\ell(w)=\\langle a,w-\\bar w_y\\rangle\\), and \\(v(w,p)=\\langle a,p\\rangle\\). Put \\(g_y(w)=\\sqrt\\eta\\,\\nabla V(y+\\sqrt\\eta\\,w)\\) and \\(d=g_y(w)-g_y(\\widetilde w)\\). The forcing is \\(F=-\\ell+k\\), where \\(k(w,p)=-\\langle a,\\bar w_y+g_y(\\widetilde w)\\rangle-2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with the quotient zero at \\(d=0\\). Let \\(B_s\\) act by clock expectation for the fixed-reference process in normalized coordinates. For every finite \\(T\\ge0\\), the orbit \\(B_s[F]\\) is Bochner integrable on \\([0,T]\\) and its integral equals the momentum increment in \\(L^2(q_y\\otimes\\gamma)\\).",
+      "lean_statement": "Write \\(\\bar w_y=\\mathbb E_{q_y}W\\), \\(\\ell(w)=\\langle a,w-\\bar w_y\\rangle\\), and \\(v(w,p)=\\langle a,p\\rangle\\). Put \\(g_y(w)=\\sqrt\\eta\\,\\nabla V(y+\\sqrt\\eta\\,w)\\) and \\(d=g_y(w)-g_y(\\widetilde w)\\). The forcing is \\(F=-\\ell+k\\), where \\(k(w,p)=-\\langle a,\\bar w_y+g_y(\\widetilde w)\\rangle-2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with the quotient zero at \\(d=0\\). Let \\(B_s\\) act by clock expectation for the fixed-reference process in normalized coordinates. For every finite \\(T\\ge0\\), the orbit \\(B_s[F]\\) is Bochner integrable on \\([0,T]\\) and its integral equals the momentum increment in \\(L^2(q_y\\otimes\\gamma)\\). The physical operator \\(A_s\\) comes from the existing measurable clock trajectory. Two measure-preserving coordinate changes give isometries \\(U,S\\) and the normalized operator \\(B_s=U A_s S\\). The theorem also exhibits square-integrability of both observables.",
+      "formula": "B_T[v]-[v]=\\int_0^T B_s[-\\ell+k]\\,ds\\qquad\\text{in }L^2(q_y\\otimes\\gamma).",
+      "steps": [
+        {
+          "title": "Identify the forcing on the conditional fibre",
+          "text": "Use the coordinate maps from the integrated position equation. The previously established conditional kernel has a row equal to the Gibbs tilt \\(\\mu_y\\). Therefore its bound on the squared reflection forcing applies on precisely \\(q_y\\otimes\\gamma\\). Adding the centered linear observable gives square integrability of \\(F\\).",
+          "formula": "F=-\\ell+k\\in L^2(q_y\\otimes\\gamma),\\qquad q_y=n_\\#\\mu_y.",
+          "detail": "The Gibbs normalizing integral is positive, so the two successive tilted measures combine to give the physical conditional row. The final addition operates on the normalized fibre.",
+          "lean": "  classical\n  intro physical y wRef a xRef μy ν normalize denormalize q νw wbar ℓ v g d k F A\n  obtain ⟨_, hvp, hn, hd, coordinate⟩ :=\n    ActualAffinePositionBochner.actual_affine_position_bochner hα hαβ hV hH hη hβη y wRef a\n  refine ⟨hn, hd, ?_⟩\n  intro U S B\n  obtain ⟨hℓ, hvw, hsu, _, _, huv, _⟩ := coordinate\n  change ∀ f : Lp ℝ 2 ν, S (U f) = f at hsu\n  obtain ⟨R, _, _, hrow, hforce⟩ := AffineForcingL2.affine_forcing_l2\n    (α := (α : ℝ)) (β := (β : ℝ)) hα hαβ hV hH hη\n  have hZ := (GibbsAugmentation.normalized_augmentation_density\n    hα hV (fun x v => (hH x v).1) hη).1\n  have hi : Integrable (fun x => Real.exp (-V x)) (volume : Measure E) :=\n    Integrable.of_integral_ne_zero hZ.ne'\n  have hRy : R y = μy := by\n    rw [hrow y, tilted_tilted hi]\n    congr 1\n    funext x\n    dsimp [μy]\n    ring\n  have hk := (hforce y wRef a).2.1\n  rw [hRy] at hk\n  change MemLp (fun z : E × E => k z.1 z.2) 2 νw at hk\n  have hFw : MemLp F 2 νw := hℓ.neg.add hk\n  refine ⟨hvw, hFw, ?_⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumBochner.lean",
+            "source_raw_sha256": "17b9385d8f9d2bc832f3e9378c8d0ca76b32545e5f5af86ca412dff754de4502",
+            "exact_code_raw_sha256": "7fe1ca321bcb5376d607975e6813a9254091f32135a1c5d63a14e2e61e6cfb6e",
+            "start_line": 53,
+            "end_line": 77
+          }
+        },
+        {
+          "title": "Pull the observable into physical coordinates",
+          "text": "At a physical phase \\((x,p)\\), evaluate the forcing at \\((n(x),p)\\). This function is measurable, including where its gradient difference vanishes. Measure preservation carries its square-integrable class to the physical Hilbert space.",
+          "formula": "f(x,p)=F(n(x),p),\\qquad S[F]=[f].",
+          "detail": "The gradient is continuous under the assumed twice continuous differentiability. The inner products, norm, positive part and total real quotient in the forcing are Borel measurable. The same pullback acts on both the observable and its class.",
+          "lean": "  let fp := F ∘ Prod.map normalize id\n  have hFp : MemLp fp 2 ν := hFw.comp_measurePreserving hn\n  have hclass : S (hFw.toLp F) = hFp.toLp fp := rfl\n  have hgrad : Continuous (gradient V) :=\n    TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one\n      (hV.of_le (by norm_num))\n  have hFM : Measurable F := by\n    dsimp [F, ℓ, k, d, g, denormalize]\n    fun_prop\n  have hfpM : Measurable fp := hFM.comp hn.measurable\n  have hvM : Measurable v := (innerSL ℝ a).continuous.measurable.comp measurable_snd\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumBochner.lean",
+            "source_raw_sha256": "17b9385d8f9d2bc832f3e9378c8d0ca76b32545e5f5af86ca412dff754de4502",
+            "exact_code_raw_sha256": "63b18a9ecf0cc741b1eab902e805f9d71a02a58fd9ac795697a3c37d8a05a5d6",
+            "start_line": 78,
+            "end_line": 88
+          }
+        },
+        {
+          "title": "Read the true forcing orbit at each time",
+          "text": "For each physical start \\(z\\), average \\(f\\) over the actual exponential clocks. This defines a jointly measurable scalar function of time and phase. At each fixed time its phase section represents the physical operator applied to \\([f]\\). Stationarity gives the contraction bound on its Hilbert norm.",
+          "formula": "h(s,z)=\\mathbb E[f(Z_s^z)],\\quad G(s)=A_s[f]=[h(s,\\cdot)],\\quad\\|G(s)\\|_2\\le\\|[f]\\|_2.",
+          "detail": "The phase-null set in the representative equality may depend on time. The integration argument uses joint measurability of the scalar function and a separate almost-everywhere equality for each time.",
+          "lean": "  let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n  let Z := physical.choose\n  let op := fun (f : E × E → ℝ) (t : ℝ≥0) (z : E × E) => ∫ w, f (Z y xRef z t w) ∂P\n  let scalar := fun s : ℝ => op fp s.toNNReal\n  let G := fun s : ℝ => A s.toNNReal (hFp.toLp fp)\n  have hop := (physical.choose_spec.2.2.2.2.2.1 fp hfpM).1\n  have hm : Measurable scalar.uncurry :=\n    hop.comp (show Measurable (fun u : ℝ × (E × E) => (((y,xRef),u.2),u.1.toNNReal)) by fun_prop)\n  have hA := (physical.choose_spec.2.2.2.2.2.2 y xRef).choose_spec.2.2.1\n  have hsec (s : ℝ) : ⇑(G s) =ᵐ[ν] scalar s := by\n    obtain ⟨hf, he⟩ := ((hA s.toNNReal).2 fp hFp).2.1\n    change G s = hf.toLp (scalar s) at he\n    exact he ▸ hf.coeFn_toLp\n  have hC (s : ℝ) : ‖G s‖ ≤ ‖hFp.toLp fp‖ := by\n    exact ((A s.toNNReal).le_opNorm _).trans\n      ((mul_le_mul_of_nonneg_right (hA s.toNNReal).1 (norm_nonneg _)).trans_eq (one_mul _))\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumBochner.lean",
+            "source_raw_sha256": "17b9385d8f9d2bc832f3e9378c8d0ca76b32545e5f5af86ca412dff754de4502",
+            "exact_code_raw_sha256": "af79d5660f6c4f19d35197a4ad566ed113bae99198229ff083072928f9b9ed8c",
+            "start_line": 89,
+            "end_line": 104
+          }
+        },
+        {
+          "title": "Recover the physical endpoint increment",
+          "text": "The signed compensation theorem already supplies the scalar momentum equation for every fixed physical starting phase. Pushforward integration converts the true endpoint law into its clock expectation at the endpoint and at each integrand time.",
+          "formula": "\\mathbb E[v(Z_T^z)]-v(z)=\\int_0^T h(s,z)\\,ds.",
+          "detail": "The transition row is exactly the pushforward of the clock measure under the same trajectory. This is where harmonic acceleration and the signed bounce contribution enter through the earlier fixed-start theorem.",
+          "lean": "  have row (f : E × E → ℝ) (hf : Measurable f) (t : ℝ≥0) (z : E × E) :\n      (∫ u, f u ∂P.map (Z y xRef z t)) = op f t z := by\n    have hz : Measurable (Z y xRef z t) := physical.choose_spec.1.comp\n      (show Measurable (fun w : ℕ → ℝ => (((y,xRef),z),t,w)) by fun_prop)\n    exact integral_map hz.aemeasurable hf.aestronglyMeasurable\n  have pointwise (T : ℝ≥0) (z : E × E) :\n      op v T z - v z = ∫ s in (0 : ℝ)..(T : ℝ), scalar s z := by\n    have eqn := (ActualAffineMomentumExpectation.actual_affine_momentum_expectation\n      hα hαβ hV hH hη hβη y wRef a z T).2.2.2.2.2.2.2.2.2\n    change (∫ u, v u ∂P.map (Z y xRef z T)) - v z =\n      ∫ s in (0 : ℝ)..(T : ℝ), ∫ u, fp u ∂P.map (Z y xRef z s.toNNReal) at eqn\n    simpa only [row v hvM, row fp hfpM] using eqn\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumBochner.lean",
+            "source_raw_sha256": "17b9385d8f9d2bc832f3e9378c8d0ca76b32545e5f5af86ca412dff754de4502",
+            "exact_code_raw_sha256": "e691e32dbaa2a43cf6862f933f268fb11f1dcb311814551d7ccf8b999d6d6259",
+            "start_line": 105,
+            "end_line": 116
+          }
+        },
+        {
+          "title": "Identify the Bochner integral on the physical fibre",
+          "text": "The scalar time integral is square integrable in phase because it equals the difference of two square-integrable endpoints. Apply the section-integration theorem to Lebesgue measure restricted to \\((0,T]\\). In separable stationary \\(L^2\\), the scalar sections determine a strongly measurable orbit. The norm bound gives time integrability, and testing against each Hilbert vector identifies its Bochner integral.",
+          "formula": "\\left[z\\mapsto\\int_0^T h(s,z)\\,ds\\right]=\\int_0^T G(s)\\,ds=A_T[v]-[v].",
+          "detail": "The reused theorem proves measurability by distances and identifies the integral by product integrability and scalar Fubini. Here the needed time sections, norm estimate, and square integrability of their scalar time integral have all been verified.",
+          "lean": "  have : Fact ((2 : ℝ≥0∞) ≠ ⊤) := ⟨by norm_num⟩\n  have : IsFiniteMeasure μy := by dsimp [μy]; infer_instance\n  have : IsFiniteMeasure ν := by dsimp [ν]; infer_instance\n  have : MeasurableSpace.CountablyGenerated (E × E) := inferInstance\n  have : IsSeparable ν := isSeparable_of_sigmaFinite ν\n  have : SecondCountableTopology (Lp ℝ 2 ν) := Lp.SecondCountableTopology\n  intro T\n  let σ := (volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) (T : ℝ))\n  have : IsFiniteMeasure σ := by dsimp [σ]; infer_instance\n  have heq : op v T - v = fun z => ∫ s, scalar s z ∂σ := by\n    funext z\n    simpa only [σ, Pi.sub_apply, intervalIntegral.integral_of_le T.coe_nonneg] using pointwise T z\n  obtain ⟨hvT, hvEq⟩ := ((hA T).2 v hvp).2.1\n  change A T (hvp.toLp v) = hvT.toLp (op v T) at hvEq\n  have hI : MemLp (fun z => ∫ s, scalar s z ∂σ) 2 ν := heq ▸ hvT.sub hvp\n  have endpoint : A T (hvp.toLp v) - hvp.toLp v = hI.toLp _ := by\n    rw [hvEq, ← hvT.toLp_sub hvp]\n    apply Lp.ext\n    filter_upwards [(hvT.sub hvp).coeFn_toLp, hI.coeFn_toLp] with z hz hz'\n    exact hz.trans ((congrFun heq z).trans hz'.symm)\n  obtain ⟨hiG, hiEq⟩ := section_integral ν σ G scalar hm hsec _ hC hI\n  have he : A T (hvp.toLp v) - hvp.toLp v = ∫ s, G s ∂σ := endpoint.trans hiEq\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumBochner.lean",
+            "source_raw_sha256": "17b9385d8f9d2bc832f3e9378c8d0ca76b32545e5f5af86ca412dff754de4502",
+            "exact_code_raw_sha256": "45b79ca361cf3f12c565a311bac0a7908a655dac3a1246b7d2d4fc5583401193",
+            "start_line": 117,
+            "end_line": 138
+          }
+        },
+        {
+          "title": "Transport the identity to the paper’s observable",
+          "text": "Pull the physical identity back along \\((w,p)\\mapsto(y+\\sqrt\\eta\\,w,p)\\). This isometry preserves momentum. Its inverse sends the normalized forcing back to \\(f\\). A bounded linear map preserves Bochner integrability and commutes with the integral, so the physical equation becomes the stated normalized one.",
+          "formula": "B_T[v]-[v]=\\int_0^T B_s[-\\ell+k]\\,ds\\qquad\\text{in }L^2(q_y\\otimes\\gamma).",
+          "detail": "The calculation uses the same fixed operators at each time and the inverse coordinate identity. The test specializes it both at zero and to increments between any two finite times, including reversed limits.",
+          "lean": "  refine ⟨?_, ?_⟩\n  · apply (intervalIntegrable_iff_integrableOn_Ioc_of_le T.coe_nonneg).2\n    change IntegrableOn (fun s : ℝ => U (A s.toNNReal (S (hFw.toLp F)))) _ _\n    simp only [hclass]\n    exact U.toContinuousLinearMap.integrable_comp hiG\n  · rw [← huv]\n    change U (A T (S (U (hvp.toLp v)))) - U (hvp.toLp v) =\n      ∫ s in (0 : ℝ)..(T : ℝ), U (A s.toNNReal (S (hFw.toLp F)))\n    simp only [hsu, hclass, ← map_sub, he, intervalIntegral.integral_of_le T.coe_nonneg]\n    exact (U.integral_comp_comm G).symm\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumBochner.lean",
+            "source_raw_sha256": "17b9385d8f9d2bc832f3e9378c8d0ca76b32545e5f5af86ca412dff754de4502",
+            "exact_code_raw_sha256": "eed5376a5eeb4b41606fc930af9d7c6f5c5a5edc0597a58327d15bf1b53b536f",
+            "start_line": 139,
+            "end_line": 149
+          }
+        }
+      ],
+      "lean_proof": "Identify the normalized forcing class in physical coordinates, specialize the scalar momentum equation to clock expectations, use the measurable-section Bochner identity, and transport the physical equation through the coordinate isometry.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation.actual_affine_momentum_expectation",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner.actual_affine_position_bochner",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2.affine_forcing_l2",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2StrongContinuity.actual_l2_strong_continuity",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.GibbsAugmentation.normalized_augmentation_density",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.integral_map",
+        "MeasureTheory.MemLp.comp_measurePreserving",
+        "MeasureTheory.Lp.SecondCountableTopology",
+        "MeasureTheory.MemLp.toLp_sub",
+        "LinearIsometry.integral_comp_comm"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner.actual_affine_momentum_bochner",
+      "role": "proof-edge",
+      "supports": [
+        "hilbert-momentum-time-integral"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Finite-dimensional Euclidean state, C² potential, two Hessian bounds and standing scale 0<η≤1/β.",
+        "lean": "The same assumptions are expressed on a finite-dimensional real inner-product Borel space."
+      },
+      {
+        "source": "The forcing uses the conditional mean, the fixed normalized reference, and a zero quotient when the two normalized gradients agree.",
+        "lean": "The exact same formula is evaluated on q⊗γ, with division by zero equal to zero. Square integrability is derived from the established fibre moment bounds."
+      },
+      {
+        "source": "The source integrates the fixed-reference momentum generator in the stationary normalized phase Hilbert space.",
+        "lean": "Every fixed physical phase satisfies the scalar equation for the actual transition row. Its jointly measurable forcing representative and a contraction bound give a genuine Bochner integral. Pullback along the inverse normalization transfers the equality to the same normalized Hilbert space."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "f6c068f0cd1f7333fc5f3d88d91c61016618d6868cf99dea25c4b72a6b3d6296"
+}

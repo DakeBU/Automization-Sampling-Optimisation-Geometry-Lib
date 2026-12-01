@@ -142,6 +142,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -186,6 +187,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAffineMomentumBochner"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner.actual_affine_momentum_bochner"
+    upstreamDecl := "Second integrated equation of the stationary affine oscillator in the proof of Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, the second stationary integrated momentum equation in the proof of Lemma C.3"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum", "Bochner integral"]
+    saldUse := "Provides the stationary momentum equation for variation of constants on the same normalized operator as the affine position equation."
+    note := "The actual row expectation gives a jointly measurable representative of the force orbit. Its stationary norm is bounded by contractivity. The scalar fixed-start identity identifies its time integral with the endpoint momentum difference. The existing Bochner section lemma and the fixed fibre isometry finish the identification."
+  },
   {
     key := "pbps.actualAffineMomentumExpectation"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation.actual_affine_momentum_expectation"

@@ -138,7 +138,7 @@ def write_archive(output: Path, paper: ReplayPaper) -> None:
         "cells": {c["cell_id"]: c for c in json_records(files, "research-wiki/frontier-cells") if "cell_id" in c},
     }
     lessons = {u["declaration"]: u for f in json_records(files, "website/content/declaration_lessons") for u in f["units"]}
-    items = (item for page in json_records(files, "website/content/publications") for item in page["items"])
+    items = [item for page in json_records(files, "website/content/publications") for item in page["items"]]
     index = numbered_entries(paper, items, data, lessons)
     targets = {data["declarations"][row["declaration"]].module for row in index}
     targets.update(test for row in index for test in row["tests"])
@@ -177,6 +177,12 @@ def write_archive(output: Path, paper: ReplayPaper) -> None:
     blob = f"{REPOSITORY}/blob/{revision}/"
     rows = [f"# {paper.name} source index", "",
             "Each entry lists its original paper reference, its role in the formalization, the exact Lean declaration and any separately named test modules.", ""]
+    case = next(case for case in model["cases"] if case["id"] == paper.case)
+    if case.get("numbered_statements"):
+        import paper_number_index
+        source_rows = paper_number_index.resolve(case, source, items, data)
+        rows.extend(paper_number_index.markdown(source_rows, index, SITE, paper.page))
+        rows.extend(["## Verified Lean declarations", ""])
     numbers = {(r["item"], r["declaration"]): n for n, r in enumerate(index, 1)}
     for number, r in enumerate(index, 1):
         rows.extend([f"{number}. **{r['title']}** <a id=\"entry-{number}\"></a> · {r['role']}. [{r['anchor']}]({r['source']})",
@@ -276,6 +282,16 @@ def validate_archive(output: Path, archive: zipfile.ZipFile, paper: ReplayPaper)
     if checks != sorted({row["declaration"] for row in index}):
         errors.append(f"{paper.name} replay must check the axioms of each indexed declaration once")
     markdown = archive.read("PAPER-INDEX.md").decode()
+    model = json.loads((ROOT / MODEL).read_bytes())
+    case = next(case for case in model["cases"] if case["id"] == paper.case)
+    if case.get("numbered_statements"):
+        import paper_number_index
+        rows = paper_number_index.resolve(case, model["sources"][case["source_ids"][0]], publication.load(), data)
+        section = "\n".join(paper_number_index.markdown(rows, index, SITE, paper.page))
+        page = (output / paper.page).read_text(encoding="utf-8")
+        if section not in markdown or any(page.count(f'id="{row["id"]}"') != 1 or
+                                          f'href="{row["url"]}"' not in page for row in rows):
+            errors.append(f"{paper.name} original-number index differs between the paper and the replay")
     for number, row in enumerate(index, 1):
         needed = {row["file"], *(name.replace(".", "/") + ".lean" for name in row["tests"])}
         imports = {data["declarations"][row["declaration"]].module, *row["tests"]}

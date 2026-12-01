@@ -22,6 +22,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 
 import astis_frontier_cells  # noqa: E402
 import astis_site  # noqa: E402
+import milestone_reader  # noqa: E402
 import library_shelves  # noqa: E402
 import cross_domain  # noqa: E402
 import discrete_sampling  # noqa: E402
@@ -288,8 +289,9 @@ def workflow_block(shared_cells: list[dict[str, object]]) -> str:
 """
 
 
-def overview_body() -> str:
-    grouped = frontier_cells_by_route()
+def overview_body(grouped=None) -> str:
+    if grouped is None:
+        grouped = frontier_cells_by_route()
     samplewiki_items = [
         ("active", "Dependency-first Chewi spine", "Continue the shortest prerequisite route through the Chewi textbook graph toward useful SampleWiki results."),
         ("active", "Source fidelity + theorem insertion", "Audit frontier statements against primary papers, then attach verified declarations to the existing theorem graph."),
@@ -315,6 +317,7 @@ def overview_body() -> str:
 <section class="page-hero compact progress-hero" data-current-progress="overview">
   <div class="eyebrow">Samplinglib · Current Progress</div>
   <h1>Seven routes, one collaboration board.</h1>
+  <p><a class="button primary" href="milestones.html">Research milestones and iteration history</a></p>
   <p class="lede">SampleWiki, Riemannian Optimization, Optimisation, Statistical Optimal Transport, Discrete Sampling, and higher-order sampling advance in parallel on one page. Each theorem-sized task is a Frontier Cell; lower-level mathematics is shared only after a reuse/compatibility audit, so collaborators can move independently without rebuilding the same Lean foundation.</p>
   <nav class="progress-dashboard-nav" aria-label="Current Progress routes"><a href="#samplewiki">SampleWiki Route</a><a href="#riemannian">Riemannian Optimization</a><a href="#optimisation">Optimisation</a><a href="#optimal-transport">Statistical Optimal Transport Route</a><a href="#higher-order-sampling">Higher-Order Smoothness × Sampling</a><a href="#discrete-sampling">Discrete Sampling Route</a><a href="#mcmc">Markov Chain Monte Carlo Route</a><a href="#shared-order">Shared order</a><a href="#protocol">Harness protocol</a></nav>
 </section>
@@ -539,11 +542,14 @@ def enrich_site(output: Path = DEFAULT_OUTPUT) -> None:
     shutil.copyfile(HARNESS, assets / HARNESS_NAME)
 
     lift_samplewiki_detail(output)
+    grouped = frontier_cells_by_route()
+    for file, (title, body) in milestone_reader.render(ROOT, grouped, astis_site._ACTIVE_GIT).items():
+        write_page(output, "progress/" + file, title, body, "Source targets and recorded theorem-sized advances.")
     write_page(
         output,
         OVERVIEW,
         "Current Progress",
-        overview_body(),
+        overview_body(grouped),
         "Unified Samplinglib collaboration dashboard for SampleWiki, Riemannian Optimization, Optimisation, shared Frontier Cells, and the ASTIS Harness state machine.",
     )
     write_alias(output, SAMPLEWIKI_ROUTE, "SampleWiki Route", "samplewiki")

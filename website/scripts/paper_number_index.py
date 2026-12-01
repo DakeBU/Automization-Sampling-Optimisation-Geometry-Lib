@@ -32,7 +32,12 @@ def resolve(case, source, items, data):
                                    for binding in item["bindings"]):
                 raise ValueError(f"{statement['label']} has no reviewed publication for {ident}")
             links.append((ident, item["title"], publication_reader.source_proof_path(item)))
-        rows.append(dict(**statement, kind=kind, number=number, url=source["url"] + "#" + fragment,
+        test = None
+        if name := statement.get("conclusion_test"):
+            test = data["declarations"].get(name)
+            if not witness or not test or not test.module.startswith("Tests.") or test.has_placeholder:
+                raise ValueError(f"Missing conclusion test for {statement['label']}: {name}")
+        rows.append(dict(**statement, kind=kind, number=number, test=test, url=source["url"] + "#" + fragment,
                          id="paper-number-" + number.replace(".", "-").lower(), links=links))
     return rows
 
@@ -46,19 +51,22 @@ def coverage(rows):
             f"The index also includes {counts['Definition']} definitions and {counts['Remark']} remarks.")
 
 
-def html(rows, prefix):
-    out = ['<details class="paper-verified-index" id="paper-number-index">'
+def html(rows, prefix, blob):
+    out = ['<details class="paper-number-index" id="paper-number-index">'
            '<summary>Index by original paper number</summary>', f'<p>{escape(coverage(rows))}</p>']
     for section, entries in groupby(rows, key=lambda r: r["number"].split(".")[0]):
         out.append(f'<h3>{"Appendix" if section.isalpha() else "Section"} {escape(section)}</h3>')
         for row in entries:
             matched = ' · Checked conclusion' if row.get("conclusion_item") else ''
-            out.append(f'<details class="paper-verified-unit" id="{escape(row["id"])}">'
+            out.append(f'<details class="paper-number-row" id="{escape(row["id"])}">'
                        f'<summary>{escape(row["label"])} · {escape(row["title"])}{matched}</summary>'
                        f'<p>{escape(row["scope"])}</p><p><a href="{escape(row["url"])}">'
                        f'Original {escape(row["label"].lower())}</a>')
             if route := row.get("route"):
                 out.append(f' · <a href="#{escape(route)}">Statement and proof route</a>')
+            if test := row["test"]:
+                href = f"{blob}{test.source_file}#L{test.source_line}"
+                out.append(f' · <a href="{escape(href)}">Compiled conclusion: <code>{escape(test.full_name)}</code></a>')
             out.append('</p>')
             if row["links"]:
                 out.append('<ul>' + ''.join(f'<li><a href="{escape(prefix + path)}">{escape(title)}</a></li>'
@@ -76,6 +84,10 @@ def markdown(rows, entries, site, page):
         matched = ' · Checked conclusion' if row.get("conclusion_item") else ''
         out.extend([f'### {row["label"]} · {row["title"]}{matched}', '', row["scope"], '',
                     f'- [Original {row["label"].lower()}]({row["url"]})'])
+        if test := row["test"]:
+            if not any(test.module in entries[n - 1]["tests"] for n in by_item[row["conclusion_item"]]):
+                raise ValueError(f"The replay omits the bound conclusion test {test.full_name}")
+            out.append(f'- Compiled conclusion: [`{test.full_name}`]({test.source_file}) (line {test.source_line})')
         if route := row.get("route"):
             out.append(f'- [Statement and proof route]({site}{page}#{route})')
         for ident, title, path in row["links"]:

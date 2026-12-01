@@ -30,6 +30,7 @@ class PaperReplayTests(unittest.TestCase):
                 if paper.name == "PBPS":
                     self.assertIn("## Index by original paper number", index)
                     self.assertEqual(index.count("### "), 30)
+                    self.assertIn("genuine_actual_modified_energy_equivalence`](Tests/ProximalBPSSharpCorrectorEnergy.lean)", index)
                     self.assertIn("### Definition D.2", index)
                     self.assertIn("### Proposition 4.2", index)
                     self.assertIn("## Verified Lean declarations", index)
@@ -77,7 +78,13 @@ class PaperReplayTests(unittest.TestCase):
         self.assertEqual([(r["number"], r["fragment"]) for r in rows], expected)
         self.assertEqual([r["number"] for r in rows if r["kind"] == "Definition"], ["2.2", "D.1", "D.2"])
         self.assertEqual([r["number"] for r in rows if r["kind"] == "Remark"], ["3.6", "D.5"])
-        page = paper_number_index.html(rows, "../../../")
+        blob = paper_replay.REPOSITORY + "/blob/" + "a" * 40 + "/"
+        page = paper_number_index.html(rows, "../../../", blob)
+        test = next(r["test"] for r in rows if r["number"] == "B.3")
+        self.assertEqual(test.full_name, "Tests.ProximalBPSSharpCorrectorEnergy.genuine_actual_modified_energy_equivalence")
+        self.assertIn(f'href="{blob}{test.source_file}#L{test.source_line}"', page)
+        self.assertNotIn('class="paper-verified-index"', page)
+        self.assertNotIn('class="paper-verified-unit"', page)
         for row in rows:
             self.assertEqual(page.count(f'id="{row["id"]}"'), 1)
             self.assertEqual(page.count(f'href="{row["url"]}"'), 1)

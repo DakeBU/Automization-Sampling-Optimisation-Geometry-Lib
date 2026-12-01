@@ -237,7 +237,9 @@ def enrich_site(output: Path) -> None:
                 import paper_number_index
                 source = research_model["sources"][case["source_ids"][0]]
                 rows = paper_number_index.resolve(case, source, catalog, publication.inputs())
-                number_index = paper_number_index.html(rows, astis_site.relative_prefix(rel))
+                revision = astis_site.git_context().commit
+                blob = f"{paper_replay.REPOSITORY}/blob/{revision}/"
+                number_index = paper_number_index.html(rows, astis_site.relative_prefix(rel), blob)
             block = companion_publication_block(ordered, rel, number_index)
             text, replaced = re.subn(
                 r'<section id="paper-lean-progress" data-paper-publications="pending">.*?</section>',

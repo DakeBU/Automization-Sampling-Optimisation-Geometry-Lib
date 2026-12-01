@@ -134,6 +134,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -178,6 +179,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualOneStepEnergy"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy.actual_one_step_energy"
+    upstreamDecl := "Ordinary one-step dissipation for the reflected Proximal BPS operator"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix B.3, (B.18)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "hypocoercivity", "conditional expectation", "energy"]
+    saldUse := "The ordinary squared-norm term in Lemma B.4 for the ideal Markov step."
+    note := "Orthogonal splitting and reflection isometry identify the exact squared-norm change for every input. The dissipated energy is proportional to the squared norm of the conditional fluctuation. Purely macroscopic inputs preserve the ordinary norm over one step."
+  },
   {
     key := "pbps.actualMicroscopicBlock"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block"

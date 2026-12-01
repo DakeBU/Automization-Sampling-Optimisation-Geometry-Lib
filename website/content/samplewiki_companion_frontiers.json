@@ -327,46 +327,67 @@
       "theorems": [
         {
           "id": "sphmc-w2",
-          "title": "Low-accuracy W2 guarantee",
+          "title": "Theorem 1.1. Wasserstein accuracy after the terminal draw",
           "anchor": "SPHMC Theorem 1.1; Algorithm 3.2; Section 4.5; Appendix D",
-          "statement": "Given a reference point with small gradient, the source algorithm outputs a probability law satisfying the displayed normalized Wasserstein error. This theorem counts gradient and proximal queries; gradient-only implementation is a separate reduction.",
+          "statement": "For \\(0<\\varepsilon\\le1\\), Algorithm 3.2 returns \\(X_{\\rm out}\\) with law \\(\\widehat\\pi=\\widehat\\mu_N\\widehat R_\\eta\\). Here \\(\\widehat\\mu_N\\) is the position law after Algorithm 3.1 and \\(\\widehat R_\\eta\\) is its terminal FORS kernel. The expected complexity counts both gradient and proximal queries.",
           "assumptions": [
-            "The common C2 strong-convexity/smoothness setting.",
-            "0 < epsilon <= 1; a supplied x_ref satisfies ||grad V(x_ref)|| <= sqrt(alpha d).",
-            "Use the source algorithm and its parameter choices, not an arbitrary Picard or HMC discretization."
+            "Take \\(d\\ge1\\), \\(V\\in C^2(\\mathbb R^d)\\), and \\(0<\\alpha\\le\\beta\\) with \\(\\alpha I\\preceq\\nabla^2V(x)\\preceq\\beta I\\) at every point. Put \\(\\kappa=\\beta/\\alpha\\) and \\(\\pi(dx)\\propto e^{-V(x)}dx\\).",
+            "The supplied point satisfies \\(\\|\\nabla V(x_{\\rm ref})\\|\\le\\sqrt{\\alpha d}\\).",
+            "Start at position \\(x_{\\rm ref}\\) with an independent standard Gaussian momentum. Each phase draws independent Gaussian momentum refreshments and node noises. Use the parameters of §4.5 and independent randomness for the terminal draw."
           ],
           "formula": "\\sqrt\\alpha W_2(\\widehat\\pi,\\pi)\\le\\varepsilon,\\qquad \\mathbb E Q_{\\nabla,\\mathrm{prox}}=O\\!\\left[\\left(\\kappa^2+\\kappa^{7/6}d^{1/6}\\varepsilon^{-1/3}\\right)\\log^4\\frac{e\\kappa d}{\\varepsilon}\\right]",
           "steps": [
             {
-              "title": "Smooth the density",
+              "title": "Evaluate the score of the smoothed density",
               "formula": "e^{-V_\\eta}=e^{-V}*\\mathcal N(0,\\eta I),\\qquad \\nabla V_\\eta(y)=\\mathbb E[\\nabla V(X)\\mid X+\\sqrt\\eta G=y]",
-              "text": "This is not the Gaussian average of V. Differentiation under the integral and a specified conditional-law version justify the score identity. The implementable score estimator has bias as well as variance; it is not assumed exactly unbiased.",
-              "anchor": "Section 3.1, (3.1)–(3.2); Section 4.1"
+              "text": "Smoothing convolves the density. Differentiating it identifies the score with a posterior mean. The practical estimator has a deterministic bias and a centered random part, which enter the phase analysis with different coefficients.",
+              "anchor": "(3.1)–(3.2), (4.1)–(4.4)",
+              "compiled_support": [
+                "AutoSamplingTheory.ExampleCases.SmoothedPicardHMC.SmoothedScorePosterior.smoothed_score_posterior"
+              ],
+              "support_item": "sphmc-smoothed-score-posterior",
+              "support_note": "The declaration identifies the actual posterior mean at every observation and supplies its integrability."
             },
             {
-              "title": "Integrate the smoothed Hamiltonian equation",
-              "formula": "X_t=X_0+tP_0-\\int_0^t(t-s)\\nabla V_\\eta(X_s)\\,ds",
-              "text": "Picard iteration approximates the trajectory, while Chebyshev–Lobatto quadrature approximates its integrals. Smoothing regularity, quadrature remainder and stochastic score error are separate inputs to the local-error estimate.",
-              "anchor": "Sections 3.2, 4.2–4.4; Appendix B"
+              "title": "Propagate the position and momentum error over N phases",
+              "formula": "e_{k+1}^2\\le(1-ch/\\kappa)e_k^2+C\\mathcal E_{\\rm var}^2+(C\\kappa/h)(\\mathcal E_{\\rm bias}^2+\\mathcal E_{\\rm disc}^2).",
+              "text": "In coordinates with \\(\\beta=1\\), let \\(e_k\\) be the phase-space Wasserstein distance in the paper’s weighted norm to \\(\\Pi_\\eta=\\pi_\\eta\\otimes\\mathcal N(0,I)\\). Each implemented phase refreshes momentum, makes two Picard passes over the quadrature nodes and refreshes again. Sum the geometric recursion and use the initialization and the three local bounds from §4.4. With \\(J,h,N,\\eta\\) chosen in §4.5 this gives the position-error budget used below.",
+              "anchor": "Algorithm 3.1, Theorem 4.5, (4.12), (4.29) and Lemma 4.16",
+              "compiled_support": [
+                "AutoSamplingTheory.ExampleCases.SmoothedPicardHMC.ImplementedPhaseKernel.implemented_phase_kernel"
+              ],
+              "support_item": "sphmc-implemented-phase-kernel",
+              "support_note": "The compiled declaration constructs the implemented phase kernel, its stopped proximal map and its independent driving noise. The iterated error estimate remains open."
             },
             {
-              "title": "Budget all three errors",
-              "formula": "W_2(\\widehat\\pi,\\pi)\\le W_2(\\widehat\\pi,\\pi_\\eta)+W_2(\\pi_\\eta,\\pi)",
-              "text": "The first term includes iteration and numerical errors; the second is the smoothing bias. Finite second moments and the exact-kernel contraction must be supplied before using this triangle inequality.",
-              "anchor": "Section 4.5; Appendix C.3"
+              "title": "Pass through the exact and implemented terminal conditionals",
+              "formula": "\\begin{aligned}W_2(\\widehat\\mu_N R_\\eta,\\pi)&\\le W_2(\\widehat\\mu_N,\\pi_\\eta)\\le\\sqrt\\kappa\\,\\varepsilon/2,\\\\ W_2(\\widehat\\mu_N\\widehat R_\\eta,\\widehat\\mu_N R_\\eta)&\\le\\sqrt\\kappa\\,\\varepsilon/2.\\end{aligned}",
+              "text": "The exact conditional kernel sends \\(\\pi_\\eta\\) to \\(\\pi\\) and is nonexpansive in \\(W_2\\). At each realized position the terminal routine has conditional KL error at most \\(\\delta_{\\rm term}=\\min\\{1/2,\\kappa\\varepsilon^2/(8\\eta)\\}\\). Strong convexity of the conditional density turns this into squared transport cost at most \\(2\\eta\\delta_{\\rm term}\\). Average at the same starting position and add the two errors. Undo the spatial rescaling to obtain the theorem.",
+              "anchor": "Lemma 4.17, Theorem A.4 and end of §4.5",
+              "compiled_support": [
+                "AutoSamplingTheory.ExampleCases.SmoothedPicardHMC.TerminalFORSKernel.terminal_fors_kernel"
+              ],
+              "support_item": "sphmc-terminal-fors-kernel",
+              "support_note": "The theorem constructs the measurable first-acceptance kernel and bounds its density moments and sampling work under its stated parameters."
+            },
+            {
+              "title": "Count the work on the implemented run",
+              "formula": "Q_{\\nabla,\\rm phases}=Q_{\\rm prox,phases}=2JN,\\qquad N=\\lceil C\\kappa\\mathfrak L/h\\rceil,\\quad J=\\lceil C\\mathfrak L^2\\rceil.",
+              "text": "Each of the two Picard passes uses one gradient and one proximal query per node. With \\(\\mathfrak L=\\log(C\\kappa d/\\varepsilon)\\), the choice of \\(h\\) in §4.5 gives the displayed complexity. The additional expected work of the terminal FORS routine fits in the same bound.",
+              "anchor": "Algorithm 3.1, Theorem A.4 and §4.5"
             }
           ],
-          "boundary": "No Wq, Renyi warmness, exact stationarity of a discretization, or cost-free proximal oracle follows from this W2 statement."
+          "boundary": "The one-phase and terminal constructions have compiled Lean proofs. The global numerical-error recursion, tuning and resulting bound for the actual output law remain open."
         },
         {
           "id": "sphmc-proxy",
-          "title": "An implementable law near a Renyi-warm proxy",
+          "title": "Theorem 1.2. The recursive output and its warm proxy",
           "anchor": "SPHMC Theorem 1.2; Theorem 7.1(ii); Sections 5–6",
-          "statement": "For every allowed delta the algorithm produces the actual law below. A second, existential comparison law is close in TV and has bounded order-2 Renyi divergence. The comparison law need not be directly sampled.",
+          "statement": "Let \\(\\widehat\\pi_\\delta\\) denote the law actually returned by the recursive generator. There exists a comparison law \\(\\widehat\\pi_\\delta^\\dagger\\) for which the following bounds hold. The expected query count is for generating the actual sample.",
           "assumptions": [
-            "The common setting and the same reference-point bound as Theorem 1.1.",
-            "0 < delta < 1/2.",
-            "The recursive generator uses higher-moment smoothed sampling and terminal RGO implementation; this is not a general W2-to-Renyi implication."
+            "Take \\(d\\ge1\\), \\(V\\in C^2(\\mathbb R^d)\\), and \\(0<\\alpha\\le\\beta\\) with \\(\\alpha I\\preceq\\nabla^2V(x)\\preceq\\beta I\\) at every point. Put \\(\\kappa=\\beta/\\alpha\\) and \\(\\pi(dx)\\propto e^{-V(x)}dx\\).",
+            "The supplied point satisfies \\(\\|\\nabla V(x_{\\rm ref})\\|\\le\\sqrt{\\alpha d}\\).",
+            "Choose \\(0<\\delta<1/2\\) and run the recursive generator of §3.4 with the higher-moment smoothed sampler."
           ],
           "formula": "\\exists\\widehat\\pi_\\delta^\\dagger:\\quad \\operatorname{TV}(\\widehat\\pi_\\delta,\\widehat\\pi_\\delta^\\dagger)\\le\\delta,\\quad R_2(\\widehat\\pi_\\delta^\\dagger\\Vert\\pi)\\le1,\\qquad \\mathbb E Q_\\nabla=O\\!\\left(\\kappa^{7/6}d^{1/6}\\log^9\\frac{e\\kappa d}{\\delta}\\right)",
           "steps": [
@@ -377,21 +398,69 @@
               "anchor": "Lemma 6.2"
             },
             {
-              "title": "Regularize both laws before measuring divergence",
+              "title": "Regularize the displacement bound at each Gaussian smoothing time",
               "formula": "R_q(P^\\dagger*\\gamma_\\tau\\Vert Q*\\gamma_\\tau)\\le\\frac{qW_p(P,Q)^2}{2\\tau\\delta^{2/p}},\\qquad q>1,\\quad\\tau>0",
-              "text": "A Gaussian reverse-transport bound applies after convolution. Recursive conditional/RGO updates then recover the desired unsmoothed target; deleting that recursion would change the theorem.",
-              "anchor": "Lemma 6.3(ii); Theorems 6.1 and 6.5"
+              "text": "The same proxy and coupling work for all smoothing times and Rényi orders. The reverse-transport estimate controls one smoothed comparison. The recursive conditional updates and the terminal sampling law carry this control to the target in Theorem 6.5.",
+              "anchor": "Lemmas 6.2–6.4 and Theorem 6.5",
+              "compiled_support": [
+                "AutoSamplingTheory.ExampleCases.SmoothedPicardHMC.ProxyReverseTransport.proxy_reverse_transport"
+              ],
+              "support_item": "sphmc-proxy-reverse-transport",
+              "support_note": "Lean constructs one proxy from the transport hypothesis and proves the Gaussian-smoothed divergence bound. Producing this transport input from the recursive implementation remains open."
             },
             {
               "title": "Track the moving conditional target and oracle bill",
               "formula": "(A^+)^{-1}=A^{-1}+a^{-1},\\qquad u^+=A^+(u/A+y/a)",
-              "text": "Completing the square closes the RGO family under another RGO. The recursive stages and outer proximal sampler improve conditioning; the kappa-squared setup term from Theorem 1.1 is not silently discarded.",
+              "text": "The conditional target remains in the same quadratic family after another conditional draw. The outer proximal sampler calls the inner smoothed sampler on targets of condition number at most six. Theorem 7.1(ii) with \\(\\Delta=1/2\\) controls the actual expected work and gives the proxy bound \\(R_2\\le1/4\\), which implies the stated bound of one.",
               "anchor": "Lemma 6.4; Sections 6.3–6.4 and 7.1"
             }
           ],
-          "boundary": "Only the proxy has the displayed Renyi certificate. Genuine Renyi warmness of the actual output requires the stronger W_psi2 input in the separate source theorem."
+          "boundary": "Only the proxy carries this order-two Rényi guarantee. The global recursive output bound and its expected cost remain open in Lean."
+        },
+        {
+          "id": "sphmc-wq",
+          "title": "Theorem 5.1. Higher-moment accuracy for the smoothed target",
+          "anchor": "Theorem 5.1, (5.2), (5.12)–(5.13), and Appendix D.",
+          "statement": "For every \\(c_0>0\\) there is \\(C=C(c_0)>0\\). For every finite real \\(q\\ge2\\) and \\(0<\\varepsilon\\le1\\), a gradient-only implementation of the Picard phases selects \\(0<\\eta\\le c_0\\) and returns its final position with law \\(\\widehat\\pi_\\eta\\). Its target is \\(\\pi_\\eta=\\pi*\\mathcal N(0,\\eta I)\\).",
+          "assumptions": [
+            "Use the normalized coordinates \\(\\beta=1\\), with \\(d\\ge1\\), \\(\\kappa\\ge1\\), \\(V\\in C^2(\\mathbb R^d)\\), and \\(\\kappa^{-1}I\\preceq\\nabla^2 V\\preceq I\\) everywhere.",
+            "Start with \\(\\|\\nabla V(x_{\\rm ref})\\|\\le\\sqrt{d/\\kappa}\\) and an independent Gaussian momentum. Stop at the last position of the phases, before the optional terminal routine."
+          ],
+          "formula": "\\begin{aligned}\\mathfrak L_q&=q+\\log(e\\kappa d/\\varepsilon),\\qquad W_q(\\widehat\\pi_\\eta,\\pi_\\eta)\\le\\varepsilon,\\\\ \\mathbb E Q_\\nabla&\\le C\\bigl(\\kappa^2+\\kappa^{4/3}(d+q)^{1/6}\\varepsilon^{-1/3}\\bigr)\\mathfrak L_q^6.\\end{aligned}",
+          "steps": [
+            {
+              "title": "Accumulate the centered random error in the weighted phase norm",
+              "formula": "e_{k+1}^2\\le(1-ch/\\kappa)e_k^2+Cq\\mathcal E_{\\rm var,q}^2+(C\\kappa/h)(\\mathcal E_{\\rm bias}^2+\\mathcal E_{\\rm disc,q}^2).",
+              "text": "Here \\(e_k=W_{q,M_\\kappa}(\\widehat\\mu_k^{\\rm ph},\\Pi_\\eta)\\). Condition on the two starting states in a coupling. The centered random error has zero conditional mean, so the \\(L^q\\) smoothness inequality charges its squared size with a factor of order \\(q\\). The weak bias and discretization terms have their own coefficient. Iterating (5.2) gives a decaying initial term and a geometric sum of the three errors.",
+              "anchor": "Lemmas 5.2–5.3 and Theorem 5.4, (5.1)–(5.2)"
+            },
+            {
+              "title": "Choose the phase length and take the position marginal",
+              "formula": "\\begin{gathered}h=c\\mathfrak L_q^{-3}\\min\\{\\kappa^{-1},(\\varepsilon/(\\kappa\\sqrt{d+q}))^{1/3}\\},\\quad\\eta=C_\\eta\\mathfrak L_q^6 h^2,\\\\e_N\\le C\\mathfrak L_q^9\\kappa\\sqrt{d+q}\\,h^3.\\end{gathered}",
+              "text": "With \\(J=\\lceil C\\mathfrak L_q\\rceil\\) and \\(N=\\lceil C\\kappa\\mathfrak L_q/h\\rceil\\), the quadrature remainder is at most the prescribed fourth-order term. The local moment estimates and initialization then give (5.13) for the exact-proximal phases. Projection to position and the displayed choice of \\(h\\) give the required accuracy after adjusting universal constants.",
+              "anchor": "§5.3–5.4, (5.12)–(5.13)"
+            },
+            {
+              "title": "Implement the proximal calls using gradients",
+              "formula": "2JN\\le C\\kappa\\mathfrak L_q^2/h,\\qquad\\mathbb E Q_\\nabla\\le C\\kappa\\mathfrak L_q^3/h.",
+              "text": "The first bound counts each kind of query with exact proximal access. Appendix D replaces each proximal query by a stopped gradient iteration, controls how the perturbation changes the returned phase, and bills its gradient evaluations. Substituting the chosen step size in the second bound yields the sixth logarithmic power.",
+              "anchor": "§5.4 and Appendix D",
+              "compiled_support": [
+                "AutoSamplingTheory.ExampleCases.SmoothedPicardHMC.PhaseAccuracyWork.source_phase_accuracy_and_work"
+              ],
+              "support_item": "sphmc-phase-accuracy-work",
+              "support_note": "The same stopped program in Lean supplies the one-phase kernel comparison and expected work. The high-moment estimate over all phases remains open."
+            }
+          ],
+          "boundary": "The source proves the finite-order bound for the smoothed position law. The complete gradient-only run, Lemma 5.3 as applied to its kernels, and the final parameter substitution remain open in Lean."
         }
       ],
+      "paper_header": {
+        "question": "Can a sampler exploit Gaussian smoothing to use fewer gradient evaluations in high dimension and supply a warm start for high-accuracy sampling?",
+        "contribution": "Smoothed Picard HMC reaches a prescribed Wasserstein error with dimension dependence \\(d^{1/6}\\) up to logarithms. A recursive implementation produces a law close in total variation to an order-two Rényi-warm proxy.",
+        "lean_scope": "Lean verifies the smoothed score, the implemented Picard phase and its query count, the terminal rejection kernel, and the Gaussian proxy comparison. The full run bounds, the warm-start guarantee and the combined high-accuracy query count remain open."
+      },
+      "include_composition": true,
       "reader_label": "Smoothed Picard HMC",
       "reader_summary": "Smoothing, Picard dynamics and the proxy warm start."
     },
@@ -1268,13 +1337,13 @@
     "theorems": [
       {
         "id": "cold-high-accuracy",
-        "title": "Compose through a proxy, with an explicit TV budget",
+        "title": "Theorem 1.3. High accuracy from the actual recursive output",
         "anchor": "SPHMC Theorem 1.3 and its proof in Section 7.2; PBPS Theorem 4.3 / Corollary 4.4",
         "statement": "Given the supplied small-gradient reference point, warm-start generation followed by Proximal BPS yields the stated TV accuracy and expected gradient cost. Algorithmic order is HighAccuracyEngine after WarmStartGenerator.",
         "assumptions": [
-          "The common setting; ||grad V(x_ref)|| <= sqrt(alpha d); 0 < epsilon < 1/4.",
-          "Use one measurable implemented probability kernel K for both the actual input law and its comparison law.",
-          "The PBPS input certificate uses the same normalized target, order-2 Renyi convention and gradient oracle. Its source warmness bound is Delta, not Delta squared; SPHMC Theorem 7.2 reparameterizes that symbol."
+          "Take \\(d\\ge1\\), \\(V\\in C^2(\\mathbb R^d)\\), and \\(0<\\alpha\\le\\beta\\) with \\(\\alpha I\\preceq\\nabla^2V(x)\\preceq\\beta I\\) at every point. Put \\(\\kappa=\\beta/\\alpha\\) and \\(\\pi(dx)\\propto e^{-V(x)}dx\\).",
+          "The supplied point satisfies \\(\\|\\nabla V(x_{\\rm ref})\\|\\le\\sqrt{\\alpha d}\\).",
+          "Choose \\(0<\\varepsilon<1/4\\). Use the same implemented PBPS kernel \\(K_{\\varepsilon/2,1}\\) with fresh randomness for the actual and comparison inputs."
         ],
         "formula": "\\operatorname{TV}(\\widehat\\pi,\\pi)\\le\\varepsilon,\\qquad\\mathbb E Q_\\nabla=O\\!\\left(\\kappa^{7/6}d^{1/6}\\log^9\\frac{e\\kappa d}{\\varepsilon}+\\sqrt\\kappa d^{1/4}\\log^{11/4}\\frac{e\\kappa d}{\\varepsilon}\\right)",
         "steps": [
@@ -1288,7 +1357,12 @@
             "title": "Apply TV data processing to the same implemented kernel",
             "formula": "\\operatorname{TV}(\\mu K,\\mu^\\dagger K)\\le\\operatorname{TV}(\\mu,\\mu^\\dagger)\\le\\varepsilon/2",
             "text": "For a measurable event A, the probability-kernel function x ↦ K(x,A) lies in [0,1]. The layer-cake identity writes its integral against the difference of the two probability laws as an integral of event differences, each bounded by TV. Taking the supremum over A proves the inequality without assuming a density for mu.",
-            "anchor": "SPHMC Section 7.2; ASTIS expansion of the data-processing step"
+            "anchor": "SPHMC Section 7.2; ASTIS expansion of the data-processing step",
+            "compiled_support": [
+              "AutoSamplingTheory.TechnicalLemmas.Probability.KernelTotalVariation.abs_real_comp_sub_le"
+            ],
+            "support_item": "sphmc-markov-tv-contraction",
+            "support_note": "The compiled theorem proves data processing for two probability inputs and a common Markov kernel. The algorithmic identification and cost are separate obligations."
           },
           {
             "title": "Use the warm theorem only on the witness",
@@ -1303,7 +1377,7 @@
             "anchor": "PBPS Algorithm 2 and (4.18); SPHMC (7.1) and Section 7.2"
           }
         ],
-        "boundary": "The source theorem is known; every new local formal edge here remains red. Neither a generic Wasserstein-to-Renyi conversion nor a certified category/functor is claimed."
+        "boundary": "Lean proves total-variation data processing for a common kernel. The actual recursive law, its proxy certificate, the implemented PBPS accuracy and the expected query counts on the actual inputs remain to be combined."
       }
     ]
   },

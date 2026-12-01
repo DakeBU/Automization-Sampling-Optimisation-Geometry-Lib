@@ -52,6 +52,7 @@ def build_payload(model: dict[str, object] | None = None) -> dict[str, object]:
                         "source_anchor": step["anchor"],
                         "status": "compiled-support-only" if support else "open",
                         "compiled_support": support,
+                        **({"support_item": step["support_item"]} if step.get("support_item") else {}),
                         "support_note": step.get(
                             "support_note",
                             "No ASTIS declaration is attached to this step yet.",
@@ -277,6 +278,9 @@ def standalone_html(workspace: dict[str, object]) -> str:
 def _support_sources(output: Path, workspace: dict[str, object]) -> list[dict[str, str]]:
     data = json.loads((output / "data/site-data.json").read_text(encoding="utf-8"))
     by_name = {row["full_name"]: row for row in data["declarations"]}
+    import astis_publication as publication
+
+    items = {item["id"]: item for item in publication.load()}
     result: list[dict[str, str]] = []
     seen: set[str] = set()
     for theorem in workspace["theorems"]:
@@ -286,7 +290,10 @@ def _support_sources(output: Path, workspace: dict[str, object]) -> list[dict[st
                 if not declaration:
                     raise ValueError(f"Workspace support declaration is not indexed: {name}")
                 if declaration.get("registry_status") != "formalizedLocal":
-                    raise ValueError(f"Workspace support is not compiled-local: {name}")
+                    item = items.get(step.get("support_item"), {})
+                    if not any(binding["declaration"] == name and publication.verified_binding(binding)
+                               for binding in item.get("bindings", [])):
+                        raise ValueError(f"Workspace support needs a compiled registry entry or a verified publication binding: {name}")
                 source_file = declaration.get("source_file", "")
                 if not source_file or source_file in seen:
                     continue

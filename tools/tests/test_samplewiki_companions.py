@@ -121,13 +121,35 @@ class CompanionTests(unittest.TestCase):
 
     def test_proxy_and_oracle_distinctions_are_preserved(self):
         m=companion.load()
-        w2,proxy=next(c for c in m['cases'] if c['id']=='ASTIS-SW-SPHMC-2026')['theorems']
+        paper = next(c for c in m['cases'] if c['id'] == 'ASTIS-SW-SPHMC-2026')
+        theorems = {t['id']: t for t in paper['theorems']}
+        w2, proxy = theorems['sphmc-w2'], theorems['sphmc-proxy']
+        moments = theorems['sphmc-wq']
+        self.assertIn(r'\widehat R_\eta', w2['statement'])
+        self.assertIn(r'W_q(\widehat\pi_\eta,\pi_\eta)', moments['formula'])
+        self.assertIn('gradient-only', moments['statement'])
+        self.assertTrue(paper['include_composition'])
         self.assertIn('prox',w2['formula'])
         self.assertIn('dagger',proxy['formula'])
         self.assertIn('Only the proxy',proxy['boundary'])
         self.assertIn('TV proximity alone cannot',m['composition']['theorems'][0]['steps'][-1]['text'])
         pbps=next(row for row in m['cases'] if row['id']=='ASTIS-SW-PBPS-2026')['theorems'][0]
         self.assertIn('discrete augmented',pbps['boundary'])
+
+    def test_paper_support_links_resolve_to_the_named_declarations(self):
+        model = companion.load()
+        items = {
+            item["id"]: {binding["declaration"] for binding in item["bindings"]}
+            for path in (ROOT / "website/content/publications").glob("*.json")
+            for item in json.loads(path.read_text(encoding="utf-8"))["items"]
+        }
+        for paper in [*model["cases"], model["composition"]]:
+            for theorem in paper["theorems"]:
+                for step in theorem["steps"]:
+                    if item := step.get("support_item"):
+                        with self.subTest(theorem=theorem["id"], item=item):
+                            self.assertIn(item, items)
+                            self.assertTrue(set(step["compiled_support"]) <= items[item])
 
     def test_every_theorem_has_adjacent_closed_lean_folds(self):
         m=companion.load()

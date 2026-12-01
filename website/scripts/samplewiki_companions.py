@@ -528,10 +528,13 @@ def enrich_site(output):
         if row.get("bookkeeping"):
             body += ('<details class="paper-section-ledger"><summary>Section 6: follow the recursive calls and accumulated errors</summary>'
                      + bookkeeping_html(row['bookkeeping']) + '</details>')
-        if len(row['theorems']) > 1:
+        further = [theorem_html(m, row, t) for t in row['theorems'][1:]]
+        if row.get('include_composition'):
+            combination = m['composition']
+            further.extend(theorem_html(m, combination, t) for t in combination['theorems'])
+        if further:
             body += ('<details class="paper-supporting-statements"><summary>Further source statements · '
-                     + str(len(row['theorems']) - 1) + '</summary>'
-                     + ''.join(theorem_html(m, row, t) for t in row['theorems'][1:]) + '</details>')
+                     + str(len(further)) + '</summary>' + ''.join(further) + '</details>')
         body += '</section>'
         body += ('<section id="paper-lean-progress" data-paper-publications="pending"><h2>3. Verified work</h2>'
                  '<p>No declaration-level publication is attached to this page yet. A source proof route is not a Lean verification.</p></section>')

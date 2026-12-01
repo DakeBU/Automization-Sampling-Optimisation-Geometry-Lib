@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 from urllib.parse import parse_qs, unquote, urlsplit
 
@@ -65,6 +66,11 @@ class Milestones(unittest.TestCase):
         body = reader.details(cell, [])
         self.assertIn("&lt;unsafe&gt;", body)
         self.assertIn("No SAU timeline", body)
+        git = SimpleNamespace(web_root=board.GITHUB, commit="a"*40, public_source_links=True,
+                              commit_published=True, dirty_files=set())
+        self.assertIn("/blob/" + git.commit + "/", reader.details(cell, [], git))
+        git.commit_published = False
+        self.assertNotIn("/blob/", reader.details(cell, [], git))
 
     def test_external_diff_and_bounded_lookup(self):
         row = {"id": "m", "title": "First", "sort_order": 1, "milestone_description": "x", "theorem": None}

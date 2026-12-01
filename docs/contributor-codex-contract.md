@@ -57,6 +57,22 @@ just to raise a reuse count. Only actual uses enter the Lean graph; an analogy
 is not an edge. Never expose candidate proofs to blind decoders or expand
 closed benchmark retrieval. Existing ATLAS restrictions apply.
 
+### Optimize the critical mathematical path, not the number of Cells
+
+Start a paper milestone at the consuming theorem. Try to assemble its exact
+typed conclusion from existing parents before assigning new leaves. Name the
+first missing argument. Parallelize independent missing arguments, never a
+second implementation of the same one. A multi-line bridge can be tested as
+an anonymous example before opening a permanent declaration. For a concrete
+PBPS (2.18) experiment see [the pinned-toolchain probe](../proof-attempts/pbps/RenyiAugmentationProbe.lean).
+Carry unchanged evidence forward by exact source, statement, proof and dependency
+revision. Reopen affected obligations when any changes; never recycle a review
+for a different target. Group ready, disjoint Cells for existing integration
+and website checks when gates permit. Report which source obligation became
+callable and which blocks the root, not how many wrappers or status transitions
+were produced. Compare projects only on matched goals and clocks, separating
+elapsed time, active work and reuse of pre-existing formalizations.
+
 Before creating a declaration, search Samplinglib, Mathlib, and the relevant compatible upstreams (for example Optlib, CvxLean, StatsMLlib when applicable). Prefer an existing canonical lemma. If a missing lower-level result has at least two realistic consumers, make it one `route: shared` Frontier Cell instead of copying it into each textbook route.
 
 The objective is not to maximize the raw number of helper declarations. It is to maximize mathematically meaningful reuse: fewer canonical leaves, more genuine consumers, explicit adapters where hypotheses differ, and no wrapper lemmas created only to make a reuse count larger.

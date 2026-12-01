@@ -9,9 +9,12 @@ def e(value):
     return escape(str(value), quote=True)
 
 
-def details(cell, packets):
+def details(cell, packets, git=None):
     cid = cell["cell_id"]
-    record = f'{GITHUB}/blob/main/research-wiki/frontier-cells/{cid}.json'
+    path = f'research-wiki/frontier-cells/{cid}.json'
+    evidence = (f'<a href="{e(git.web_root)}/blob/{e(git.commit)}/{e(path)}">Cell and supporting evidence</a>'
+                if git and git.public_source_links and git.commit_published and git.web_root and path not in git.dirty_files
+                else f'Cell record: <code>{e(path)}</code>')
     sections = []
     for packet in packets:
         events = "".join(
@@ -26,10 +29,10 @@ def details(cell, packets):
             f' <small>{e(cell["status"].replace("_", " "))}</small></summary>'
             f'<p>{e(cell["source_anchor"])}</p>'
             + (f'<p>Recorded blocker: {e(block)}</p>' if block else '')
-            + f'{notes}<p><a href="{e(record)}">Cell and supporting evidence</a></p></details>')
+            + f'{notes}<p>{evidence}</p></details>')
 
 
-def render(root, groups):
+def render(root, groups, git=None):
     data = json.loads((root / "website/content/samplewiki_companion_frontiers.json").read_bytes())
     with (root / LEDGER).open(encoding="utf-8") as stream:
         history = histories(stream)
@@ -68,7 +71,7 @@ def render(root, groups):
                 'Expand a theorem to read the dated transitions. The summary is the Cell status; '
                 'a transition belongs to an individual advance, not the entire paper.</p></section>')
         pages[file] = (f"{label}: iteration history", body + '<section aria-label="Cell histories">'
-                       + (''.join(details(c, history.get(c["cell_id"], [])) for c in cells)
+                       + (''.join(details(c, history.get(c["cell_id"], []), git) for c in cells)
                           or '<p>No Frontier Cell recorded on this route yet.</p>') + '</section>')
     pages["milestones.html"] = ("Research milestones", (
         '<section class="page-hero compact"><p><a href="index.html">Current Progress</a></p>'

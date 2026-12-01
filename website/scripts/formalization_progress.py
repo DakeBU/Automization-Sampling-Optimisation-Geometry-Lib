@@ -543,7 +543,7 @@ def enrich_site(output: Path = DEFAULT_OUTPUT) -> None:
 
     lift_samplewiki_detail(output)
     grouped = frontier_cells_by_route()
-    for file, (title, body) in milestone_reader.render(ROOT, grouped).items():
+    for file, (title, body) in milestone_reader.render(ROOT, grouped, astis_site._ACTIVE_GIT).items():
         write_page(output, "progress/" + file, title, body, "Source targets and recorded theorem-sized advances.")
     write_page(
         output,

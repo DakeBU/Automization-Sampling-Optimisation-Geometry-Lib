@@ -16,7 +16,7 @@ from html import escape
 from pathlib import Path
 
 import samplewiki_companions
-import pbps_replay
+import paper_replay
 import project_licensing
 
 
@@ -37,9 +37,14 @@ def build_payload(model: dict[str, object] | None = None) -> dict[str, object]:
     workspaces: list[dict[str, object]] = []
     sources = source["sources"]
     for row in source["cases"]:
-        source_records = [sources[source_id] for source_id in row["source_ids"]]
+        groups = [row]
+        if row.get("include_composition"):
+            groups.append(source["composition"])
+        source_ids = list(dict.fromkeys(source_id for group in groups for source_id in group["source_ids"]))
+        source_records = [sources[source_id] for source_id in source_ids]
         theorems: list[dict[str, object]] = []
-        for theorem in row["theorems"]:
+        sourced_theorems = ((theorem, group["source_ids"]) for group in groups for theorem in group["theorems"])
+        for theorem, reference_ids in sourced_theorems:
             steps: list[dict[str, object]] = []
             for index, step in enumerate(theorem["steps"]):
                 support = list(step.get("compiled_support", []))
@@ -64,6 +69,7 @@ def build_payload(model: dict[str, object] | None = None) -> dict[str, object]:
                     "id": theorem["id"],
                     "title": theorem["title"],
                     "source_anchor": theorem["anchor"],
+                    **({"source_ids": list(reference_ids)} if len(groups) > 1 else {}),
                     "statement": theorem["statement"],
                     "assumptions": list(theorem["assumptions"]),
                     "formula": theorem["formula"],
@@ -89,7 +95,7 @@ def build_payload(model: dict[str, object] | None = None) -> dict[str, object]:
                         "authors": record["authors"],
                     }
                     for source_id, record in zip(
-                        row["source_ids"], source_records, strict=True
+                        source_ids, source_records, strict=True
                     )
                 ],
                 "source_reader": (
@@ -143,6 +149,11 @@ def build_payload(model: dict[str, object] | None = None) -> dict[str, object]:
     }
 
 
+def theorem_sources(workspace: dict, theorem: dict) -> list[dict]:
+    """Resolve a theorem's source IDs in workspaces that also present a companion paper."""
+    return [record for record in workspace["source_records"] if record["id"] in theorem.get("source_ids", ())]
+
+
 def workspace_markdown(workspace: dict[str, object]) -> str:
     lines = [
         f"# {workspace['title']} — ASTIS research workspace",
@@ -170,12 +181,14 @@ def workspace_markdown(workspace: dict[str, object]) -> str:
             ]
         )
     for theorem in workspace["theorems"]:
+        references = [f"[{r['title']}]({r['url']})" for r in theorem_sources(workspace, theorem)]
         lines.extend(
             [
                 f"## {theorem['title']}",
                 "",
                 f"Source: {theorem['source_anchor']}",
                 "",
+                *([" · ".join(references), ""] if references else []),
                 theorem["statement"],
                 "",
                 "```latex",
@@ -247,6 +260,9 @@ def workspace_markdown(workspace: dict[str, object]) -> str:
 def standalone_html(workspace: dict[str, object]) -> str:
     theorem_cards = []
     for theorem in workspace["theorems"]:
+        references = " · ".join(f'<a href="{escape(r["url"])}">{escape(r["title"])}</a>'
+                                for r in theorem_sources(workspace, theorem))
+        source_links = f"<p>{references}</p>" if references else ""
         steps = "".join(
             "<li>"
             f"<h3>{escape(step['title'])}</h3>"
@@ -260,6 +276,7 @@ def standalone_html(workspace: dict[str, object]) -> str:
         theorem_cards.append(
             "<section>"
             f"<h2>{escape(theorem['title'])}</h2>"
+            f"{source_links}"
             f"<p>{escape(theorem['statement'])}</p>"
             f"<pre>{escape(theorem['formula'])}</pre>"
             f"<ol>{steps}</ol>"
@@ -313,8 +330,8 @@ def _support_sources(output: Path, workspace: dict[str, object]) -> list[dict[st
 def _write_workspace_bundle(
     output: Path, workspace: dict[str, object], json_text: str, markdown: str
 ) -> None:
-    if workspace["id"] == pbps_replay.CASE:
-        pbps_replay.write_archive(output)
+    if paper := paper_replay.PAPERS.get(workspace["id"]):
+        paper_replay.write_archive(output, paper)
         return
     downloads = output / "downloads"
     slug = workspace["slug"]
@@ -407,8 +424,8 @@ def validate_site(output: Path) -> list[str]:
         if bundle.is_file():
             with zipfile.ZipFile(bundle) as archive:
                 names = set(archive.namelist())
-                if workspace["id"] == pbps_replay.CASE:
-                    errors.extend(pbps_replay.validate_archive(output, archive))
+                if paper := paper_replay.PAPERS.get(workspace["id"]):
+                    errors.extend(paper_replay.validate_archive(output, archive, paper))
                 for required in project_licensing.LICENSE_FILES:
                     if required not in names:
                         errors.append(f"{bundle.name}: missing {required}")

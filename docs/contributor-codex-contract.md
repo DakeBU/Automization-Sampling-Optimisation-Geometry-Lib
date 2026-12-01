@@ -4,6 +4,59 @@ This contract applies to every contributor, including `jicheng9617`, `andyjm3`, 
 
 ## 1. Plan for a shared Lean graph before proving locally
 
+### At start, resume, and handoff
+
+Run `python tools/astis_milestones.py sync CELL_ID` with the proposed or existing
+public Cell ID. This fetches main without merging into the worktree, shows
+that Cell's recorded history on the fetched revision, and looks for matching
+open issues and PRs. A search miss is not a reservation. Also check nearby
+claims by source anchor, target type and owned files: a different ID may name
+the same mathematics. If remote visibility is unavailable, do not infer the
+target is free. Read the linked GitHub searches or ask the existing owner.
+Fast-forward a clean main or integrate current main safely in the topic branch.
+
+Before writing, publish the Cell ID, source anchor, owner and files in the
+existing Frontier Cell issue or draft PR; reuse an existing claim rather than
+opening both. Recheck after publishing. If claims race, pause the overlapping
+writer until the owners agree on one writer or disjoint child statements.
+Independent cells can run concurrently; shared interfaces and integration have
+one owner. Push a focused, reproducible checkpoint to the existing branch/PR
+at a meaningful handoff or blocker, then refresh before stabilization. No
+force-push, polling daemon, second Goal for the same delta, or separate ledger.
+The [milestone reader](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/progress/milestones.html)
+shows merged repository records, not live branch reservations or a proof score.
+
+### Escalate retrieval only when it can save a proof
+
+Start with local declarations, pinned Mathlib, shared Cells and known relevant
+upstreams. Stop on an exact callable match. **Without waiting for a prompt**,
+if a real paper/textbook consumer would otherwise require reproving a nontrivial
+general lemma, or a typed API gap blocks it, run one bounded cross-library
+search. Query the mathematical statement, an equivalent formulation and its
+key Lean types, not just the paper or algorithm name. Use a declaration index
+(e.g. [Formalpedia](https://github.com/prove2me/formalpedia)) or targeted
+repository search; read the exact statements of the few closest candidates.
+For public terms, e.g. run
+`python tools/astis_milestones.py lookup "reversible kernel" "detailed balance" "IsReversible"`.
+The optional authenticated Prove2Me API uses `PROVE2ME_READ_TOKEN` only on its
+own host. Without an account, use `lookup --checkout PATH_TO_PERMITTED_UPSTREAM
+"IsReversible" "detailed balance"` for capped, revision-pinned literal matches.
+If a service is unavailable, record "unavailable", not "no match". Do not send
+private material or search a restricted source outside its permitted purpose.
+For the Zhou–Suzuki SLC/LSI paper, add `--compare` to the sync command at
+such a checkpoint to check its external mission for changes. External updates
+are leads to compare with the pinned paper, not changes to our target.
+
+Use the existing `reuse_plan.searched_existing` and `decision_reason`: note
+the query/scope, candidate declaration and revision, decisive hypothesis or
+conclusion mismatch, and reuse, minimal adaptation/port, analogy only, or
+proceed locally. A bounded miss is not proof of nonexistence; do not repeat
+unchanged searches. Check license, dependencies (including placeholders),
+definitions and our pinned compiler before admitting a port. No dependency
+just to raise a reuse count. Only actual uses enter the Lean graph; an analogy
+is not an edge. Never expose candidate proofs to blind decoders or expand
+closed benchmark retrieval. Existing ATLAS restrictions apply.
+
 Before creating a declaration, search Samplinglib, Mathlib, and the relevant compatible upstreams (for example Optlib, CvxLean, StatsMLlib when applicable). Prefer an existing canonical lemma. If a missing lower-level result has at least two realistic consumers, make it one `route: shared` Frontier Cell instead of copying it into each textbook route.
 
 The objective is not to maximize the raw number of helper declarations. It is to maximize mathematically meaningful reuse: fewer canonical leaves, more genuine consumers, explicit adapters where hypotheses differ, and no wrapper lemmas created only to make a reuse count larger.

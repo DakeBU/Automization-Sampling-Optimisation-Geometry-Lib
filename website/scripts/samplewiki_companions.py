@@ -476,6 +476,11 @@ def gaussian_cloud_ledger_svg():
     return "\n".join(out) + "</svg>"
 
 
+def milestone_link(row):
+    return (f'<p><a href="../../../progress/milestones.html#{escape(row["slug"])}">'
+            'Milestones and iteration history</a></p>')
+
+
 def enrich_site(output):
     m = load(); validate_data(m)
     samplewiki_navigation.install_style(output)
@@ -490,7 +495,7 @@ def enrich_site(output):
         if row['id'] == gaussian_paper_reader.CASE:
             source = m['sources'][row['source_ids'][0]]
             body = gaussian_paper_reader.render(row, source, comparison_html(row), reader_prose)
-            write(output, BASE + row['slug'] + '.html', source['title'], body,
+            write(output, BASE + row['slug'] + '.html', source['title'], body + milestone_link(row),
                   description=row['reader_summary'])
             continue
         body = (f'<header class="paper-reader-header"><h1>{escape(row.get("reader_label", row["title"]))}</h1>'
@@ -522,7 +527,7 @@ def enrich_site(output):
                  + comparison_html(row)
                  + '<p><a href="proof-technology.html">Reusable prerequisites</a> · '
                  '<a href="proof-delta.html">What changes in the proof?</a></p></details>')
-        write(output, BASE + row['slug'] + '.html', row['title'], body)
+        write(output, BASE + row['slug'] + '.html', row['title'], body + milestone_link(row))
     body = ('<header class="paper-reader-header"><h1>SampleWiki</h1>'
             '<p>The research directory has one home; papers and research problems are not separate libraries.</p></header>'
             f'<p><a href="{href_from(HOME, samplewiki_navigation.PAPER_HOME)}">Open SampleWiki →</a></p>')

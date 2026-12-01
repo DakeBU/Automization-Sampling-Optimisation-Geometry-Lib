@@ -132,6 +132,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualHalfTurnReversibility
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedKernelInvariance
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -176,6 +177,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualOneStepDensity"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity.actual_one_step_density"
+    upstreamDecl := "Forward density law of the actual reflected step"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Definition D.2 after (D.4), applied to (3.11)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "Markov kernel", "density evolution", "Hilbert adjoint"]
+    saldUse := "Relates the output law to the adjoint in the finite chi-squared regime of Theorem 3.5."
+    note := "For every absolutely continuous input probability with square-integrable density h under the augmented invariant law, the next density is C* h. Testing all measurable events identifies the actual output measure. Stationarity gives C* 1 = 1. The discrete convergence rate and the implemented algorithm’s accuracy and expected cost remain open."
+  },
   {
     key := "pbps.actualOneStepObservable"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable.actual_one_step_observable"

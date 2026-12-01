@@ -70,6 +70,11 @@ transcripts or reproduce proofs. It reads a bounded synthesis-first capsule,
 assigns ownership, suppresses duplicate theorem targets, resolves cross-cell
 conflicts, and admits verified work to the single stabilization queue.
 
+At claim, resume and handoff, follow the [collaborator checkpoint and bounded
+cross-library search](docs/contributor-codex-contract.md#at-start-resume-and-handoff).
+Run `python tools/astis_milestones.py sync CELL_ID` before writing. Independent
+cells may progress concurrently; a shared target still has one writer.
+
 The current state is inspected with:
 
 ```bash

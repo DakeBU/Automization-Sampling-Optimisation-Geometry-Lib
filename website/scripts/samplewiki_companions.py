@@ -259,10 +259,12 @@ def lean_step_fold(step):
         f'<li><code>{escape(name)}</code></li>' for name in declarations
     )
     note = escape(step.get("support_note", "Only the listed reusable edge is compiled; source-specific adapters remain separate."))
+    link = ("../../../proofs/source-" + escape(step["support_item"]) + ".html"
+            if step.get("support_item") else "#gaussian-cloud-kernel-hybrid-telescope")
     return (
         '<details class="companion-lean"><summary>Lean support — compiled reusable edge</summary>'
         f'<p>{note}</p><ul>{links}</ul>'
-        '<p><a href="#gaussian-cloud-kernel-hybrid-telescope">Read the statement, mathematical proof and folded Lean source below ↓</a></p></details>'
+        f'<p><a href="{link}">Read the statement, mathematical proof and folded Lean source</a></p></details>'
     )
 
 

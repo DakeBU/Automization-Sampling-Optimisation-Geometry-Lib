@@ -338,6 +338,7 @@ import Tests.ProximalBPSActualAffinePositionExpectation
 import Tests.ProximalBPSActualAffinePositionBochner
 import Tests.ProximalBPSActualAffineMomentumEvolution
 import Tests.ProximalBPSActualMarkedBounceCompensator
+import Tests.ProximalBPSActualAffineMomentumExpectation
 
 import Tests.GaussianComplexityBlockFamily
 import Tests.GaussianComplexityDeterminantCancellation

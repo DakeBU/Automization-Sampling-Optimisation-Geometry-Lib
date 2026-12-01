@@ -139,6 +139,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -183,6 +184,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAffineMomentumEvolution"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution.actual_affine_momentum_evolution"
+    upstreamDecl := "Pathwise momentum balance underlying the second integrated equation in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum"]
+    saldUse := "Accounts for harmonic acceleration and signed reflection increments before taking clock expectation in the momentum equation of Lemma C.3."
+    note := "On each physical flight the derivative of momentum is the harmonic acceleration. At a bounce the record stores the reflected momentum. Summation over complete flights includes the reflection at the observation time. The final partial flight adds its continuous increment."
+  },
   {
     key := "pbps.actualAffinePositionBochner"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner.actual_affine_position_bochner"

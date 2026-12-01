@@ -131,6 +131,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualKernelL2Realization
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualHalfTurnReversibility
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedKernelInvariance
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -175,6 +176,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualOneStepObservable"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable.actual_one_step_observable"
+    upstreamDecl := "Observable operator of one reflected step"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, first equality of (B.7) and Definition D.2"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "kernel integral", "conditional expectation", "Hilbert adjoint"]
+    saldUse := "One-step observable factorization in the block argument for Theorem 3.5."
+    note := "The operator of the actual transition (3.11) is the reflected mixture of conditional expectation and the time-π half-turn. Its Hilbert adjoint has the reverse order. Each square-integrable representative has an almost-everywhere integrable row. The density-law identity, the microscopic-block rewrite and the rate remain open."
+  },
   {
     key := "pbps.actualAugmentedHalfTurnL2"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2"

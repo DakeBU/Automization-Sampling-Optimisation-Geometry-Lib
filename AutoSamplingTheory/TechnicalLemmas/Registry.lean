@@ -137,6 +137,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy
 import AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -181,6 +182,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAffinePositionExpectation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation.actual_affine_position_expectation"
+    upstreamDecl := "Clock expectation of the first integrated position identity in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "Fubini", "fixed-reference dynamics", "affine observable"]
+    saldUse := "Identifies the expected affine position increment with the time integral of expected physical momentum."
+    note := "Conservation of the initial phase energy bounds the velocity for all finite times on a single full clock event. The product integrability gives scalar Fubini at each initial phase, and the actual position increment represents the resulting time integral in stationary phase L²."
+  },
   {
     key := "pbps.actualAffinePositionEvolution"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution.actual_affine_position_evolution"

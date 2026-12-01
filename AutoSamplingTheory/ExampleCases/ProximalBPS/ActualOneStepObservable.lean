@@ -29,8 +29,8 @@ private theorem reflected_mixture_integral
     integral_smul_measure, ENNReal.toReal_ofReal hρ, ENNReal.toReal_ofReal hρ']
   rfl
 
-/-- The full PBPS observable operator is reflection applied to the conditional mixture.
-Its Hilbert adjoint has the factors in reverse order (first equality of (B.7)). -/
+/-- The first equality of (B.7) gives the reflected conditional mixture on observables.
+Taking the Hilbert adjoint reverses the factors under the convention of Definition D.2. -/
 theorem actual_one_step_observable
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]

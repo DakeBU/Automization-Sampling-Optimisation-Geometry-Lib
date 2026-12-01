@@ -8,7 +8,7 @@
       "sources": [
         {
           "url": "https://arxiv.org/html/2609.06905v1#A2.E7",
-          "label": "Equation (3.11), (A.9), (B.4) and the first equality of (B.7), with the adjoint convention in Definition D.2.",
+          "label": "Algorithm 1, (A.1)–(A.2) and (A.9); (3.11), (B.4), the first equality of (B.7), and Definition D.2.",
           "scope": "The observable factorization, before the microscopic-block rewrite."
         }
       ],
@@ -17,7 +17,7 @@
       ],
       "assumptions": [
         "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\).",
-        "Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\) and a state-independent \\(0<\\rho<1\\). The conditional position law is \\(q_y(du)\\propto e^{-V(u)-\\|u-y\\|^2/(2\\eta)}du\\). Algorithm 1 draws an independent reference from this law, Gaussian momentum and unit exponential clocks."
+        "Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\) and a state-independent \\(0<\\rho<1\\). The conditional position law is \\(q_y(du)\\propto e^{-V(u)-\\|u-y\\|^2/(2\\eta)}du\\). Algorithm 1 draws the reference from this law and the momentum from the standard Gaussian independently. Appendix A.1 constructs the event times with independent unit exponential clocks in (A.1)–(A.2)."
       ],
       "statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\) for independent \\(X\\sim\\mu(dx)\\propto e^{-V(x)}dx\\) and standard Gaussian \\(G\\). Write \\(P\\) for conditional expectation given the second coordinate, \\(U\\) for pullback along \\(F(x,y)=(x,2x-y)\\), and \\(H\\) for the actual time-\\(\\pi\\) conditional half-turn on joint observables. The full transition \\(\\mathcal K\\) first reflects and then draws a position from the mixture of the conditional Gibbs law and this same half-turn, with respective weights \\(\\rho,1-\\rho\\). Its observable operator \\(K\\) is a contraction on real \\(L^2(J)\\), fixes one, and preserves almost-everywhere nonnegativity. For every square-integrable representative, the one-step integral exists and agrees with the operator for \\(J\\)-almost every starting point. Its Hilbert adjoint reverses the order of the two factors.",
       "lean_statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\) for independent \\(X\\sim\\mu(dx)\\propto e^{-V(x)}dx\\) and standard Gaussian \\(G\\). Write \\(P\\) for conditional expectation given the second coordinate, \\(U\\) for pullback along \\(F(x,y)=(x,2x-y)\\), and \\(H\\) for the actual time-\\(\\pi\\) conditional half-turn on joint observables. The full transition \\(\\mathcal K\\) first reflects and then draws a position from the mixture of the conditional Gibbs law and this same half-turn, with respective weights \\(\\rho,1-\\rho\\). Its observable operator \\(K\\) is a contraction on real \\(L^2(J)\\), fixes one, and preserves almost-everywhere nonnegativity. For every square-integrable representative, the one-step integral exists and agrees with the operator for \\(J\\)-almost every starting point. Its Hilbert adjoint reverses the order of the two factors.",
@@ -26,13 +26,13 @@
       "steps": [
         {
           "title": "Identify the two conditional branches",
-          "text": "Use the simulated path and half-turn from (A.9). The projection with respect to the second coordinate integrates against a quadratic tilt of \\(\\mu\\). Since the Gibbs normalizer is positive and finite, tilting twice gives exactly the conditional law in the algorithm for every \\(y\\).",
+          "text": "Run Algorithm 1 with the event times of (A.1)–(A.2). At time π, average the terminal position over the reference, momentum and clocks. Equation (A.9) lifts this transition to the joint space by keeping the second coordinate fixed. The projection with respect to the second coordinate integrates against a quadratic tilt of \\(\\mu\\). Since the Gibbs normalizer is positive and finite, tilting twice gives exactly the conditional law in the algorithm for every \\(y\\).",
           "formula": "(Pf)(x,y)=\\int f(u,y)\\,q_y(du),\\qquad q_y(du)\\propto e^{-V(u)-\\|u-y\\|^2/(2\\eta)}du.",
           "detail": "Lean identifies the two measures by their explicit exponential tilts. The integral representation of the projection then holds \\(J\\)-almost everywhere for each equivalence class.",
           "lean": "  intro F projY\n  obtain ⟨R₀, _, hR₀, U, hU, hUi, hUs, hProj, _⟩ :=\n    ReflectionL2.actual_reflection_block_identities μ hη\n  have hz := GibbsAugmentation.normalized_augmentation_density hα hV (fun x v => (hH x v).1) hη\n  have hi : Integrable (fun x : E => Real.exp (-V x)) volume :=\n    Integrable.of_integral_ne_zero hz.1.ne'\n  have hR₀q (y : E) : R₀ y = q y := by\n    rw [hR₀, show μ = (volume : Measure E).tilted (fun x => -V x) from rfl, tilted_tilted hi]\n    congr 1\n    funext x\n    dsimp only [Pi.add_apply]\n    ring\n  have hProjq (f : Lp ℝ 2 J) : (projY f : E × E → ℝ) =ᵐ[J]\n      fun z => ∫ u, f (u, z.2) ∂q z.2 := by\n    simpa only [hR₀q] using hProj f\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepObservable.lean",
-            "source_raw_sha256": "c4d13cf533393f1fd8da7796012ddbc3042e6febb3f7351b806d5769c5f94ed8",
+            "source_raw_sha256": "fec412d3ffaa89c3ff8abc4015e020d26fdeeea34c72e59ecf50c59073a777d4",
             "exact_code_raw_sha256": "58fedf2c60bc7322edd977028a93e4559f647a09b3f4f578966c858a02d87e2c",
             "start_line": 173,
             "end_line": 187
@@ -46,7 +46,7 @@
           "lean": "private theorem reflected_mixture_integral\n    {E : Type*} [NormedAddCommGroup E] [NormedSpace ℝ E]\n    [MeasurableSpace E] [BorelSpace E]\n    (H : Kernel (E × E) E) (q : E → Measure E)\n    (K : Kernel (E × E) (E × E)) (ρ : ℝ) (hρ : 0 ≤ ρ) (hρ' : 0 ≤ 1 - ρ)\n    (law : ∀ z : E × E, K z =\n      (ENNReal.ofReal ρ • q ((2 : ℝ) • z.1 - z.2) +\n        ENNReal.ofReal (1 - ρ) • H ((2 : ℝ) • z.1 - z.2, z.1)).prod\n        (Measure.dirac ((2 : ℝ) • z.1 - z.2)))\n    [∀ y, SFinite (q y)] [IsMarkovKernel H]\n    (z : E × E) (f : E × E → ℝ) (hint : Integrable f (K z)) :\n    let y' := (2 : ℝ) • z.1 - z.2\n    (∫ w, f w ∂K z) =\n      ρ * (∫ x', f (x', y') ∂q y') + (1 - ρ) * (∫ x', f (x', y') ∂H (y', z.1)) := by\n  intro y'\n  rw [law, Measure.prod_dirac] at hint ⊢\n  let embed := measurableEmbedding_prod_mk_right (β := E) y'\n  obtain ⟨h₁, h₂⟩ := integrable_add_measure.mp (embed.integrable_map_iff.mp hint)\n  change Integrable (fun u => f (u, y')) _ at h₁ h₂\n  rw [embed.integral_map f, integral_add_measure h₁ h₂, integral_smul_measure,\n    integral_smul_measure, ENNReal.toReal_ofReal hρ, ENNReal.toReal_ofReal hρ']\n  rfl\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepObservable.lean",
-            "source_raw_sha256": "c4d13cf533393f1fd8da7796012ddbc3042e6febb3f7351b806d5769c5f94ed8",
+            "source_raw_sha256": "fec412d3ffaa89c3ff8abc4015e020d26fdeeea34c72e59ecf50c59073a777d4",
             "exact_code_raw_sha256": "f095453ee9445801dd13c813f96465f99ab219dec414d75e275bebf470bc883e",
             "start_line": 9,
             "end_line": 30
@@ -60,7 +60,7 @@
           "lean": "  obtain ⟨C, hnorm, hC, hpos, hone, _, _⟩ :=\n    TechnicalLemmas.Probability.KernelL2.invariant_kernel_l2_operator J K hKinv\n  refine ⟨U, hU, hUi, hUs, hProjq, C, hnorm, hC, hpos, hone, ?_⟩\n  have hF : MeasurePreserving F J J :=\n    ⟨by dsimp [F]; fun_prop, (GaussianReflection.reflection_preserves_augmentation μ η hη).2⟩\n  let W := ρ • projY + (1 - ρ) • A\n  have hCW : C = U.toContinuousLinearMap ∘L W := by\n    ext f : 1\n    apply Lp.ext\n    have hCf := hC f (Lp.memLp f)\n    have hAf := (hA f (Lp.memLp f)).2\n    rw [Lp.toLp_coeFn] at hAf hCf\n    have hw : (W f : E × E → ℝ) =ᵐ[J] fun z =>\n        ρ * (∫ u, f (u, z.2) ∂q z.2) + (1 - ρ) * (∫ u, f (u, z.2) ∂H (z.2, z.1)) := by\n      filter_upwards [Lp.coeFn_add (ρ • projY f) ((1 - ρ) • A f),\n        Lp.coeFn_smul ρ (projY f), Lp.coeFn_smul (1 - ρ) (A f), hProjq f, hAf]\n        with z hadd h₁ h₂ hp ha\n      change (ρ • projY f + (1 - ρ) • A f : Lp ℝ 2 J) z = _\n      rw [hadd]\n      change (ρ • projY f : Lp ℝ 2 J) z + ((1 - ρ) • A f : Lp ℝ 2 J) z = _\n      rw [h₁, h₂]\n      change ρ * (projY f) z + (1 - ρ) * (A f) z = _\n      rw [hp, ha]\n    filter_upwards [hCf.1, hCf.2, hU (W f), hF.quasiMeasurePreserving.ae hw]\n      with z hiK heC heU heW\n    change C f z = U (W f) z\n    rw [heC, heU]\n    exact (reflected_mixture_integral H q K ρ hρpos.le (sub_nonneg.mpr hρlt.le)\n      hKlaw z f hiK).trans heW.symm\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepObservable.lean",
-            "source_raw_sha256": "c4d13cf533393f1fd8da7796012ddbc3042e6febb3f7351b806d5769c5f94ed8",
+            "source_raw_sha256": "fec412d3ffaa89c3ff8abc4015e020d26fdeeea34c72e59ecf50c59073a777d4",
             "exact_code_raw_sha256": "a2c98bfa01cb64ae764bf4fcef9e3629dd72148b25e8fa3896e2cd55f87881ef",
             "start_line": 188,
             "end_line": 216
@@ -74,7 +74,7 @@
           "lean": "  have hp : IsSelfAdjoint projY := by\n    let m : MeasurableSpace (E × E) := MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)\n    let _ : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    let : Fact (m ≤ Prod.instMeasurableSpace) := ⟨measurable_snd.comap_le⟩\n    exact isSelfAdjoint_starProjection (lpMeas ℝ ℝ m 2 J)\n  refine ⟨hCW, ?_⟩\n  rw [hCW, ContinuousLinearMap.adjoint_comp]\n  change star W ∘L star U.toContinuousLinearMap = W ∘L U.toContinuousLinearMap\n  rw [hUs.star_eq]\n  simp only [W, star_add, star_smul, star_trivial, hp.star_eq, hAself.star_eq]\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepObservable.lean",
-            "source_raw_sha256": "c4d13cf533393f1fd8da7796012ddbc3042e6febb3f7351b806d5769c5f94ed8",
+            "source_raw_sha256": "fec412d3ffaa89c3ff8abc4015e020d26fdeeea34c72e59ecf50c59073a777d4",
             "exact_code_raw_sha256": "f6f6aed2e15083ef702479f69439d218ea6781511102800107963c5461806430",
             "start_line": 217,
             "end_line": 226

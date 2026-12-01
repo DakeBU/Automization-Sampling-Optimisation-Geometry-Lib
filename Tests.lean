@@ -327,6 +327,7 @@ import Tests.ProximalBPSActualL2StrongContinuity
 import Tests.ProximalBPSActualKernelL2Realization
 import Tests.ProximalBPSActualHalfTurnReversibility
 import Tests.ProximalBPSActualAugmentedKernelInvariance
+import Tests.ProximalBPSActualAugmentedHalfTurnL2
 
 import Tests.GaussianComplexityBlockFamily
 import Tests.GaussianComplexityDeterminantCancellation

@@ -1,5 +1,28 @@
 # Companion-paper formalization handoff
 
+## PBPS augmented half-turn on joint L² (2026-12-01)
+
+[PR 447](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/pull/447)
+realizes equation (A.9) of Proposition A.2 in
+`ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2`.
+[Compiled source](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/9a9ccfa5fed67934501fe2937430e61073145237/AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAugmentedHalfTurnL2.lean)
+and its test use identical path, conditional half-turn and full-step witnesses.
+In the joint half-turn the auxiliary coordinate stays fixed. In the full step
+it first changes to the reflected coordinate. Joint detailed balance and
+self-adjointness are proved for the half-turn.
+
+The focused Lean 4.33.0 build passed 3,258 jobs. Independent source and compiler
+review examined commit `9a9ccfa5fed67934501fe2937430e61073145237`.
+The formal review and its scope are in
+[runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-c.json](../runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-c.json).
+Consult the PR and current deployment for integration and reader status.
+
+The next edge identifies the observable action and adjoint density update for the
+same full kernel (3.11), followed by the actual operator factorization (B.7).
+The block contraction is **Theorem 3.5** in arXiv:2609.06905v1. The implemented
+sampler, truncation, initialization, accuracy and actual-input expected costs
+remain open. Complete papers 0/4.
+
 ## Current merged L2 prerequisite and next retained lift (2026-10-17)
 
 PR332 actually MERGED at1ce5654b33fa45c5a2a217eb31536102b5c1b103 after

@@ -13,6 +13,7 @@ on:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'lakefile.lean'
+      - '.github/actions/setup-pinned-lean/**'
       - '.github/workflows/sog-bench-lean.yml'
   push:
     branches: [main]
@@ -28,6 +29,7 @@ on:
       - 'lean-toolchain'
       - 'lake-manifest.json'
       - 'lakefile.lean'
+      - '.github/actions/setup-pinned-lean/**'
       - '.github/workflows/sog-bench-lean.yml'
   workflow_dispatch:
     inputs:
@@ -67,12 +69,7 @@ jobs:
           cache: false
       - name: Test packet and isolation argument contracts
         run: python -m unittest tools.tests.test_sog_bench_lean tools.tests.test_sog_bench_lean_model tools.tests.test_sog_bench_lean_external tools.tests.test_sog_bench_lean_stdio tools.tests.test_sog_bench_lean_retrieval tools.tests.test_sog_bench_lean_capture tools.tests.test_sog_bench_lean_local
-      - uses: leanprover/lean-action@v1
-        with:
-          auto-config: false
-          build: false
-          test: false
-          use-mathlib-cache: true
+      - uses: ./.github/actions/setup-pinned-lean
       - name: Compile trusted task ancestors and references only
         run: python tools/sog_bench.py check-lean
       - name: Build pinned official tools and record immutable runtime

@@ -144,6 +144,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -188,6 +189,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.conditionalGradientCovariance"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance.conditional_gradient_covariance"
+    upstreamDecl := "Conditional gradient covariance in the normalized conditional law"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Lemma C.4 and (C.13)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional law", "covariance", "integration by parts", "Poincaré inequality"]
+    saldUse := "Controls the conditional gradient variance needed for the mean squared forcing in Proposition C.2."
+    note := "The normalized Gibbs score gives the mean. Integration by parts with linear and gradient test functions identifies the mixed covariance in arbitrary directions. Conditional Poincaré and the Hessian square bound control the gradient variance when βη ≤ 1/2."
+  },
   {
     key := "pbps.actualAffineDuhamel"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel.actual_affine_duhamel"

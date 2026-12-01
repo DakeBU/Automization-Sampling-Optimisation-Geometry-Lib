@@ -1,5 +1,36 @@
 # Companion-paper formalization handoff
 
+## PBPS output density and microscopic block (2026-12-01)
+
+For the actual reflected kernel `K` and its observable operator `C`, let the
+input probability ν have density h in real L² of the invariant augmented law J.
+Its one-step output has density `g = C* h`. The theorem identifies the measure
+on every measurable set and its Radon–Nikodym derivative J-almost everywhere.
+It proves that g is nonnegative almost everywhere, integrates to one, and that
+the constant density is fixed by C*. [Reviewed declaration](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/9b8c5f891f531a79b93948eb40cfa5e8f51707f8/AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepDensity.lean#L60)
+
+The focused Lean 4.33.0 target passed 3,261 jobs. A source-blind reader recovered
+the statement. Source and compiler review distinguished the literal transition
+rows in (3.11) from the L² factorization in (B.7). Its final attestation covers
+the checked proof, the assumptions and all five mathematical proof steps.
+[Independent review](../runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-j.json) · [PR 449](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/pull/449)
+
+PR 447's A.9 lesson is public and its exact source downloaded and copied on
+desktop and mobile. The deployment-wide Lean gate is reported separately on
+the website. The intermediate observable and adjoint factorization is tracked
+in PR 448. The same-witness microscopic proof is included in PR 449.
+It gives HP = PH = P, QHQ = H − P for Q = I − P, and
+the second observable factorization C = U[P + (1−ρ)QHQ]. For an input with
+Pf = 0 it gives ‖Cf‖ ≤ (1−ρ)‖f‖. The focused build passed 3,262 jobs.
+The independent reviewer also checked norm preservation for a macroscopic
+input, which distinguishes the one-step estimate from the eventual block
+rate. The next estimate to prove is the ordinary energy identity (B.18).
+[Microscopic block](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/dec85edd79cc436f91c300013915fd2e1bd68401/AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean) · [Review](../runs/semantic-roundtrip/ASTIS-REVIEW-result-20261201-k.json)
+
+Theorem 3.5, truncation, initialization, Theorem 4.3 and Corollary 4.4,
+and the actual-law cost of the composition remain open. Complete papers 0/4.
+[Public A.9 evidence](../research-wiki/paper-contributions/PBPS/actual-augmented-half-turn-public-reader.json)
+
 ## PBPS one-step observable and its Hilbert adjoint (2026-12-01)
 
 The actual reflected transition (3.11) acts on observables by

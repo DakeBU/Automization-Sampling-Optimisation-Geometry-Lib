@@ -132,6 +132,8 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualHalfTurnReversibility
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedKernelInvariance
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -176,6 +178,26 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualMicroscopicBlock"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block"
+    upstreamDecl := "The conditional half-turn on the microscopic subspace"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix B.1, (B.6) and second equality of (B.7)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional expectation", "microscopic block", "orthogonal projection"]
+    saldUse := "The microscopic factor of the actual transition in the ordinary energy estimate (B.18)."
+    note := "Fixing the auxiliary coordinate makes the half-turn equal the identity on the range of its conditional projection. Self-adjointness kills the off-diagonal blocks. For an observable of conditional mean zero, the reflected mixture contracts its norm by at most 1−ρ times the input norm. Its output may have a macroscopic component."
+  },
+  {
+    key := "pbps.actualOneStepDensity"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity.actual_one_step_density"
+    upstreamDecl := "Forward density law of the actual reflected step"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Definition D.2 after (D.4), applied to (3.11)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "Markov kernel", "density evolution", "Hilbert adjoint"]
+    saldUse := "Relates the output law to the adjoint in the finite chi-squared regime of Theorem 3.5."
+    note := "For every absolutely continuous input probability with square-integrable density h under the augmented invariant law, the next density is C* h. Testing all measurable events identifies the actual output measure. Stationarity gives C* 1 = 1. The discrete convergence rate and the implemented algorithm’s accuracy and expected cost remain open."
+  },
   {
     key := "pbps.actualOneStepObservable"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable.actual_one_step_observable"

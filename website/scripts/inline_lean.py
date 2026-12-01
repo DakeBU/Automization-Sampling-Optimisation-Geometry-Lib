@@ -49,18 +49,13 @@ discarding part of its proposition.
     return source, ''
 
 
-def display_source(source: str, *, trim_following_docstring: bool = True) -> str:
-    """Exclude trailing commands belonging to the surrounding module from a copied declaration."""
-    if trim_following_docstring:
-        marker = source.rfind('\n/--')
-        if marker >= 0 and re.fullmatch(r'/--[\s\S]*?-/', source[marker + 1:].strip()):
-            source = source[:marker].rstrip()
-    # The inventory ends at the next declaration or EOF. A column-zero named
-    # scope closure is a command outside the theorem, including in final modules.
+def display_source(source: str) -> str:
+    """Keep enclosing namespace commands and following docstrings out of lesson code."""
+    marker = source.rfind('\n/--')
+    if marker >= 0 and re.fullmatch(r'/--[\s\S]*?-/', source[marker + 1:].strip()):
+        source = source[:marker].rstrip()
     trailing = re.search(r"(?:\nend[ \t]+[\w.']+[ \t\r\n]*)+\Z", source)
-    if trailing:
-        return source[:trailing.start()].rstrip()
-    return source
+    return source[:trailing.start()].rstrip() if trailing else source
 
 
 @lru_cache(maxsize=1)
@@ -74,7 +69,8 @@ def disclosure(name: str, *, role: str, explanation: str,
                page: str, helpers: tuple[str, ...] = (),
                trim_following_docstring: bool = False) -> str:
     declaration = declarations()[name]
-    exact_source = display_source(declaration.source_text, trim_following_docstring=trim_following_docstring)
+    exact_source = (display_source(declaration.source_text)
+                    if trim_following_docstring else declaration.source_text)
     signature, body = split_statement(exact_source)
     code = signature if role == 'statement' else exact_source
     label = 'Lean statement' if role == 'statement' else 'Lean proof / instance' if declaration.kind == 'instance' else 'Lean proof' if declaration.kind in {'theorem', 'lemma'} else 'Lean construction'

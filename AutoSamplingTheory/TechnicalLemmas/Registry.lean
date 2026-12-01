@@ -138,6 +138,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy
 import AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -182,6 +183,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAffinePositionBochner"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner.actual_affine_position_bochner"
+    upstreamDecl := "First integrated affine position equation in the stationary Hilbert space of Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "Bochner integral", "fixed-reference dynamics", "affine observable"]
+    saldUse := "Identifies the normalized affine position increment in Lemma C.3 with the Bochner integral of the momentum orbit."
+    note := "Jointly measurable scalar sections and contractivity make the momentum orbit Bochner integrable. Pairing against arbitrary square-integrable observables identifies the integral, and inverse measure-preserving coordinate changes transport it to the normalized conditional phase space."
+  },
   {
     key := "pbps.actualAffinePositionExpectation"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation.actual_affine_position_expectation"

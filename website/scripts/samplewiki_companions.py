@@ -46,6 +46,9 @@ def validate_data(model=None):
         raise ValueError("Companion cases must have unique ids and remain planned")
     if set(m["execution"]["targets"]) != {r["id"] for r in m["cases"]}:
         raise ValueError("Execution targets must list every companion source case exactly once")
+    composition_hosts = [row for row in m["cases"] if row.get("include_composition")]
+    if len(composition_hosts) != 1:
+        raise ValueError("The shared composition theorem needs one paper workspace")
     sources = m["sources"]
     for row in rows:
         if not set(row["source_ids"]) <= sources.keys():
@@ -269,8 +272,11 @@ def lean_step_fold(step):
 
 
 def theorem_html(m, row, thm):
+    workspace = row
+    if row["id"] == m["composition"]["id"]:
+        workspace = next(case for case in m["cases"] if case.get("include_composition"))
     workspace_base = {
-        "workspace": row["id"],
+        "workspace": workspace["id"],
         "theorem": thm["id"],
     }
     step_fragments = []

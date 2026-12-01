@@ -141,6 +141,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectati
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -185,6 +186,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAffineMomentumExpectation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation.actual_affine_momentum_expectation"
+    upstreamDecl := "Signed force and fixed-start scalar form of the second integrated momentum equation used in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, the second integrated equation in the proof of Lemma C.3, and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum", "expectation"]
+    saldUse := "Computes the mean directional momentum increment from every initial phase and identifies the forcing with the physical realization of the paper’s normalized function."
+    note := "The conserved initial energy bounds the reflection intensity and the magnitude of a projected jump. Both nonnegative marked sums have finite expectations. Subtraction, the trajectory balance and Fubini give the scalar time integral of the actual row expectations."
+  },
   {
     key := "pbps.actualMarkedBounceCompensator"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator.actual_marked_bounce_compensator"

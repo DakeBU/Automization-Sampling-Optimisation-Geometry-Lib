@@ -47,6 +47,12 @@ class ProofReaderTests(unittest.TestCase):
         self.assertEqual(inline_lean.split_statement(source), (source, ''))
         self.assertEqual(inline_lean.split_statement('def r : R where\n  n := 1\n  title := "a"')[0], 'def r : R')
 
+    def test_copy_excludes_named_scope_closures(self):
+        decl = 'theorem example_result : True := by\n  trivial'
+        source = decl + "\n\nend Outer.Inner\n\nend Outer\n"
+        self.assertEqual(inline_lean.display_source(source), decl)
+        self.assertEqual(inline_lean.display_source(source + '/-- Next theorem. -/'), decl)
+
     def test_statement_retains_nested_local_definitions(self):
         source = ('theorem local_result : let x := let y := 1; y; '
                   'let z := x + 1; z = 2 := by rfl')

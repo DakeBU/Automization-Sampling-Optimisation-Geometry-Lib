@@ -130,6 +130,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2StrongContinuity
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualKernelL2Realization
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualHalfTurnReversibility
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedKernelInvariance
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -174,6 +175,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAugmentedHalfTurnL2"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2"
+    upstreamDecl := "Joint half-turn on the augmented space"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Proposition A.2, equation (A.9)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional kernel", "detailed balance", "L2"]
+    saldUse := "The joint half-turn factor in PBPS Appendix B."
+    note := "The actual conditional transition fixes the auxiliary coordinate. Its joint operator is a self-adjoint Markov contraction with the fibre integral formula on every real L² representative. The same path and transition enter the invariant reflected step. Its adjoint density evolution and the rate of Theorem 3.5 remain open."
+  },
   {
     key := "shared.euclidean-bilinear-coordinates-36480cba",
     localDecl := "AutoSamplingTheory.TechnicalLemmas.Analysis.EuclideanBilinearCoordinates.euclidean_bilinear_eq_sum_basis",

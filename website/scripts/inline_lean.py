@@ -50,18 +50,12 @@ discarding part of its proposition.
 
 
 def display_source(source: str) -> str:
-    """Drop a following declaration's top-level docstring from display code.
-
-    The source inventory is deliberately conservative and ends one declaration
-    at the next declaration token.  Consequently, the next declaration's
-    column-zero docstring can be part of the stored slice.  It is useful while
-    scanning, but it does not belong in the current declaration's Lean fold.
-    Nested/indented docstrings remain untouched.
-    """
+    """Keep enclosing namespace commands and following docstrings out of lesson code."""
     marker = source.rfind('\n/--')
     if marker >= 0 and re.fullmatch(r'/--[\s\S]*?-/', source[marker + 1:].strip()):
-        return source[:marker].rstrip()
-    return source
+        source = source[:marker].rstrip()
+    trailing = re.search(r"(?:\nend[ \t]+[\w.']+[ \t\r\n]*)+\Z", source)
+    return source[:trailing.start()].rstrip() if trailing else source
 
 
 @lru_cache(maxsize=1)

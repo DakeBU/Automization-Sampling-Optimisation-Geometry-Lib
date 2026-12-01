@@ -8,6 +8,8 @@ import shutil
 import subprocess
 import sys
 import stat
+import ssl
+import tempfile
 
 sys.path.insert(0,str(Path(__file__).resolve().parent))
 import sog_bench_lean as runtime
@@ -58,6 +60,15 @@ def public_cache_file(source,destination,stats=None):
     return str(destination)
 
 
+def apt_ca_bundle() -> bytes:
+    # Export X.509 certificates only. Paths, environment, and keys from the host
+    # trust store are never sent to the image builder.
+    roots = ssl.create_default_context().get_ca_certs(binary_form=True)
+    if not roots:
+        raise RuntimeError('No TLS root certificates found for Ubuntu archive downloads')
+    return ''.join(ssl.DER_cert_to_PEM_cert(cert) for cert in sorted(roots)).encode('ascii')
+
+
 def prepare(output:Path):
     if sys.platform!='linux' or shutil.which('docker') is None:
         raise RuntimeError('Native preparation requires Linux Docker; no host fallback')
@@ -104,13 +115,19 @@ def prepare(output:Path):
     for current,dirs,files in os.walk(output/'packages',followlinks=False):
         # Directories are new copies, never shared host inodes.
         os.chmod(current,stat.S_IMODE(os.stat(current).st_mode)|0o555)
+    apt_ca = apt_ca_bundle()
     record={'schema_version':1,'policy':p,'go':go,'cache_snapshot':stats,
+        'apt_ca_bundle_sha256':runtime.bench.sha(apt_ca),
         'preparer_source_sha256_lf':runtime.bench.text_hash(Path(__file__)),
         'dockerfile_sha256_lf':runtime.bench.text_hash(runtime.RUNTIME/'Dockerfile'),
         'tools':{f.name:runtime.bench.sha(f.read_bytes()) for f in tools.iterdir() if f.is_file()},
         'note':'Prepared tools only; not native runtime acceptance, model evaluation or a security certificate.'}
     (output/'preparation-inputs.json').write_bytes(runtime.bench.encoded(record))
-    command(['docker','build','--iidfile',output/'image-id','-f',runtime.RUNTIME/'Dockerfile',runtime.RUNTIME])
+    with tempfile.TemporaryDirectory() as tmp:
+        certs = Path(tmp) / 'apt-ca.pem'
+        certs.write_bytes(apt_ca)
+        command(['docker','build','--secret',f'id=apt-ca,src={certs}',
+                 '--iidfile',output/'image-id','-f',runtime.RUNTIME/'Dockerfile',runtime.RUNTIME])
     record['image_id']=(output/'image-id').read_text().strip()
     (output/'preparation.json').write_bytes(runtime.bench.encoded(record))
 

@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "How one reflected PBPS step transports a density",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity.actual_one_step_density",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem2",
+          "label": "Appendix D.1, Definitions D.1–D.2 and (D.4)",
+          "scope": "Real Hilbert adjoint, kernel action on observables, density update and fixed constants. The equality on measurable events below derives the explicit output measure."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S3.E11",
+          "label": "Section 3, equation (3.11)",
+          "scope": "The reflected ideal transition whose actual output law is transported."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E7",
+          "label": "Appendix B, first equality of (B.7)",
+          "scope": "The observable factorization. Taking its Hilbert adjoint reverses the factor order."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualOneStepDensity"
+      ],
+      "assumptions": [
+        "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\).",
+        "Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\) and a state-independent \\(0<\\rho<1\\). The conditional position law is \\(q_y(du)\\propto e^{-V(u)-\\|u-y\\|^2/(2\\eta)}du\\). Algorithm 1 draws the reference from this law and the momentum from the standard Gaussian independently. Appendix A.1 constructs the event times with independent unit exponential clocks in (A.1)–(A.2).",
+        "The input is any probability measure \\(\\nu\\) on \\(E\\times E\\) with \\(\\nu\\ll J\\) and \\(\\int (d\\nu/dJ)^2\\,dJ<\\infty\\). Measures are equal on all measurable sets. Identities between densities refer to their \\(J\\)-almost-everywhere classes."
+      ],
+      "statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt{\\eta}\\,G)\\), where \\(X\\) has density proportional to \\(e^{-V}\\) and \\(G\\) is an independent standard Gaussian. Let \\(\\mathcal K\\) be the ideal reflected PBPS transition in (3.11), with observable operator \\(C\\) on real \\(L^2(J)\\). For every probability law \\(\\nu\\ll J\\) on the augmented state with density \\(h=d\\nu/dJ\\) in \\(L^2(J)\\), the output law \\(\\nu\\mathcal K\\) has density \\(g=C^*h\\). Every representative of this class is nonnegative almost everywhere under \\(J\\) and integrates to one. Both \\(C\\) and \\(C^*\\) fix the constant one.",
+      "lean_statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt{\\eta}\\,G)\\), where \\(X\\) has density proportional to \\(e^{-V}\\) and \\(G\\) is an independent standard Gaussian. Let \\(\\mathcal K\\) be the ideal reflected PBPS transition in (3.11), with observable operator \\(C\\) on real \\(L^2(J)\\). For every probability law \\(\\nu\\ll J\\) on the augmented state with density \\(h=d\\nu/dJ\\) in \\(L^2(J)\\), the output law \\(\\nu\\mathcal K\\) has density \\(g=C^*h\\). Every representative of this class is nonnegative almost everywhere under \\(J\\) and integrates to one. Both \\(C\\) and \\(C^*\\) fix the constant one.",
+      "formula": "\\begin{gathered}g=C^*h=[\\rho P+(1-\\rho)H]Uh,\\\\ (\\nu\\mathcal K)(S)=\\int_S g\\,dJ\\quad(S\\ \\mathrm{measurable}),\\qquad \\frac{d(\\nu\\mathcal K)}{dJ}=g\\quad J\\text{-a.e.}\\end{gathered}",
+      "boundary": "Definition D.2 is realized for one ideal PBPS step on the real \\(L^2(J)\\) domain. The microscopic block identity in the second equality of (B.7), the rate in Theorem 3.5, and the implemented sampler’s accuracy and expected query bounds in Theorem 4.3 and Corollary 4.4 remain open.",
+      "steps": [
+        {
+          "title": "Use the transition from the event process",
+          "text": "Write \\(P\\) for conditional expectation given the second coordinate, \\(H\\) for the simulated time-\\(\\pi\\) half-turn operator at fixed auxiliary coordinate, and \\(U\\) for pullback by \\(F(x,y)=(x,2x-y)\\). Put \\(W=\\rho P+(1-\\rho)H\\). After reflecting the auxiliary coordinate, (3.11) samples the new position from this mixture. The observable integral has the factor order in (B.7).",
+          "formula": "(Cf)(z)=\\int f(w)\\,\\mathcal K(z,dw),\\qquad C=UW,\\qquad C^*=WU.",
+          "detail": "The proof takes the path, endpoint law, full transition, invariance and both operator identities from one invocation of the observable theorem. For each square-integrable representative the kernel integral holds for almost every starting point.",
+          "lean": "  obtain ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw, B, hB, hBlaw, hBrev,\n    A, hAself, hAnorm, hA, hApos, hAone, U, hU, hUi, hUs, hProj, C, hCnorm,\n    hC, hCpos, hCone, hCB, hCadj⟩ :=\n    ActualOneStepObservable.actual_one_step_observable hα hαβ hV hH hη hβη ρ hρpos hρlt\n  let : IsProbabilityMeasure J := hJ\n  let : IsMarkovKernel K := hK\n  refine ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw, B, hB, hBlaw, hBrev,\n    A, hAself, hAnorm, hA, hApos, hAone, ?_⟩\n  intro F projY\n  refine ⟨U, hU, hUi, hUs, hProj, C, hCnorm, hC, hCpos, hCone, hCB, hCadj, ?_, ?_⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepDensity.lean",
+            "source_raw_sha256": "40a1fa4d49fe6ef7bd7b15cbd3a645a96bc37048a4cc310f0b89b9dd50aa7315",
+            "exact_code_raw_sha256": "d815668a97353b3bf9e2c0b41d6318c0a460a2f9134500a5ab380fadb205b4e3",
+            "start_line": 192,
+            "end_line": 203
+          }
+        },
+        {
+          "title": "Test the candidate density on a measurable event",
+          "text": "For measurable \\(S\\subseteq E\\times E\\), its indicator \\(i=\\mathbf 1_S\\) belongs to \\(L^2(J)\\) because \\(J\\) is a probability. Integrating the indicator along a transition gives the probability of landing in \\(S\\). Adjoint duality moves \\(C\\) from the density to the indicator.",
+          "formula": "\\int_S g\\,dJ=\\langle i,C^*h\\rangle=\\langle Ci,h\\rangle=\\int \\mathcal K(z,S)h(z)\\,J(dz).",
+          "detail": "Lean uses the indicator as a representative of the square-integrable class. The observable integral and the input density representative agree almost everywhere with their classes, which suffices for the inner product.",
+          "lean": "  have hset (s : Set X) (hs : MeasurableSet s) :\n      (∫ z in s, g z ∂J) = (K ∘ₘ ν).real s := by\n    let i := indicatorConstLp 2 hs (measure_ne_top J s) (1 : ℝ)\n    have hrow : (C i : X → ℝ) =ᵐ[J] fun z => (K z).real s := by\n      exact (hC (s.indicator fun _ => (1 : ℝ))\n        (memLp_indicator_const 2 hs 1 (Or.inr (measure_ne_top J s)))).trans\n        (ae_of_all _ fun z => integral_indicator_one hs)\n    calc\n      (∫ z in s, g z ∂J) = ⟪i, g⟫_ℝ :=\n        (L2.inner_indicatorConstLp_one hs (measure_ne_top J s) g).symm\n      _ = ∫ z, (ν.rnDeriv J z).toReal * (K z).real s ∂J := by\n        rw [show g = C.adjoint (hd.toLp _) from rfl,\n          ContinuousLinearMap.adjoint_inner_right, L2.inner_def]\n        apply integral_congr_ae\n        filter_upwards [hrow, hd.coeFn_toLp] with z hr hh\n        simp only [RCLike.inner_apply, conj_trivial, hr, hh]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepDensity.lean",
+            "source_raw_sha256": "40a1fa4d49fe6ef7bd7b15cbd3a645a96bc37048a4cc310f0b89b9dd50aa7315",
+            "exact_code_raw_sha256": "d1c7f4de6ba0ecd277cf5dfe384b842267dc785c68cdb1da7a2102c6e9a7347b",
+            "start_line": 22,
+            "end_line": 37
+          }
+        },
+        {
+          "title": "Change the input measure",
+          "text": "The Radon–Nikodym formula replaces \\(h\\,dJ\\) by \\(d\\nu\\). Since each row is a probability, its value on \\(S\\) is finite and measurable in the initial state. Integrating these probabilities over the actual input is precisely the definition of the output law.",
+          "formula": "\\int \\mathcal K(z,S)h(z)\\,J(dz)=\\int \\mathcal K(z,S)\\,\\nu(dz)=(\\nu\\mathcal K)(S).",
+          "detail": "The change-of-measure lemma uses absolute continuity of the input. The kernel bind in Lean evaluates the finite output measure on the very same event.",
+          "lean": "      _ = ∫ z, (K z).real s ∂ν := integral_toReal_rnDeriv_mul hac\n      _ = (K ∘ₘ ν).real s := by\n        rw [measureReal_def, Measure.bind_apply hs K.aemeasurable]\n        exact integral_toReal (K.measurable_coe hs).aemeasurable\n          (ae_of_all _ fun z => measure_lt_top (K z) s)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepDensity.lean",
+            "source_raw_sha256": "40a1fa4d49fe6ef7bd7b15cbd3a645a96bc37048a4cc310f0b89b9dd50aa7315",
+            "exact_code_raw_sha256": "9174478c53739f21f8ec520f558f5a64e97deca37987c36e018ad948bf24e795",
+            "start_line": 38,
+            "end_line": 42
+          }
+        },
+        {
+          "title": "Recover a probability density from all event probabilities",
+          "text": "The function \\(g\\) is integrable because it belongs to \\(L^2\\) under a probability measure. All its integrals over measurable sets are nonnegative, so \\(g\\ge0\\) almost everywhere. Taking the whole space gives unit mass. The identity on every event now identifies the two measures and hence their Radon–Nikodym derivatives.",
+          "formula": "g\\ge0\\quad J\\text{-a.e.},\\qquad \\int g\\,dJ=1,\\qquad \\nu\\mathcal K=g\\,J.",
+          "detail": "Lean turns the real integrals into nonnegative integrals using the almost-everywhere sign. It applies the Radon–Nikodym formula for a measure with an almost-everywhere measurable density and converts the result back to a real representative.",
+          "lean": "  have hi : Integrable (g : X → ℝ) J := (Lp.memLp g).integrable (by norm_num)\n  have hn : 0 ≤ᵐ[J] (g : X → ℝ) :=\n    ae_nonneg_of_forall_setIntegral_nonneg hi fun s hs _ => (hset s hs).symm ▸ ENNReal.toReal_nonneg\n  have he : K ∘ₘ ν = J.withDensity (fun z => ENNReal.ofReal (g z)) := by\n    ext s hs\n    rw [withDensity_apply _ hs, ← ofReal_integral_eq_lintegral_ofReal hi.integrableOn\n      (ae_restrict_of_ae hn), hset s hs, measureReal_def,\n      ENNReal.ofReal_toReal (measure_ne_top _ _)]\n  refine ⟨hn, ?_, he, ?_⟩\n  · simpa [measureReal_def] using hset Set.univ MeasurableSet.univ\n  · have hr := Measure.rnDeriv_withDensity₀ J (Lp.aestronglyMeasurable g).aemeasurable.ennreal_ofReal\n    rw [he]\n    filter_upwards [hr, hn] with z hz hpos\n    exact (congrArg ENNReal.toReal hz).trans (ENNReal.toReal_ofReal hpos)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepDensity.lean",
+            "source_raw_sha256": "40a1fa4d49fe6ef7bd7b15cbd3a645a96bc37048a4cc310f0b89b9dd50aa7315",
+            "exact_code_raw_sha256": "5c8de29aeaee05b6da9aa31b7adac5b223229b28b1d48c6f1339fb8b27139d5a",
+            "start_line": 43,
+            "end_line": 56
+          }
+        },
+        {
+          "title": "Apply invariance to the constant density",
+          "text": "Take \\(\\nu=J\\). Its density is one, and the actual kernel preserves \\(J\\). Substituting this law in the density identity forces the adjoint to fix the constant class.",
+          "formula": "C^*1=\\frac{d(J\\mathcal K)}{dJ}=\\frac{dJ}{dJ}=1\\quad\\text{in }L^2(J).",
+          "detail": "The proof identifies the class of the input derivative with the constant one. It then uses the density identity for the invariant input and returns the same identity for every admissible input.",
+          "lean": "  · have hself : (fun z => (J.rnDeriv J z).toReal) =ᵐ[J] fun _ => (1 : ℝ) := by\n      filter_upwards [J.rnDeriv_self] with z hz\n      simp [hz]\n    have hd := (memLp_congr_ae hself).2 (memLp_const (μ := J) (p := 2) (1 : ℝ))\n    have hclass : hd.toLp _ = Lp.const 2 J (1 : ℝ) := by\n      apply Lp.ext\n      exact hd.coeFn_toLp.trans (hself.trans (Lp.coeFn_const (p := 2) (μ := J) (c := (1 : ℝ))).symm)\n    have hr := (adjoint_density J K C (fun f hf => (hC f hf).2) J\n      Measure.AbsolutelyContinuous.rfl hd).2.2.2\n    rw [show K ∘ₘ J = J from hKinv.def, hclass] at hr\n    exact Lp.ext (hr.symm.trans (hself.trans (Lp.coeFn_const (p := 2) (μ := J) (c := (1 : ℝ))).symm))\n  · intro ν hν hac hd\n    let : IsProbabilityMeasure ν := hν\n    exact adjoint_density J K C (fun f hf => (hC f hf).2) ν hac hd\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepDensity.lean",
+            "source_raw_sha256": "40a1fa4d49fe6ef7bd7b15cbd3a645a96bc37048a4cc310f0b89b9dd50aa7315",
+            "exact_code_raw_sha256": "88ca76902f16837638f1721dafc89914c547658d403adb2218da099e3265c8a0",
+            "start_line": 204,
+            "end_line": 217
+          }
+        }
+      ],
+      "lean_proof": "Test the adjoint against measurable indicators, change the reference measure to the given input, then identify the output measure and its derivative. Applying this identity to the invariant law fixes the constant class.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable.actual_one_step_observable"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.L2.inner_indicatorConstLp_one",
+        "ContinuousLinearMap.adjoint_inner_right",
+        "MeasureTheory.integral_toReal_rnDeriv_mul",
+        "MeasureTheory.Measure.bind_apply",
+        "MeasureTheory.ae_nonneg_of_forall_setIntegral_nonneg",
+        "MeasureTheory.Measure.rnDeriv_withDensity₀"
+      ]
+    }
+  ]
+}

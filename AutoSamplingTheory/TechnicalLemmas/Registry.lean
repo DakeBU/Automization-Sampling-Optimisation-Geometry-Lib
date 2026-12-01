@@ -136,6 +136,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy
 import AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -180,6 +181,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAffinePositionEvolution"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution.actual_affine_position_evolution"
+    upstreamDecl := "Pathwise position integral used by the first integrated equation in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "integrated intensity", "harmonic flight", "affine observable"]
+    saldUse := "Identifies the affine position increment with integrated momentum along the actual fixed-reference path."
+    note := "Each completed flight contributes its change in position. Reflection keeps the endpoint position fixed, so adjacent increments add through every bounce before the observation time."
+  },
   {
     key := "pbps.affineForcingL2"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2.affine_forcing_l2"

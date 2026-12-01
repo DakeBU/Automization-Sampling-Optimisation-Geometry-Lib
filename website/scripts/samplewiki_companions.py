@@ -493,9 +493,19 @@ def enrich_site(output):
             write(output, BASE + row['slug'] + '.html', source['title'], body,
                   description=row['reader_summary'])
             continue
-        body = (f'<header class="paper-reader-header"><h1>{escape(row.get("reader_label", row["title"]))}</h1>'
-                f'<p class="paper-subtitle">{escape(row.get("reader_summary", row["role"]))}</p>'
-                '<p class="companion-status">Main paper results remain open in Lean. Verified building blocks are listed separately below.</p></header>')
+        title = row['title']
+        if header := row.get('paper_header'):
+            source = m['sources'][row['source_ids'][0]]
+            title = source['title']
+            body = (f'<header class="paper-reader-header"><h1>{escape(title)}</h1>'
+                    f'<p>{escape(", ".join(source["authors"]))}</p>'
+                    f'<p class="paper-subtitle"><strong>{escape(header["question"])}</strong></p>'
+                    f'<p>{reader_prose(header["contribution"])}</p>'
+                    f'<p class="companion-status">{escape(header["lean_scope"])}</p></header>')
+        else:
+            body = (f'<header class="paper-reader-header"><h1>{escape(row.get("reader_label", row["title"]))}</h1>'
+                    f'<p class="paper-subtitle">{escape(row.get("reader_summary", row["role"]))}</p>'
+                    '<p class="companion-status">Main paper results remain open in Lean. Verified building blocks are listed separately below.</p></header>')
         body += (f'<nav class="paper-reading-nav" aria-label="Reading depth"><a href="#paper-main-results">1. Statements</a>'
                  f'<a href="#{escape(row["theorems"][0]["id"])}-proof">2. Proof route</a>'
                  '<a href="#paper-lean-progress">3. Verified work</a></nav>')
@@ -522,7 +532,7 @@ def enrich_site(output):
                  + comparison_html(row)
                  + '<p><a href="proof-technology.html">Reusable prerequisites</a> · '
                  '<a href="proof-delta.html">What changes in the proof?</a></p></details>')
-        write(output, BASE + row['slug'] + '.html', row['title'], body)
+        write(output, BASE + row['slug'] + '.html', title, body)
     body = ('<header class="paper-reader-header"><h1>SampleWiki</h1>'
             '<p>The research directory has one home; papers and research problems are not separate libraries.</p></header>'
             f'<p><a href="{href_from(HOME, samplewiki_navigation.PAPER_HOME)}">Open SampleWiki →</a></p>')

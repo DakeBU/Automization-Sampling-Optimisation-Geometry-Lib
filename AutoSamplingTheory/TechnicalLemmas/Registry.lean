@@ -133,6 +133,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedKernelInvarian
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -177,6 +178,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualMicroscopicBlock"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block"
+    upstreamDecl := "The conditional half-turn on the microscopic subspace"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix B.1, (B.6) and second equality of (B.7)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional expectation", "microscopic block", "orthogonal projection"]
+    saldUse := "The microscopic factor of the actual transition in the ordinary energy estimate (B.18)."
+    note := "Fixing the auxiliary coordinate makes the half-turn equal the identity on the range of its conditional projection. Self-adjointness kills the off-diagonal blocks. For an observable of conditional mean zero, the reflected mixture contracts its norm by at most 1−ρ times the input norm. Its output may have a macroscopic component."
+  },
   {
     key := "pbps.actualOneStepDensity"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity.actual_one_step_density"

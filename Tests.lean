@@ -330,6 +330,7 @@ import Tests.ProximalBPSActualAugmentedKernelInvariance
 import Tests.ProximalBPSActualAugmentedHalfTurnL2
 import Tests.ProximalBPSActualOneStepObservable
 import Tests.ProximalBPSActualOneStepDensity
+import Tests.ProximalBPSActualMicroscopicBlock
 
 import Tests.GaussianComplexityBlockFamily
 import Tests.GaussianComplexityDeterminantCancellation

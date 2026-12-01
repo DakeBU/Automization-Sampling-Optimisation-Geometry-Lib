@@ -1,0 +1,130 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Square integrability of the affine forcing on a conditional fibre",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2.affine_forcing_l2",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Thmtheorem3",
+          "label": "Lemma C.3, definition and moment paragraph",
+          "scope": "Definition of the forcing, the zero-denominator convention, and three square-integrability conclusions."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.SS2",
+          "label": "Appendix C.2, normalized coordinates and (C.10)",
+          "scope": "Conditional law of W, scaled gradient, and centered affine observable."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S2.SS2",
+          "label": "Section 2.2, proximal augmentation",
+          "scope": "The actual joint law giving rise to the fixed conditional fibre and the paper’s standing scale."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSAffineForcingL2"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2(\\mathbb R^d)\\) satisfy \\(\\alpha I\\preceq\\nabla^2V(x)\\preceq\\beta I\\) with \\(0<\\alpha\\leq\\beta\\). The law of \\(X\\) has density proportional to \\(e^{-V(x)}\\), and \\(Y=X+\\sqrt\\eta G\\) with an independent standard Gaussian \\(G\\).",
+        "The paper fixes \\(0<\\eta\\leq1/\\beta\\) in Section 2.2. Fix any auxiliary coordinate \\(y\\), normalized reference position \\(\\widetilde w\\), and vector \\(a\\). Let \\(q_y\\) be the law of \\((X-y)/\\sqrt\\eta\\) conditional on \\(Y=y\\), and draw the momentum independently with law \\(\\gamma=\\mathcal N(0,I)\\)."
+      ],
+      "statement": "Write \\(\\bar w_y=\\int w\\,dq_y\\), \\(g_y(w)=\\sqrt\\eta\\nabla V(y+\\sqrt\\eta w)\\), and \\(d=g_y(w)-g_y(\\widetilde w)\\). Set \\(b=2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with value zero when \\(d=0\\), and \\(k=-\\langle a,\\bar w_y+g_y(\\widetilde w)\\rangle-b\\). Then the forcing \\(k\\), the centered affine position \\(\\langle a,w-\\bar w_y\\rangle\\), and the momentum observable \\(\\langle a,p\\rangle\\) all belong to \\(L^2(q_y\\otimes\\gamma)\\).",
+      "lean_statement": "Write \\(\\bar w_y=\\int w\\,dq_y\\), \\(g_y(w)=\\sqrt\\eta\\nabla V(y+\\sqrt\\eta w)\\), and \\(d=g_y(w)-g_y(\\widetilde w)\\). Set \\(b=2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with value zero when \\(d=0\\), and \\(k=-\\langle a,\\bar w_y+g_y(\\widetilde w)\\rangle-b\\). Then the forcing \\(k\\), the centered affine position \\(\\langle a,w-\\bar w_y\\rangle\\), and the momentum observable \\(\\langle a,p\\rangle\\) all belong to \\(L^2(q_y\\otimes\\gamma)\\). The declaration proves both pointwise bounds for every \\(w,p\\), using a single explicit regular conditional kernel for all \\(y\\). It applies on every finite-dimensional real inner-product Borel space for each \\(\\eta>0\\).",
+      "formula": "\\begin{aligned}|b(w,p)|&\\leq 2\\|a\\|\\|p\\|^2\\|d\\|\\leq 2\\beta\\eta\\|a\\|\\|p\\|^2\\|w-\\widetilde w\\|,\\\\ k,\\quad\\langle a,w-\\bar w_y\\rangle,\\quad\\langle a,p\\rangle&\\in L^2(q_y\\otimes\\gamma).\\end{aligned}",
+      "boundary": "This result establishes the three fixed-fibre moments in Lemma C.3. Its generator identities on the two unbounded observables and its time-dependent Duhamel formula, including (C.12) at \\(t=\\pi\\), remain open.",
+      "steps": [
+        {
+          "title": "Identify the conditional position before rescaling",
+          "text": "The Gibbs normalizer is finite and positive by the lower Hessian bound. Given \\(Y=y\\), the density of \\(X\\) is the Gibbs density times the Gaussian likelihood, renormalized. This gives a version for every \\(y\\). Push it forward by \\(x\\mapsto(x-y)/\\sqrt\\eta\\) to obtain the law in the lemma.",
+          "formula": "R_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}\\,dx,\\qquad q_y=\\operatorname{Law}_{R_y}\\big((X-y)/\\sqrt\\eta\\big).",
+          "detail": "The normalization theorem supplies a probability instance for the Gibbs base. The conditional-kernel theorem returns both a disintegration and its pointwise tilted-density description. Both properties refer to the same kernel R.",
+          "lean": "  classical\n  let : CompleteSpace E := FiniteDimensional.complete ℝ E\n  intro μ γ J\n  have hZ := (GibbsAugmentation.normalized_augmentation_density hα hV (fun x v => (hH x v).1) hη).1\n  let : IsProbabilityMeasure μ := isProbabilityMeasure_tilted (Integrable.of_integral_ne_zero hZ.ne')\n  obtain ⟨R, hR, hrow, hj⟩ := TechnicalLemmas.Probability.GaussianConditionalKernel.exists_tilted_isCondKernel μ hη\n  let : IsMarkovKernel R := hR\n  refine ⟨R, hR, hj, hrow, ?_⟩\n  intro y wRef a q wbar g d b k\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/AffineForcingL2.lean",
+            "source_raw_sha256": "e32fa5dc10214e91a04a0d76c1c5feea2e87c4c8d27341797f0d671e83db0738",
+            "exact_code_raw_sha256": "b0ec875b8a7eee141ac5eacc3c0b5bd9b988b60ff10617957229c99b152a80a6",
+            "start_line": 59,
+            "end_line": 67
+          }
+        },
+        {
+          "title": "Bound the bounce at equal and unequal gradients",
+          "text": "When \\(d=0\\), the source convention sets the bounce contribution to zero. For \\(d\\ne0\\), Cauchy–Schwarz gives \\([\\langle p,d\\rangle]_+\\leq\\|p\\|\\|d\\|\\) and \\(|\\langle a,d\\rangle|\\leq\\|a\\|\\|d\\|\\). Cancelling the two powers of \\(\\|d\\|\\) in the denominator leaves one power.",
+          "formula": "|b(w,p)|\\leq 2\\|p\\|^2\\|d\\|^2\\frac{\\|a\\|\\|d\\|}{\\|d\\|^2}=2\\|a\\|\\|p\\|^2\\|d\\|\\quad(d\\neq0).",
+          "detail": "The helper handles d=0 before dividing. Its argument uses the real inner product and the nonnegative square in the denominator. The regression test evaluates the literal quotient at the reference point.",
+          "lean": "private theorem bounce_bound {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (a p d : E) :\n    |2 * (max (inner ℝ p d) 0) ^ 2 * (inner ℝ a d / ‖d‖ ^ 2)| ≤\n      2 * ‖a‖ * ‖p‖ ^ 2 * ‖d‖ := by\n  by_cases hz : d = 0\n  · simp [hz]\n  have hm : max (inner ℝ p d) 0 ≤ ‖p‖ * ‖d‖ :=\n    max_le (real_inner_le_norm p d) (mul_nonneg (norm_nonneg _) (norm_nonneg _))\n  rw [abs_mul, abs_mul, abs_div, abs_of_nonneg (by norm_num : 0 ≤ (2 : ℝ)),\n    abs_of_nonneg (sq_nonneg (max (inner ℝ p d) 0)), abs_of_nonneg (sq_nonneg ‖d‖)]\n  calc\n    _ ≤ 2 * (‖p‖ * ‖d‖) ^ 2 * ((‖a‖ * ‖d‖) / ‖d‖ ^ 2) := by\n      exact mul_le_mul\n        (mul_le_mul_of_nonneg_left (pow_le_pow_left₀ (le_max_right _ _) hm 2) (by norm_num))\n        (div_le_div_of_nonneg_right (abs_real_inner_le_norm a d) (sq_nonneg _))\n        (div_nonneg (abs_nonneg _) (sq_nonneg _)) (by positivity)\n    _ = _ := by field_simp [norm_ne_zero_iff.mpr hz]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/AffineForcingL2.lean",
+            "source_raw_sha256": "e32fa5dc10214e91a04a0d76c1c5feea2e87c4c8d27341797f0d671e83db0738",
+            "exact_code_raw_sha256": "5df57cde16f34fb52872a578d8261ffc584de75599a8984f4dafa0f6453f85f7",
+            "start_line": 14,
+            "end_line": 30
+          }
+        },
+        {
+          "title": "Track both factors of the Gaussian scale",
+          "text": "The upper Hessian bound yields a \\(\\beta\\)-Lipschitz gradient. In \\(g_y\\), the change of argument contributes \\(\\sqrt\\eta\\); the scaling of the gradient contributes another \\(\\sqrt\\eta\\). Substitute the resulting bound in the bounce estimate.",
+          "formula": "\\|g_y(w)-g_y(\\widetilde w)\\|\\leq\\sqrt\\eta\\,\\beta\\|\\sqrt\\eta(w-\\widetilde w)\\|=\\beta\\eta\\|w-\\widetilde w\\|.",
+          "detail": "Lean uses the existing curvature-to-gradient estimate with zero added quadratic. It then proves both inequalities in the public statement, for every position and every momentum.",
+          "lean": "  have hβ : 0 ≤ β := hα.le.trans hαβ\n  let B : ℝ≥0 := ⟨β, hβ⟩\n  have hLip : LipschitzWith B (gradient V) := by\n    simpa using\n      (TechnicalLemmas.Analysis.QuadraticRegularization.strongConvexOn_and_lipschitzWith_gradient_add_quadratic\n        (m := ⟨α, hα.le⟩) (L := B) (r := 0) hV hH (0 : E)).2\n  have hgrad : Continuous (gradient V) := hLip.continuous\n  have hg : Continuous g := by dsimp [g]; fun_prop\n  have hd : Continuous d := hg.sub continuous_const\n  have hscale (w : E) : ‖d w‖ ≤ β * η * ‖w - wRef‖ := by\n    have hx : y + Real.sqrt η • w - (y + Real.sqrt η • wRef) = Real.sqrt η • (w - wRef) := by\n      rw [smul_sub]; abel\n    change ‖Real.sqrt η • gradient V _ - Real.sqrt η • gradient V _‖ ≤ _\n    rw [← smul_sub, norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]\n    calc\n      _ ≤ Real.sqrt η * (β * ‖y + Real.sqrt η • w - (y + Real.sqrt η • wRef)‖) :=\n        mul_le_mul_of_nonneg_left (hLip.norm_sub_le _ _) (Real.sqrt_nonneg _)\n      _ = β * (Real.sqrt η) ^ 2 * ‖w - wRef‖ := by\n        rw [hx, norm_smul, Real.norm_eq_abs, abs_of_nonneg (Real.sqrt_nonneg _)]; ring\n      _ = _ := by rw [Real.sq_sqrt hη.le]\n  have hbound (w p : E) : |b w p| ≤ 2 * ‖a‖ * ‖p‖ ^ 2 * ‖d w‖ ∧\n      2 * ‖a‖ * ‖p‖ ^ 2 * ‖d w‖ ≤ 2 * β * η * ‖a‖ * ‖p‖ ^ 2 * ‖w - wRef‖ := by\n    refine ⟨bounce_bound a p (d w), ?_⟩\n    calc\n      _ ≤ (2 * ‖a‖ * ‖p‖ ^ 2) * (β * η * ‖w - wRef‖) :=\n        mul_le_mul_of_nonneg_left (hscale w) (by positivity)\n      _ = _ := by ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/AffineForcingL2.lean",
+            "source_raw_sha256": "e32fa5dc10214e91a04a0d76c1c5feea2e87c4c8d27341797f0d671e83db0738",
+            "exact_code_raw_sha256": "ac6803f8a53371bb8355b182bc4d103f9bbbce8a0fd59f3d0b56fd48b29992f7",
+            "start_line": 68,
+            "end_line": 94
+          }
+        },
+        {
+          "title": "Factor the squared dominating moment",
+          "text": "The Gaussian-tilted conditional row has a finite second position moment. Affine rescaling and translation by the fixed reference preserve square integrability. The independent Gaussian momentum has a finite fourth moment. Under the product law their two nonnegative factors have finite product integral.",
+          "formula": "\\mathbb E_{q_y\\otimes\\gamma}\\big[\\|W-\\widetilde w\\|^2\\|P\\|^4\\big]=\\mathbb E_{q_y}\\|W-\\widetilde w\\|^2\\,\\mathbb E_{\\gamma}\\|P\\|^4<\\infty.",
+          "detail": "The Gaussian-convolution theorem is applied to the very tilt identified by the conditional-kernel theorem. L² membership on its pushforward is checked by composing with the normalization map. The product-measure integral lemma then combines the two moments.",
+          "lean": "  have hm := (TechnicalLemmas.Measure.GaussianConvolutionRegularity.gaussian_convolution_derivatives\n    μ (C := 1) hη zero_lt_one).1 y\n  have hX : MemLp (fun x : E => x) 2 (R y) := by simpa only [hrow] using hm.2\n  have hnormalize : Measurable (fun x : E => (Real.sqrt η)⁻¹ • (x-y)) := by fun_prop\n  let : IsProbabilityMeasure q := Measure.isProbabilityMeasure_map hnormalize.aemeasurable\n  have hW : MemLp (fun w : E => w) 2 q := by\n    apply (memLp_map_measure_iff (μ := R y) (g := fun w : E => w)\n      (by fun_prop) hnormalize.aemeasurable).2\n    exact (hX.sub (memLp_const y)).const_smul (Real.sqrt η)⁻¹\n  have hmoment2 : Integrable (fun w : E => ‖w - wRef‖ ^ 2) q :=\n    (hW.sub (memLp_const wRef)).integrable_norm_pow (p := 2) (by decide)\n  have hmoment4 : Integrable (fun p : E => ‖p‖ ^ 4) γ :=\n    (IsGaussian.memLp_id (stdGaussian E) 4 (by simp)).integrable_norm_pow (p := 4) (by decide)\n  let weight := fun z : E × E => ‖z.1 - wRef‖ * ‖z.2‖ ^ 2\n  have hw : MemLp weight 2 (q.prod γ) := by\n    refine (memLp_two_iff_integrable_sq (by dsimp [weight]; fun_prop)).2 ?_\n    convert hmoment2.mul_prod hmoment4 using 1\n    ext z\n    dsimp [weight]\n    ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/AffineForcingL2.lean",
+            "source_raw_sha256": "e32fa5dc10214e91a04a0d76c1c5feea2e87c4c8d27341797f0d671e83db0738",
+            "exact_code_raw_sha256": "c475e3267daa7e20c3b2beb0d51fef574e52e8a9fe5a07afe6b1cab2389865fe",
+            "start_line": 95,
+            "end_line": 114
+          }
+        },
+        {
+          "title": "Recover the forcing and the two observables",
+          "text": "The bounce expression is measurable, including at zero. The pointwise bound therefore puts it in \\(L^2\\). The remaining term defining \\(k\\) is a constant on this probability space. The position mean exists since \\(W\\in L^2(q_y)\\), and the two affine observables have finite second moment by Cauchy–Schwarz.",
+          "formula": "\\begin{aligned}k&=-\\langle a,\\bar w_y+g_y(\\widetilde w)\\rangle-b,\\\\ |\\langle a,w-\\bar w_y\\rangle|&\\leq\\|a\\|\\|w-\\bar w_y\\|,\\qquad |\\langle a,p\\rangle|\\leq\\|a\\|\\|p\\|.\\end{aligned}",
+          "detail": "The domination step uses measurable real division. Inner product with a fixed vector preserves L². Pulling the two one-variable observables back through the coordinate projections places both on the same product law as k.",
+          "lean": "  have hb : MemLp (fun z : E × E => b z.1 z.2) 2 (q.prod γ) := by\n    apply (hw.const_mul (2 * β * η * ‖a‖)).mono'\n    · apply Measurable.aestronglyMeasurable\n      dsimp only [b]\n      fun_prop\n    · filter_upwards with z\n      rw [Real.norm_eq_abs]\n      exact ((hbound z.1 z.2).1.trans (hbound z.1 z.2).2).trans_eq (by dsimp [weight]; ring)\n  refine ⟨hbound, (memLp_const (-inner ℝ a (wbar + g wRef))).sub hb, ?_, ?_⟩\n  · exact ((hW.sub (memLp_const wbar)).const_inner a).comp_fst γ\n  · exact ((IsGaussian.memLp_id (stdGaussian E) 2 (by simp)).const_inner a).comp_snd q\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/AffineForcingL2.lean",
+            "source_raw_sha256": "e32fa5dc10214e91a04a0d76c1c5feea2e87c4c8d27341797f0d671e83db0738",
+            "exact_code_raw_sha256": "94db4b3d17dc65b2678e89989fde3e9f32d7b03f15bee3dc9ca12c6ddad41c56",
+            "start_line": 115,
+            "end_line": 125
+          }
+        }
+      ],
+      "lean_proof": "Cauchy–Schwarz controls the quotient, gradient Lipschitzness gives the scale factor, and product integration supplies the finite second moment of its dominating weight.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2.bounce_bound"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.GibbsAugmentation.normalized_augmentation_density",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.GaussianConditionalKernel.exists_tilted_isCondKernel",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularization.strongConvexOn_and_lipschitzWith_gradient_add_quadratic",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.GaussianConvolutionRegularity.gaussian_convolution_derivatives"
+      ],
+      "mathlib_dependencies": [
+        "abs_real_inner_le_norm",
+        "MeasureTheory.memLp_map_measure_iff",
+        "ProbabilityTheory.IsGaussian.memLp_id",
+        "MeasureTheory.MemLp.integrable_norm_pow",
+        "MeasureTheory.Integrable.mul_prod",
+        "MeasureTheory.memLp_two_iff_integrable_sq",
+        "MeasureTheory.MemLp.mono'",
+        "MeasureTheory.MemLp.const_inner"
+      ]
+    }
+  ]
+}

@@ -146,6 +146,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
+import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -191,13 +192,23 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
 
 def analysisMemory : List LemmaMemoryEntry := [
   {
+    key := "pbps.macroscopicLowerBound"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound.actual_macroscopic_lower_bound"
+    upstreamDecl := "Uniform macroscopic coercivity, the lower bound for the macroscopic reflection"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix B.2, Lemma B.1 (B.14) and Appendix C.1, (C.5)–(C.7)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "macroscopic block", "Gaussian Poincaré", "closed gradient", "spectral lower bound"]
+    saldUse := "Gives the inequality before (C.22) in the proof of Lemma C.6 and the spectral splitting in the proof of Proposition B.2, on the route to Theorem 3.5."
+    note := "The Gaussian Poincaré inequality applied to the difference of a function at two reflected points gives (C.6) for smooth compactly supported functions, and closedness extends it to the closed gradient. With (B.13) this is (C.7). An explicit identity between nonnegative quadratic terms then gives the bound −1/2 on all of L² without spectral calculus."
+  },
+  {
     key := "pbps.actualAffineHalfTurn"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn.actual_affine_half_turn"
     upstreamDecl := "Weighted half-turn estimate for affine functions"
     upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Proposition C.2 and (C.11)"
     status := LemmaMemoryStatus.formalizedLocal
     tags := ["PBPS", "half-turn", "microscopic block", "affine observable", "hypocoercivity"]
-    saldUse := "Controls the mixed term of the modified energy in the discrete hypocoercivity estimate of Theorem 3.5."
+    saldUse := "Used in the proof of Proposition C.5, which gives Proposition B.2 (B.17). Lemma B.4 uses that estimate in the proof of Theorem 3.5."
     note := "The forcing of Lemma C.3 has second moment eleven times the conditional gradient variance. The half-turn Duhamel identity and Jensen in the reference and momentum give the conditional bound with constant 88 when βη ≤ 1/2. Disintegration over the observation gives the bound on the microscopic block."
   },
   {

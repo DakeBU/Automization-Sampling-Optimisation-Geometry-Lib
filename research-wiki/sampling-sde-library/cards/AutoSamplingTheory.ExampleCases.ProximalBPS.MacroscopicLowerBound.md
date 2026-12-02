@@ -1,6 +1,6 @@
 # Lower bound for the macroscopic reflection in PBPS
 
-Let \(X\sim\mu\propto e^{-V}\) and \(Z\sim\mathcal N(0,I)\) be independent, \(Y_\pm=X\pm\sqrt\eta\,Z\), and let \(\pi_\eta^Y\) be the common law of \(Y_+\) and \(Y_-\). On \(L^2(\pi_\eta^Y)\) the macroscopic reflection acts by \((\mathsf U_{\mathsf P\mathsf P}f)(y)=\mathbb E[f(Y_-)\mid Y_+=y]\). Let \(\nabla\) be the closure of the gradient on smooth compactly supported functions. For \(\beta\eta\le1\) and every \(g\) in its domain,
+Let \(V\) be twice continuously differentiable with \(\alpha I\preceq\nabla^2V\preceq\beta I\) for constants \(0<\alpha\le\beta\), and let \(\eta>0\). Let \(X\sim\mu\propto e^{-V}\) and \(Z\sim\mathcal N(0,I)\) be independent, \(Y_\pm=X\pm\sqrt\eta\,Z\), and let \(\pi_\eta^Y\) be the common law of \(Y_+\) and \(Y_-\). On \(L^2(\pi_\eta^Y)\) the macroscopic reflection acts by \((\mathsf U_{\mathsf P\mathsf P}f)(y)=\mathbb E[f(Y_-)\mid Y_+=y]\). Let \(\nabla\) be the closure of the gradient on smooth compactly supported functions. For \(\beta\eta\le1\) and every \(g\) in its domain,
 \[
 \langle g,(I-\mathsf U_{\mathsf P\mathsf P})g\rangle\le 2\eta\,\|\nabla g\|^2 ,
 \]

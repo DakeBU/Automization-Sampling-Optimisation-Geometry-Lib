@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "The exact corrector change of one PBPS step",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepCorrector.actual_one_step_corrector",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E28",
+          "label": "Appendix B.3, Lemma B.4, (B.28)",
+          "scope": "Exact actual corrector change."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E21",
+          "label": "(B.21)",
+          "scope": "Ideal corrector change."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E27",
+          "label": "(B.27)",
+          "scope": "Actual-minus-ideal coordinate shift."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E16",
+          "label": "(B.16)",
+          "scope": "Centered polar factor."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualOneStepCorrector"
+      ],
+      "assumptions": [
+        "The real finite-dimensional state space has Euclidean metric, Borel sets and volume. The $C^2$ potential has $\\alpha I\\preceq D^2V\\preceq\\beta I$ for $0<\\alpha\\le\\beta$.",
+        "The paper uses $\\eta>0$, $0<\\rho\\le 1/2$ and $\\beta\\eta\\le c_0$ in the surrounding argument. The Lean equality uses $0<\\rho<1$ and $\\beta\\eta\\le1$, the ranges of its two checked parent constructions.",
+        "The observable is a real $L^2(J)$ equivalence class of mean zero. The root's inverse acts on the centered macroscopic space only, where the source proves invertibility."
+      ],
+      "statement": "Let $J$ be the stationary joint law of $(X,X+\\sqrt\\eta G)$ with $X$ drawn from the density proportional to $e^{-V}$ and $G$ an independent standard Gaussian. Write $P$ for conditional expectation given the second coordinate, $Q=I-P$, and $U$ for reflection $(x,y)\\mapsto(x,2x-y)$ acting by pullback. Let $K$ be the exact reflected PBPS kernel of (3.11) and $Cf$ its action on observables. The ideal comparison is $g=U(P-Q)f$. The time-$\\pi$ half-turn $H$ acts on a joint observable by evolving the first coordinate while holding the second fixed and averages over the conditional reference draw, Gaussian momentum and exponential clocks. On the mean-zero part of the macroscopic space set $A_0=PUP$, $\\Gamma_0=(I-A_0^2)^{1/2}$, and $W\\Gamma_0=QUP$ with $W$ isometric. For each centered real $f\\in L^2(J)$ put $f_P=Pf$, $f_V=W^*Qf$, $g_P=Pg$, $g_V=W^*Qg$, $k_P=P(Cf)$ and $k_V=W^*Q(Cf)$. The one residual $r_\\rho=W^*[I+(1-\\rho)QHQ]Qf$ determines the actual corrector change.",
+      "formula": "\\begin{gathered}\\mathscr C(u,v)=\\tfrac12(\\|u\\|^2-\\|v\\|^2)-\\langle A_0\\Gamma_0^{-1}u,v\\rangle,\\\\\\mathscr C(k_P,k_V)-\\mathscr C(f_P,f_V)=-\\|f_P\\|^2+\\|f_V\\|^2+\\langle g_P,\\Gamma_0^{-1}r_\\rho\\rangle+\\tfrac12\\|r_\\rho\\|^2.\\end{gathered}",
+      "boundary": "This closes the exact corrector change in (B.28). The later quantitative residual bounds and Lyapunov decay, the capped implementation, and the sampling error and cost remain separate.",
+      "steps": [
+        {
+          "title": "Identify the centered operators",
+          "text": "Both witnesses use the same marginal pullback, constant function and reflection. Their compressed reflection blocks therefore coincide. The two positive roots have the same square. Extending each root by zero along the same isometric inclusion allows uniqueness on the ambient real L² space.",
+          "formula": "A_0'=A_0,\\qquad (\\Gamma_0')^2=\\Gamma_0^2=I-A_0^2,\\qquad \\Gamma_0'=\\Gamma_0.",
+          "detail": "The equalities identify operators on the same spaces of equivalence classes. The root uniqueness proof uses the same isometric inclusion for both zero extensions.",
+          "lean": "  have hA0Same : A' = A0 := by\n    apply ContinuousLinearMap.ext\n    intro f\n    exact Subtype.ext ((hA' f).trans (hA0 f).symm)\n  subst A'\n  have hΓSame : Γ' = Γ0 := by\n    apply centered_roots_eq J.snd (e.symm.toLinearIsometry.comp HP0.subtypeₗᵢ)\n      Γ' Γ0 hΓ' hΓ0\n    exact add_left_cancel (hSquare'.trans hSquare.symm)\n  subst Γ'\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepCorrector.lean",
+            "source_raw_sha256": "6728e8eb35a2e5eeac1cf453ddb71b2a8a8027bfbea14369a74b6fa7e1a020e2",
+            "exact_code_raw_sha256": "5b0c8a12d1994a790b9f7a18cae37cfb84314ff13492616b435226f532741fba",
+            "start_line": 288,
+            "end_line": 297
+          }
+        },
+        {
+          "title": "Use one polar factor on both updates",
+          "text": "Both polar factors multiply the same centered root to give the microscopic reflection block. Compose on the right with the centered inverse to identify the factors and their adjoints.",
+          "formula": "W'= (W'\\Gamma_0)\\Gamma_0^{-1}=(W\\Gamma_0)\\Gamma_0^{-1}=W.",
+          "detail": "The inverse is recovered from the checked ideal-corrector witness. Both microscopic maps are also identified by their inclusion as the projection Q.",
+          "lean": "  have hW0Same : W' = W := by\n    apply ContinuousLinearMap.ext\n    intro u\n    have hInvApply : Γ0 (Inv u) = u := DFunLike.congr_fun hΓInv u\n    apply Subtype.ext\n    rw [← hInvApply, ← show B' (Inv u) = W' (Γ0 (Inv u)) from\n      DFunLike.congr_fun hB'W' (Inv u), hWΓ]\n    have hPB : projY (incl (Inv u)) = incl (Inv u) := hPfix' (Inv u : HP)\n    change (B' (Inv u) : L) = Q (U (incl (Inv u)))\n    exact (hB' (Inv u)).trans (congrArg (fun x : L => Q (U x)) hPB)\n  rw [hW0Same] at hEnergy\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepCorrector.lean",
+            "source_raw_sha256": "6728e8eb35a2e5eeac1cf453ddb71b2a8a8027bfbea14369a74b6fa7e1a020e2",
+            "exact_code_raw_sha256": "8d2c4701c6c12147979ccb1dbca30abe4fa9520b689d0ac42d2b3010141865fe",
+            "start_line": 298,
+            "end_line": 308
+          }
+        },
+        {
+          "title": "Insert the coordinate shift",
+          "text": "Equation (B.27) shifts the macro coordinate by the root applied to the residual and the polar coordinate by the negative compressed reflection applied to it. Inserting the two shifts in the corrector cancels terms linear in the ideal polar coordinate. The centered inverse and the square identity reduce the remaining terms.",
+          "formula": "\\mathscr C(g_P+\\Gamma_0r_\\rho,g_V-A_0r_\\rho)-\\mathscr C(g_P,g_V)=\\langle g_P,\\Gamma_0^{-1}r_\\rho\\rangle+\\tfrac12\\|r_\\rho\\|^2.",
+          "detail": "The used perturbation identity already holds for every residual on the centered space. Here its argument is the particular residual produced by this PBPS step. The operator QHQ takes values in the microscopic subspace. Applying the residual map there places it in that subspace type.",
+          "lean": "  obtain ⟨_, _, hMacro, hMicro⟩ := hShift f hf\n  change projY (C f) = projY g + incl (Γ0 rρ) at hMacro\n  change kV = gV - A0 rρ at hMicro\n  obtain ⟨fP, hfP, _, _, _, _, _, gP, hgP, _, _, _, hIdeal, hPerturb⟩ := hEnergy f hf\n  have hfIncl : incl fP = projY f := congrArg (fun u : HP => (u : L)) hfP\n  have hgIncl : incl gP = projY g := congrArg (fun u : HP => (u : L)) hgP\n  change Fcorr gP gV - Fcorr fP fV = -‖fP‖ ^ 2 + ‖fV‖ ^ 2 at hIdeal\n  let kP := gP + Γ0 rρ\n  have hkIncl : incl kP = projY (C f) := by\n    simp only [kP, map_add, hgIncl, hMacro]\n  have hError : Fcorr kP kV - Fcorr gP gV = inner ℝ gP (Inv rρ) + ‖rρ‖ ^ 2 / 2 := by\n    rw [hMicro]\n    exact hPerturb gP gV rρ\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepCorrector.lean",
+            "source_raw_sha256": "6728e8eb35a2e5eeac1cf453ddb71b2a8a8027bfbea14369a74b6fa7e1a020e2",
+            "exact_code_raw_sha256": "992b048c4f8df31b68dd755f4132616706aa520a3387a49863b9115f5913f77c",
+            "start_line": 321,
+            "end_line": 333
+          }
+        },
+        {
+          "title": "Add the ideal corrector change",
+          "text": "The ideal rotation changes the corrector by the negative macro squared norm plus the polar squared norm. Adding the actual-minus-ideal change cancels the intermediary corrector at g and gives the asserted formula.",
+          "formula": "\\mathscr C(g_P,g_V)-\\mathscr C(f_P,f_V)=-\\|f_P\\|^2+\\|f_V\\|^2.",
+          "detail": "The scalar sum leaves the actual corrector at the output components of the literal kernel.",
+          "lean": "  refine ⟨fP, gP, kP, hfIncl, hgIncl, hkIncl, ?_⟩\n  change Fcorr kP kV - Fcorr fP fV =\n    -‖fP‖ ^ 2 + ‖fV‖ ^ 2 + inner ℝ gP (Inv rρ) + ‖rρ‖ ^ 2 / 2\n  calc\n    Fcorr kP kV - Fcorr fP fV =\n        (Fcorr kP kV - Fcorr gP gV) + (Fcorr gP gV - Fcorr fP fV) := by ring\n    _ = _ := by rw [hError, hIdeal]; ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepCorrector.lean",
+            "source_raw_sha256": "6728e8eb35a2e5eeac1cf453ddb71b2a8a8027bfbea14369a74b6fa7e1a020e2",
+            "exact_code_raw_sha256": "ebfc7f0e4d735810d56f2e0bee8b46eb3722d774a323864f380c25a3cee8147c",
+            "start_line": 334,
+            "end_line": 340
+          }
+        }
+      ],
+      "lean_statement": "The centered corrector of the literal reflected step changes by the four terms of (B.28).",
+      "lean_proof": "Identify the centered operators and polar factors, then add the ideal corrector change to the change from the (B.27) residual.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepCorrector.centered_roots_eq",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepCorrector.actual_one_step_corrector_statement"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualUpdateComponents.actual_update_components",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualCorrectorPerturbation.actual_corrector_perturbation",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.L2RealSquareRootUnique.positive_square_roots_unique"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Lp.ext",
+        "LinearIsometry.adjoint_comp_self",
+        "ContinuousLinearMap.IsPositive.conj_adjoint"
+      ]
+    }
+  ]
+}

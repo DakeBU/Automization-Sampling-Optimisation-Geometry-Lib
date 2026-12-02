@@ -242,9 +242,10 @@ private theorem reflected_pair_energy (μ : Measure E) [IsProbabilityMeasure μ]
   exact (gaussian_difference_energy hφ hC hD r x).trans_eq (integral_const_mul _ _).symm
 
 /-- **PBPS Lemma B.1, the lower bound in (B.14), with (C.6).** Let `T` be the macroscopic
-reflection `(T u)(y) = E[u(Y₋) | Y₊ = y]` on `L²(π_η^Y)`, and let `G` be the gradient on
-smooth compactly supported functions. On the domain of the closure of `G`, the quadratic form
-of `I - T` is at most `2 η ‖∇u‖²`. On all of `L²(π_η^Y)`, `T` is bounded below by `-1/2`. -/
+reflection `(T u)(y) = E[u(Y₋) | Y₊ = y]` on `L²(π_η^Y)`. For the gradient `G` on smooth
+compactly supported functions, the quadratic form of `I - T` is at most `2 η ‖∇u‖²` on the
+domain of the closure of `G`. On all of `L²(π_η^Y)`, `T` is bounded below by `-1/2`; this
+second bound does not refer to a gradient. -/
 theorem actual_macroscopic_lower_bound
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -261,18 +262,18 @@ theorem actual_macroscopic_lower_bound
       (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))
     ∀ T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν,
       (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) →
-      ∀ G : Lp ℝ 2 ν →ₗ.[ℝ] Lp E 2 ν,
+      (∀ G : Lp ℝ 2 ν →ₗ.[ℝ] Lp E 2 ν,
         (∀ (u : Lp ℝ 2 ν) (v : Lp E 2 ν), (u, v) ∈ G.graph ↔
           ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧
             u =ᵐ[ν] φ ∧ v =ᵐ[ν] gradient φ) →
-        (∀ (u : Lp ℝ 2 ν) (v : Lp E 2 ν), (u, v) ∈ G.closure.graph →
+        ∀ (u : Lp ℝ 2 ν) (v : Lp E 2 ν), (u, v) ∈ G.closure.graph →
           inner ℝ u (u - T u) ≤ 2 * η * ‖v‖ ^ 2) ∧
-        ∀ u : Lp ℝ 2 ν, -(1 / 2) * ‖u‖ ^ 2 ≤ inner ℝ u (T u) := by
+      ∀ u : Lp ℝ 2 ν, -(1 / 2) * ‖u‖ ^ 2 ≤ inner ℝ u (T u) := by
   classical
-  intro μ J ν S T hT G hG
+  intro μ J ν S T hT
   obtain ⟨hμ, hJ, hν, S₀, hS₀, hSd, hSc, hSf, hSs, U, -, -, -, M, -, T₀, hsa₀, hT₀, -⟩ :=
     CenteredDefectOperator.actual_centered_selfadjoint_defect hα hαβ hV hH hη hβη
-  obtain ⟨-, G', -, hClosable', -, hG', T', K, hTK⟩ :=
+  obtain ⟨-, G, -, hClosable, -, hG, T', K, hTK⟩ :=
     RoughMeanGradient.actual_rough_mean_gradient hα hαβ hV hH hη hβη
   let : IsProbabilityMeasure μ := hμ
   let : IsProbabilityMeasure ν := hν
@@ -284,10 +285,13 @@ theorem actual_macroscopic_lower_bound
     simp only [hSd] at h
     exact h.trans (hT u).symm
   have eT' : T' = T := ContinuousLinearMap.ext fun u => Lp.ext ((hTK u).2.2.1.trans (hT u).symm)
-  have eG : G' = G := LinearPMap.eq_of_eq_graph (by
-    ext ⟨u, v⟩
-    rw [hG', hG])
-  have hClosable : G.IsClosable := eG ▸ hClosable'
+  have eG (G₁ : Lp ℝ 2 ν →ₗ.[ℝ] Lp E 2 ν)
+      (hG₁ : ∀ (u : Lp ℝ 2 ν) (v : Lp E 2 ν), (u, v) ∈ G₁.graph ↔
+        ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧
+          u =ᵐ[ν] φ ∧ v =ᵐ[ν] gradient φ) : G₁ = G :=
+    LinearPMap.eq_of_eq_graph (by
+      ext ⟨u, v⟩
+      rw [hG₁, hG])
   have hsa (x y : Lp ℝ 2 ν) : inner ℝ (T x) y = inner ℝ x (T y) :=
     (ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp (eT₀ ▸ hsa₀)) x y
   have hcontr (x : Lp ℝ 2 ν) : ‖T x‖ ≤ ‖x‖ := eT' ▸ (hTK x).2.1
@@ -387,11 +391,13 @@ theorem actual_macroscopic_lower_bound
       isClosed_le (by fun_prop) (by fun_prop)
     exact closure_minimal (s := (G.graph : Set (Lp ℝ 2 ν × Lp E 2 ν)))
       (fun p hp => smooth p.1 p.2 hp) hc h
-  refine ⟨closed, fun u => lower_half_of_dirichlet T hsa hcontr (fun x => ?_) u⟩
-  have b := hTK x
-  rw [eT'] at b
-  have c := closed (T x) (K x) (eG ▸ b.1)
-  linarith [b.2.2.2.2.2]
+  refine ⟨fun G₁ hG₁ => ?_, fun u => lower_half_of_dirichlet T hsa hcontr (fun x => ?_) u⟩
+  · rw [eG G₁ hG₁]
+    exact closed
+  · have b := hTK x
+    rw [eT'] at b
+    have c := closed (T x) (K x) b.1
+    linarith [b.2.2.2.2.2]
 
 end
 

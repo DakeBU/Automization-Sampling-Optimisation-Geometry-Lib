@@ -36,8 +36,8 @@ private theorem nonvacuous
   obtain ⟨-, G, hdense, -, -, hG, T, K, hTK⟩ :=
     RoughMeanGradient.actual_rough_mean_gradient hα hαβ hV hH hη hβη
   have hT := fun u => (hTK u).2.2.1
-  obtain ⟨h1, h2⟩ := actual_macroscopic_lower_bound hα hαβ hV hH hη hβη T hT G hG
-  exact ⟨T, G, hT, hdense, h1, h2⟩
+  obtain ⟨h1, h2⟩ := actual_macroscopic_lower_bound hα hαβ hV hH hη hβη T hT
+  exact ⟨T, G, hT, hdense, h1 G hG, h2⟩
 
 /-- The use the source makes of the lower bound before (C.22): together with symmetry and
 contraction it gives `(I - U)² ≤ 3 (I - U²)` on all of `L²(π_η^Y)`, with no centring. -/
@@ -61,13 +61,11 @@ private theorem before_C22
   intro μ J ν S
   obtain ⟨-, -, -, S₀, -, hSd, -, -, -, U, -, -, -, M, -, T, hsa, hT, -⟩ :=
     CenteredDefectOperator.actual_centered_selfadjoint_defect hα hαβ hV hH hη hβη
-  obtain ⟨-, G, -, -, -, hG, -⟩ :=
-    RoughMeanGradient.actual_rough_mean_gradient hα hαβ hV hH hη hβη
   have hTS : ∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y := fun u => by
     have h := (hT u).2.2.2.1
     simp only [hSd] at h
     exact h
-  have low := (actual_macroscopic_lower_bound hα hαβ hV hH hη hβη T hTS G hG).2
+  have low := (actual_macroscopic_lower_bound hα hαβ hV hH hη hβη T hTS).2
   have sym := ContinuousLinearMap.isSelfAdjoint_iff_isSymmetric.mp hsa
   refine ⟨T, hTS, hsa, fun u => ?_⟩
   set a := T u with ha

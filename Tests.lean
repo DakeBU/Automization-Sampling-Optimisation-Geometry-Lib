@@ -356,6 +356,7 @@ import Tests.GaussianComplexityNormalizer
 import Tests.GaussianComplexityOrthogonalHaar
 import Tests.GaussianComplexityRadialIntegral
 import Tests.GaussianComplexitySingleBlock
+import Tests.KernelFibreSubsequence
 import Tests.KernelL2
 import Tests.KernelRetainedReversibility
 

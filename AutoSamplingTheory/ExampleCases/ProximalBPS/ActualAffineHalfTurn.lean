@@ -18,8 +18,9 @@ import Mathlib.Tactic
 
 namespace AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
 
-namespace AffineCovarianceDefect
 noncomputable section
+
+namespace AffineCovarianceDefect
 
 open MeasureTheory ProbabilityTheory InnerProductSpace
 open scoped NNReal
@@ -119,11 +120,9 @@ private theorem affine_covariance_defect_lower
     _ = ‖a‖^2 - ‖a‖^2/(1+α*η) := by field_simp; ring
     _ ≤ _ := sub_le_sub_left upper _
 
-end
 end AffineCovarianceDefect
 
 namespace AffineForcingSecondMoment
-noncomputable section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
@@ -311,7 +310,6 @@ private theorem integrable_prod_three_of_nonneg
 
 open MeasureTheory ProbabilityTheory
 
-
 /-- For each observation and direction in Appendix C.2, integrate the literal
 Duhamel forcing over an independent reference, position and Gaussian momentum.
 The equality is the second-moment calculation in the proof of Proposition C.2. -/
@@ -405,11 +403,9 @@ private theorem affine_forcing_second_moment
   change variance h q ≤ 2*β*η * (‖a‖^2 - covarianceBilin q a a) at bound
   linarith
 
-end
 end AffineForcingSecondMoment
 
 namespace FixedReferenceHalfTurn
-noncomputable section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal Interval
@@ -493,11 +489,9 @@ private theorem actual_fixed_reference_half_turn
       pow_le_pow_left₀ (norm_nonneg _) (half_turn_integral_bound B K contract) 2
     _ = 4 * ‖K‖^2 := by ring
 
-end
 end FixedReferenceHalfTurn
 
 namespace PhysicalAffinePhaseBound
-noncomputable section
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -573,15 +567,12 @@ private theorem actual_physical_affine_phase_bound
     square_integral_rep K hk.coeFn_toLp, ← norms]
   exact bound
 
-end
 end PhysicalAffinePhaseBound
 
 namespace ReferenceJensen
-noncomputable section
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
-
 
 private theorem sq_integral_le_integral_sq {X : Type*} [MeasurableSpace X]
     {μ : Measure X} [IsProbabilityMeasure μ] {f : X → ℝ} (hf : MemLp f 2 μ) :
@@ -706,15 +697,12 @@ private theorem actual_affine_reference_jensen
   have hs := sq_integral_le_integral_sq ((memLp_const (f x)).add hG)
   simpa [Pi.add_apply, integral_add (integrable_const _) (hG.integrable (by norm_num))] using hs
 
-end
 end ReferenceJensen
 
 namespace ConditionalAffineHalfTurn
-noncomputable section
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
-
 
 /-- Integrate an estimate over independent start and reference, interchanging their roles. -/
 private theorem integrate_reference_bound
@@ -866,11 +854,9 @@ private theorem conditional_affine_half_turn
     _ = 4 * ∫ z, B z ∂q.prod (q.prod γ) := by rw [integral_prod _ bInt]
     _ ≤ _ := by linarith
 
-end
 end ConditionalAffineHalfTurn
 
 namespace GlobalAffineMembership
-noncomputable section
 
 open MeasureTheory ProbabilityTheory InnerProductSpace
 open scoped ENNReal NNReal
@@ -998,11 +984,9 @@ private theorem actual_global_affine_membership
     _ = ∫ y, c y ∂J.snd := (Measure.integral_compProd hGI).trans
       (integral_congr_ae (Filter.Eventually.of_forall energy))
 
-end
 end GlobalAffineMembership
 
 namespace MicroscopicReferenceKernel
-noncomputable section
 
 open MeasureTheory ProbabilityTheory
 open scoped NNReal ENNReal
@@ -1034,7 +1018,7 @@ private def augmentedLaw {E : Type*} [NormedAddCommGroup E] [InnerProductSpace �
   (((volume : Measure E).tilted (fun x => -V x)).prod (stdGaussian E)).map
     (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2))
 
-section Selectors
+namespace Selectors
 variable
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -1061,6 +1045,8 @@ private def blockOperator : Lp ℝ 2 (augmentedLaw V η) →L[ℝ] Lp ℝ 2 (aug
   ).2.choose_spec.choose_spec.2.2.2.2.choose_spec.2.2.choose_spec.2.2.2.2.2.2.choose_spec.2.2.2.choose_spec.2.2.2.choose
 
 end Selectors
+
+open Selectors
 
 /-- Read the return kernel and microscopic block directly from the original PBPS
 construction. The reversible half-turn obtained independently at the trajectory
@@ -1144,11 +1130,9 @@ private theorem actual_microscopic_reference_kernel
   · intro g hg
     rw [hD, sub_apply, hg, sub_zero]
 
-end
 end MicroscopicReferenceKernel
 
 namespace GlobalAffineHalfTurn
-noncomputable section
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
@@ -1229,7 +1213,7 @@ private def global_affine_half_turn_statement
       let defect := fun y => ‖a y‖^2 - covarianceBilin (q y) (a y) (a y)
       Integrable defect J.snd →
       ∃ hf : MemLp f 2 J, ∀ (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1),
-        let A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := MicroscopicReferenceKernel.blockOperator hα hαβ hV hH hη
+        let A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := MicroscopicReferenceKernel.Selectors.blockOperator hα hαβ hV hH hη
           (hsmall.trans (by norm_num : (1 : ℝ)/2 ≤ 1)) ρ hρ hρ'
         let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - projY
         let D := Q ∘L A ∘L Q
@@ -1257,7 +1241,7 @@ private theorem global_affine_half_turn
   intro ρ hρ hρ' A Q D L
   let : IsMarkovKernel R := hR
   have hcap : (β : ℝ)*η ≤ 1 := hsmall.trans (by norm_num)
-  let H := MicroscopicReferenceKernel.referenceKernel hα hαβ hV hH hη hcap
+  let H := MicroscopicReferenceKernel.Selectors.referenceKernel hα hαβ hV hH hη hcap
   obtain ⟨_, action, mean, _, restrict⟩ :=
     MicroscopicReferenceKernel.actual_microscopic_reference_kernel hα hαβ hV hH hη hcap ρ hρ hρ'
   have zero : projY L = 0 := by
@@ -1281,14 +1265,10 @@ private theorem global_affine_half_turn
   rw [← integral_const_mul]
   exact norm_sq_of_fibre_bound (J := J) (R := R) hswap (L + A L) residual rep (hdef.const_mul _) row
 
-end
 end GlobalAffineHalfTurn
-
 
 open MeasureTheory ProbabilityTheory
 open scoped ENNReal NNReal
-
-noncomputable section
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 2500000 in
@@ -1350,8 +1330,8 @@ theorem actual_affine_half_turn
   let path := micro.2.choose_spec.choose_spec
   let rows := path.2.2.2.2.choose_spec
   let ret := rows.2.2.choose_spec
-  let H := MicroscopicReferenceKernel.referenceKernel hα hαβ hV hH hη hcap
-  let A := MicroscopicReferenceKernel.blockOperator hα hαβ hV hH hη hcap ρ hρpos hρlt
+  let H := MicroscopicReferenceKernel.Selectors.referenceKernel hα hαβ hV hH hη hcap
+  let A := MicroscopicReferenceKernel.Selectors.blockOperator hα hαβ hV hH hη hcap ρ hρpos hρlt
   obtain ⟨same, action, _, _, _⟩ :=
     MicroscopicReferenceKernel.actual_microscopic_reference_kernel hα hαβ hV hH hη hcap ρ hρpos hρlt
   have eqy (y : E) : (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η)) = μy y :=
@@ -1359,7 +1339,7 @@ theorem actual_affine_half_turn
   refine ⟨H, A, ?_, ?_, fun f hf => (action f hf).2, ?_, ?_⟩
   · exact Eq.mp (congrArg IsMarkovKernel same) ret.1
   · intro y x
-    have h : MicroscopicReferenceKernel.microReturnKernel hα hαβ hV hH hη hcap ρ hρpos hρlt (y, x) =
+    have h : MicroscopicReferenceKernel.Selectors.microReturnKernel hα hαβ hV hH hη hcap ρ hρpos hρlt (y, x) =
         Measure.map (fun w : (E × E) × (ℕ → ℝ) => (Z y w.1.1 (x, w.1.2) tπ w.2).1)
           ((((volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))).prod γ).prod
             clocks) := ret.2.2.1 y x

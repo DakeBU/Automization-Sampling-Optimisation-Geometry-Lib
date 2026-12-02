@@ -145,6 +145,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectati
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -189,6 +190,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAffineHalfTurn"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn.actual_affine_half_turn"
+    upstreamDecl := "Weighted half-turn estimate for affine functions"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Proposition C.2 and (C.11)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "half-turn", "microscopic block", "affine observable", "hypocoercivity"]
+    saldUse := "Controls the mixed term of the modified energy in the discrete hypocoercivity estimate of Theorem 3.5."
+    note := "The forcing of Lemma C.3 has second moment eleven times the conditional gradient variance. The half-turn Duhamel identity and Jensen in the reference and momentum give the conditional bound with constant 88 when βη ≤ 1/2. Disintegration over the observation gives the bound on the microscopic block."
+  },
   {
     key := "pbps.conditionalGradientCovariance"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance.conditional_gradient_covariance"

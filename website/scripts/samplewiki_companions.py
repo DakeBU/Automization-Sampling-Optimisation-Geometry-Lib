@@ -46,6 +46,9 @@ def validate_data(model=None):
         raise ValueError("Companion cases must have unique ids and remain planned")
     if set(m["execution"]["targets"]) != {r["id"] for r in m["cases"]}:
         raise ValueError("Execution targets must list every companion source case exactly once")
+    composition_hosts = [row for row in m["cases"] if row.get("include_composition")]
+    if len(composition_hosts) != 1:
+        raise ValueError("The shared composition theorem needs one paper workspace")
     sources = m["sources"]
     for row in rows:
         if not set(row["source_ids"]) <= sources.keys():
@@ -259,16 +262,21 @@ def lean_step_fold(step):
         f'<li><code>{escape(name)}</code></li>' for name in declarations
     )
     note = escape(step.get("support_note", "Only the listed reusable edge is compiled; source-specific adapters remain separate."))
+    link = ("../../../proofs/source-" + escape(step["support_item"]) + ".html"
+            if step.get("support_item") else "#gaussian-cloud-kernel-hybrid-telescope")
     return (
         '<details class="companion-lean"><summary>Lean support — compiled reusable edge</summary>'
         f'<p>{note}</p><ul>{links}</ul>'
-        '<p><a href="#gaussian-cloud-kernel-hybrid-telescope">Read the statement, mathematical proof and folded Lean source below ↓</a></p></details>'
+        f'<p><a href="{link}">Read the statement, mathematical proof and folded Lean source</a></p></details>'
     )
 
 
 def theorem_html(m, row, thm):
+    workspace = row
+    if row["id"] == m["composition"]["id"]:
+        workspace = next(case for case in m["cases"] if case.get("include_composition"))
     workspace_base = {
-        "workspace": row["id"],
+        "workspace": workspace["id"],
         "theorem": thm["id"],
     }
     step_fragments = []
@@ -526,10 +534,13 @@ def enrich_site(output):
         if row.get("bookkeeping"):
             body += ('<details class="paper-section-ledger"><summary>Section 6: follow the recursive calls and accumulated errors</summary>'
                      + bookkeeping_html(row['bookkeeping']) + '</details>')
-        if len(row['theorems']) > 1:
+        further = [theorem_html(m, row, t) for t in row['theorems'][1:]]
+        if row.get('include_composition'):
+            combination = m['composition']
+            further.extend(theorem_html(m, combination, t) for t in combination['theorems'])
+        if further:
             body += ('<details class="paper-supporting-statements"><summary>Further source statements · '
-                     + str(len(row['theorems']) - 1) + '</summary>'
-                     + ''.join(theorem_html(m, row, t) for t in row['theorems'][1:]) + '</details>')
+                     + str(len(further)) + '</summary>' + ''.join(further) + '</details>')
         body += '</section>'
         body += ('<section id="paper-lean-progress" data-paper-publications="pending"><h2>3. Verified work</h2>'
                  '<p>No declaration-level publication is attached to this page yet. A source proof route is not a Lean verification.</p></section>')

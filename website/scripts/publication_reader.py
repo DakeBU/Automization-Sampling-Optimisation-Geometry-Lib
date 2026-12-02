@@ -10,6 +10,7 @@ import astis_publication as publication
 import astis_site
 import declaration_lessons
 import source_lineage
+import paper_replay
 import samplewiki_navigation
 
 SOURCE_EDGE = 'source correspondence; not a Lean dependency'
@@ -167,7 +168,7 @@ def with_publication_styles(text: str, page: str) -> str:
     return text.replace('</head>', f'<link rel="stylesheet" href="{escape(href)}">\n</head>', 1)
 
 
-def companion_publication_block(items: list[dict], page: str) -> str:
+def companion_publication_block(items: list[dict], page: str, number_index: str = "") -> str:
     """One compact index; exact statements/proofs remain available on demand."""
     data = publication.inputs()
     names = {b['declaration'] for i in items for b in i['bindings']}
@@ -183,11 +184,16 @@ def companion_publication_block(items: list[dict], page: str) -> str:
                        + escape(item['title']) + '</summary><ul>' + units + '</ul>'
                        + f'<p><a href="{escape(target)}">Read full statement and proof →</a></p>'
                        + '<p>Source assumptions, verification evidence and optional Lean are beside the proof on that page.</p></details>')
+    replay = ""
+    if paper := paper_replay.BY_PAGE.get(page):
+        href = astis_site.relative_prefix(page) + paper.download
+        replay = (f'<p><a href="{escape(href)}" download>Download the Lean replay ZIP</a> '
+                  'with the numbered source index, tests and clean build instructions.</p>')
     return ('<section id="paper-lean-progress" class="paper-checked-work"><h2>3. What has been verified?</h2>'
             f'<p>{len(names)} source-mapped declarations; {len(reviewed)} independently reviewed. '
             'These are building blocks, not completed paper results.</p>'
-            '<details class="paper-verified-index"><summary>Browse statements and their mathematical proofs</summary>'
-            + ''.join(entries) + '</details></section>')
+            + number_index + '<details class="paper-verified-index"><summary>Browse statements and their mathematical proofs</summary>'
+            + ''.join(entries) + '</details>' + replay + '</section>')
 
 
 def enrich_site(output: Path) -> None:
@@ -198,8 +204,11 @@ def enrich_site(output: Path) -> None:
     research_titles = {samplewiki_navigation.PAPER_BASE + row['slug'] + '.html':
                        row.get('reader_label', row['title'])
                        for row in [*research_model['cases'], research_model['composition']]}
+    numbered_cases = {samplewiki_navigation.PAPER_BASE + case["slug"] + ".html": case
+                      for case in research_model["cases"] if case.get("numbered_statements")}
+    catalog = publication.load()
     groups = {}
-    for item in publication.load():
+    for item in catalog:
         groups.setdefault(item['chapter_path'], []).append(item)
     for rel, items in groups.items():
         path = output / rel
@@ -223,7 +232,18 @@ def enrich_site(output: Path) -> None:
                 rendered = astis_site.page(item['title'], focused, body, active='SampleWiki',
                     extra_head='<link rel="stylesheet" href="../assets/proof-readers.css">')
                 astis_site.write_page(output, focused, source_lineage.canonical_shell(rendered, focused, output))
-            block = companion_publication_block(ordered, rel)
+            number_index = ""
+            if case := numbered_cases.get(rel):
+                import paper_number_index
+                source = research_model["sources"][case["source_ids"][0]]
+                routes = list(case["theorems"])
+                if case.get("include_composition"):
+                    routes.extend(research_model["composition"]["theorems"])
+                rows = paper_number_index.resolve(case, source, catalog, publication.inputs(), route_theorems=routes)
+                revision = astis_site.git_context().commit
+                blob = f"{paper_replay.REPOSITORY}/blob/{revision}/"
+                number_index = paper_number_index.html(rows, astis_site.relative_prefix(rel), blob)
+            block = companion_publication_block(ordered, rel, number_index)
             text, replaced = re.subn(
                 r'<section id="paper-lean-progress" data-paper-publications="pending">.*?</section>',
                 lambda _: block, text, count=1, flags=re.S)

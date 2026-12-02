@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Expected jump marks from the physical bounce intensity",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator.actual_marked_bounce_compensator",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Thmtheorem3",
+          "label": "Appendix C.2, Lemma C.3",
+          "scope": "The second stationary integral equation includes the signed reflection increment multiplied by its positive-part rate."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.SS1",
+          "label": "Appendix A.1, physical clock construction",
+          "scope": "The true exponential clock runs in integrated intensity along each harmonic flight. The next live record contains the reflected state."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S3.Thmtheorem3",
+          "label": "Proposition 3.3, stationary bounce count",
+          "scope": "The choice of unit mark identifies the expected count before stationary averaging and the quantitative bound."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualMarkedBounceCompensator"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2(\\mathbb R^d)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha I\\preceq\\nabla^2V(x)\\preceq\\beta I\\) for every \\(x\\). Fix \\(0<\\eta\\le1/\\beta\\), an observation \\(y\\), a physical reference \\(r\\), an arbitrary starting phase \\(z_0=(x_0,p_0)\\) and a finite \\(T\\ge0\\).",
+        "Use independent unit exponential thresholds and the physical reflected harmonic process with center \\(c=y-\\eta\\nabla V(r)\\). The test \\(F:\\mathbb R\\times(\\mathbb R^d\\times\\mathbb R^d)\\to[0,\\infty]\\) is jointly Borel measurable."
+      ],
+      "statement": "Let \\(q_y\\) be the conditional law of \\(W=(X-y)/\\sqrt\\eta\\), let \\(\\gamma\\) be standard Gaussian momentum and let \\(T_s\\) be the fixed-reference transition operator. In the second integrated equation of Lemma C.3, the observable is \\(v_a(p)=\\langle a,p\\rangle\\) and \\(\\ell_{a,y}(w)=\\langle a,w-\\mathbb E_{q_y}W\\rangle\\). Write \\(g_y(w)=\\sqrt\\eta\\nabla V(y+\\sqrt\\eta\\,w)\\) and \\(d=g_y(w)-g_y(\\widetilde w)\\). The forcing is \\(k_{a,\\widetilde w}=-\\langle a,\\mathbb E_{q_y}W+g_y(\\widetilde w)\\rangle-2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with quotient zero at \\(d=0\\). The expected sum of the bounce contributions is identified by the nonnegative marked identity below. It also gives the count identity used before the stationary estimate of Proposition 3.3.",
+      "lean_statement": "For every fixed input and finite horizon, attach \\(F(u_i,Z_{u_i-})\\) to each live successor record with \\(u_i\\le T\\). Its incoming phase is the harmonic continuation of the previous live record at their actual time difference. An inactive successor contributes zero. Each indexed contribution is measurable and the set of eligible successors is almost surely finite. The displayed compensation equality holds in \\([0,\\infty]\\).",
+      "formula": "\\mathbb E_{z_0}\\!\\sum_{0<u_i\\le T} F(u_i,Z_{u_i-})=\\mathbb E_{z_0}\\!\\int_{(0,T]} F(s,Z_s)\\,\\lambda_r(Z_s)\\,ds,\\qquad\\lambda_r(x,p)=\\sqrt\\eta\\,[\\langle p,\\nabla V(x)-\\nabla V(r)\\rangle]_+.",
+      "boundary": "Finiteness of the number of eligible records almost surely leaves the expectation of unbounded marks to be estimated. The positive and negative parts of a directional reflection require a finiteness proof before subtraction. The second stationary \\(L^2\\) equation of Lemma C.3 and the quantitative stationary bound in Proposition 3.3 remain open.",
+      "steps": [
+        {
+          "title": "Read measurable marks from actual records",
+          "text": "At depth \\(n\\), record \\(n\\) starts the flight and the next live record ends it. Its incoming phase is the harmonic continuation from the earlier state. A stopped successor gives zero. Nonaccumulation makes the set of finite successor times at or before the horizon almost surely finite.",
+          "formula": "m_n=\\mathbf1_{\\{u_{n+1}\\le T,\\ {\\rm live}\\}}\\,F\\big(u_{n+1},\\Phi_{u_{n+1}-u_n}(z_n)\\big).",
+          "detail": "Lean takes the measurable records and the process witness from the existing physical construction. It composes the jointly measurable test with the incoming phase. A shift by one in the nonaccumulation theorem excludes the initial record from the count.",
+          "lean": "  intro P ε c Φ S rate Λ τ next record Z y r z₀ T F hF recAt time live state mark\n  let Rec := (ℝ≥0 × (E × E)) ⊕ Unit\n  let stamp : Rec → WithTop ℝ≥0 := fun h => h.elim (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n  let eTime := fun (w : ℕ → ℝ) j => stamp (recAt w j)\n  let phase := fun (w : ℕ → ℝ) (s : ℝ) => Z y r z₀ s.toNNReal w\n  let cost := fun (w : ℕ → ℝ) (s : ℝ) => F (s, phase w s) * ENNReal.ofReal (rate r (phase w s))\n  let I := Set.Ioc (0 : ℝ) (T : ℝ)\n  let occ := fun (j : ℕ) (w : ℕ → ℝ) (s : ℝ) =>\n    if eTime w j < (s.toNNReal : WithTop ℝ≥0) ∧ (s.toNNReal : WithTop ℝ≥0) < eTime w (j+1)\n    then cost w s else 0\n  obtain ⟨_,hstep,_,hrec,htime,_,_,_,_,hstrict⟩ :=\n    ActualFiniteJumpRecursion.actual_fixed_reference_finite_jump_recursion hα hαβ hV hH hη hβη\n  have hinput : Measurable (fun w : ℕ → ℝ => ((y,r),z₀,ε w)) := by dsimp [ε]; fun_prop\n  have hrM (j : ℕ) : Measurable (fun w => recAt w j) := (hrec j).comp hinput\n  have heM (j : ℕ) : Measurable (fun w => eTime w j) := (htime j).comp hinput\n  have haM : Measurable time := (measurable_fst.coe_nnreal_real).sumElim measurable_const\n  have hstM : Measurable state := measurable_snd.sumElim measurable_const\n  have hlM : Measurable live := measurable_const.sumElim measurable_const\n  have hflow := (ActualHarmonicFlow.actual_harmonic_flow_laws hα hαβ hV hH hη hβη).2.1\n  have hfixed : Measurable (fun p : ℝ × (E × E) => Φ y r p.1 p.2) :=\n    hflow.comp ((measurable_const (a := (y,r))).prodMk measurable_id)\n  have hg := AutoSamplingTheory.TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one (hV.of_le (by norm_num))\n  have hrate : Measurable (rate r) := by dsimp [rate]; fun_prop\n  have hnon (z : E × E) : 0 ≤ rate r z := mul_nonneg (Real.sqrt_nonneg _) (le_max_left _ _)\n  have hphys := (ActualL2StrongContinuity.actual_l2_strong_continuity hα hαβ hV hH hη hβη).choose_spec\n  have hpM : Measurable (Function.uncurry phase) :=\n    hphys.1.comp ((measurable_const (a := ((y,r),z₀))).prodMk\n      ((measurable_real_toNNReal.comp measurable_snd).prodMk measurable_fst))\n  have hcM : Measurable (Function.uncurry cost) :=\n    (hF.comp (measurable_snd.prodMk hpM)).mul (ENNReal.measurable_ofReal.comp (hrate.comp hpM))\n  have hoM (n : ℕ) : Measurable (Function.uncurry (occ n)) := by\n    have ht : Measurable (fun p : (ℕ → ℝ) × ℝ => (p.2.toNNReal : WithTop ℝ≥0)) :=\n      WithTop.measurable_coe.comp (measurable_real_toNNReal.comp measurable_snd)\n    exact hcM.ite ((measurableSet_lt ((heM n).comp measurable_fst) ht).inter\n      (measurableSet_lt ht ((heM (n+1)).comp measurable_fst))) measurable_const\n  have hmM (n : ℕ) : Measurable (fun w => mark w n) := by\n    have h₀ := haM.comp (hrM n)\n    have h₁ := haM.comp (hrM (n+1))\n    have hp := hfixed.comp ((h₁.sub h₀).prodMk (hstM.comp (hrM n)))\n    exact (hF.comp (h₁.prodMk hp)).ite\n      (((hlM.comp (hrM (n+1))) (measurableSet_singleton true)).inter\n        (measurableSet_le h₁ measurable_const)) measurable_const\n  refine ⟨hmM,?_,?_⟩\n  · filter_upwards [ActualNonaccumulation.actual_fixed_reference_event_time_nonaccumulation\n      hα hαβ hV hH hη hβη y r z₀] with w hw\n    apply ((hw.2 T).preimage (f := Nat.succ) Nat.succ_injective.injOn).subset\n    intro j hj\n    change eTime w (j+1) ≤ (T : WithTop ℝ≥0)\n    change live (recAt w (j+1)) = true ∧ time (recAt w (j+1)) ≤ _ at hj\n    cases h : recAt w (j+1) with\n    | inr u => simp [h,live] at hj\n    | inl q =>\n      change stamp (recAt w (j+1)) ≤ _\n      rw [h]\n      exact WithTop.coe_le_coe.mpr (by exact_mod_cast (show (q.1 : ℝ) ≤ T by simpa [h,time] using hj.2))\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMarkedBounceCompensator.lean",
+            "source_raw_sha256": "9dae8d6216fbf2b557eed72e8e39eca34ddf0fe2dff51f66f0c7cb2f6c43d845",
+            "exact_code_raw_sha256": "c076044482ffbe6de98b046c46155f22b98b0d07dc262ad1a0d8794fd336f6e1",
+            "start_line": 96,
+            "end_line": 150
+          }
+        },
+        {
+          "title": "Test the exact next-event density",
+          "text": "Write \\(H\\) for the stopped record history, \\(b\\) for its last live time and \\(v_H(t)=\\Phi_{t-b}(z_n)\\). The conditional absolute event-time density is supported strictly after \\(b\\). Test it with the incoming mark and retain only times up to \\(T\\).",
+          "formula": "G(H,u)=\\mathbf1_{\\{u\\le T\\}}F(u,v_H(u)),\\qquad b<u<T+1.",
+          "detail": "Lean uses the previously proved density for genuine live-to-live transitions. Its strict upper endpoint is set to T+1, so the test includes a finite successor exactly at T. The resulting integral uses the pushforward law of the actual history.",
+          "lean": "  have per_record (n : ℕ) : (∫⁻ w, mark w n ∂P) = ∫⁻ w, ∫⁻ t in I, occ n w t ∂volume ∂P := by\n    let Hist := Fin (n+1) → Rec\n    let last : Fin (n+1) := ⟨n,Nat.lt_succ_self n⟩\n    let H : (ℕ → ℝ) → Hist := fun w j => recAt w j.val\n    let raw : Rec → ℝ := fun z => match z with\n      | Sum.inl q => (q.1 : ℝ)\n      | Sum.inr _ => 0\n    have hraw : raw = time := by funext q; cases q <;> rfl\n    let a : Hist → ℝ := fun h => raw (h last)\n    let U := fun w => raw (recAt w (n+1))\n    let μ := P.map H\n    let pre := fun (h : Hist) (s : ℝ) => Φ y r (s - a h) (state (h last))\n    let G : Hist × ℝ → ℝ≥0∞ := fun p => if p.2 ≤ (T : ℝ) then F (p.2,pre p.1 p.2) else 0\n    let B : Set (ℕ → ℝ) := {w | (∃ q, recAt w n = Sum.inl q) ∧\n      (∃ q, recAt w (n+1) = Sum.inl q) ∧ a (H w) < U w ∧ U w < ((T+1 : ℝ≥0) : ℝ)}\n    let D : Hist → ℝ → ℝ≥0∞ := fun h u =>\n      if a h < u ∧ u < ((T+1 : ℝ≥0) : ℝ) then\n        match h last with\n        | Sum.inl q => ENNReal.ofReal (rate r (Φ y r (u-a h) q.2) *\n            Real.exp (-Λ y r q.2 (u-a h).toNNReal))\n        | Sum.inr _ => 0\n      else 0\n    have hameas : Measurable a := by\n      change Measurable (fun h : Hist => raw (h last))\n      rw [hraw]\n      exact haM.comp (measurable_pi_apply last)\n    have hev : Measurable (fun h : Hist => state (h last)) :=\n      hstM.comp (measurable_pi_apply last)\n    have hinput' : Measurable (fun p : Hist × ℝ => (p.2-a p.1,state (p.1 last))) :=\n      (measurable_snd.sub (hameas.comp measurable_fst)).prodMk (hev.comp measurable_fst)\n    have hpre : Measurable (Function.uncurry pre) := by\n      exact hfixed.comp (f := fun p : Hist × ℝ => (p.2-a p.1,state (p.1 last))) hinput'\n    have hG : Measurable G := (hF.comp (measurable_snd.prodMk hpre)).ite\n      (measurableSet_le measurable_snd measurable_const) measurable_const\n    obtain ⟨hHM,_,_,_,_,_,_,tests⟩ := ActualAbsoluteNextEventTime.actual_absolute_next_event_time_law\n      hα hαβ hV hH hη hβη y r z₀ n\n    have hHmeas : Measurable H := hHM\n    obtain ⟨hD₀,_,hB₀,_,_,_,_,_,_,_,_,_,testG,_⟩ :=\n      tests (fun _ => T+1) measurable_const\n    have hD : Measurable (Function.uncurry D) := hD₀\n    have hB : MeasurableSet B := hB₀\n    have hden : (∫⁻ w in B, G (H w,U w) ∂P) = ∫⁻ h, ∫⁻ t : ℝ, G (h,t) * D h t ∂volume ∂μ := by\n      have he := (testG G hG).2 Set.univ MeasurableSet.univ\n      simp only [Set.preimage_univ,Set.inter_univ,Measure.restrict_univ] at he\n      exact he\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMarkedBounceCompensator.lean",
+            "source_raw_sha256": "9dae8d6216fbf2b557eed72e8e39eca34ddf0fe2dff51f66f0c7cb2f6c43d845",
+            "exact_code_raw_sha256": "db85dca0d6bc771630e9f7eb5286e739ae204906c7611bf071fbdcfd7fb222fe",
+            "start_line": 151,
+            "end_line": 195
+          }
+        },
+        {
+          "title": "Recover exactly the marks counted on the left",
+          "text": "Every finite successor has a live predecessor. Almost surely each used exponential threshold is positive, so such a successor is strictly later than that predecessor. Intersecting the next-event test with its upper cutoff therefore counts each eligible actual mark, including the one at the right endpoint.",
+          "formula": "\\mathbb E[m_n]=\\int \\int_{\\{b<u<T+1\\}} G(h,u)\\,\\lambda_r(v_h(u)) e^{-\\Lambda_h(u-b)}\\,du\\,d\\mathbb P_H(h).",
+          "detail": "Lean splits on membership in the genuine live-transition event and handles the absorbing stopped branch directly. Tonelli exchanges history and time for the density-weighted mark, and exchanges clock and time for physical occupancy.",
+          "lean": "    have hclock := AutoSamplingTheory.TechnicalLemmas.Probability.UnitExponentialProduct.unit_exponential_product_laws\n    let : IsProbabilityMeasure P := hclock.1\n    let : IsProbabilityMeasure μ := Measure.isProbabilityMeasure_map hHmeas.aemeasurable\n    have hmark : (∫⁻ w, mark w n ∂P) = ∫⁻ w in B, G (H w,U w) ∂P := by\n      rw [← lintegral_indicator hB]\n      apply lintegral_congr_ae\n      have hgood : ∀ᵐ w ∂P, ∀ j : ℕ, 0 < ε w j := by\n        filter_upwards [hclock.2.2.2.1] with w hw\n        intro j\n        exact Real.toNNReal_pos.mpr (hw j).1\n      filter_upwards [hgood] with w hw\n      rcases Classical.em (w ∈ B) with hb | hb\n      · rw [Set.indicator_of_mem hb]\n        obtain ⟨_,⟨q,hq⟩,_,_⟩ := hb\n        simp [mark,G,U,hraw,live,hq,pre,H,a,last]\n      · rw [Set.indicator_of_notMem hb]\n        cases h₁ : recAt w (n+1) with\n        | inr u => simp [mark,h₁,live]\n        | inl q =>\n          have hlate : ¬ (q.1 : ℝ) ≤ T := by\n            intro hqt\n            apply hb\n            cases h₀ : recAt w n with\n            | inr u =>\n              change next y r _ (recAt w n) = _ at h₁\n              simp [h₀,next] at h₁\n            | inl z =>\n              have hlt := (hstrict y r z₀ (ε w) n z h₀).2 q (hw n) h₁\n              refine ⟨⟨z,h₀⟩,⟨q,h₁⟩,?_,?_⟩\n              · change raw (recAt w n) < raw (recAt w (n+1))\n                simpa [h₀,h₁,raw] using hlt\n              · change raw (recAt w (n+1)) < _\n                simp only [h₁,raw,NNReal.coe_add,NNReal.coe_one]\n                linarith\n          simp [mark,h₁,live,time,hlate]\n    rw [hmark,hden,lintegral_lintegral_swap (hG.mul hD).aemeasurable,\n      lintegral_lintegral_swap (hoM n).aemeasurable, ← lintegral_indicator measurableSet_Ioc]\n    apply lintegral_congr\n    intro t\n    by_cases ht : t ∈ I\n    · rw [Set.indicator_of_mem ht]\n      have hpos : 0 < t := ht.1\n      have hle : t ≤ (T : ℝ) := ht.2\n      have hlt : t < ((T+1 : ℝ≥0) : ℝ) := by\n        simp only [NNReal.coe_add,NNReal.coe_one]\n        linarith\n      let d : Hist → ℝ≥0 := fun h => (t-a h).toNNReal\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMarkedBounceCompensator.lean",
+            "source_raw_sha256": "9dae8d6216fbf2b557eed72e8e39eca34ddf0fe2dff51f66f0c7cb2f6c43d845",
+            "exact_code_raw_sha256": "f53fb90c498b9b04b5460fa06d4bf78c3b78f667a642a75e16ad2ae473664616",
+            "start_line": 196,
+            "end_line": 242
+          }
+        },
+        {
+          "title": "Turn conditional survival into a weighted occupancy law",
+          "text": "At fixed \\(s\\in(0,T]\\), take \\(d=(s-b)_+\\). The conditional next-wait law supplies the survival probability \\(e^{-\\Lambda_h(d)}\\) on each live history. Its test-set identity identifies the surviving history law as a weighted pushforward. Integrate the nonnegative test \\(J\\) against these equal measures.",
+          "formula": "J(h)=\\mathbf1_{\\{b<s\\}}F(s,v_h(s))\\lambda_r(v_h(s)),\\quad \\int J(h)e^{-\\Lambda_h(d)}\\,d\\mathbb P_H(h)=\\mathbb E[\\mathbf1_{\\{\\mathrm{survive}\\}}J(H)].",
+          "detail": "Lean factors the next-event density into the nonnegative rate and the survival weight. A private measure-extensionality proof lifts the previously verified survival formula from measurable history sets to arbitrary nonnegative tests. An inactive history has weight zero.",
+          "lean": "      let W : Hist → ℝ≥0∞ := fun h => match h last with\n        | Sum.inl q => ENNReal.ofReal (Real.exp (-Λ y r q.2 (d h)))\n        | Sum.inr _ => 0\n      let surv : Set (ℕ → ℝ) := {w | match recAt w n with\n        | Sum.inl q => (d (H w) : WithTop ℝ≥0) < τ y r q.2 (ε w n)\n        | Sum.inr _ => False}\n      let J : Hist → ℝ≥0∞ := fun h => if a h < t then\n        F (t,pre h t) * ENNReal.ofReal (rate r (pre h t)) else 0\n      have hpr : Measurable (fun h => pre h t) :=\n        hpre.comp (f := fun h : Hist => (h,t)) (measurable_id.prodMk measurable_const)\n      have hJ : Measurable J := ((hF.comp (measurable_const.prodMk hpr)).mul\n        (ENNReal.measurable_ofReal.comp (hrate.comp hpr))).ite\n          (measurableSet_lt hameas measurable_const) measurable_const\n      have hs := ActualConditionalNextWaitSurvival.actual_conditional_next_wait_survival\n        hα hαβ hV hH hη hβη y r z₀ n d (measurable_const.sub hameas).real_toNNReal\n      have hS : MeasurableSet surv :=\n        hs.1.preimage (hHmeas.prodMk (measurable_pi_lambda _ (fun _ => measurable_pi_apply n)))\n      have hW : Measurable W := hs.2.1\n      have hcond : ∀ A, MeasurableSet A →\n          P (H ⁻¹' A ∩ surv) = ∫⁻ h in A, W h ∂μ := hs.2.2.2\n      calc\n        _ = ∫⁻ h, J h * W h ∂μ := by\n          apply lintegral_congr\n          intro h\n          by_cases hb : a h < t\n          · have hD' : D h t = ENNReal.ofReal (rate r (pre h t)) * W h := by\n              cases hh : h last <;> simp only [D,if_pos (And.intro hb hlt),W,pre,state,hh,d,\n                Sum.elim_inl,mul_zero,ENNReal.ofReal_mul (hnon _)]\n            simp only [G,if_pos hle,J,if_pos hb,hD',mul_assoc]\n          · simp [D,hb,J]\n        _ = ∫⁻ w, surv.indicator (fun w => J (H w)) w ∂P :=\n          surviving_history_integral P H surv W J hHmeas hS hW hJ hcond\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMarkedBounceCompensator.lean",
+            "source_raw_sha256": "9dae8d6216fbf2b557eed72e8e39eca34ddf0fe2dff51f66f0c7cb2f6c43d845",
+            "exact_code_raw_sha256": "8d1e1934faf465e6b5383b5df40a596b5067317c420c54759333ad7a5aa7806b",
+            "start_line": 243,
+            "end_line": 274
+          }
+        },
+        {
+          "title": "Identify the occupied physical flight",
+          "text": "For a live record beginning at \\(b<s\\), survival past \\(s-b\\) is equivalent to the next absolute event lying strictly after \\(s\\). An infinite waiting time satisfies this condition. On that open flight the projected history \\(v_H(s)\\) is precisely the actual phase \\(Z_s\\).",
+          "formula": "\\mathbf1_{\\{\\mathrm{survive}\\}}J(H)=\\mathbf1_{\\{u_n<s<u_{n+1}\\}}F(s,Z_s)\\lambda_r(Z_s).",
+          "detail": "Lean checks the time comparison for finite and infinite waits, then invokes the actual interpolation on its half-open interval. Before the current flight, after it ends, and for times outside the horizon, the corresponding integrands vanish.",
+          "lean": "        _ = ∫⁻ w, occ n w t ∂P := by\n          apply lintegral_congr\n          intro w\n          cases hr : recAt w n with\n          | inr x =>\n            have hns : w ∉ surv := by simp [surv,hr]\n            have htop : eTime w n = ⊤ := by change stamp (recAt w n) = _; rw [hr]; rfl\n            rw [Set.indicator_of_notMem hns]\n            symm\n            apply if_neg\n            intro hboth\n            rw [htop] at hboth\n            exact not_lt_of_ge le_top hboth.1\n          | inl q =>\n            have ha' : a (H w) = (q.1 : ℝ) := by change raw (recAt w n) = _; simp [hr,raw]\n            have he' : eTime w n = (q.1 : WithTop ℝ≥0) := by change stamp (recAt w n) = _; rw [hr]; rfl\n            have hbiff : eTime w n < (t.toNNReal : WithTop ℝ≥0) ↔ (q.1 : ℝ) < t := by\n              rw [he',WithTop.coe_lt_coe,← NNReal.coe_lt_coe,Real.coe_toNNReal _ hpos.le]\n            by_cases hb : (q.1 : ℝ) < t\n            · have he'': eTime w (n+1) = if τ y r q.2 (ε w n) = ⊤ then ⊤ else\n                  ((q.1 + (τ y r q.2 (ε w n)).untopD 0 : ℝ≥0) : WithTop ℝ≥0) := by\n                change stamp (next y r _ (recAt w n)) = _\n                rw [hr]\n                dsimp only [next]\n                split <;> rfl\n              have hsv : w ∈ surv ↔ (t.toNNReal : WithTop ℝ≥0) < eTime w (n+1) := by\n                simp only [surv,Set.mem_ofPred_eq,hr,d,ha',he'']\n                exact before_successor q.1 t hb _\n              by_cases hn : (t.toNNReal : WithTop ℝ≥0) < eTime w (n+1)\n              · have htimeq : q.1 ≤ t.toNNReal := by exact_mod_cast hb.le.trans_eq (Real.coe_toNNReal _ hpos.le).symm\n                have hz := hphys.2.1 y r z₀ w t.toNNReal n q ⟨(hbiff.mpr hb).le,hn⟩ hr\n                rw [NNReal.coe_sub htimeq,Real.coe_toNNReal _ hpos.le] at hz\n                have hp : phase w t = pre (H w) t := by\n                  change Z y r z₀ t.toNNReal w = Φ y r (t-a (H w)) (state (recAt w n))\n                  simpa only [ha',hr,state,Sum.elim_inl] using hz\n                simp only [Set.indicator_of_mem (hsv.mpr hn), J, ha',if_pos hb,\n                  occ,if_pos (And.intro (hbiff.mpr hb) hn),cost,hp]\n              · rw [Set.indicator_of_notMem (mt hsv.mp hn)]\n                exact (if_neg (fun hboth => hn hboth.2)).symm\n            · have hz : J (H w) = 0 := by simp [J,ha',hb]\n              rw [Set.indicator_apply,hz,ite_self]\n              exact (if_neg (fun hboth => hb (hbiff.mp hboth.1))).symm\n    · rw [Set.indicator_of_notMem ht]\n      apply lintegral_eq_zero_of_ae_eq_zero\n      filter_upwards with h\n      by_cases hle : t ≤ (T : ℝ)\n      · have ht₀ : t ≤ 0 := le_of_not_gt (fun hp => ht ⟨hp,hle⟩)\n        have hb : ¬ a h < t := by\n          have h₀ : 0 ≤ a h := by cases hh : h last <;> simp [a,raw,hh]\n          exact not_lt.mpr (ht₀.trans h₀)\n        simp [D,hb]\n      · simp [G,hle]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMarkedBounceCompensator.lean",
+            "source_raw_sha256": "9dae8d6216fbf2b557eed72e8e39eca34ddf0fe2dff51f66f0c7cb2f6c43d845",
+            "exact_code_raw_sha256": "fcfc267b35ece636d56d7510d05f847364696908732848910d171a037147d266",
+            "start_line": 275,
+            "end_line": 326
+          }
+        },
+        {
+          "title": "Sum over all flights and specialize to counting",
+          "text": "Tonelli moves the nonnegative sum over depths inside the time integral. For almost every clock sample the live intervals cover all finite times. Removing the countably many record times from Lebesgue time leaves a unique occupied open flight. The depth sum at that time is just the physical marked rate.",
+          "formula": "\\mathbb E_{z_0}\\!\\sum_{0<u_i\\le T} F(u_i,Z_{u_i-})=\\mathbb E_{z_0}\\!\\int_{(0,T]} F(s,Z_s)\\,\\lambda_r(Z_s)\\,ds,\\qquad\\lambda_r(x,p)=\\sqrt\\eta\\,[\\langle p,\\nabla V(x)-\\nabla V(r)\\rangle]_+.",
+          "detail": "Lean excludes the clock-dependent countable family of endpoints only after fixing a clock sample. The unique covering record reduces the infinite sum to its single active term. The regression sets F to one and identifies the expected number of eligible live successors with the expected integrated rate.",
+          "lean": "  rw [lintegral_tsum (fun j => (hmM j).aemeasurable)]\n  simp_rw [per_record]\n  rw [← lintegral_tsum]\n  · apply lintegral_congr_ae\n    filter_upwards [ActualPhysicalTimeCover.actual_fixed_reference_physical_time_cover\n      hα hαβ hV hH hη hβη y r z₀] with w hw\n    have hsection (j : ℕ) : Measurable (occ j w) :=\n      (hoM j).comp (f := fun s : ℝ => (w,s)) (measurable_const.prodMk measurable_id)\n    rw [← lintegral_tsum (μ := volume.restrict I) (f := fun j s => occ j w s)\n      (fun j => (hsection j).aemeasurable)]\n    apply lintegral_congr_ae\n    have hnull : ∀ᵐ t ∂(volume.restrict I), ∀ n : ℕ, t ≠ time (recAt w n) := by\n      rw [ae_all_iff]\n      intro n\n      exact (Set.countable_singleton (time (recAt w n))).ae_notMem _\n    filter_upwards [ae_restrict_mem measurableSet_Ioc,hnull] with t ht havoid\n    obtain ⟨j,hj,uniq⟩ := hw.1 t.toNNReal\n    obtain ⟨q,⟨hr,_,_⟩,_⟩ := hw.2 t.toNNReal j hj.1 hj.2\n    change recAt w j = Sum.inl q at hr\n    have hlo : eTime w j < (t.toNNReal : WithTop ℝ≥0) := by\n      apply lt_of_le_of_ne hj.1\n      change stamp (recAt w j) ≠ _\n      intro he\n      have heq : q.1 = t.toNNReal := by simpa only [hr,stamp,Sum.elim_inl,WithTop.coe_inj] using he\n      apply havoid j\n      simp only [hr,time,Sum.elim_inl,heq,Real.coe_toNNReal _ ht.1.le]\n    rw [tsum_eq_single j]\n    · exact if_pos ⟨hlo,hj.2⟩\n    · intro k hk\n      apply if_neg\n      intro hh\n      exact hk (uniq k ⟨hh.1.le,hh.2⟩)\n  · intro n\n    exact ((hoM n).lintegral_prod_right').aemeasurable\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMarkedBounceCompensator.lean",
+            "source_raw_sha256": "9dae8d6216fbf2b557eed72e8e39eca34ddf0fe2dff51f66f0c7cb2f6c43d845",
+            "exact_code_raw_sha256": "bb09253ac709fa6f0f6a8f048464bc6915e7773c8d25e872851d68049ec178e8",
+            "start_line": 327,
+            "end_line": 360
+          }
+        }
+      ],
+      "lean_proof": "Compare the next-event density with conditional survival at each depth, identify the surviving flight with the actual trajectory, and sum over all occupied intervals using Tonelli.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualFiniteJumpRecursion.actual_fixed_reference_finite_jump_recursion",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualHarmonicFlow.actual_harmonic_flow_laws",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2StrongContinuity.actual_l2_strong_continuity",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualNonaccumulation.actual_fixed_reference_event_time_nonaccumulation",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAbsoluteNextEventTime.actual_absolute_next_event_time_law",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualConditionalNextWaitSurvival.actual_conditional_next_wait_survival",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualPhysicalTimeCover.actual_fixed_reference_physical_time_cover",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.UnitExponentialProduct.unit_exponential_product_laws"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.ext",
+        "MeasureTheory.lintegral_map",
+        "MeasureTheory.lintegral_withDensity_eq_lintegral_mul",
+        "MeasureTheory.lintegral_lintegral_swap",
+        "MeasureTheory.lintegral_tsum",
+        "tsum_eq_single"
+      ]
+    }
+  ]
+}

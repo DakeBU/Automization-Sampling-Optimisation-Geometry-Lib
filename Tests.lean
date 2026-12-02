@@ -342,6 +342,7 @@ import Tests.ProximalBPSActualAffineMomentumExpectation
 import Tests.ProximalBPSActualAffineMomentumBochner
 import Tests.ProximalBPSActualAffineDuhamel
 import Tests.ProximalBPSConditionalGradientCovariance
+import Tests.ProximalBPSActualAffineHalfTurn
 
 import Tests.GaussianComplexityBlockFamily
 import Tests.GaussianComplexityDeterminantCancellation

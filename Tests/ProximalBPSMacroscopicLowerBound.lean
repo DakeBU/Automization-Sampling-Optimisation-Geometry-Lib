@@ -11,7 +11,8 @@ namespace ProximalBPSMacroscopicLowerBoundTest
 noncomputable section
 
 /-- The operator and the gradient constructed for (B.13) satisfy the two characterizations,
-so both conclusions hold for them and the theorem is not vacuous. -/
+which are part of the statement, so both conclusions hold for them and the theorem is not
+vacuous. -/
 private theorem nonvacuous
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -28,6 +29,9 @@ private theorem nonvacuous
       (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))
     ∃ (T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν) (G : Lp ℝ 2 ν →ₗ.[ℝ] Lp E 2 ν),
       (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) ∧
+      (∀ (u : Lp ℝ 2 ν) (v : Lp E 2 ν), (u, v) ∈ G.graph ↔
+        ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧
+          u =ᵐ[ν] φ ∧ v =ᵐ[ν] gradient φ) ∧
       Dense (G.domain : Set (Lp ℝ 2 ν)) ∧
       (∀ (u : Lp ℝ 2 ν) (v : Lp E 2 ν), (u, v) ∈ G.closure.graph →
         inner ℝ u (u - T u) ≤ 2 * η * ‖v‖ ^ 2) ∧
@@ -37,7 +41,7 @@ private theorem nonvacuous
     RoughMeanGradient.actual_rough_mean_gradient hα hαβ hV hH hη hβη
   have hT := fun u => (hTK u).2.2.1
   obtain ⟨h1, h2⟩ := actual_macroscopic_lower_bound hα hαβ hV hH hη hβη T hT
-  exact ⟨T, G, hT, hdense, h1 G hG, h2⟩
+  exact ⟨T, G, hT, hG, hdense, h1 G hG, h2⟩
 
 /-- The use the source makes of the lower bound before (C.22): together with symmetry and
 contraction it gives `(I - U)² ≤ 3 (I - U²)` on all of `L²(π_η^Y)`, with no centring. -/
@@ -114,6 +118,9 @@ example :
       (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * 1))
     ∃ (T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν) (G : Lp ℝ 2 ν →ₗ.[ℝ] Lp ℝ 2 ν),
       (∀ u : Lp ℝ 2 ν, (T u : ℝ → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) ∧
+      (∀ (u : Lp ℝ 2 ν) (v : Lp ℝ 2 ν), (u, v) ∈ G.graph ↔
+        ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧
+          u =ᵐ[ν] φ ∧ v =ᵐ[ν] gradient φ) ∧
       Dense (G.domain : Set (Lp ℝ 2 ν)) ∧
       (∀ (u : Lp ℝ 2 ν) (v : Lp ℝ 2 ν), (u, v) ∈ G.closure.graph →
         inner ℝ u (u - T u) ≤ 2 * 1 * ‖v‖ ^ 2) ∧

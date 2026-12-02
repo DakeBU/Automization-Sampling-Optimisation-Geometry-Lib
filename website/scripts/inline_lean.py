@@ -50,11 +50,11 @@ discarding part of its proposition.
 
 
 def display_source(source: str) -> str:
-    """Keep enclosing namespace commands and following docstrings out of lesson code."""
+    """Keep enclosing section and namespace commands and following docstrings out of lesson code."""
     marker = source.rfind('\n/--')
     if marker >= 0 and re.fullmatch(r'/--[\s\S]*?-/', source[marker + 1:].strip()):
         source = source[:marker].rstrip()
-    trailing = re.search(r"(?:\nend[ \t]+[\w.']+[ \t\r\n]*)+\Z", source)
+    trailing = re.search(r"(?:\nend(?:[ \t]+[\w.']+)?[ \t\r\n]*)+\Z", source)
     return source[:trailing.start()].rstrip() if trailing else source
 
 

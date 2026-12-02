@@ -1,0 +1,132 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Clock expectation of the affine position integral",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation.actual_affine_position_expectation",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Thmtheorem3",
+          "label": "Lemma C.3, first integrated affine equation",
+          "scope": "The source uses an energy cutoff and Dynkin’s formula, then solves the two-component integrated system."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.SS1",
+          "label": "Appendix A.1, physical construction",
+          "scope": "Translated harmonic flights, integrated hazard thresholds, event records and position-preserving momentum reflection."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.SS2",
+          "label": "Appendix C.2, normalized conditional position",
+          "scope": "Normalization about the auxiliary coordinate and the conditional-mean centering of the affine observable."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualAffinePositionExpectation"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2(\\mathbb R^d)\\) with \\(\\alpha I\\preceq\\nabla^2 V(x)\\preceq\\beta I\\), \\(0<\\alpha\\leq\\beta\\). Fix \\(0<\\eta\\leq1/\\beta\\), \\(y\\), a normalized reference \\(\\widetilde w\\), and an affine direction \\(a\\). The physical reference is \\(x_{\\mathrm{ref}}=y+\\sqrt\\eta\\widetilde w\\).",
+        "The fixed-reference dynamics use harmonic flights, the integrated bounce intensity and independent unit exponential thresholds. The current momentum reflects at a bounce and the current position is preserved. The initial physical phase \\(z_0=(x_0,p_0)\\) may be arbitrary."
+      ],
+      "statement": "Write \\(\\mu_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\) and \\(\\nu_y=\\mu_y\\otimes\\gamma\\), with standard Gaussian momentum law \\(\\gamma\\). With \\(\\bar w_y=\\mathbb E_{\\mu_y}[(X-y)/\\sqrt\\eta]\\), put \\(\\ell(x,p)=\\langle a,(x-y)/\\sqrt\\eta-\\bar w_y\\rangle\\) and \\(v(x,p)=\\langle a,p\\rangle\\). Denote the clock expectation starting at \\(z\\) by \\((K_sf)(z)=\\mathbb E[f(Z_s^z)]\\), and its stationary phase operator by \\(A_s\\). In the first integrated equation of Lemma C.3, the position increment is the time integral of the evolved momentum in stationary \\(L^2\\).",
+      "lean_statement": "Write \\(\\mu_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\) and \\(\\nu_y=\\mu_y\\otimes\\gamma\\), with standard Gaussian momentum law \\(\\gamma\\). With \\(\\bar w_y=\\mathbb E_{\\mu_y}[(X-y)/\\sqrt\\eta]\\), put \\(\\ell(x,p)=\\langle a,(x-y)/\\sqrt\\eta-\\bar w_y\\rangle\\) and \\(v(x,p)=\\langle a,p\\rangle\\). Denote the clock expectation starting at \\(z\\) by \\((K_sf)(z)=\\mathbb E[f(Z_s^z)]\\), and its stationary phase operator by \\(A_s\\). For every physical starting phase \\(z\\) and finite \\(T\\geq0\\), \\(v(Z_s^z)\\) is jointly integrable over time and clocks, \\(\\ell(Z_T^z)\\) is clock-integrable and \\(s\\mapsto (K_sv)(z)\\) is time-integrable. The pointwise identity and the equality of \\(L^2(\\nu_y)\\) classes below follow. For each \\(s\\), \\(K_sv\\) represents \\(A_s[v]\\) almost everywhere in the initial phase.",
+      "formula": "\\begin{aligned} (K_T\\ell)(z)-\\ell(z)&=\\int_0^T(K_s v)(z)\\,ds,\\\\ A_T[\\ell]-[\\ell]&=\\left[z\\mapsto\\int_0^T(K_s v)(z)\\,ds\\right]_{L^2(\\nu_y)}.\\end{aligned}",
+      "boundary": "The time integral inside the brackets is a scalar integral at each initial phase. The separate identification of its \\(L^2\\) class with the Hilbert-valued Bochner integral of \\(s\\mapsto A_s[v]\\) remains open. So do the momentum equation and the Duhamel formula (C.12).",
+      "steps": [
+        {
+          "title": "Bound every flight from the chosen physical start",
+          "text": "Fix \\(z=(x,p)\\) and the reference. Put \\(c=y-\\eta\\nabla V(x_{\\mathrm{ref}})\\). Each live event record and every harmonic flight it starts have the same energy as \\(z\\). The actual event intervals cover all finite times on one event of full clock probability. Looking up the covering interval at each time gives a time-independent momentum bound for this starting state.",
+          "formula": "H(z)=\\tfrac12(\\eta^{-1}\\|x-c\\|^2+\\|p\\|^2),\\qquad\\|P_s^z\\|\\leq\\sqrt{2H(z)}.",
+          "detail": "Lean takes the phase witness from the existing operator theorem. It finds the live event record covering s, identifies the real phase with its interpolated harmonic state, and applies the verified energy-layer estimate at this state.",
+          "lean": "  classical\n  intro P physical Z y wRef a xRef μy ν wbar ℓ v op A\n  have : IsProbabilityMeasure P := TechnicalLemmas.Probability.UnitExponentialProduct.unit_exponential_product_laws.1\n  have hZM := physical.choose_spec.1\n  have hArc := physical.choose_spec.2.1\n  obtain ⟨_, _, _, _, _, _, _, hrecord, _⟩ :=\n    ActualFiniteJumpRecursion.actual_fixed_reference_finite_jump_recursion hα hαβ hV hH hη hβη\n  obtain ⟨_, _, _, _, _, _, _, _, _, hlayer⟩ :=\n    ActualBounceRate.actual_bounce_rate_energy_laws hα hαβ hV hH hη hβη\n  let c := y - η • gradient V xRef\n  let H := fun z : E × E => (η⁻¹ * ‖z.1 - c‖ ^ 2 + ‖z.2‖ ^ 2) / 2\n  have velocity_bound (z : E × E) : ∀ᵐ w ∂P, ∀ s : ℝ≥0,\n      ‖(Z y xRef z s w).2‖ ≤ Real.sqrt (2 * H z) := by\n    filter_upwards [ActualPhysicalTimeCover.actual_fixed_reference_physical_time_cover\n      hα hαβ hV hH hη hβη y xRef z] with w hw\n    intro s\n    obtain ⟨n,hn,_⟩ := hw.1 s\n    obtain ⟨b,⟨hr,_,hwait⟩,_⟩ := hw.2 s n hn.1 hn.2\n    have ha := hArc y xRef z w s n b hn hr\n    have he := ((hrecord y xRef z (fun k => (w k).toNNReal) n b hr).2 (s-b.1) hwait).1\n    rw [show Z = physical.choose from rfl, ha]\n    exact ((hlayer y xRef z).2 _ he).1\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionExpectation.lean",
+            "source_raw_sha256": "43c0e80728704e89e7ac9bea1d9cc72d2f40105b0d71b37d7c8b09c279c41d7b",
+            "exact_code_raw_sha256": "fd7277b6c6bc856cc08badf854b84a8a9bf3d58c1ab9d94a9d186d13f11efa50",
+            "start_line": 48,
+            "end_line": 69
+          }
+        },
+        {
+          "title": "Verify joint integrability in time and clocks",
+          "text": "Restrict Lebesgue time to \\((0,T]\\), including the case \\(T=0\\). Joint physical measurability makes \\((s,\\omega)\\mapsto\\langle a,P_s^z(\\omega)\\rangle\\) measurable. Its absolute value has a constant bound on this finite product-measure space for the given initial phase. This gives joint absolute integrability.",
+          "formula": "\\int_0^T\\mathbb E_\\omega|\\langle a,P_s^z\\rangle|\\,ds\\le T\\|a\\|\\sqrt{2H(z)}<\\infty.",
+          "detail": "The full-probability energy event is pulled back by the clock coordinate of the time-clock product. Cauchy–Schwarz then supplies the bound for the real momentum observable. The constant may depend on the physical initial phase.",
+          "lean": "  have pointwise (z : E × E) (T : ℝ≥0) :\n      Integrable (fun b : ℝ × (ℕ → ℝ) => v (Z y xRef z b.1.toNNReal b.2))\n        ((volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))).prod P) ∧\n      Integrable (fun w => ℓ (Z y xRef z T w)) P ∧\n      IntervalIntegrable (fun s : ℝ => op v s.toNNReal z) volume 0 (T : ℝ) ∧\n      op ℓ T z - ℓ z = ∫ s in (0 : ℝ)..(T : ℝ), op v s.toNNReal z := by\n    let σ := (volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) (T : ℝ))\n    have : IsFiniteMeasure σ := by dsimp [σ]; infer_instance\n    let f := fun s : ℝ => fun w : ℕ → ℝ => v (Z y xRef z s.toNNReal w)\n    have hm : Measurable (fun b : ℝ × (ℕ → ℝ) => Z y xRef z b.1.toNNReal b.2) :=\n      hZM.comp (show Measurable (fun b : ℝ × (ℕ → ℝ) => (((y,xRef),z),b.1.toNNReal,b.2)) by fun_prop)\n    have hm' : Measurable f.uncurry := (innerSL ℝ a).continuous.measurable.comp hm.snd\n    have hj : Integrable f.uncurry (σ.prod P) := by\n      apply (integrable_const (‖a‖ * Real.sqrt (2 * H z))).mono' hm'.aestronglyMeasurable\n      filter_upwards [(Measure.quasiMeasurePreserving_snd (μ := σ) (ν := P)).ae (velocity_bound z)] with b hb\n      exact (abs_real_inner_le_norm a _).trans (mul_le_mul_of_nonneg_left (hb b.1.toNNReal) (norm_nonneg a))\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionExpectation.lean",
+            "source_raw_sha256": "43c0e80728704e89e7ac9bea1d9cc72d2f40105b0d71b37d7c8b09c279c41d7b",
+            "exact_code_raw_sha256": "68ac593ada7816466dfe25225f2c1c75b737d462fa4d7e2d1a0e8b32d00b833b",
+            "start_line": 70,
+            "end_line": 85
+          }
+        },
+        {
+          "title": "Take the expectation of the trajectory identity",
+          "text": "The preceding pathwise theorem gives the change in affine position as the momentum integral along the same sample. Joint integrability makes this time integral clock-integrable. Adding the fixed initial affine value shows that the final position observable is clock-integrable as well. Fubini then exchanges the order of time and clock integration.",
+          "formula": "\\mathbb E\\ell(Z_T^z)-\\ell(z)=\\mathbb E\\int_0^T v(Z_s^z)\\,ds=\\int_0^T\\mathbb E v(Z_s^z)\\,ds.",
+          "detail": "The argument first checks endpoint integrability and both iterated integrals. It then rewrites the integral of the constant using the unit mass of the clock law. Each equality holds for every fixed initial phase.",
+          "lean": "    have hpath : ∀ᵐ w ∂P, ℓ (Z y xRef z T w) - ℓ z = ∫ s in (0 : ℝ)..(T : ℝ), f s w := by\n      filter_upwards [ActualAffinePositionEvolution.actual_affine_position_evolution\n        hα hαβ hV hH hη hβη y wRef z] with w hw\n      obtain ⟨_,_,_,_,_,_,hg⟩ := hw T\n      simpa only [Real.toNNReal_coe] using (hg a).2\n    have hinner : Integrable (fun w => ∫ s in (0 : ℝ)..(T : ℝ), f s w) P := by\n      simp only [intervalIntegral.integral_of_le T.coe_nonneg]\n      exact hj.integral_prod_right\n    have hp : Integrable (fun w => ℓ (Z y xRef z T w)) P := by\n      apply (hinner.add (integrable_const (ℓ z))).congr\n      filter_upwards [hpath] with w hw\n      change (∫ s in (0 : ℝ)..(T : ℝ), f s w) + ℓ z = _\n      rw [← hw, sub_add_cancel]\n    refine ⟨hj,hp,(intervalIntegrable_iff_integrableOn_Ioc_of_le T.coe_nonneg).2 hj.integral_prod_left,?_⟩\n    have hs := integral_congr_ae hpath\n    rw [integral_sub hp (integrable_const (ℓ z)), integral_const, probReal_univ, one_smul] at hs\n    refine hs.trans (intervalIntegral_integral_swap ?_).symm\n    rwa [Set.uIoc_of_le T.coe_nonneg]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionExpectation.lean",
+            "source_raw_sha256": "43c0e80728704e89e7ac9bea1d9cc72d2f40105b0d71b37d7c8b09c279c41d7b",
+            "exact_code_raw_sha256": "fd16cdb8652fcbfb12e472488fc66c8491d34b6758d452e590895851b97706ac",
+            "start_line": 86,
+            "end_line": 103
+          }
+        },
+        {
+          "title": "Put both observables on the physical stationary phase space",
+          "text": "The fixed-fibre moment theorem was stated in normalized position coordinates. The physical conditional position law is the Gaussian tilt of the Gibbs law. Normalize its position and leave momentum unchanged. This map carries \\(\\nu_y\\) to the exact product law of that moment theorem, so pulling the two square-integrable observables back gives the required physical observables.",
+          "formula": "(x,p)\\longmapsto ((x-y)/\\sqrt\\eta,p),\\qquad \\ell,v\\in L^2(\\nu_y).",
+          "detail": "Lean identifies the conditional kernel row using the rule for two successive tilts. It proves that the product map preserves the stated measures and composes the normalized moment bounds with that very map.",
+          "lean": "  refine ⟨pointwise, ?_⟩\n  obtain ⟨R,hR,_,hrow,hm⟩ := AffineForcingL2.affine_forcing_l2\n    (α := (α : ℝ)) (β := (β : ℝ)) hα hαβ hV hH hη\n  have : IsMarkovKernel R := hR\n  have hb := (GibbsAugmentation.normalized_augmentation_density hα hV (fun x v => (hH x v).1) hη).1\n  have hi : Integrable (fun x => Real.exp (-V x)) (volume : Measure E) := Integrable.of_integral_ne_zero hb.ne'\n  have hRy : R y = μy := by\n    rw [hrow y, tilted_tilted hi]\n    congr 1\n    funext x\n    dsimp [μy]\n    ring\n  let normPos := fun x : E => (Real.sqrt η)⁻¹ • (x-y)\n  have hnorm : MeasurePreserving normPos μy (μy.map normPos) := ⟨by dsimp [normPos]; fun_prop,rfl⟩\n  have : IsProbabilityMeasure μy := hRy ▸ inferInstanceAs (IsProbabilityMeasure (R y))\n  have hprod := hnorm.prod (MeasurePreserving.id (stdGaussian E))\n  obtain ⟨hℓn,hvn⟩ := (hm y wRef a).2.2\n  rw [hRy] at hℓn hvn\n  have hℓ : MemLp ℓ 2 ν := hℓn.comp_measurePreserving hprod\n  have hv : MemLp v 2 ν := hvn.comp_measurePreserving (f := Prod.map normPos id) hprod\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionExpectation.lean",
+            "source_raw_sha256": "43c0e80728704e89e7ac9bea1d9cc72d2f40105b0d71b37d7c8b09c279c41d7b",
+            "exact_code_raw_sha256": "0bb302574b102cacdfb42b93a433b703800342635d10d5f5f065b1d19f637ccd",
+            "start_line": 104,
+            "end_line": 123
+          }
+        },
+        {
+          "title": "Identify the endpoint increment as an L² class",
+          "text": "The genuine phase operator sends each square-integrable function to the class of its clock expectation. In particular, for each time the momentum representative is \\(K_sv\\), and the endpoint position representative is \\(K_T\\ell\\). Taking the difference with \\(\\ell\\) gives a square-integrable function. The pointwise equality already proved identifies it everywhere with the scalar integral.",
+          "formula": "\\begin{aligned} (K_T\\ell)(z)-\\ell(z)&=\\int_0^T(K_s v)(z)\\,ds,\\\\ A_T[\\ell]-[\\ell]&=\\left[z\\mapsto\\int_0^T(K_s v)(z)\\,ds\\right]_{L^2(\\nu_y)}.\\end{aligned}",
+          "detail": "The coeFn equality concerns each fixed time and holds almost everywhere in the starting phase. The L² difference is constructed from two known square-integrable functions. The last rewrite uses equality of functions for all starts.",
+          "lean": "  refine ⟨hℓ,hv,?_⟩\n  intro T\n  have hA := ((physical.choose_spec.2.2.2.2.2.2 y xRef).choose_spec.2.2.1 T).2\n  obtain ⟨hvT,heV⟩ := (hA v hv).2.1\n  obtain ⟨hℓT,heℓ⟩ := (hA ℓ hℓ).2.1\n  change A T (hv.toLp v) = hvT.toLp (op v T) at heV\n  change A T (hℓ.toLp ℓ) = hℓT.toLp (op ℓ T) at heℓ\n  refine ⟨heV ▸ hvT.coeFn_toLp, ?_⟩\n  have heq : op ℓ T - ℓ = fun z => ∫ s in (0 : ℝ)..(T : ℝ), op v s.toNNReal z :=\n    funext fun z => (pointwise z T).2.2.2\n  have hI := hℓT.sub hℓ\n  change MemLp (op ℓ T - ℓ) 2 ν at hI\n  rw [← heq]\n  exact ⟨hI,heℓ ▸ (hℓT.toLp_sub hℓ).symm⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionExpectation.lean",
+            "source_raw_sha256": "43c0e80728704e89e7ac9bea1d9cc72d2f40105b0d71b37d7c8b09c279c41d7b",
+            "exact_code_raw_sha256": "fe8dbd0471be84ea76f6ca46bbd826fdd44e499ac0cb575bf899e543b523bef2",
+            "start_line": 124,
+            "end_line": 137
+          }
+        }
+      ],
+      "lean_proof": "Bound the clock-driven momentum by the initial energy, use Fubini at each initial phase, and pull the known affine moments and the clock expectation representatives into the same stationary phase L².",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2StrongContinuity.actual_l2_strong_continuity",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualFiniteJumpRecursion.actual_fixed_reference_finite_jump_recursion",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualBounceRate.actual_bounce_rate_energy_laws",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualPhysicalTimeCover.actual_fixed_reference_physical_time_cover",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution.actual_affine_position_evolution",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2.affine_forcing_l2",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.GibbsAugmentation.normalized_augmentation_density",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.UnitExponentialProduct.unit_exponential_product_laws"
+      ],
+      "mathlib_dependencies": [
+        "abs_real_inner_le_norm",
+        "MeasureTheory.Integrable.mono'",
+        "MeasureTheory.intervalIntegral_integral_swap",
+        "MeasureTheory.Integrable.integral_prod_left",
+        "MeasureTheory.Integrable.integral_prod_right",
+        "MeasureTheory.tilted_tilted",
+        "MeasureTheory.MemLp.comp_measurePreserving",
+        "MeasureTheory.MemLp.toLp_sub"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,54 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-4c29899f7e535f6f",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 2)\n    (ρ : ℝ) (hρpos : 0 < ρ) (hρlt : ρ < 1) :\n    let Z := (prior_witness hα hαβ hV hH hη\n      (hsmall.trans one_half_lt_one.le) ρ hρpos hρlt).2.choose_spec.choose\n    let μy := fun y : E => (volume : Measure E).tilted (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))\n    let γ := stdGaussian E\n    let clocks := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := Measure.map (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    let projY : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - projY\n    let n := fun y x : E => (Real.sqrt η)⁻¹ • (x - y)\n    let q := fun y : E => (μy y).map (n y)\n    let wbar := fun y : E => ∫ w, w ∂q y\n    ∃ (H : Kernel (E × E) E) (A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J),\n      IsMarkovKernel H ∧\n      (∀ y x : E, H (y, x) = Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => (Z y w.1.1 (x, w.1.2) tπ w.2).1)\n        (((μy y).prod γ).prod clocks)) ∧\n      (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n        (A (hf.toLp f) : E × E → ℝ) =ᵐ[J]\n          fun z => ∫ u, f (u, z.2) ∂H (z.2, z.1)) ∧\n      (∀ y a : E,\n        let ℓ := fun x : E => inner ℝ a (n y x - wbar y)\n        let r := fun x : E => ℓ x + ∫ t, ℓ t ∂H (y, x)\n        Integrable (fun x => r x ^ 2) (μy y) ∧\n        (∫ x, r x ^ 2 ∂μy y) ≤\n          88 * (β : ℝ) * η * (‖a‖ ^ 2 - covarianceBilin (q y) a a)) ∧\n      ∀ a : E → E, Measurable a →\n        let f := fun z : E × E => inner ℝ (a z.2) (n z.2 z.1 - wbar z.2)\n        let defect := fun y : E => ‖a y‖ ^ 2 - covarianceBilin (q y) (a y) (a y)\n        Integrable defect J.snd →\n        ∃ hf : MemLp f 2 J,\n          let L := hf.toLp f\n          let D := Q ∘L A ∘L Q\n          projY L = 0 ∧ ‖L + D L‖ ^ (2 : ℕ) ≤ 88 * (β : ℝ) * η * ∫ y, defect y ∂J.snd",
+    "statement_sha256": "4c29899f7e535f6f00f77b0ade2fda630c567cb074f47033866445cd2bd489fa",
+    "compiled": true,
+    "approved_definition_context": [
+      "Finite-dimensional real inner-product Borel space with canonical volume, including rank zero; gradient is the real Hilbert gradient and fderiv the totalized Frechet derivative. The supplied C2 and Hessian assumptions are literal theorem binders.",
+      "Measure.tilted mu h is the probability-normalized exponential tilt: mu.withDensity(x -> ENNReal.ofReal(exp(h(x))/integral exp(h) dmu)); the integral is a totalized real integral. The let definition itself does not assert positivity or finiteness of that normalizer.",
+      "Measure.infinitePi forms the displayed countable product law; expMeasure 1 is the unit-rate exponential probability law on real numbers. Function spaces have the coordinate-product measurable structure; stdGaussian E is centered identity-covariance Gaussian. Product measures use exactly the displayed coordinate order.",
+      "Kernel A B is a measurable map from A to measures on B. IsMarkovKernel means every fiber is a probability measure. Measure.map F mu is the measurable-map pushforward; an explicit equality to it is a conclusion. J.snd is the marginal of J on the second coordinate.",
+      "All almost-everywhere assertions have exactly the displayed parameter scope. The literal let bindings define objects; their presence does not itself prove the properties suggested by their names.",
+      "The closed subspace lpMeas for the pullback sigma-algebra by the second coordinate consists of its measurable L² classes. condExpL2 is conditional expectation into that subspace. subtypeL is inclusion. A linear isometry is norm preserving; ∘L composes bounded linear maps in the written order. The Hilbert adjoint is for real L².",
+      "The identity 1 on a bounded endomorphism space acts by f ↦ f. Subtraction of endomorphisms acts pointwise on vectors. MemLp f 2 J means f is almost everywhere strongly measurable with finite second moment under J, and hf.toLp f is its class in L²(J). The coercion of an L² class to a function is a representative, and =ᵐ[J] is equality J-almost everywhere.",
+      "covarianceBilin q is the continuous covariance bilinear form of the identity random variable under q. The vector integral is a Bochner integral, totalized to zero when the integrand is not integrable. Integrable means almost everywhere strongly measurable with finite absolute integral. inner ℝ a b is the real inner product.",
+      "The term prior_witness is a definitionally identical local name for the imported proof returning the constructed process and its operators at the displayed parameters. Its .2.choose_spec.choose selects the measurable trajectory Z from the corresponding existential assertion, after selection of the joint probability instance. For fixed auxiliary y, reference r, and initial position–momentum pair (x,v), this trajectory interpolates translated harmonic flights with centre y−η∇V(r), position displacement cos(t)(x−centre)+√η sin(t)v, and momentum given by its derivative divided by √η. The bouncing intensity is √η max(0, inner(v,∇V(x)−∇V(r))). At the first times the integrated intensity reaches its successive positive-part exponential thresholds, momentum reflects across the orthogonal complement of the gradient difference. With no covering live interval the path value is the initial state; a.s. the intervals cover all times, for each fixed starting parameter."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "d200701fbf093dd0470ef06c93177ca2611cb21945efb5e67017503bfd2b59e7"
+}

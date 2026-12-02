@@ -134,6 +134,18 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy
+import AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -178,6 +190,126 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.actualAffineHalfTurn"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn.actual_affine_half_turn"
+    upstreamDecl := "Weighted half-turn estimate for affine functions"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Proposition C.2 and (C.11)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "half-turn", "microscopic block", "affine observable", "hypocoercivity"]
+    saldUse := "Controls the mixed term of the modified energy in the discrete hypocoercivity estimate of Theorem 3.5."
+    note := "The forcing of Lemma C.3 has second moment eleven times the conditional gradient variance. The half-turn Duhamel identity and Jensen in the reference and momentum give the conditional bound with constant 88 when βη ≤ 1/2. Disintegration over the observation gives the bound on the microscopic block."
+  },
+  {
+    key := "pbps.conditionalGradientCovariance"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance.conditional_gradient_covariance"
+    upstreamDecl := "Conditional gradient covariance in the normalized conditional law"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Lemma C.4 and (C.13)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional law", "covariance", "integration by parts", "Poincaré inequality"]
+    saldUse := "Controls the conditional gradient variance needed for the mean squared forcing in Proposition C.2."
+    note := "The normalized Gibbs score gives the mean. Integration by parts with linear and gradient test functions identifies the mixed covariance in arbitrary directions. Conditional Poincaré and the Hessian square bound control the gradient variance when βη ≤ 1/2."
+  },
+  {
+    key := "pbps.actualAffineDuhamel"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel.actual_affine_duhamel"
+    upstreamDecl := "Affine Duhamel formula and its half-turn specialization in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Lemma C.3 and (C.12)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum", "Bochner integral"]
+    saldUse := "Identifies the half-turn error on affine observables used in the proof of Proposition C.2."
+    note := "Test the two stationary integral equations against real linear functionals. Integrating the derivative of a rotating linear combination solves the forced oscillator. Testing against every vector recovers the Hilbert-space identity. At time π the homogeneous position changes sign."
+  },
+  {
+    key := "pbps.actualAffineMomentumBochner"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner.actual_affine_momentum_bochner"
+    upstreamDecl := "Second integrated equation of the stationary affine oscillator in the proof of Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, the second stationary integrated momentum equation in the proof of Lemma C.3"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum", "Bochner integral"]
+    saldUse := "Provides the stationary momentum equation for variation of constants on the same normalized operator as the affine position equation."
+    note := "The actual row expectation gives a jointly measurable representative of the force orbit. Its stationary norm is bounded by contractivity. The scalar fixed-start identity identifies its time integral with the endpoint momentum difference. The existing Bochner section lemma and the fixed fibre isometry finish the identification."
+  },
+  {
+    key := "pbps.actualAffineMomentumExpectation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation.actual_affine_momentum_expectation"
+    upstreamDecl := "Signed force and fixed-start scalar form of the second integrated momentum equation used in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, the second integrated equation in the proof of Lemma C.3, and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum", "expectation"]
+    saldUse := "Computes the mean directional momentum increment from every initial phase and identifies the forcing with the physical realization of the paper’s normalized function."
+    note := "The conserved initial energy bounds the reflection intensity and the magnitude of a projected jump. Both nonnegative marked sums have finite expectations. Subtraction, the trajectory balance and Fubini give the scalar time integral of the actual row expectations."
+  },
+  {
+    key := "pbps.actualMarkedBounceCompensator"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator.actual_marked_bounce_compensator"
+    upstreamDecl := "Marked bounce intensity used in the second equation of Lemma C.3 and the expected count of Proposition 3.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix A.1, Proposition 3.3 and Appendix C.2"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "compensator"]
+    saldUse := "Averages nonnegative marks on the incoming phases of the actual clock and specializes to the expected bounce count."
+    note := "The distribution of the next live event and the probability of surviving to a time on the same flight supply the two sides of the formula. Tonelli sums their nonnegative contributions. The positive and negative parts of a signed momentum jump still require finite integrals before subtraction."
+  },
+  {
+    key := "pbps.actualAffineMomentumEvolution"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution.actual_affine_momentum_evolution"
+    upstreamDecl := "Pathwise momentum balance underlying the second integrated equation in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum"]
+    saldUse := "Accounts for harmonic acceleration and signed reflection increments before taking clock expectation in the momentum equation of Lemma C.3."
+    note := "On each physical flight the derivative of momentum is the harmonic acceleration. At a bounce the record stores the reflected momentum. Summation over complete flights includes the reflection at the observation time. The final partial flight adds its continuous increment."
+  },
+  {
+    key := "pbps.actualAffinePositionBochner"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner.actual_affine_position_bochner"
+    upstreamDecl := "First integrated affine position equation in the stationary Hilbert space of Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "Bochner integral", "fixed-reference dynamics", "affine observable"]
+    saldUse := "Identifies the normalized affine position increment in Lemma C.3 with the Bochner integral of the momentum orbit."
+    note := "Jointly measurable scalar sections and contractivity make the momentum orbit Bochner integrable. Pairing against arbitrary square-integrable observables identifies the integral, and inverse measure-preserving coordinate changes transport it to the normalized conditional phase space."
+  },
+  {
+    key := "pbps.actualAffinePositionExpectation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation.actual_affine_position_expectation"
+    upstreamDecl := "Clock expectation of the first integrated position identity in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "Fubini", "fixed-reference dynamics", "affine observable"]
+    saldUse := "Identifies the expected affine position increment with the time integral of expected physical momentum."
+    note := "Conservation of the initial phase energy bounds the velocity for all finite times on a single full clock event. The product integrability gives scalar Fubini at each initial phase, and the actual position increment represents the resulting time integral in stationary phase L²."
+  },
+  {
+    key := "pbps.actualAffinePositionEvolution"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution.actual_affine_position_evolution"
+    upstreamDecl := "Pathwise position integral used by the first integrated equation in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "integrated intensity", "harmonic flight", "affine observable"]
+    saldUse := "Identifies the affine position increment with integrated momentum along the actual fixed-reference path."
+    note := "Each completed flight contributes its change in position. Reflection keeps the endpoint position fixed, so adjacent increments add through every bounce before the observation time."
+  },
+  {
+    key := "pbps.affineForcingL2"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2.affine_forcing_l2"
+    upstreamDecl := "Square integrability of the affine forcing and observables"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Lemma C.3"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional Gaussian", "affine observable", "integrability"]
+    saldUse := "Provides the three L² inputs to Lemma C.3 on the standardized conditional phase space."
+    note := "For each fixed auxiliary position, reference and direction, the positive-part bounce forcing is dominated by a quadratic Gaussian momentum factor times a linear conditional position factor. The product combines the fourth momentum moment with the second position moment."
+  },
+  {
+    key := "pbps.actualOneStepEnergy"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy.actual_one_step_energy"
+    upstreamDecl := "Ordinary one-step dissipation for the reflected Proximal BPS operator"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix B.3, (B.18)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "hypocoercivity", "conditional expectation", "energy"]
+    saldUse := "The ordinary squared-norm term in Lemma B.4 for the ideal Markov step."
+    note := "Orthogonal splitting and reflection isometry identify the exact squared-norm change for every input. The dissipated energy is proportional to the squared norm of the conditional fluctuation. Purely macroscopic inputs preserve the ordinary norm over one step."
+  },
   {
     key := "pbps.actualMicroscopicBlock"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block"

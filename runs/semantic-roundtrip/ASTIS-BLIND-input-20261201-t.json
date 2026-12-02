@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-8d75165a6d62abe0",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let Z := (prior_witness hα hαβ hV hH hη hβη).choose\n    ∀ y xRef : E, ∀ z₀ : E × E, ∀ T : ℝ≥0,\n      ∀ F : ℝ × (E × E) → ℝ≥0∞, Measurable F →\n        let recAt := fun w j => record y xRef z₀ (ε w) j\n        let time := fun r : (ℝ≥0 × (E × E)) ⊕ Unit => r.elim (fun a => (a.1 : ℝ)) (fun _ => 0)\n        let live := fun r : (ℝ≥0 × (E × E)) ⊕ Unit => r.elim (fun _ => true) (fun _ => false)\n        let state := fun r : (ℝ≥0 × (E × E)) ⊕ Unit => r.elim Prod.snd (fun _ => (0,0))\n        let mark := fun (w : ℕ → ℝ) (j : ℕ) =>\n          let b := time (recAt w (j+1))\n          if live (recAt w (j+1)) = true ∧ b ≤ (T : ℝ) then\n            F (b, Φ y xRef (b - time (recAt w j)) (state (recAt w j)))\n          else 0\n        (∀ j, Measurable (fun w => mark w j)) ∧\n        (∀ᵐ w ∂P, {j : ℕ | live (recAt w (j+1)) = true ∧ time (recAt w (j+1)) ≤ (T : ℝ)}.Finite) ∧\n        (∫⁻ w, ∑' j : ℕ, mark w j ∂P) =\n          ∫⁻ w, ∫⁻ s in Set.Ioc (0 : ℝ) (T : ℝ),\n            F (s, Z y xRef z₀ s.toNNReal w) *\n              ENNReal.ofReal (rate xRef (Z y xRef z₀ s.toNNReal w)) ∂volume ∂P",
+    "statement_sha256": "8d75165a6d62abe00fd70a5e1376b61d34f4abc68f9e308e84bb045a862349ef",
+    "compiled": true,
+    "approved_definition_context": [
+      "prior_witness is a previous existence proof. Its chosen Z accepts the two fixed parameters, a starting pair, a nonnegative real time and the raw clock sample. For a live record (b,z) with successor later than t, the chosen path on b≤t follows the displayed flow at t−b from z. Its total definition returns the starting pair if no covering interval is selected; for every fixed input the intervals cover all finite times almost surely.",
+      "Measure.infinitePi applies here to a countable product of independent expMeasure 1, the unit exponential probability measure. Real.toNNReal denotes the nonnegative part. A value of WithTop can be infinite; untopD 0 replaces infinity by zero. The hittingAfter term is the first nonnegative time at which the cumulative integral minus a threshold reaches the indicated closed set and is infinite if it is never reached.",
+      "Sum.inl stores a nonnegative absolute time and a phase pair. Sum.inr stores the sole inhabitant of Unit. Nat.rec iterates the specified step on consecutive threshold coordinates. Real division is total, with zero inverse at zero.",
+      "An integral written ∫⁻ is an extended-nonnegative integral; ∑′ is a countable sum. Set.Ioc is an interval open on the left and closed on the right. ENNReal.ofReal takes the nonnegative part into the extended nonnegative reals. An almost-everywhere assertion is relative to the displayed clock measure."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "ff19d7c441a9de206d790026c289274b190ac50cdb9477220f02de7005316eb2"
+}

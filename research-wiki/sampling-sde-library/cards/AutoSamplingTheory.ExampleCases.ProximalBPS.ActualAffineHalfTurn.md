@@ -8,6 +8,6 @@ For a measurable field \(y\mapsto a_y\) with \(\int a_y^\top(I-\Sigma_y)a_y\,\pi
 \[
 \|\ell+\mathsf D\ell\|^2\le 88\,\beta\eta\int a_y^\top(I-\Sigma_y)a_y\,\pi_\eta^Y(dy).
 \]
-The source states a universal constant; Lean obtains 88. Theorem 3.5 uses the global estimate in its modified energy. [Original proposition](https://arxiv.org/html/2609.06905v1#A3.Thmtheorem2)
+The source states a universal constant; Lean obtains 88. The proof of Proposition C.5 uses the global estimate. Through Proposition B.2 and Lemma B.4 it enters Theorem 3.5. [Original proposition](https://arxiv.org/html/2609.06905v1#A3.Thmtheorem2)
 
 Run `lake build Tests.ProximalBPSActualAffineHalfTurn`. [Lean proof](../../../AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineHalfTurn.lean) · [Tests](../../../Tests/ProximalBPSActualAffineHalfTurn.lean)

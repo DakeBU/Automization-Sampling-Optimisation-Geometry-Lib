@@ -17,3 +17,11 @@ The quantitative residual estimates (B.29)–(B.31), Lyapunov decay, the capped 
 The [source-blind reconstruction](decoder-result.json) and [independent source review](source-review-result.json) are retained with their input packets. The source-equivalence verdict covers the production statement and full proof under the paper's parameter specialization. That review recorded the preceding consumer attempts separately. The focused regression result above applies to the final test bytes.
 
 The contributor contract, reviewed publication and semantic registry checks passed. Root integration remains serialized.
+
+## Independent checkpoint and reader inspection
+
+Independent verifier `pbps_b28_source_topology` checked the production and test blobs at `65b41d4fb287222c0b2a412f2d9ccb5cb5deec07`, replayed the focused test in 4,017 jobs, matched the fresh focused log and production compile to those exact bytes, and checked the publication binding, semantic registry and forbidden-pattern scan. The ledger records `VERIFIED`.
+
+The desktop preview rendered the source statement, four proof steps, assumptions and dependency provenance. The third Lean step opened and rendered the exact perturbation excerpt at 1280 px without page overflow. The graph check passed and its browser focus showed the declaration's owning module, evidence card, semantic audit and PBPS source correspondence. Module import edges give the actual dependencies `ActualCorrectorPerturbation`, `ActualUpdateComponents` and `L2RealSquareRootUnique`. The Overview receives the (B.28) source mapping. The identity lives on the same operator model, so the conceptual audit found no new Functor edge. The public compile badge still depends on the aggregate gate.
+
+The first full site check identified a snapshot mismatch: the generated reader saw the newly verified working-tree Cell, while the replay ZIP read the earlier committed Cell. Build the reader and replay from the same committed checkpoint.

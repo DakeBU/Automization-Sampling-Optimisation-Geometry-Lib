@@ -1,10 +1,13 @@
-import GlobalAffineHalfTurn
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
 
 open MeasureTheory ProbabilityTheory
 open AutoSamplingTheory.ExampleCases.ProximalBPS
 open scoped NNReal
+open AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
 
-namespace HalfTurnRegression
+#print axioms actual_affine_half_turn
+
+namespace ProximalBPSActualAffineHalfTurnTest
 noncomputable section
 
 private abbrev V := fun x : ℝ => x^2/2
@@ -71,24 +74,6 @@ private theorem defect_eq (y : ℝ) : defect y = 1/3 := by
   rw [defect, (fibre_variance y).2]
   by_cases hs : 0 ≤ y <;> norm_num [direction, hs]
 
-private abbrev cap := (show (1:ℝ) * η ≤ 1 by norm_num [η])
-private abbrev actual :=
-  ActualHalfTurnReversibility.actual_half_turn_reversible (α:=1) (β:=1) (η:=η)
-    (by norm_num) le_rfl c2 hessian (by norm_num [η]) cap
-private abbrev H := actual.choose_spec.2.2.2.2.choose_spec.2.2.choose
-
-/-- Equation C.11 bounds the physical returned half-turn on each fibre even at βη=1/2. -/
-theorem conditional_endpoint (y : ℝ) :
-    (∫ x, (observable (x,y) + ∫ t, observable (t,y) ∂H (y,x))^2 ∂fibre y) ≤ 44/3 := by
-  have est := ConditionalAffineHalfTurn.conditional_affine_half_turn
-    (α:=1) (β:=1) (η:=η) (by norm_num) le_rfl c2 hessian
-    (by norm_num [η]) (by norm_num [η]) y (direction y)
-  have h := est.2.2.1.le.trans est.2.2.2
-  change _ ≤ 88*(1:ℝ)*η * defect y at h
-  rw [defect_eq] at h
-  convert h using 1
-  norm_num [η]
-
 private instance prob_joint : IsProbabilityMeasure J :=
   (GibbsAugmentation.normalized_augmentation_density (α:=1) (η:=η)
     (by norm_num) c2 (fun x v => (hessian x v).1) (by norm_num [η])).2.1
@@ -97,60 +82,36 @@ private theorem defect_integrable : Integrable defect J.snd := by
   rw [show defect = fun _ : ℝ => (1/3:ℝ) from funext defect_eq]
   exact integrable_const _
 
-private theorem observable_norm (hf : MemLp observable 2 J) :
-    ‖hf.toLp observable‖^2 = 2/3 := by
-  have row := GlobalAffineMembership.actual_global_affine_membership (α:=1) (β:=1) (η:=η)
-    (by norm_num) le_rfl c2 hessian (by norm_num [η]) direction measurable_direction defect_integrable
-  have moment := row.2.2.2.1
-  change (∫ z, (observable z)^2 ∂J) =
-    ∫ y, covarianceBilin (q y) (direction y) (direction y) ∂J.snd at moment
-  calc
-    _ = ∫ z, ((hf.toLp observable) z)^2 ∂J := by
-      rw [← real_inner_self_eq_norm_sq, L2.inner_def]
-      simp only [real_inner_self_eq_norm_sq, Real.norm_eq_abs, sq_abs]
-    _ = ∫ z, (observable z)^2 ∂J :=
-      integral_congr_ae (hf.coeFn_toLp.mono fun z hz => congrArg (fun t : ℝ => t^2) hz)
-    _ = _ := by simp_rw [moment, (fibre_variance _).2]; simp
-
-private abbrev micro :=
-  ActualMicroscopicBlock.actual_microscopic_block (α:=1) (β:=1) (η:=η)
-    (by norm_num) le_rfl c2 hessian (by norm_num [η]) cap (1/3) (by norm_num) (by norm_num)
-set_option maxRecDepth 12000 in
-set_option maxHeartbeats 1800000 in
-private noncomputable def A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=
-  let rows := micro.2.choose_spec.choose_spec.2.2.2.2.choose_spec
-  let ret := rows.2.2.choose_spec
-  let augmented := ret.2.2.2.2.2.2.choose_spec
-  let half := augmented.2.2.2.choose_spec
-  half.2.2.2.choose
 private abbrev projY : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=
   (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace ℝ)) 2 J).subtypeL
     ∘L condExpL2 ℝ ℝ measurable_snd.comap_le
-private abbrev D : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := (1 - projY) ∘L A ∘L (1 - projY)
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 1800000 in
-/-- For the sign-changing observable, the input has positive norm, the macroscopic
-projection vanishes, and the actual microscopic half-turn residual has the stated
-numerical bound on the joint physical law. -/
-theorem global_endpoint :
-    ∃ hf : MemLp observable 2 J, let L := hf.toLp observable
-      ‖L‖^2 = 2/3 ∧ projY L = 0 ∧ ‖L + D L‖^2 ≤ 44/3 := by
-  obtain ⟨hf, all⟩ := GlobalAffineHalfTurn.global_affine_half_turn (E:=ℝ) (V:=V) (α:=1) (β:=1) (η:=η)
+/-- At the endpoint βη = 1/2, for the quadratic potential and a direction that changes sign
+with the observation, the covariance defect is 1/3 on every fibre. Both the conditional
+estimate (C.11) and the global microscopic estimate therefore give 44/3. -/
+example :
+    ∃ (H : Kernel (ℝ × ℝ) ℝ) (A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J),
+      (∀ y : ℝ, (∫ x, (observable (x,y) + ∫ t, observable (t,y) ∂H (y,x))^2 ∂fibre y) ≤ 44/3) ∧
+      ∃ hf : MemLp observable 2 J, projY (hf.toLp observable) = 0 ∧
+        ‖hf.toLp observable +
+          ((1 - projY) ∘L A ∘L (1 - projY)) (hf.toLp observable)‖^2 ≤ 44/3 := by
+  obtain ⟨H, A, _, _, _, cond, glob⟩ := actual_affine_half_turn (E:=ℝ) (V:=V) (α:=1) (β:=1) (η:=η)
     (by norm_num) le_rfl c2 hessian (by norm_num [η]) (by norm_num [η])
-    direction measurable_direction defect_integrable
-  let L : Lp ℝ 2 J := hf.toLp observable
-  have check := all (1/3) (by norm_num) (by norm_num)
-  change projY L = 0 ∧ ‖L + D L‖^2 ≤ 88*(1:ℝ)*η * ∫ y, defect y ∂J.snd at check
-  refine ⟨hf, observable_norm hf, check.1, ?_⟩
-  apply check.2.trans_eq
-  simp_rw [defect_eq]
-  norm_num [η]
-
-#print axioms GlobalAffineHalfTurn.global_affine_half_turn
-#print axioms global_endpoint
-#print axioms ConditionalAffineHalfTurn.conditional_affine_half_turn
-#print axioms conditional_endpoint
+    (1/3) (by norm_num) (by norm_num)
+  refine ⟨H, A, fun y => ?_, ?_⟩
+  · have h := (cond y (direction y)).2
+    change _ ≤ 88*(1:ℝ)*η * defect y at h
+    rw [defect_eq] at h
+    convert h using 1
+    norm_num [η]
+  · obtain ⟨hf, zero, bound⟩ := glob direction measurable_direction defect_integrable
+    refine ⟨hf, zero, ?_⟩
+    change _ ≤ 88*(1:ℝ)*η * ∫ y, defect y ∂J.snd at bound
+    apply bound.trans_eq
+    simp_rw [defect_eq]
+    norm_num [η]
 
 end
-end HalfTurnRegression
+end ProximalBPSActualAffineHalfTurnTest

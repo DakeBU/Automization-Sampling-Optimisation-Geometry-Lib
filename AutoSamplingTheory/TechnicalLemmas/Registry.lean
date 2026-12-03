@@ -87,6 +87,7 @@ import AutoSamplingTheory.TechnicalLemmas.Measure.KantorovichDual
 import AutoSamplingTheory.TechnicalLemmas.Measure.Product
 import AutoSamplingTheory.TechnicalLemmas.Measure.RadonNikodym
 import AutoSamplingTheory.TechnicalLemmas.Probability.ConditionalKernel
+import AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence
 import AutoSamplingTheory.TechnicalLemmas.Probability.KernelHybridTelescope
 import AutoSamplingTheory.TechnicalLemmas.Probability.KernelInvariance
 import AutoSamplingTheory.TechnicalLemmas.Probability.KernelL2
@@ -147,6 +148,9 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
 import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound
+import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -192,14 +196,44 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
 
 def analysisMemory : List LemmaMemoryEntry := [
   {
+    key := "pbps.conditionalAffineEnergy"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy.actual_conditional_affine_energy"
+    upstreamDecl := "Energy bound for the conditional affine approximation, equation (C.18)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.3, Lemma C.6, second part: (C.18), with (C.19)–(C.27)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "microscopic component", "energy estimate", "conditional covariance", "closed gradient"]
+    saldUse := "The proof of Proposition C.5 uses this estimate twice: for the affine energy ∫ a_yᵀ(I − Σ_y)a_y dπ_η^Y and, through (C.17), for the mean square of the error. With the constants of this entry the two bounds are 3‖∇(I − U_PP)w‖‖∇w‖ and 12η‖∇(I − U_PP)w‖‖∇w‖, and the regression of this entry proves both. Proposition C.5 is on the route to Proposition B.2 (B.17) and Theorem 3.5."
+    note := "For βη ≤ 1/64 and w in the closed gradient domain, 𝓡 + ∫ a_yᵀ(I − Σ_y)a_y dπ_η^Y ≤ 3‖∇(I − U_PP)w‖‖∇w‖. The source states the estimate with unnamed universal constants c and C. Lemma C.4 is carried from the law of W to the conditional law of Y₋ and gives (C.21). The source states (C.21) without a derivation at that place, where it follows from I − Σ_y = η∇²U_η(y) and (2.13). On each fibre the gradient of (I − U_PP)w, taken from (C.8), is paired with ∇w(y) + a_y, and the cross terms are bounded by Young's inequality with fixed weights, where the source applies the Cauchy–Schwarz inequality after integration. Integration over y, (C.17) and (C.22) give the estimate. The inequality (I − U_PP)² ⪯ 3(I − U_PP²) before (C.22) is proved from self-adjointness, contraction and the lower bound −1/2, without the spectral theorem. The conclusion also states that a_yᵀ(I − Σ_y)a_y is nonnegative for every y and integrable."
+  },
+  {
+    key := "pbps.conditionalAffineApproximation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation.actual_conditional_affine_approximation"
+    upstreamDecl := "Conditional affine approximation, equations (C.15)–(C.17)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.3, Lemma C.6, first part: (C.15), (C.16) and (C.17)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "microscopic component", "affine approximation", "conditional Poincaré", "closed gradient"]
+    saldUse := "In the source, the proof of the energy estimate (C.18) uses (C.15), (C.16) and (C.17); the Lean proof of (C.18) takes from this theorem (C.16), (C.17) and the square integrability of a_y and of the error. The proof of Proposition C.5 decomposes U_⊥P w by (C.15), applies Proposition C.2 to the affine part, bounds the error term by (C.17) and bounds both resulting terms by (C.18), on the route to Proposition B.2 and Theorem 3.5."
+    note := "The conditional law of Y₋ given Y₊ = y satisfies the Poincaré inequality with constant 4η on C¹ functions that are square integrable together with their gradient. For a function of the closed gradient domain, approximating smooth functions converge in L² on almost every fibre along a subsequence, and the inequality passes to the limit for the function minus a linear function. With the coefficient a_y this bounds the mean square of the error under the conditional law, for almost every y, by 4η times the conditional variance of the gradient, and integration over y gives (C.16) and (C.17). The block P^⊥UP is identified with u(Y₋) − (U_PP u)(Y₊) for (C.15). The statement is written in the coordinate Y₋ instead of the coordinate W = (X − Y₊)/√η of the source, which equals (Y₋ − Y₊)/(2√η). The hypothesis βη ≤ 1 is the range η ∈ (0, 1/β] in which Section 2.2 introduces the scale; the first part of Lemma C.6 does not repeat it."
+  },
+  {
+    key := "pbps.macroscopicDerivativeFormula"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula.actual_macroscopic_derivative_formula"
+    upstreamDecl := "Derivative formula for U_PP, equation (C.8)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.1, Lemma C.1 with (C.1), (C.8) and (C.9)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "macroscopic block", "conditional covariance", "integration by parts", "closed gradient"]
+    saldUse := "The proof of Lemma C.6 substitutes the decomposition of the conditional covariance that follows from (C.15) into this formula and obtains (C.19), the gradient of (I − U_PP)w, on the route to Proposition C.5 and Theorem 3.5."
+    note := "For smooth compactly supported functions the formula follows at every point from the representation (C.1), the integration by parts (C.9) against the conditional law and the vanishing conditional mean of the gradient of the conditional potential. For a function of the closed gradient domain, approximating smooth functions converge in L² on almost every fibre along a subsequence, and the three conditional integrals pass to the limit. The hypothesis βη ≤ 1 is the range η ∈ (0, 1/β] in which Section 2.2 introduces the scale; the statement of Lemma C.1 does not repeat it."
+  },
+  {
     key := "pbps.macroscopicLowerBound"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound.actual_macroscopic_lower_bound"
     upstreamDecl := "Uniform macroscopic coercivity, the lower bound for the macroscopic reflection"
     upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix B.2, Lemma B.1 (B.14) and Appendix C.1, (C.5)–(C.7)"
     status := LemmaMemoryStatus.formalizedLocal
     tags := ["PBPS", "macroscopic block", "Gaussian Poincaré", "closed gradient", "spectral lower bound"]
-    saldUse := "Gives the inequality before (C.22) in the proof of Lemma C.6 and the spectral splitting in the proof of Proposition B.2, on the route to Theorem 3.5."
-    note := "The Gaussian Poincaré inequality applied to the difference of a function at two reflected points gives (C.6) for smooth compactly supported functions, and closedness extends it to the closed gradient. With (B.13) this is (C.7). An explicit identity between nonnegative quadratic terms then gives the bound −1/2 on all of L² without spectral calculus."
+    saldUse := "The proof of Lemma C.6 derives (I − U_PP)² ⪯ 3(I − U_PP²), the inequality displayed before (C.22), from this lower bound together with symmetry and contraction of U_PP. In the proof of Proposition B.2 the lower bound is what makes the spectral windows [1/2,1] and [−1/2,1/2) of U_PP cover the mean-zero macroscopic space. Both results are on the route to Theorem 3.5."
+    note := "The Gaussian Poincaré inequality applied to the difference of a function at two reflected points gives (C.6) for smooth compactly supported functions. The inequality defines a closed subset of the product of the two L² spaces and the gradient is closable, so (C.6) passes from the graph of the gradient to the graph of its closure. Applying (C.6) to g = U_PP f and using (B.13) gives (C.7). An explicit identity between nonnegative quadratic terms then gives the bound −1/2 on all of L² without spectral calculus."
   },
   {
     key := "pbps.actualAffineHalfTurn"
@@ -208,7 +242,7 @@ def analysisMemory : List LemmaMemoryEntry := [
     upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Proposition C.2 and (C.11)"
     status := LemmaMemoryStatus.formalizedLocal
     tags := ["PBPS", "half-turn", "microscopic block", "affine observable", "hypocoercivity"]
-    saldUse := "Used in the proof of Proposition C.5, which gives Proposition B.2 (B.17). Lemma B.4 uses that estimate in the proof of Theorem 3.5."
+    saldUse := "Used in the proof of Proposition C.5, which gives Proposition B.2 (B.17). The proof of Lemma B.4 applies (B.17), and the proof of Theorem 3.5 invokes Lemma B.4."
     note := "The forcing of Lemma C.3 has second moment eleven times the conditional gradient variance. The half-turn Duhamel identity and Jensen in the reference and momentum give the conditional bound with constant 88 when βη ≤ 1/2. Disintegration over the observation gives the bound on the microscopic block."
   },
   {
@@ -6523,6 +6557,16 @@ def probabilityMemory : List LemmaMemoryEntry := [
     tags := ["KERN", "MEAS", "reversibility", "disintegration", "PBPS", "MCMC", "shared"],
     saldUse := "Planned actual PBPS half-turn A.2/A.9 and general component-wise Gibbs adapters; no SALD completion",
     note := "For arbitrary measurable A,B, s-finite mu and s-finite measurable kernels R,F, lift mu-a.e. fiber reversibility under R(a) to detailed balance of deterministic-fst product F under mu compProd R. General measurable joint-set sections and nonnegative Tonelli avoid rectangle-only restrictions and finite-flux assumptions. Zero/empty/infinite-flux cases allowed; no Markov premise or invariance conclusion. Independent source/compiler review at63408b2af; accepted anonymous seven-slot audit ASTIS-RT-20261017-RetainedKernelReversibility, standard three axioms only. Actual SAME-H/R disintegration, swap transport, all-L2 half-turn, full-K operator, semigroup/restart, hypocoercivity, implementation/error/cap/cost, initialization/composition and full papers remain separate."
+  },
+  {
+    key := "probability.kernel.invariant-fibre-subsequence"
+    localDecl := "AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence.invariant_kernel_fibre_subsequence"
+    upstreamDecl := "Convergence in L^p under a measure invariant for a kernel passes to almost every fibre along a subsequence; Samplinglib statement of a standard fact"
+    upstreamFile := "Mathlib db584cd6d46c92f209a44c0f1c829460d327499d Probability/Kernel/Invariance, Measure.lintegral_bind and lintegral_tsum"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["KERN", "MEAS", "Lp", "invariance", "subsequence", "PBPS", "shared"]
+    saldUse := "Used in the proofs of PBPS Lemma C.1 (C.8) and of the first part of Lemma C.6, before (C.17), where conditional integrals of limits in L²(π_η^Y) are taken on almost every fibre. No SALD use."
+    note := "For a measure μ with μκ = μ, an exponent 0 < p < ∞ and f_n → g in L^p(μ), one strictly increasing sequence n_k is such that, for μ-almost every y, every f_n and g belong to L^p(κ_y) and f_{n_k} → g in L^p(κ_y). Neither finiteness of μ nor total mass one of the fibres is assumed. The proof averages the p-th moments of the differences over the fibres by invariance and extracts a subsequence whose averaged moments are summable."
   },
   {
     key := "probability.kernel.invariant-l2-operator",

@@ -11,3 +11,7 @@ The proof exhibits an admissible maximizer in each case and uses positive cross 
 - SHA-256 of the focused build log `efdcbbcef93263efd8fc8961b7779564492aaef326fd11dcb043670474e52e59`
 
 The [source-blind reconstruction](decoder-result.json) and [independent source review](source-review-result.json) are bound to the current production code, source and reader lesson. The source review covers this exact scalar proof step.
+
+Independent verifier `pbps_d4_source_only` matched the production and test bytes of `925691e291e2df2b91ae40425b9e25d457cdb0ac`, built the focused test in 996 jobs and ran fresh Lean checks on both files. The ledger records `VERIFIED`.
+
+The Underlying Lean Graph receives the standalone module and exact statement with its source correspondence and semantic audit. The Overview contribution is a source binding to the scalar proof step. The original-number row still leaves the operator comparison open. The conceptual audit found no Functor edge. The independent source review also verified the render order and all three folded proof excerpts. The final test root import and Registry integration belong to the shared stabilization lane.

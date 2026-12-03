@@ -1403,12 +1403,14 @@
           "label": "Proposition B.2",
           "fragment": "A2.Thmtheorem2",
           "title": "Global half-turn estimate",
-          "scope": "The polar isometry, the microscopic block, the affine half-turn estimate C.2 and the lower bound −I/2 of (B.14) are available. Inequality (B.17) still needs the affine approximation of Lemma C.6, the spectral interpolation in C.5, and the logarithmic comparison D.4.",
+          "scope": "The polar isometry, the microscopic block, the affine half-turn estimate C.2, the lower bound −I/2 of (B.14) and both parts of the affine approximation of Lemma C.6 are available. Inequality (B.17) still needs the spectral interpolation in C.5 and the logarithmic comparison D.4.",
           "support_items": [
             "pbps-actual-polar-isometry",
             "pbps-actual-microscopic-block",
             "pbps-actual-affine-half-turn",
-            "pbps-macroscopic-lower-bound"
+            "pbps-macroscopic-lower-bound",
+            "pbps-conditional-affine-approximation",
+            "pbps-conditional-affine-energy"
           ]
         },
         {
@@ -1434,11 +1436,13 @@
           "label": "Lemma C.1",
           "fragment": "A3.Thmtheorem1",
           "title": "Derivative of the macroscopic reflection",
-          "scope": "For smooth compact tests the conditional mean has a differentiable representative and a score-covariance formula. Equation (C.8) for every weak H¹ input still requires identifying the conditional gradient and potential-covariance terms.",
+          "scope": "For every function in the domain of the closed gradient on L²(π_η^Y) and every βη ≤ 1, the macroscopic reflection maps the function into that domain, and for π_η^Y-almost every y the gradient of the image is the conditional mean of the gradient minus the conditional covariance of the function with ∇V(X), which is (C.8). The conditional integrals in the formula are shown to exist. The source writes H¹(π_η^Y) without defining it and uses the density of smooth compactly supported functions in it; Lean uses the domain of the closure of the gradient on such functions, and its identification with a space of weak derivatives is not proved.",
+          "conclusion_item": "pbps-macroscopic-derivative-formula",
           "support_items": [
             "pbps-macroscopic-representative",
             "pbps-conditional-score",
-            "pbps-rough-mean-gradient"
+            "pbps-rough-mean-gradient",
+            "shared-invariant-kernel-fibre-subsequence"
           ]
         },
         {
@@ -1481,17 +1485,28 @@
           "label": "Proposition C.5",
           "fragment": "A3.Thmtheorem5",
           "title": "Interpolation on the upper spectral subspace",
-          "scope": "The macroscopic defect root is available. The bound (C.14) on the spectral subspace for [1/2, 1] still requires the affine approximation and its remainder estimate.",
+          "scope": "The macroscopic defect root, the affine half-turn estimate C.2 and both parts of Lemma C.6 are available. The bound (C.14) still needs the two spectral estimates (C.28) on the range of the spectral projection for [1/2, 1], and the assembly: Proposition C.2 for the affine part, (C.17) for the error and (C.18) for both.",
           "support_items": [
             "pbps-centered-selfadjoint-defect",
-            "pbps-unique-positive-macroscopic-defect-root"
+            "pbps-unique-positive-macroscopic-defect-root",
+            "pbps-actual-affine-half-turn",
+            "pbps-conditional-affine-approximation",
+            "pbps-conditional-affine-energy"
           ]
         },
         {
           "label": "Lemma C.6",
           "fragment": "A3.Thmtheorem6",
           "title": "Conditional affine approximation and energy",
-          "scope": "The decomposition into an affine part and a centered residual in (C.15), and the residual and covariance-weighted energy bounds (C.17)–(C.18), still need a source-level binding."
+          "scope": "Both parts are checked on the domain of the closed gradient on L²(π_η^Y). For every βη ≤ 1, the component created by reflection is the sum of the conditional affine part and an error with conditional mean zero, which is (C.15); 𝓡 is the mean squared distance of the gradient from its conditional mean, which is (C.16); and the second moment of the error is at most 4η𝓡, which is (C.17). For βη ≤ 1/64 the energy estimate (C.18) holds with the constant 3, where the source has an unnamed universal threshold and an unnamed universal constant. The regression states both parts as one theorem. The identification of the domain with a space of weak derivatives is not proved.",
+          "conclusion_item": "pbps-conditional-affine-energy",
+          "conclusion_test": "ProximalBPSConditionalAffineEnergyTest.conditional_affine_approximation_and_energy",
+          "support_items": [
+            "pbps-conditional-affine-approximation",
+            "pbps-macroscopic-derivative-formula",
+            "pbps-macroscopic-lower-bound",
+            "pbps-conditional-gradient-covariance"
+          ]
         },
         {
           "label": "Definition D.1",
@@ -1719,13 +1734,40 @@
               "support_note": "Lean proves (C.6) on the domain of the closure of the gradient on smooth compactly supported functions and the lower bound on all of L²(π_η^Y), for every βη ≤ 1. The proof of Proposition B.2 uses the bound to split the spectrum of the macroscopic reflection, and Lemma C.6 uses it through the inequality before (C.22)."
             },
             {
+              "title": "Differentiate the macroscopic reflection",
+              "formula": "\\nabla\\mathsf U_{\\mathsf P\\mathsf P}f(y)=\\mathbb E[\\nabla f(Y_-)\\mid Y_+=y]-\\mathrm{Cov}(f(Y_-),\\nabla V(X)\\mid Y_+=y).",
+              "text": "For smooth compactly supported \\(f\\), the representation (C.1) gives \\(\\nabla\\mathsf U_{\\mathsf P\\mathsf P}f(y)=\\mathrm{Cov}(f(Y_-),s_y(Y_-)\\mid Y_+=y)\\) with the conditional score \\(s_y(u)=\\{\\tfrac12\\nabla V((y+u)/2)-(y-u)/(4\\eta)\\}-\\nabla V((y+u)/2)\\). Integration by parts against the conditional density, which is (C.9), turns the covariance with the vector in braces into \\(\\mathbb E[\\nabla f(Y_-)\\mid Y_+=y]\\). This is (C.8) for smooth \\(f\\). For \\(f\\in H^1(\\pi_\\eta^Y)\\), approximate by smooth compactly supported functions. The left side converges by (B.13). The source checks that the covariance term is continuous in \\(L^2\\), using the Poincaré inequality for the conditional law of \\(X\\). Lean passes to the limit under almost every conditional law along a subsequence, which also gives the integrability of each conditional integral.",
+              "anchor": "Appendix C.1, Lemma C.1, (C.8) and (C.9)",
+              "compiled_support": ["AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula.actual_macroscopic_derivative_formula"],
+              "support_item": "pbps-macroscopic-derivative-formula",
+              "support_note": "This proves Lemma C.1 on the domain of the closure of the gradient on smooth compactly supported functions, for every βη ≤ 1. The proof of (C.18) applies it to obtain the gradient of \\((I-\\mathsf U_{\\mathsf P\\mathsf P})w\\), which is (C.19)."
+            },
+            {
+              "title": "Split the reflected component into an affine part and an error",
+              "formula": "\\mathsf U_{\\perp\\mathsf P}w=2\\sqrt\\eta\\,a_{Y_+}^\\top(W-\\bar w_{Y_+})+e_{Y_+}(W),\\qquad \\mathbb E[e_{Y_+}(W)^2]\\le 4\\eta\\,\\mathcal R.",
+              "text": "Given \\(Y_+=y\\), write \\(Y_-=y+2\\sqrt\\eta\\,W\\) and let \\(a_y=\\mathbb E[\\nabla w(Y_-)\\mid Y_+=y]\\). Subtract from \\(w(Y_-)-(\\mathsf U_{\\mathsf P\\mathsf P}w)(y)\\) the affine function of \\(W\\) with coefficient \\(2\\sqrt\\eta\\,a_y\\) and conditional mean zero. The remaining error \\(e_y\\) has conditional mean zero, which gives (C.15). The conditional law of \\(W\\) has Poincaré constant at most one, and the gradient of the error is \\(2\\sqrt\\eta\\,(\\nabla w(Y_-)-a_y)\\), so \\(\\mathbb E[e_y(W)^2\\mid Y_+=y]\\le 4\\eta\\,\\mathbb E[\\|\\nabla w(Y_-)-a_y\\|^2\\mid Y_+=y]\\). Integrating over \\(y\\) and expanding the square gives \\(\\mathcal R=\\|\\nabla w\\|^2-\\int\\|a_y\\|^2\\,\\pi_\\eta^Y(dy)\\), which is (C.16), and the bound (C.17). A function of \\(H^1(\\pi_\\eta^Y)\\) need not be differentiable. Lean applies the Poincaré inequality to smooth approximations minus a linear function and passes to the limit under almost every conditional law.",
+              "anchor": "Appendix C.3, Lemma C.6, (C.15)–(C.17)",
+              "compiled_support": ["AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation.actual_conditional_affine_approximation"],
+              "support_item": "pbps-conditional-affine-approximation",
+              "support_note": "This proves the first part of Lemma C.6 for every βη ≤ 1, written in the coordinate \\(Y_-\\). The proof of Proposition C.5 applies Proposition C.2 to the affine part and bounds the error by (C.17)."
+            },
+            {
+              "title": "Bound the energy of the affine approximation",
+              "formula": "\\mathcal R+\\int a_y^\\top(I-\\Sigma_y)a_y\\,\\pi_\\eta^Y(dy)\\le 3\\,\\|\\nabla(I-\\mathsf U_{\\mathsf P\\mathsf P})w\\|\\,\\|\\nabla w\\|,\\qquad \\beta\\eta\\le\\tfrac1{64}.",
+              "text": "By (C.8), the decomposition (C.15) and the identity \\(\\mathrm{Cov}(W,g_y(W)\\mid Y_+=y)=I-\\Sigma_y\\) of Lemma C.4, \\(\\nabla(I-\\mathsf U_{\\mathsf P\\mathsf P})w(y)=\\nabla w(y)-a_y+2(I-\\Sigma_y)a_y+\\eta^{-1/2}\\varepsilon_y\\), where \\(g_y(u)=\\sqrt\\eta\\,\\nabla V(y+\\sqrt\\eta\\,u)\\) and \\(\\varepsilon_y\\) is the conditional covariance of \\(e_y(W)\\) with \\(g_y(W)\\). This is (C.19). Conditional Cauchy–Schwarz and Lemma C.4 give \\(|\\varepsilon_y^\\top v|^2\\le C\\beta\\eta\\,\\mathbb E[e_y(W)^2\\mid Y_+=y]\\,v^\\top(I-\\Sigma_y)v\\) for every vector \\(v\\), which is (C.20). The source also uses \\(0\\preceq I-\\Sigma_y\\preceq\\beta\\eta I\\), which is (C.21), without a proof at that place; Lean derives it from Lemma C.4. The two-sided bound of Lemma B.1 gives \\((I-\\mathsf U_{\\mathsf P\\mathsf P})^2\\preceq 3(I-\\mathsf U_{\\mathsf P\\mathsf P}^2)\\), hence \\(\\int\\|\\nabla w(y)-a_y\\|^2\\,\\pi_\\eta^Y(dy)\\le 3\\mathcal R\\), which is (C.22). The source takes the inner product of (C.19) with the vector field \\(y\\mapsto\\nabla w(y)+a_y\\), which gives the identity (C.23), bounds the three terms on its right in (C.24)–(C.27), and absorbs the error terms into the left side when \\(\\beta\\eta\\) is small. Lean estimates the pairing for each \\(y\\) by Young's inequality with fixed weights and then integrates, where the source applies the Cauchy–Schwarz inequality after integration.",
+              "anchor": "Appendix C.3, Lemma C.6, (C.18)–(C.27)",
+              "compiled_support": ["AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy.actual_conditional_affine_energy"],
+              "support_item": "pbps-conditional-affine-energy",
+              "support_note": "This proves (C.18) with the constant 3 for every βη ≤ 1/64. The source states it for βη below an unnamed universal threshold, with an unnamed universal constant. The proof of Proposition C.5 uses the bound on each of the two terms on the left."
+            },
+            {
               "title": "Control the transfer between the two components",
               "formula": "\\gamma=2\\sqrt{\\alpha\\eta}/(1+\\alpha\\eta),\\qquad\\Lambda_\\rho=\\log(1/\\gamma)+(\\rho/\\gamma)^2.",
               "text": "Lemma B.1 measures how much a centered macroscopic input moves into the microscopic subspace under reflection. Proposition B.2 bounds the error when the half-turn acts there. The modified energy in (B.19) adds a cross term between the conditional mean and the part of the fluctuation produced by reflection. With weight \\(\\omega=c_{\\rm hyp}\\rho/\\Lambda_\\rho\\), Lemma B.4 combines this transfer with ordinary microscopic damping to obtain \\(\\mathscr L_\\omega(Kf)\\le(1-c\\rho/\\Lambda_\\rho)\\mathscr L_\\omega(f)\\) for centered \\(f\\).",
               "anchor": "Lemma B.1, Proposition B.2 and (B.18), (B.25)–(B.26)",
               "compiled_support": ["AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2.affine_forcing_l2"],
               "support_item": "pbps-affine-forcing-l2",
-              "support_note": "In the proof of Proposition B.2 the half-turn is compared with sign reversal on affine functions. Lean proves the square integrability of the explicit forcing, position and momentum on every standardized conditional phase space. The two preceding steps bound the half-turn error in mean square and give the lower bound in (B.14). Proposition B.2 still needs the affine approximation of Lemma C.6, the interpolation of Proposition C.5 and the comparison of Lemma D.4."
+              "support_note": "In the proof of Proposition B.2 the half-turn is compared with sign reversal on affine functions. Lean proves the square integrability of the explicit forcing, position and momentum on every standardized conditional phase space. The preceding steps bound the half-turn error in mean square, give the lower bound in (B.14), and prove the derivative formula of Lemma C.1 and both parts of Lemma C.6. Proposition B.2 still needs the interpolation of Proposition C.5 and the comparison of Lemma D.4."
             },
             {
               "title": "Iterate observables, then evolve densities",
@@ -1779,7 +1821,7 @@
       "paper_header": {
         "question": "How many gradient evaluations turn a warm start into an accurate sample from a smooth, strongly log-concave target?",
         "contribution": "When the initial order-two Rényi divergence is bounded by a universal constant, Proximal BPS achieves total variation error \\(\\varepsilon\\) with at most \\(\\sqrt{\\kappa}\\,d^{1/4}\\) expected gradient queries up to logarithmic factors in the condition number \\(\\kappa\\), dimension \\(d\\), and \\(1/\\varepsilon\\).",
-        "lean_scope": "Lean verifies the reversible conditional half-turn, the invariant law of the reflected step, its density update for square-integrable inputs, one-step contraction for observables with zero conditional mean, the weighted half-turn estimate for affine functions, and the lower bound −1/2 for the macroscopic reflection. The mixing rate and the implemented sampler’s accuracy and expected cost remain open."
+        "lean_scope": "Lean verifies the reversible conditional half-turn, the invariant law of the reflected step, its density update for square-integrable inputs, one-step contraction for observables with zero conditional mean, the weighted half-turn estimate for affine functions, the lower bound −1/2 for the macroscopic reflection, the derivative formula for the macroscopic reflection, and the conditional affine approximation with its energy estimate. The mixing rate and the implemented sampler’s accuracy and expected cost remain open."
       },
       "reader_label": "Proximal BPS",
       "reader_summary": "High accuracy from a warm start: process, invariant kernels and convergence."

@@ -1,0 +1,190 @@
+{
+  "id": "ASTIS-RT-20261203-PBPSPointwiseResolventBound",
+  "state": "draft",
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "anchor": "Appendix D.3, proof of Lemma D.4, normalized pointwise resolvent majorization",
+    "original_text": "Let $A,B$ be bounded positive operators on a real Hilbert space, with $I\\preceq B\\preceq KI$ and $K\\ge1$. Suppose $\\|Au\\|^2\\le\\|u\\|\\,\\|Bu\\|$ for every vector $u$. For each $t\\ge0$ the operator $T=t^2I+B^2$ is invertible, and the norm below is its actual sandwiched-inverse norm.\n\n\\bigl\\|A(t^2I+B^2)^{-1}A\\bigr\\|\\le\\sup_{1\\le r\\le K}\\frac{r}{t^2+r^2}.\n\nThe Hilbert space is complete and real. A bounded operator is represented by a continuous linear endomorphism.\n\nThe two bounds on $B$ are in Loewner order. Positivity includes self-adjointness, and the lower bound implies these properties for $B$.\n\nThe proof uses normalized $K=M/m\\ge1$ and real $t\\ge0$. The norm hypothesis applies to every vector, including zero.",
+    "text_sha256": "4c12f65e55d1e1447a934aa99e16d529bbe253703053b5355520dcaad51b1a2a",
+    "url": "https://arxiv.org/html/2609.06905v1#A4.Ex9"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.PointwiseResolventBound.norm_sandwich_resolvent_le",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/PointwiseResolventBound.lean",
+    "statement": "∀ {H : Type u_1}\n  [NormedAddCommGroup H] [InnerProductSpace ℝ H] [CompleteSpace H] (A B : H →L[ℝ] H) (K t : ℝ) (hK : 1 ≤ K) (ht : 0 ≤ t)\n  (hA : A.IsPositive) (hB₁ : 1 ≤ B) (hBK : B ≤ K • 1) (hdom : ∀ (v : H), ‖A v‖ ^ 2 ≤ ‖v‖ * ‖B v‖),\n  IsUnit (t ^ 2 • 1 + B ^ 2) ∧\n    ‖A * Ring.inverse (t ^ 2 • 1 + B ^ 2) * A‖ ≤ sSup ((fun r => r / (t ^ 2 + r ^ 2)) '' Set.Icc 1 K)",
+    "statement_sha256": "2572d9f5b741782ad643c78bc30fcf68a746ae4c8274a628955a423ff43ed89e",
+    "compiled": true,
+    "formalizer": "andi_pbps_d4_pointwise_20261203",
+    "decoder_context": [
+      "H →L[ℝ] H is the algebra of real continuous linear endomorphisms of H. Operator multiplication is composition; 1 is the identity; the norm on endomorphisms is operator norm.",
+      "The order on these endomorphisms is Loewner order. IsPositive means self-adjoint with nonnegative quadratic form.",
+      "IsUnit means a two-sided inverse in the algebra. Ring.inverse agrees with that two-sided inverse at units.",
+      "Set.Icc a b is the closed real interval [a,b]. The image notation collects the values of the indicated function, and sSup agrees with the ordinary supremum on nonempty bounded sets."
+    ]
+  },
+  "reconstruction": {
+    "text": "Let H be a real Hilbert space, let A and B be bounded real-linear endomorphisms of H, and let K and t be real numbers with K ≥ 1 and t ≥ 0. Write I for the identity on H. Assume that A is self-adjoint with ⟨Av, v⟩ ≥ 0 for every v ∈ H, that I ≤ B ≤ KI in the Loewner order, and that ‖Av‖² ≤ ‖v‖ ‖Bv‖ for every v ∈ H. Then t²I + B² has a two-sided inverse in the algebra of bounded real-linear endomorphisms of H, and ‖A(t²I + B²)⁻¹A‖ₒₚ ≤ sup {r/(t² + r²) | r ∈ [1, K]}.",
+    "text_sha256": "e5e91d10891a6ff8925110088e49bf02ad7bd1533bcc8206b69b84d397ace10b",
+    "decoder": "/root/anonymous_c25a1f",
+    "decoder_packet_sha256": "bebfcb63c6489d7c8081759fd22a1a4005bdb5e52fd9063b3626c371068afc18",
+    "decoder_run_sha256": "bc8e100510881a4632686cdaf42755fdd791ac0e226bedeb5d39024f023cf68f",
+    "source_text_visible": false,
+    "lean_statement_sha256": "2572d9f5b741782ad643c78bc30fcf68a746ae4c8274a628955a423ff43ed89e",
+    "input_artifacts": [
+      "lean-statement",
+      "approved-definition-context"
+    ]
+  },
+  "publication_binding_sha256": "67ad62b00d306c82bac7a8a75db81f6dbfd88e82448f41ac65c56232afb9f7a6",
+  "publication_context": {
+    "file": "5d7bd062d06a01e324b4e694d6b388d70bdcce0f3d46b89af57b94f31648591a",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.ResolventRatioEnvelope\nimport Mathlib.Analysis.InnerProductSpace.Positive\nimport Mathlib.Analysis.InnerProductSpace.Rayleigh\nimport Mathlib.Tactic.FieldSimp\nimport Mathlib.Tactic.Linarith\n\nopen ContinuousLinearMap Set\nopen scoped Ring\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.PointwiseResolventBound\n\n/-- The actual sandwiched resolvent is bounded by the scalar envelope in PBPS Lemma D.4. -/\ntheorem norm_sandwich_resolvent_le {H : Type*} [NormedAddCommGroup H]\n    [InnerProductSpace ℝ H] [CompleteSpace H]\n    (A B : H →L[ℝ] H) (K t : ℝ) (hK : 1 ≤ K) (ht : 0 ≤ t)\n    (hA : A.IsPositive) (hB₁ : 1 ≤ B) (hBK : B ≤ K • (1 : H →L[ℝ] H))\n    (hdom : ∀ v : H, ‖A v‖ ^ 2 ≤ ‖v‖ * ‖B v‖) :\n    IsUnit (t ^ 2 • (1 : H →L[ℝ] H) + B ^ 2) ∧\n      ‖A * (t ^ 2 • (1 : H →L[ℝ] H) + B ^ 2)⁻¹ʳ * A‖ ≤\n        sSup ((fun r : ℝ => r / (t ^ 2 + r ^ 2)) '' Set.Icc 1 K) := by\n  have hId : (0 : H →L[ℝ] H) ≤ 1 := (nonneg_iff_isPositive _).mpr isPositive_one\n  have hB := (nonneg_iff_isPositive B).mp (hId.trans hB₁)\n  have hK₀ : 0 ≤ K := zero_le_one.trans hK\n  have hlo (u : H) : ‖u‖ ^ 2 ≤ inner ℝ (B u) u := by\n    have h := ((ContinuousLinearMap.le_def _ _).mp hB₁).inner_nonneg_left u\n    simpa [sub_apply, one_apply_eq_self, inner_sub_left, real_inner_self_eq_norm_sq] using h\n  have hhi (u : H) : inner ℝ (B u) u ≤ K * ‖u‖ ^ 2 := by\n    have h := ((ContinuousLinearMap.le_def _ _).mp hBK).inner_nonneg_left u\n    simpa [sub_apply, smul_apply, one_apply_eq_self, inner_sub_left, real_inner_smul_left,\n      real_inner_self_eq_norm_sq] using h\n  have hBnorm : ‖B‖ ≤ K := by\n    rw [B.norm_eq_iSup_rayleighQuotient hB.isSymmetric]\n    apply ciSup_le\n    intro u\n    by_cases hu : u = 0\n    · simpa [hu] using hK₀\n    · have hu₀ : 0 < ‖u‖ ^ 2 := pow_pos (norm_pos_iff.mpr hu) _\n      change |(inner ℝ (B u) u) / ‖u‖ ^ 2| ≤ K\n      rw [abs_of_nonneg (div_nonneg (hB.inner_nonneg_left u) hu₀.le), div_le_iff₀ hu₀]\n      exact hhi u\n  have hB_lower (u : H) : ‖u‖ ≤ ‖B u‖ := by\n    by_cases hu : u = 0\n    · simp [hu]\n    · apply le_of_mul_le_mul_right _ (norm_pos_iff.mpr hu)\n      simpa [pow_two] using (hlo u).trans (real_inner_le_norm (B u) u)\n  let T : H →L[ℝ] H := t ^ 2 • (1 : H →L[ℝ] H) + B ^ 2\n  have hinner (u : H) : inner ℝ (T u) u = t ^ 2 * ‖u‖ ^ 2 + ‖B u‖ ^ 2 := by\n    have hs : inner ℝ (B (B u)) u = ‖B u‖ ^ 2 :=\n      (hB.isSymmetric (B u) u).trans (real_inner_self_eq_norm_sq _)\n    simp [T, pow_two B, add_apply, smul_apply, one_apply_eq_self, mul_apply_eq_comp,\n      inner_add_left, real_inner_smul_left, hs]\n  have hunit : IsUnit T := by\n    apply isUnit_of_forall_le_norm_inner_map T (c := 1) zero_lt_one\n    intro u\n    have h := hB_lower u\n    rw [NNReal.coe_one, mul_one]\n    calc\n      ‖u‖ ^ 2 ≤ ‖B u‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h _\n      _ ≤ inner ℝ (T u) u := by\n        rw [hinner]\n        exact le_add_of_nonneg_left (by positivity)\n      _ ≤ ‖inner ℝ (T u) u‖ := le_abs_self _\n  let C := sSup ((fun r : ℝ => r / (t ^ 2 + r ^ 2)) '' Icc 1 K)\n  have hbdd : BddAbove ((fun r : ℝ => r / (t ^ 2 + r ^ 2)) '' Icc 1 K) := by\n    refine ⟨1, ?_⟩\n    rintro _ ⟨r, hr, rfl⟩\n    have hr₀ : 0 < r := zero_lt_one.trans_le hr.1\n    exact (div_le_one₀ (by positivity)).2 (by nlinarith [hr.1, sq_nonneg t])\n  have hratio {r : ℝ} (hr : r ∈ Icc 1 K) : r / (t ^ 2 + r ^ 2) ≤ C :=\n    le_csSup hbdd ⟨r, hr, rfl⟩\n  have hC : 0 ≤ C := by\n    dsimp only [C]\n    rw [ResolventRatioEnvelope.resolvent_ratio_csSup t K ht hK]\n    split_ifs <;> positivity\n  have hform (u : H) : ‖A u‖ ^ 2 ≤ C * inner ℝ (T u) u := by\n    by_cases hu : u = 0\n    · simp [hu]\n    have hu₀ : 0 < ‖u‖ := norm_pos_iff.mpr hu\n    let r := ‖B u‖ / ‖u‖\n    have hr : r ∈ Icc 1 K := ⟨(le_div_iff₀ hu₀).2 (by simpa using hB_lower u),\n      (div_le_iff₀ hu₀).2 ((B.le_opNorm u).trans\n        (mul_le_mul_of_nonneg_right hBnorm (norm_nonneg _)))⟩\n    have hr₀ : 0 < r := zero_lt_one.trans_le hr.1\n    have he := (div_le_iff₀ (by positivity : 0 < t ^ 2 + r ^ 2)).mp (hratio hr)\n    have hscale : (t ^ 2 + r ^ 2) * ‖u‖ ^ 2 = t ^ 2 * ‖u‖ ^ 2 + ‖B u‖ ^ 2 := by\n      dsimp [r]\n      field_simp\n    calc\n      ‖A u‖ ^ 2 ≤ ‖u‖ * ‖B u‖ := hdom u\n      _ = r * ‖u‖ ^ 2 := by dsimp [r]; field_simp\n      _ ≤ C * (t ^ 2 + r ^ 2) * ‖u‖ ^ 2 := mul_le_mul_of_nonneg_right he (sq_nonneg _)\n      _ = C * inner ℝ (T u) u := by rw [mul_assoc, hscale, hinner]\n  refine ⟨hunit, ?_⟩\n  apply opNorm_le_bound _ hC\n  intro x\n  let u := T⁻¹ʳ (A x)\n  change ‖A u‖ ≤ C * ‖x‖\n  have hTu : T u = A x := by\n    change (T * T⁻¹ʳ) (A x) = A x\n    rw [Ring.mul_inverse_cancel T hunit, one_apply_eq_self]\n  have hAu : ‖A u‖ ^ 2 ≤ C * (‖x‖ * ‖A u‖) := calc\n    ‖A u‖ ^ 2 ≤ C * inner ℝ (T u) u := hform u\n    _ = C * inner ℝ x (A u) := by\n      rw [hTu]\n      exact congrArg (C * ·) (hA.isSymmetric x u)\n    _ ≤ C * (‖x‖ * ‖A u‖) := mul_le_mul_of_nonneg_left (real_inner_le_norm _ _) hC\n  by_cases hzero : ‖A u‖ = 0\n  · rw [hzero]\n    positivity\n  · apply le_of_mul_le_mul_right _ ((norm_nonneg _).lt_of_ne' hzero)\n    simpa only [pow_two, mul_assoc] using hAu\n\nend AutoSamplingTheory.ExampleCases.ProximalBPS.PointwiseResolventBound\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "url": "https://arxiv.org/html/2609.06905v1#A4.Ex9",
+      "anchor": "Appendix D.3, proof of Lemma D.4, normalized pointwise resolvent majorization",
+      "edition": "arXiv:2609.06905v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang."
+    },
+    "statement": "Let $A,B$ be bounded positive operators on a real Hilbert space, with $I\\preceq B\\preceq KI$ and $K\\ge1$. Suppose $\\|Au\\|^2\\le\\|u\\|\\,\\|Bu\\|$ for every vector $u$. For each $t\\ge0$ the operator $T=t^2I+B^2$ is invertible, and the norm below is its actual sandwiched-inverse norm.",
+    "formulae": [
+      {
+        "label": "Pointwise norm bound",
+        "tex": "\\bigl\\|A(t^2I+B^2)^{-1}A\\bigr\\|\\le\\sup_{1\\le r\\le K}\\frac{r}{t^2+r^2}."
+      }
+    ],
+    "assumptions": [
+      "The Hilbert space is complete and real. A bounded operator is represented by a continuous linear endomorphism.",
+      "The two bounds on $B$ are in Loewner order. Positivity includes self-adjointness, and the lower bound implies these properties for $B$.",
+      "The proof uses normalized $K=M/m\\ge1$ and real $t\\ge0$. The norm hypothesis applies to every vector, including zero.",
+      "The inverse notation is justified by the coercivity of $T$, including when $t=0$."
+    ],
+    "obligations": [
+      {
+        "id": "pointwise-operator-resolvent-majorization",
+        "label": "Prove the pointwise dominance of the norm of the actual sandwiched inverse."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "Bounding the operator resolvent pointwise",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.PointwiseResolventBound.norm_sandwich_resolvent_le",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Ex9",
+          "label": "Appendix D.3, proof of Lemma D.4, normalized pointwise resolvent majorization",
+          "scope": "The actual normalized operator inequality before integration."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSPointwiseResolventBound"
+      ],
+      "assumptions": [
+        "The Hilbert space is complete and real. A bounded operator is represented by a continuous linear endomorphism.",
+        "The two bounds on $B$ are in Loewner order. Positivity includes self-adjointness, and the lower bound implies these properties for $B$.",
+        "The proof uses normalized $K=M/m\\ge1$ and real $t\\ge0$. The norm hypothesis applies to every vector, including zero.",
+        "The inverse notation is justified by the coercivity of $T$, including when $t=0$."
+      ],
+      "statement": "Let $A,B$ be bounded positive operators on a real Hilbert space, with $I\\preceq B\\preceq KI$ and $K\\ge1$. Suppose $\\|Au\\|^2\\le\\|u\\|\\,\\|Bu\\|$ for every vector $u$. For each $t\\ge0$ the operator $T=t^2I+B^2$ is invertible, and the norm below is its actual sandwiched-inverse norm.",
+      "formula": "\\bigl\\|A(t^2I+B^2)^{-1}A\\bigr\\|\\le\\sup_{1\\le r\\le K}\\frac{r}{t^2+r^2}.",
+      "steps": [
+        {
+          "title": "Extract vector norm bounds from Loewner order",
+          "text": "The upper form bound and positivity control each absolute Rayleigh quotient of $B$ by $K$. The operator norm formula for a symmetric map then gives $\\|B\\|\\le K$. Cauchy–Schwarz applied to the lower form bound gives $\\|u\\|\\le\\|Bu\\|$.",
+          "formula": "\\|u\\|^2\\le\\langle Bu,u\\rangle\\le K\\|u\\|^2,\\qquad \\|u\\|\\le\\|Bu\\|\\le K\\|u\\|.",
+          "detail": "At zero the vector norm bound is immediate. The conversion of the upper form bound uses the Rayleigh quotient identity in pinned Mathlib.",
+          "lean": "  have hId : (0 : H →L[ℝ] H) ≤ 1 := (nonneg_iff_isPositive _).mpr isPositive_one\n  have hB := (nonneg_iff_isPositive B).mp (hId.trans hB₁)\n  have hK₀ : 0 ≤ K := zero_le_one.trans hK\n  have hlo (u : H) : ‖u‖ ^ 2 ≤ inner ℝ (B u) u := by\n    have h := ((ContinuousLinearMap.le_def _ _).mp hB₁).inner_nonneg_left u\n    simpa [sub_apply, one_apply_eq_self, inner_sub_left, real_inner_self_eq_norm_sq] using h\n  have hhi (u : H) : inner ℝ (B u) u ≤ K * ‖u‖ ^ 2 := by\n    have h := ((ContinuousLinearMap.le_def _ _).mp hBK).inner_nonneg_left u\n    simpa [sub_apply, smul_apply, one_apply_eq_self, inner_sub_left, real_inner_smul_left,\n      real_inner_self_eq_norm_sq] using h\n  have hBnorm : ‖B‖ ≤ K := by\n    rw [B.norm_eq_iSup_rayleighQuotient hB.isSymmetric]\n    apply ciSup_le\n    intro u\n    by_cases hu : u = 0\n    · simpa [hu] using hK₀\n    · have hu₀ : 0 < ‖u‖ ^ 2 := pow_pos (norm_pos_iff.mpr hu) _\n      change |(inner ℝ (B u) u) / ‖u‖ ^ 2| ≤ K\n      rw [abs_of_nonneg (div_nonneg (hB.inner_nonneg_left u) hu₀.le), div_le_iff₀ hu₀]\n      exact hhi u\n  have hB_lower (u : H) : ‖u‖ ≤ ‖B u‖ := by\n    by_cases hu : u = 0\n    · simp [hu]\n    · apply le_of_mul_le_mul_right _ (norm_pos_iff.mpr hu)\n      simpa [pow_two] using (hlo u).trans (real_inner_le_norm (B u) u)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/PointwiseResolventBound.lean",
+            "source_raw_sha256": "5d7bd062d06a01e324b4e694d6b388d70bdcce0f3d46b89af57b94f31648591a",
+            "exact_code_raw_sha256": "469f361f59eb7bcc1eff3a09af098a5d2afcced0762006186a7a9e42ff4776bb",
+            "start_line": 21,
+            "end_line": 45
+          }
+        },
+        {
+          "title": "Prove that the shifted square has an inverse",
+          "text": "Self-adjointness turns the quadratic form of $B^2$ into $\\|Bu\\|^2$. The coercivity bound for $T$ implies invertibility as a bounded operator.",
+          "formula": "\\langle Tu,u\\rangle=t^2\\|u\\|^2+\\|Bu\\|^2\\ge\\|u\\|^2.",
+          "detail": "Mathlib supplies the coercivity criterion. Hence the ring inverse used below is the actual bounded inverse even at t=0.",
+          "lean": "  let T : H →L[ℝ] H := t ^ 2 • (1 : H →L[ℝ] H) + B ^ 2\n  have hinner (u : H) : inner ℝ (T u) u = t ^ 2 * ‖u‖ ^ 2 + ‖B u‖ ^ 2 := by\n    have hs : inner ℝ (B (B u)) u = ‖B u‖ ^ 2 :=\n      (hB.isSymmetric (B u) u).trans (real_inner_self_eq_norm_sq _)\n    simp [T, pow_two B, add_apply, smul_apply, one_apply_eq_self, mul_apply_eq_comp,\n      inner_add_left, real_inner_smul_left, hs]\n  have hunit : IsUnit T := by\n    apply isUnit_of_forall_le_norm_inner_map T (c := 1) zero_lt_one\n    intro u\n    have h := hB_lower u\n    rw [NNReal.coe_one, mul_one]\n    calc\n      ‖u‖ ^ 2 ≤ ‖B u‖ ^ 2 := pow_le_pow_left₀ (norm_nonneg _) h _\n      _ ≤ inner ℝ (T u) u := by\n        rw [hinner]\n        exact le_add_of_nonneg_left (by positivity)\n      _ ≤ ‖inner ℝ (T u) u‖ := le_abs_self _\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/PointwiseResolventBound.lean",
+            "source_raw_sha256": "5d7bd062d06a01e324b4e694d6b388d70bdcce0f3d46b89af57b94f31648591a",
+            "exact_code_raw_sha256": "0dedd1462d0565cd7bae0652d428ef7462c938bd1eeb7ad85a1dc30704b09b4f",
+            "start_line": 46,
+            "end_line": 62
+          }
+        },
+        {
+          "title": "Control the quadratic form by the scalar envelope",
+          "text": "Write $C$ for the displayed supremum. If $u\\ne0$, the ratio $r=\\|Bu\\|/\\|u\\|$ is in $[1,K]$. Multiply $r/(t^2+r^2)\\le C$ by the positive denominator and by $\\|u\\|^2$, then use the hypothesis on $A$.",
+          "formula": "\\|Au\\|^2\\le r\\|u\\|^2\\le C(t^2+r^2)\\|u\\|^2=C\\langle Tu,u\\rangle.",
+          "detail": "The scalar values are bounded above by one. The previous three-case evaluation also gives C ≥ 0. The form bound at u = 0 follows directly.",
+          "lean": "  let C := sSup ((fun r : ℝ => r / (t ^ 2 + r ^ 2)) '' Icc 1 K)\n  have hbdd : BddAbove ((fun r : ℝ => r / (t ^ 2 + r ^ 2)) '' Icc 1 K) := by\n    refine ⟨1, ?_⟩\n    rintro _ ⟨r, hr, rfl⟩\n    have hr₀ : 0 < r := zero_lt_one.trans_le hr.1\n    exact (div_le_one₀ (by positivity)).2 (by nlinarith [hr.1, sq_nonneg t])\n  have hratio {r : ℝ} (hr : r ∈ Icc 1 K) : r / (t ^ 2 + r ^ 2) ≤ C :=\n    le_csSup hbdd ⟨r, hr, rfl⟩\n  have hC : 0 ≤ C := by\n    dsimp only [C]\n    rw [ResolventRatioEnvelope.resolvent_ratio_csSup t K ht hK]\n    split_ifs <;> positivity\n  have hform (u : H) : ‖A u‖ ^ 2 ≤ C * inner ℝ (T u) u := by\n    by_cases hu : u = 0\n    · simp [hu]\n    have hu₀ : 0 < ‖u‖ := norm_pos_iff.mpr hu\n    let r := ‖B u‖ / ‖u‖\n    have hr : r ∈ Icc 1 K := ⟨(le_div_iff₀ hu₀).2 (by simpa using hB_lower u),\n      (div_le_iff₀ hu₀).2 ((B.le_opNorm u).trans\n        (mul_le_mul_of_nonneg_right hBnorm (norm_nonneg _)))⟩\n    have hr₀ : 0 < r := zero_lt_one.trans_le hr.1\n    have he := (div_le_iff₀ (by positivity : 0 < t ^ 2 + r ^ 2)).mp (hratio hr)\n    have hscale : (t ^ 2 + r ^ 2) * ‖u‖ ^ 2 = t ^ 2 * ‖u‖ ^ 2 + ‖B u‖ ^ 2 := by\n      dsimp [r]\n      field_simp\n    calc\n      ‖A u‖ ^ 2 ≤ ‖u‖ * ‖B u‖ := hdom u\n      _ = r * ‖u‖ ^ 2 := by dsimp [r]; field_simp\n      _ ≤ C * (t ^ 2 + r ^ 2) * ‖u‖ ^ 2 := mul_le_mul_of_nonneg_right he (sq_nonneg _)\n      _ = C * inner ℝ (T u) u := by rw [mul_assoc, hscale, hinner]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/PointwiseResolventBound.lean",
+            "source_raw_sha256": "5d7bd062d06a01e324b4e694d6b388d70bdcce0f3d46b89af57b94f31648591a",
+            "exact_code_raw_sha256": "c8ab576e68345a99bad1fe891987f4c5bda358b9c32a3903524b6a7040dbbeea",
+            "start_line": 63,
+            "end_line": 92
+          }
+        },
+        {
+          "title": "Apply the form bound to the inverse image",
+          "text": "For arbitrary $x$, let $u=T^{-1}Ax$. Then $Tu=Ax$, and self-adjointness of $A$ gives $\\langle Tu,u\\rangle=\\langle x,Au\\rangle$. Apply Cauchy–Schwarz and divide by $\\|Au\\|$ when positive. Taking the operator norm finishes the bound.",
+          "formula": "\\|Au\\|^{2}\\le C\\langle x,Au\\rangle\\le C\\|x\\|\\,\\|Au\\|.",
+          "detail": "When Au is zero the bound is immediate. This direct argument replaces the intermediate inverse-square-root variational equality in the paper.",
+          "lean": "  refine ⟨hunit, ?_⟩\n  apply opNorm_le_bound _ hC\n  intro x\n  let u := T⁻¹ʳ (A x)\n  change ‖A u‖ ≤ C * ‖x‖\n  have hTu : T u = A x := by\n    change (T * T⁻¹ʳ) (A x) = A x\n    rw [Ring.mul_inverse_cancel T hunit, one_apply_eq_self]\n  have hAu : ‖A u‖ ^ 2 ≤ C * (‖x‖ * ‖A u‖) := calc\n    ‖A u‖ ^ 2 ≤ C * inner ℝ (T u) u := hform u\n    _ = C * inner ℝ x (A u) := by\n      rw [hTu]\n      exact congrArg (C * ·) (hA.isSymmetric x u)\n    _ ≤ C * (‖x‖ * ‖A u‖) := mul_le_mul_of_nonneg_left (real_inner_le_norm _ _) hC\n  by_cases hzero : ‖A u‖ = 0\n  · rw [hzero]\n    positivity\n  · apply le_of_mul_le_mul_right _ ((norm_nonneg _).lt_of_ne' hzero)\n    simpa only [pow_two, mul_assoc] using hAu\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/PointwiseResolventBound.lean",
+            "source_raw_sha256": "5d7bd062d06a01e324b4e694d6b388d70bdcce0f3d46b89af57b94f31648591a",
+            "exact_code_raw_sha256": "8643b7fc76a720002a7678c675dfcd91746470643ac5ef6c31b0f32d6abc77d9",
+            "start_line": 93,
+            "end_line": 111
+          }
+        }
+      ],
+      "lean_statement": "The normalized shifted square is a unit and the norm of its sandwich is bounded by the scalar envelope.",
+      "lean_proof": "Read the Loewner bounds, prove coercivity, then apply the scalar form estimate to the inverse image of Ax.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ResolventRatioEnvelope.resolvent_ratio_csSup"
+      ],
+      "mathlib_dependencies": [
+        "ContinuousLinearMap.nonneg_iff_isPositive",
+        "ContinuousLinearMap.le_def",
+        "ContinuousLinearMap.IsPositive.isSymmetric",
+        "ContinuousLinearMap.norm_eq_iSup_rayleighQuotient",
+        "ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map",
+        "ContinuousLinearMap.le_opNorm",
+        "ContinuousLinearMap.opNorm_le_bound",
+        "Ring.mul_inverse_cancel",
+        "real_inner_le_norm",
+        "real_inner_self_eq_norm_sq",
+        "le_csSup"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.PointwiseResolventBound.norm_sandwich_resolvent_le",
+      "role": "proof-edge",
+      "supports": [
+        "pointwise-operator-resolvent-majorization"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "The proof uses the normalized positive operators and an actual inverse on the real Hilbert space.",
+        "lean": "Continuous real-linear endomorphisms of a complete space. Positivity of A is explicit and I ≼ B implies positivity of B. The theorem proves IsUnit for the shifted square."
+      },
+      {
+        "source": "The source sets K=M/m ≥ 1 and integrates positive t.",
+        "lean": "The scalar conditions K ≥ 1 and t ≥ 0 are explicit."
+      }
+    ]
+  },
+  "source_review": {
+    "state": "pending"
+  }
+}

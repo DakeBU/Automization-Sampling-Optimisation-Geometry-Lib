@@ -346,6 +346,7 @@ import Tests.ProximalBPSActualAffineHalfTurn
 import Tests.ProximalBPSMacroscopicLowerBound
 import Tests.ProximalBPSMacroscopicDerivativeFormula
 import Tests.ProximalBPSConditionalAffineApproximation
+import Tests.ProximalBPSConditionalAffineEnergy
 
 import Tests.GaussianComplexityBlockFamily
 import Tests.GaussianComplexityDeterminantCancellation

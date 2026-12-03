@@ -1,0 +1,387 @@
+{
+  "checked_commit": "541a81bf9f68fdcc3d636898938f3ffb9adf5e80",
+  "semantic_slots": {
+    "objects": {
+      "original": "Paper, on R^d: target mu ∝ e^{-V} with V in C^2 and αI ⪯ ∇²V ⪯ βI (1.1); joint law π_η of (X, Y), Y = X + √η Z (2.6)-(2.7), and its Y-marginal π_η^Y; reflected pair Y₊ = X + √η Z, Y₋ = X − √η Z (B.8); U_PP on L²(π_η^Y), (U_PP f)(y) = E[f(Y₋) | Y₊ = y] (B.9); W = (X − y)/√η, q_y = Law(W | Y = y), w̄_y its mean, Σ_y = Cov_{q_y}(W) (Appendix C.2); for w in H¹(π_η^Y): a_y = E[∇w(Y₋) | Y₊ = y], 𝓡 = ‖∇w‖² − ∫‖a_y‖² π_η^Y(dy) (C.16), the affine energy ∫ a_yᵀ(I − Σ_y)a_y π_η^Y(dy) and the norm ‖∇(I − U_PP)w‖ (C.18).",
+      "reconstructed": "E a finite-dimensional real inner-product space with its Borel σ-algebra (dimension 0 allowed); μ = normalized e^{-V}·vol; J = image of μ⊗γ under (x, z) ↦ (x, x + √η z); ν = second marginal of J; S_y = normalized exp(−V((y+x)/2) − ‖y−x‖²/(8η))·vol; q_y = image under x ↦ (x − y)/√η of normalized exp(−V(x) − ‖x−y‖²/(2η))·vol; T any bounded operator on L²(ν) with (Tf)(y) = ∫ f dS_y for ν-a.e. y; G any partial linear map whose graph is the set of classes of pairs (φ, ∇φ), φ smooth with compact support; (u, v) and (u − Tu, d) in the graph of cl(G); a(y) = ∫ v dS_y for the chosen representative of v (Bochner convention); D(y) = ‖a(y)‖² − Cov_{q_y}(a(y), a(y)), Cov being Mathlib's covarianceBilin (the zero form if the measure has no second moment).",
+      "relation": "explicit-elaboration",
+      "evidence": "Same objects after unfolding the definitions. J is the law of (X, X + √η Z), which is π_η by (2.7) (dump 656-663), and ν = π_η^Y (dump 665-669) [Lean 551-553]. Since X = (Y₊ + Y₋)/2 and √η Z = (Y₊ − Y₋)/2, the joint density of (Y₊, Y₋) is ∝ exp{−V((y₊+y₋)/2) − ‖y₊−y₋‖²/(8η)}, so S_y [Lean 554-555] is the conditional law of Y₋ given Y₊ = y; the paper writes the same density p_y (dump 17287-17293). The library also proves that S is a conditional kernel of Law(Y₊, Y₋) with both marginals ν (CenteredDefectOperator.lean 12 ff., used at Lean 574-601). The conditional density of X given Y₊ = y is ∝ exp{−V(x) − ‖x−y‖²/(2η)} by (2.8) (dump 675), so q y [Lean 556-557] is Law(W | Y₊ = y), density ∝ exp{−V(y+√η w) − ‖w‖²/2} (dump 17630-17638), and Σ_y is its covariance (dump 17670). Mathlib: covarianceBilin μ x y = ∫⟨x, z − μ[id]⟩⟨y, z − μ[id]⟩ dμ when MemLp id 2 μ (CovarianceBilin.lean 69-72) and the zero form otherwise (CovarianceBilin.lean 63-67; CovarianceBilinDual.lean 229-231, 291-295). MemLp id 2 (q y) is proved for every y (export of conditional_gradient_covariance, ConditionalGradientCovariance.lean 198-216, obtained at Lean 121-125 and used through covarianceBilin_apply hid at Lean 243 and 288), so the zero convention never applies and D(y) = a_yᵀ(I − Σ_y)a_y for every y. T is determined by its a.e. formula and is identified with the library's U_PP (Lean 583-588); a(y) = ∫ v dS_y is E[∇w(Y₋) | Y₊ = y] for ν-a.e. y (dump 18128-18130). E in place of R^d is a harmless generalization (isometric to R^d; in dimension 0 the statement reads 0 ≤ 0). Second round: the reason text of the sixth assumption difference of the publication now states that the proof shows the finite second moment of q_y for every y, so that the zero form does not occur, and that another representative of v gives the same a(y) for every y; both statements are correct (the first describes the Lean proof, the second is a mathematical fact that the text does not attribute to the proof)."
+    },
+    "domains": {
+      "original": "w in H¹(π_η^Y), a space the paper never defines and uses through 'density and closedness of the gradient' and 'Density of C_c^∞(R^d) in H¹(π_η^Y)'; U_PP on L²(π_η^Y); state space R^d; scale η in (0, 1/β] (Section 2.2) and, for (C.18), βη ≤ c.",
+      "reconstructed": "u ranges over the domain of cl(G), the closure in L²(ν) × L²(ν;E) of the gradient on smooth compactly supported functions, with v = cl(G)u; T acts on all of L²(ν); E any finite-dimensional real inner-product space; η > 0 with βη ≤ 1/64. Closability of G is not assumed in the statement (cl(G) = G if G is not closable), and the domain of cl(G) is not identified with a named function space.",
+      "relation": "explicit-elaboration",
+      "evidence": "Every occurrence of H^{1} in the dump (13651, 17406, 17501, 17599-17600, 18116, 18128 and their repeats) uses the space without a definition; the dump contains no 'Sobolev', 'weak derivative' or closure definition (grep). The proof of (B.13) reduces to C_c^∞ 'by density and closedness of the gradient' (dump 17281-17284) and the proof of Lemma C.1 ends with 'Density of C_c^∞(R^d) in H¹(π_η^Y)' (dump 17599-17600). A closed gradient in whose graph norm C_c^∞ is dense is exactly the closure of the gradient on C_c^∞, which is the Lean domain [Lean 560-565]. Because π_η^Y = μ * N(0, ηI) has a continuous positive density, this closure is also the classical weighted Sobolev space of weak derivatives (cut-off, then mollification; my own argument, not formalized, and expressly excluded by the publication boundary). A G with this graph exists, is densely defined and closable (RoughMeanGradient.lean 12 ff.) and is unique (Lean 589-592), so the fact that closability is not a hypothesis changes nothing. The domain is not smaller than the paper's. η ≤ 1/β is dump 646; 1/64 ≤ 1."
+    },
+    "quantifiers": {
+      "original": "There exist universal c, C > 0 such that, for all V, α, β, η of the standing setting with βη ≤ c and every w in H¹(π_η^Y), (C.18) holds. a_y is defined for π_η^Y-almost every y, Σ_y for every y. U_PP, ∇ and ∇(I − U_PP)w are definite objects.",
+      "reconstructed": "For all E, V, α, β, η with (H1)-(H6); for all T with (HT); for all G with (HG); for all u, v, d with (u, v) and (u − Tu, d) in the graph of cl(G): (C1) and (C2) and (C3). No existence of T, G, v or d is asserted; (C1) holds for every y, with no exceptional null set.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean 558-569. Each universally quantified object is uniquely determined by its hypothesis and exists: T by the a.e. formula (Lean 587; existence in CenteredDefectOperator.lean 12 ff.), G by its graph (LinearPMap.eq_of_eq_graph, Lean 589-591; existence in RoughMeanGradient.lean 12 ff.), v and d by single-valuedness of the closure graph (mem_graph_snd_inj, Lean 617-619). d exists for every u in the domain: Lemma B.1(1), 'for every f in L²(π_η^Y), U_PP f in H¹(π_η^Y)' (dump 13650-13658), in Lean actual_macroscopic_derivative_formula (MacroscopicDerivativeFormula.lean 308-335), and the regression test derives it: in the private theorem nonvacuous (Tests/ProximalBPSConditionalAffineEnergy.lean 16-54) and, at the second-round head, as the conjunct '∃ d, (u − Tu, d) in the graph of cl(G)' of the public theorem conditional_affine_approximation_and_energy, for every βη ≤ 1 (line 159, proof at 165-170). Universal quantification over uniquely existing objects is equivalent to the paper's definite descriptions. The paper's existential quantifier on c, C is discharged by the explicit witness (1/64, 3)."
+    },
+    "assumptions": {
+      "original": "(1.1): V in C²(R^d), αI ⪯ ∇²V ⪯ βI, 0 < α ≤ β; η in (0, 1/β] (Section 2.2); for (C.18): βη ≤ c for a sufficiently small universal constant c > 0; w in H¹(π_η^Y). Presupposed by the notation: (I − U_PP)w has a gradient (Lemma B.1(1)).",
+      "reconstructed": "0 < α, α ≤ β, V of class C², α‖w‖² ≤ D²V(x)[w, w] ≤ β‖w‖² for all x, w; η > 0; βη ≤ 1/64 (equality allowed); (HT), (HG), (H7), (H8). Nothing else: T is not assumed self-adjoint or a contraction, G is not assumed closable, no moment or regularity assumption on u beyond membership in the closed-gradient domain.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean 546-550 and 559-565; dump 41-50 (1.1), 646 (η ≤ 1/β), 18165-18166 (βη ≤ c), 895-897 (convention for c, C). βη ≤ 1/64 is an explicit admissible value of the unnamed c and lies inside the standing range. Lean assumes nothing the paper does not: every analytic fact used (self-adjoint contraction, closability, (B.13), the lower bound −1/2, (C.8), Lemma C.4, (C.15)-(C.17)) comes from library theorems whose public statements carry only the same standing binders with βη ≤ 1, or βη ≤ 1/2 for Lemma C.4 (calls at Lean 121-123, 345, 574-577, 608-615, 669). The module has no `variable` line outside the two helper sections (Lean 36-37, 498), no axiom, no sorry. (H8) names ∇(I − U_PP)w and does not restrict w, since such a d exists for every w in the domain."
+    },
+    "conclusion": {
+      "original": "𝓡 + ∫ a_yᵀ(I − Σ_y)a_y π_η^Y(dy) ≤ C ‖∇(I − U_PP)w‖ ‖∇w‖ (C.18), with 𝓡 = ‖∇w‖² − ∫‖a_y‖² π_η^Y(dy) (C.16).",
+      "reconstructed": "(C1) D(y) ≥ 0 for every y; (C2) D is ν-integrable; (C3) (‖v‖² − ∫‖a(y)‖² ν(dy)) + ∫ D dν ≤ 3 ‖d‖ ‖v‖, with the L²(ν;E) norms of v and d.",
+      "relation": "explicit-elaboration",
+      "evidence": "(C3) is (C.18) with C = 3, v = ∇w and d = ∇(I − U_PP)w [Lean 568-569; dump 18165-18173]. (C1) and (C2) make explicit what the paper's integral presupposes. (C1) is the lower bound of (C.21) (dump 18267-18274) at the vector a_y; it holds for every y because the private lemma fibre_covariance holds for every y and every vector (Lean 251-263, used at 667-674). (C2) follows from 0 ≤ D ≤ βη‖a‖², a in L²(ν), and the measurability of D through D(y) = ‖a(y)‖² − (4η)⁻¹∫ℓ² dS_y (Lean 667-694). ‖a‖² is ν-integrable (first export of actual_conditional_affine_approximation, ConditionalAffineApproximation.lean 227), so the first bracket of (C3) is the paper's 𝓡; this integrability is not restated in the conclusion, and the publication text says so. Nothing stated in the second part of Lemma C.6 is missing from the Lean conclusion."
+    },
+    "scopes": {
+      "original": "(C.18) is asserted for every w in H¹(π_η^Y) under the standing assumptions and βη ≤ c; a_y, 𝓡 and Σ_y are those of the first part of the lemma and of Appendix C.2.",
+      "reconstructed": "'For all T, if (HT), then for all G, if (HG), then for all u, v, d, if (H7) and (H8), then (C1) and (C2) and (C3)': the three conclusions are inside the scope of every hypothesis and of the definitions of a and D.",
+      "relation": "same",
+      "evidence": "Lean 551-569: binders, then let μ J ν S q, then ∀ T, (HT) → ∀ G, (HG) → ∀ u v d, (H7) → (H8) → let a, D; (∀ y, 0 ≤ D y) ∧ (Integrable D ν ∧ ((‖v‖² − ∫‖a‖² dν) + ∫ D dν ≤ 3‖d‖‖v‖)); the inequality binds tighter than ∧. The blind reconstruction reads it the same way. The truth of the statement does not depend on the representative of v: two representatives differ on a ν-null set, which is Lebesgue-null because ν has a positive density, hence S_y-null for every y, so a(y) is the same for every y; and (C1) holds for any vector in the place of a(y). Second round: the publication's reason text now states this independence of the representative for every y."
+    },
+    "constant_dependencies": {
+      "original": "c > 0 'a sufficiently small universal constant' and C a universal constant; by the notation paragraph, 'Unsubscripted letters c, C > 0 denote universal constants whose values may change from line to line'. Neither is named; both are independent of d, α, β, η, V and w.",
+      "reconstructed": "The numerals 1/64 (threshold on βη, non-strict) and 3 (factor on the right-hand side). No dependence on E, V, α, β, η, T, G or u.",
+      "relation": "explicit-elaboration",
+      "evidence": "Dump 895-897 (convention, Section 2.3), 18165-18173 (statement), 18406-18407 ('For sufficiently small universal βη, the last two terms are absorbed'). Lean 550 and 569. The pair (c, C) = (1/64, 3) is a witness of the paper's existential claim, so the Lean theorem implies the claim as the paper states it. The proof gives (177/256)𝓡 + 2∫D ≤ 2‖d‖‖v‖ (Lean 818-834), hence 𝓡 + ∫D ≤ (512/177)‖d‖‖v‖ and 3 is not sharp for this route. Nothing is lost downstream, where the smallness is always supplied by an unnamed constant that may be shrunk: Proposition C.5 'Assume βη ≤ c' (dump 18036) and 'Choose a small enough universal constant in the hypothesis, if necessary, so that Lemma C.6 applies' (18414-18415); Proposition B.2 (13713-13714, 18078-18080); Lemma B.4 (14035-14060); Theorem 3.5 (3931-3934); Theorem 4.3 (6881-6885, 6931). Sanity bound of mine: for the Gaussian target and the Hermite polynomial of degree k, the ratio of the two sides tends to (4k−3)/(2k) as η → 0, so no universal C below 2 is possible."
+    }
+  },
+  "deltas": [
+    {
+      "id": "explicit-constants-witness",
+      "slot": "constant_dependencies",
+      "classification": "explicit-elaboration",
+      "description": "The paper asserts (C.18) 'if βη ≤ c for a sufficiently small universal constant c > 0' with a universal C; neither is named. Lean assumes βη ≤ 1/64 (equality allowed) and proves the factor 3. This is an explicit witness of the existential claim: the Lean theorem implies the paper's statement, makes no claim for βη > 1/64, and its proof yields 512/177. The formalizer's label 'source-implicit' is acceptable within the six-value vocabulary of the publication protocol (the accurate description is 'explicit witness', which the reason field gives). The reader text says plainly that the values belong to the formalization: statement ('unnamed universal constants c and C; here c=1/64 and C=3'), formula label ('with C=3') and boundary ('the two constants are not claimed to be optimal').",
+      "evidence": "Dump 18165-18173, 895-897, 18406-18407; Lean 550, 569, 818-834; publication record: statement, label of the formula, boundary, and the second assumption difference (constants).",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "closed-gradient-domain-for-h1",
+      "slot": "domains",
+      "classification": "source-implicit",
+      "description": "H¹(π_η^Y) and its gradient are not defined in the paper. Lean uses the closure of the gradient on smooth compactly supported functions. The paper's own two uses of the space (density of C_c^∞ in H¹ and closedness of the gradient) characterize exactly this closure, so the domain is the paper's and not a smaller one. The identification with the weak-derivative Sobolev space is classical for a measure with a continuous positive density but is not formalized; the publication boundary says so. Labels 'source-implicit' (H¹) and 'same' (U_PP as T) are right, and the reader text is honest ('Let ∇ be the closure ... and write H¹(π_η^Y) for its domain').",
+      "evidence": "Dump 17281-17284, 17599-17600, 13651, 17406, 17501, 18116, 18128; Lean 560-565, 589-592; RoughMeanGradient.lean 12 ff.; publication record: last sentence of the assumptions, and boundary; third and fourth assumption differences.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "gradient-of-defect-named-by-hypothesis",
+      "slot": "quantifiers",
+      "classification": "explicit-elaboration",
+      "description": "The paper writes ‖∇(I − U_PP)w‖, which presupposes that (I − U_PP)w has a gradient. Lean quantifies over every d with (u − Tu, d) in the graph of the closure and bounds by 3‖d‖‖v‖. d is determined by u (the closure is a single-valued partial map). It exists for every u in the domain: Lemma B.1(1) in the paper ('Assume βη ≤ 1 ... for every f in L²(π_η^Y), U_PP f in H¹(π_η^Y)'), actual_rough_mean_gradient and actual_macroscopic_derivative_formula in the library. The library theorem itself does not assert the existence; if no such d existed for some u it would say nothing for that u, but this case does not occur, so nothing of the paper's claim is lost. The label 'same' is defensible, and statement, lesson step 11 and boundary all say that the existence is not asserted by the theorem. Second round: the regression now states the existence in its public theorem conditional_affine_approximation_and_energy, as the conjunct '∃ d, (u − Tu, d) in the graph of cl(G)' placed between the first part and the implication 'βη ≤ 1/64 → for every such d, (C1), (C2), (C3)'. It holds for every βη ≤ 1, the range of Lemma B.1 and of Section 2.2, and is proved by taking v − w, with w the gradient of Tu given by the library theorem for (C.8); the proof term does what the docstring says. Conjuncts two and three give, for βη ≤ 1/64, a d in the graph for which (C.18) holds, and this d is the only one because the closure is single valued: the lemma's second part as the paper reads it (I derived this form in a scratch file that elaborates, from the public test theorem and Mathlib's LinearPMap.mem_graph_snd_inj for the uniqueness). The test docstring attributes the existence to 'the formula of Lemma C.1'. That describes the Lean proof: the library entry for (C.8) proves that Tu lies in the closed-gradient domain together with the formula. In the source the membership statement is Lemma B.1(1), and Lemma C.1 presupposes it; the lesson boundary and the fifth assumption difference name both. No correction required.",
+      "evidence": "Dump 13635-13658 (Lemma B.1), 17499-17508 (Lemma C.1), 18165-18173; Lean 564-565, 611-620; MacroscopicDerivativeFormula.lean 302-335; Tests/ProximalBPSConditionalAffineEnergy.lean at the second-round head: 38-54 (nonvacuous), 108-114 (docstring), 159 (existence conjunct), 160-163 (estimate), 165-171 (proof); scratch file PaperShape.lean (exit 0); publication boundary and the fifth assumption difference; seal, binder_audit entry for d.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "operator-and-gradient-by-characterization",
+      "slot": "quantifiers",
+      "classification": "explicit-elaboration",
+      "description": "U_PP and the gradient are not named constants in Lean: T ranges over all bounded operators with the a.e. formula (B.9) and G over all partial maps with the C_c^∞ graph. Each characterization has exactly one solution, and the proof identifies T and G with the library objects before using self-adjointness, the contraction property and closability, none of which is a hypothesis.",
+      "evidence": "Dump 13598-13607 (B.9); Lean 558-563, 574-592.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "covariance-bilin-zero-convention",
+      "slot": "objects",
+      "classification": "api-artifact",
+      "description": "a_yᵀΣ_y a_y is written covarianceBilin (q y) (a y) (a y). Mathlib defines covarianceBilin as the zero form when the identity is not square integrable. The proof shows MemLp id 2 (q y) for every y (inside the private lemma fibre_covariance, from the library entry for Lemma C.4, which holds for every y under βη ≤ 1/2), so the form is the genuine covariance and D(y) = a_yᵀ(I − Σ_y)a_y for every y; the Lean statement itself does not say this. The label 'same' is right. Second round: the reason text of the sixth assumption difference now says that the proof shows that q_y has a finite second moment for every y, so that D(y) = a_yᵀ(I − Σ_y)a_y for every y and the zero form that Mathlib assigns to a measure without second moment does not occur. This is correct as mathematics and as a description of the Lean proof, and it settles the wording remark of the first round. The difference itself is an artifact of the Mathlib definition; it remains and is harmless.",
+      "evidence": "Mathlib CovarianceBilin.lean 50-52, 63-67, 69-72; CovarianceBilinDual.lean 229-231, 291-295; ConditionalGradientCovariance.lean 198-216; Lean 96, 121-125, 243, 288, 567, 667-669; publication record, sixth assumption difference (a_y, Σ_y, D), reason text of the second-round head.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "extra-conclusions-nonnegativity-integrability",
+      "slot": "conclusion",
+      "classification": "source-implicit",
+      "description": "Lean also concludes that D(y) ≥ 0 for every y and that D is ν-integrable. Both are true as stated: the nonnegativity holds for every y, not only almost every y, because the bound 0 ≤ bᵀ(I − Σ_y)b is proved for every y and every vector b, and a(y) is some vector whatever the integrability of v under S_y. The paper contains the pointwise bounds as (C.21) and writes the integral without a statement on measurability or integrability. Needed in Lean because the Bochner integral of a non-integrable function is 0. Label 'source-implicit' is right.",
+      "evidence": "Dump 18267-18274, 18171; Lean 568, 667-694; publication record, seventh assumption difference.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "integrability-of-norm-a-not-restated",
+      "slot": "conclusion",
+      "classification": "api-artifact",
+      "description": "The first bracket of (C3) is ‖v‖² − ∫‖a‖² dν with a Bochner integral, and the theorem does not restate that ‖a‖² is integrable. It is (a in L²(ν) is the first export of the entry for (C.15)-(C.17), and by conditional Jensen ∫‖a‖² ≤ ‖∇w‖²), so the bracket is the paper's 𝓡. Statement and boundary disclose that this is not restated; the single statement in the regression test contains both facts.",
+      "evidence": "Lean 569, 608-610, 641-643, 680-681; ConditionalAffineApproximation.lean 227, 236; dump 18331-18333; Tests/ProximalBPSConditionalAffineEnergy.lean 147, 157-163 (line numbers of the second-round head).",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "c21-derived-from-lemma-c4",
+      "slot": "scopes",
+      "classification": "explicit-elaboration",
+      "description": "Route for (C.21). The source introduces 0 ⪯ I − Σ_y ⪯ βηI with the words 'We will also use' and gives no proof or reference at that place. Within the source the bounds follow from the identity I − Σ_y = η∇²U_η(y) of Appendix C.2 (stated there 'by (D.10)') and from (2.13), which give αη/(1+αη) I ⪯ I − Σ_y ⪯ βη/(1+βη) I: sharper constants on both sides, for every scale of the standing range; the source itself takes the lower bound from Proposition 2.1 in the proof of Proposition C.2. Lean derives both bounds from the covariance identity and the variance bound of Lemma C.4, by Young's inequality with the weight λ = βη/(1−βη). This route gives exactly the constants 0 and βη of (C.21) and needs the hypothesis βη ≤ 1/2 of Lemma C.4: the private lemma fibre_covariance uses its hypothesis βη ≤ 1/2 only to call the library entry for Lemma C.4 and for 1 − βη > 0 in this step (a scratch copy with the hypothesis weakened to βη ≤ 1 fails exactly there). Both routes are valid; the theorem assumes βη ≤ 1/64 and the source's proof of (C.18) itself assumes βη ≤ 1/2, so nothing is lost. Second round: lesson step 5, the seal's source-graph entry with its audit_corrections record and the cell's gap text now describe the source in these terms, and every part of the new sentences is true. This delta records the difference of route that remains; the first-round delta c21-stated-without-proof-wording, which concerned the wording 'without proof', is settled and removed.",
+      "evidence": "Dump 18267-18274 (C.21); 17673-17685 (I − Σ_y = η∇²U_η(y)); 742-756 ((2.12), (2.13)); 22317-22335 ((D.10), 'Applying Lemma D.3 in (D.10) gives (2.13)'); 18014-18015; 17896-17906 (Lemma C.4, 'assume βη ≤ 1/2'); 18233 ('We may assume βη ≤ 1/2'); Lean 96, 121-123, 250-310 (hD at 265); scratch copy MutM3.lean (errors at 123, 265 and at the caller 669); lesson step 5, detail; seal, source_graph entry for (C.21) and audit_corrections; cell, source_detail_audit.gap.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "fibrewise-young-route",
+      "slot": "scopes",
+      "classification": "explicit-elaboration",
+      "description": "Route. The paper pairs (C.19) with ∇w + a in L²(π_η^Y), gets the exact identity (C.23), bounds three terms by Cauchy-Schwarz after integration ((C.24)-(C.27)) and absorbs for small βη. Lean proves one inequality on each fibre with Young's inequality at fixed weights (λ = βη/(1−βη) for (C.21), 1/(8η) for the cross term), integrates, and absorbs by the arithmetic 15/256 + 1/4 < 1. The route is valid (all constants re-derived by hand) and the lesson describes the difference accurately (steps 2, 6, 8, 9, 16). (C.19) (with the covariance vector N_y), (C.21), (C.22), (C.24) and the operator inequality are proved; (C.20) appears in Young form; (C.23) and (C.25)-(C.27) are not separate Lean statements, and the publication does not claim them (its two obligations are the estimate and the integrability). I re-derived the paper's own chain with explicit constants ((C.20) with 2, (C.25) with 2√3, (C.26) with 6, (C.27) with 2√(2βη𝓡)(6βη𝓡 + 8A)^{1/2}) and found no step that fails, in agreement with the formalizer. Second round: lesson step 8 now relates the source's (C.20) to the page's integral exactly. (C.20) bounds |ε_yᵀv|²; for v = p, ε_yᵀp is √η times the integral ∫ε(pᵀG_y − Ḡ_p)p_y of steps 7 and 8, so (C.20) with C = 2 and Young's inequality give the page's bound (16η)⁻¹∫ε²p_y + 8βη pᵀ(I − Σ_y)p. The first-round delta c20-same-quantity-normalization is settled by this change and is removed.",
+      "evidence": "Dump 18233-18408; Lean 325-341, 415-492, 709-727, 809-834; lesson steps 2, 6, 7, 8, 9 and 16.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "lower-bound-on-whole-space",
+      "slot": "scopes",
+      "classification": "explicit-elaboration",
+      "description": "The paper derives (I − U_PP)² ⪯ 3(I − U_PP²) on L²(π_η^Y) from the two-sided bound (B.14), stated on the mean-zero subspace, and the fact that U_PP fixes constants. Lean uses the library lower bound ⟨f, Tf⟩ ≥ −½‖f‖² on all of L²(ν), self-adjointness and the contraction property, and two quadratic inequalities instead of the spectral theorem. Equivalent: the paper's proof of Lemma B.1 itself gives Spec(U_PP) ⊆ [−1/2, 1] on the whole space. Lesson step 10 says this accurately.",
+      "evidence": "Dump 18276-18286, 13662-13670, 17458-17469; Lean 500-522, 614-615, 794; MacroscopicLowerBound.lean 249-271.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "finite-dimensional-inner-product-space",
+      "slot": "domains",
+      "classification": "generalization",
+      "description": "R^d is replaced by an arbitrary finite-dimensional real inner-product space with its Borel σ-algebra; the Hessian bounds are quadratic-form bounds on the second Fréchet derivative, and α, β are nonnegative reals with 0 < α. Every such space is isometric to some R^d, so the source is the case E = R^d. Dimension 0 is included; there every vector is 0 and the conclusion reads 0 ≤ 0. Label 'generalization' is right.",
+      "evidence": "Lean 543-549; dump 41-50; publication record, first assumption difference.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "coordinate-of-reflected-point",
+      "slot": "objects",
+      "classification": "notational",
+      "description": "The paper works in the coordinate W under q_y; Lean works in the coordinate Y₋ = y + 2√η W under S_y, with G_y(u) = ∇V((y+u)/2) = η^{-1/2}g_y(w), m_y = y + 2√η w̄_y and ε(u) = e_y((u − y)/(2√η)). Only Σ_y is taken under q_y. The first lesson step proves that S_y is the image of q_y under w ↦ y + 2√η w, and the transport of Lemma C.4 was checked by hand: ∫aᵀ(u − m_y) bᵀG_y p_y = 2aᵀ(I − Σ_y)b, Var_{p_y}(bᵀG_y) ≤ 2β bᵀ(I − Σ_y)b, ∫aᵀ(u − m_y) bᵀ(u − m_y) p_y = 4η aᵀΣ_y b. The source's vector ε_y = Cov(e_y(W), g_y(W) | Y₊ = y) is, tested against p, √η times the page's integral ∫ε(pᵀG_y − Ḡ_p)p_y, because g_y(W) = √η G_y(Y₋) and e_y(W) = ε(Y₋). Second round: the details of lesson steps 7 and 8 now state this factor, and step 7 says that the source's ε_y is not the page's function ε.",
+      "evidence": "Dump 18120-18123, 18135, 18244; Lean 41-67, 105-110, 196-249, 381-442; lesson steps 1, 3, 4, 7 and 8.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "representative-of-gradient-class",
+      "slot": "objects",
+      "classification": "api-artifact",
+      "description": "a(y) is the Bochner integral of the chosen representative of the class v against S_y, for every y (0 if not integrable). Another representative gives the same a(y) for every y, because a ν-null set is Lebesgue-null (ν has an everywhere positive density) and S_y has a density. Second round: the reason text of the sixth assumption difference now says exactly this ('gives the same a(y) for every y, because a set of ν-measure zero has Lebesgue measure zero and S_y has a density'), in place of 'only for y in a null set'. The statement is correct. It is a mathematical remark on the definition and not something the Lean proof shows: the proof transfers almost-everywhere statements to almost every fibre only (Lean 602-606). The text does not attribute it to the proof, so it is accurate as written. No effect on the truth of any conclusion.",
+      "evidence": "Lean 566, 602-606; publication record, sixth assumption difference, reason text of the second-round head; blind reconstruction, section 'What the statement does not assume or assert'.",
+      "severity": "informational",
+      "blocking": false
+    },
+    {
+      "id": "statement-lines-outside-step-regions",
+      "slot": "scopes",
+      "classification": "api-artifact",
+      "description": "The sixteen regions contain every line of every proof in the module, and each region's code equals the file lines (checked by script, with the recorded hashes). Lines in no region: 1-34 (imports, module docstring, namespace and open lines), 68, 88, 320, 493-495 and 534 (blank lines and 'end Fibre'), 535-569 (the set_option line, the docstring and the statement of the public theorem) and 835-837 (closing lines). The public statement is therefore shown through the declaration, not through a step.",
+      "evidence": "Lesson lean_source_region of steps 1-16: 35-67, 69-87, 89-206, 207-249, 250-319, 321-380, 381-414, 415-442, 443-492, 496-533, 570-620, 621-694, 695-727, 728-772, 773-808, 809-834; module sha256 edcf5bf74c3210c46ffe9876580d131d795ad9cd249cade9a60a7d51f10d8484.",
+      "severity": "informational",
+      "blocking": false
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "repairs": [],
+  "reviewer": "review_c6b_source",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "review_evidence": "Independent source review bound to packet ASTIS-REVIEW-3569994036666045, in two rounds. FIRST ROUND, at commit 7c94ba07f05760552e17eee75ea9c347d5504e89, packet_sha256 735aa0e4f64f3196d46a8f90912aec836b276fc3966e232a6365123e11494d0f (publication_binding_sha256 2c5e66098c75b898cca7752668ca5ed79d698eb2cb9d02342a4339955cd007a6). git rev-parse HEAD equal to that commit and git status --short empty, at the start and at the end of the round. In that round no build, lake or lean was run, nothing in the repository was changed, the web was not used. Read: the brief; the whole review packet (formalizer paraphrase, anonymized Lean statement, blind reconstruction by decode_c6b, candidate publication context); the original paper dump at the first occurrences of (1.1) (41-50), Section 2.2 with (2.6)-(2.8) (641-680), Proposition 2.1 with (2.11)-(2.13) (726-756), the notation paragraph of Section 2.3 (881-900), (B.8)-(B.11) and Lemma B.1 (13589-13684), Proposition B.2 (13711-13721), Lemma B.4 (14033-14062), Theorems 3.5 and 4.3, the proof of Lemma B.1 (17279-17471), Lemma C.1 (17499-17601), Appendix C.2 (17622-17696), Lemma C.4 (17896-17945), Proposition C.5 and its proof (18033-18044, 18412-18460), Lemma C.6 and its whole proof (18112-18408), and (D.10) (22317-22335); every occurrence of H^{1} and every restriction on η or βη was searched. Read in full: the Lean module (837 lines, sha256 edcf5bf7...8484), the regression test (212 lines), ConditionalGradientCovariance.lean, MacroscopicDerivativeFormula.lean, CenteredDefectOperator.lean, RoughMeanGradient.lean, the Mathlib file CovarianceBilin.lean and the definition part of CovarianceBilinDual.lean; read for their public statements: ConditionalAffineApproximation.lean (1-290), MacroscopicLowerBound.lean (1-60, 236-404), AffineGibbs.lean; read: the lesson (all sixteen steps), the publication record with its seven assumption differences and boundary, and the statement seal. Checked by script: the packet's module text equals the file; the packet's lesson steps equal the lesson file; each step's code equals the cited file lines and its recorded hash; the regions cover every proof line; packet statement, assumptions, formulae and obligations equal the publication file. Scans for sorry, admit, axiom, native_decide, decide, Prop := True and := trivial in the module, the test and the imported modules found nothing, and no key estimate is a hypothesis of the public theorem. Worked by hand: the conditional densities of X and of Y₋ given Y₊ = y and the identification of J, ν, S_y, q_y; that covarianceBilin (q y) a a is aᵀΣ_y a (finite second moment proved for every y); the image of q_y under w ↦ y + 2√η w; the transport of Lemma C.4 (factors 2, 2β, 4η); the derivation of (C.21) from Lemma C.4 with λ = βη/(1−βη); the identity pᵀN = 2aᵀ(I − Σ_y)p + ∫ε(pᵀG_y − mean)p_y and its agreement with (C.19); the Young step with weight 1/(8η) (coefficients 1/(16η) and 4η); the fibre algebra and its reduction to (3/2)B(a,a) + (3/2)B(a,r) − (1/8)B(r,r) + (5/256)‖r‖² ≥ 0; the operator inequality from the two quadratic inequalities; (C.22) by coordinates; the integration 𝓡 + 2∫D ≤ 2‖∇w‖‖d‖ + (15/256)𝓡 + (1/4)𝓡, the constants 177/256, 531/512, 512/177 and 3; the paper's own chain (C.19)-(C.27) with explicit constants, in which no step fails. Sanity cases by hand: V = x²/2, where X | Y₊ = y is N(y/(1+η), η/(1+η)), Y₋ | Y₊ = y is N(ρy, 4η/(1+η)) with ρ = (1−η)/(1+η), q_y = N(−√η y/(1+η), 1/(1+η)), Σ_y = 1/(1+η); for w = y: a = 1, 𝓡 = 0, ∫D = η/(1+η), d = 2η/(1+η), left side η/(1+η) against 6η/(1+η); for w = y² (in the closed domain, by cut-offs): a_y = 2ρy, 𝓡 = 16η/(1+η), ∫D = 4ηρ², d = 2(1−ρ²)y, ‖d‖‖∇w‖ = 16η/(1+η), ratio 1 + (1−η)²/(4(1+η)) = 1.2385 at η = 1/64; a constant function (all terms 0); dimension 0 (0 ≤ 0); the endpoint βη = 1/64 for V = βx²/2 (ρ = 63/65, I − Σ_y = 1/65, 1/65 ≤ 6/65). A scratch quadrature script in one dimension (Gaussian target and four non-Gaussian potentials with α ≤ V'' ≤ β, βη = 1/64, eleven test functions each) reproduced the hand values and confirmed Lemma C.4, (C.8) against finite differences, (C.16), (C.17), (C.19), (C.21), (C.22), the identity (C.23), the fibre inequality and (C.18); the largest ratio of the two sides without the factor 3 was 1.82. Result of the first round: verdict equivalent-after-elaboration, sixteen non-blocking deltas, no requested correction, wording remarks on lesson steps 5 and 8 and on the reason text of the sixth assumption difference. SECOND ROUND, at commit 541a81bf9f68fdcc3d636898938f3ffb9adf5e80 (branch huanjian/pbps-affine-approximation-20261203), for the re-issued packet: same packet_id, packet_sha256 3361c9481d3cdd0f4f3e2e1fbb5a4eba7345d0f02a4b2f60962573ae992d69a5 (publication_binding_sha256 f20d20ba2a1702008f97645fe7f1dbb27f9bad2005d2e0edfc670436e99317d7). git rev-parse HEAD equal to that commit and git status --short empty at the start, after every Lean run and before writing this file; nothing in the repository was changed and the web was not used. Packet and digests: the packet file runs/semantic-roundtrip/ASTIS-REVIEW-input-20261203-c6b.json carries exactly this packet_sha256 and this binding. I recomputed both for both rounds in a scratch script with the conventions read from tools/astis_semantic_roundtrip_core.py (SHA-256 of the compact key-sorted JSON of the packet without its packet_sha256 field) and tools/astis_publication.py (binding payload: digest and text of the module, digests of lean-toolchain and lake-manifest.json, source, statement, formulae, assumptions, obligations, the lesson unit, the binding without audit_id): the recomputed values equal the recorded ones in each round, and the packet_id recomputed from the three text digests is unchanged. The packet's module text equals the file, its lesson equals the lesson file without the boundary, its statement, formulae, assumptions and obligations equal the publication file, and the audit draft's publication_context equals the packet's context. Diff: git diff 7c94ba07f05760552e17eee75ea9c347d5504e89 541a81bf9f68fdcc3d636898938f3ffb9adf5e80 changes 19 files; seven belong to this unit, and a comparison of every JSON leaf and of the test's diff confirms the coordinator's six items. (1) Tests/ProximalBPSConditionalAffineEnergy.lean (commit 5e117eeb0): the docstring of conditional_affine_approximation_and_energy (108-114), the new conjunct '∃ d, (u − Tu, d) in the graph of cl(G)' (159) between the first part and the implication, its proof (165-170, w from actual_macroscopic_derivative_formula and v − w by G.closure.graph.sub_mem), and the final example, now for every η with 0 < η ≤ 1/64 (191-214); nothing else. (2) Lesson: the detail of steps 5, 7 and 8 and no other leaf; texts, formulas, regions and code hashes unchanged. (3) Publication: only the reason of the sixth assumption difference. (4) Cell: source_detail_audit.gap and the focused-check result (commit 5e117eeb09a8708c54f0397f3b5926b836a5af9a, existence for every βη ≤ 1, instance at every η in (0, 1/64]). (5) Seal: the source-graph entry for (C.21) and the new key audit_corrections; exact_public_header and header_sha256 (4ea2a81eb1daf09dc03f2bf4309ccd4e92341a2959c886c60f439cfc88757ddb, which is the SHA-256 of the header text, a verbatim part of the module) unchanged. (6) Audit draft: the binding and the three lesson details of its publication_context; still draft with verdict pending. Reviewer packet: the three lesson details, the binding and packet_sha256; packet_id unchanged. Unchanged between the two commits: every file under AutoSamplingTheory (module sha256 edcf5bf74c3210c46ffe9876580d131d795ad9cd249cade9a60a7d51f10d8484), the source-blind packet and the recorded reconstruction (decoder_packet_sha256 5d0628b4..., reconstructed text 8313ae78..., run 6d2fa485...). Outside the unit: the other twelve files belong to the units for (C.8) and (C.15)-(C.17). Their changed lines mention this unit in two sentences of the (C.15)-(C.17) records: 'The energy estimate, whose proof uses (C.15), (C.16) and (C.17)' (before: '(C.16) and (C.17)') and 'the source uses the letter ε_y for a different object, a covariance vector in the proof of (C.18)'. Both are true of the source (dump 18238-18244, 18368) and neither affects this unit; the test of this unit imports only the unchanged library module. No tracked file cites a first-round digest of this unit any more; runs/substantive_advances.jsonl is unchanged and append-only, and its record of the instance at η = 1/64 names an earlier commit. Re-read: the new test file in full (217 lines); lesson steps 3-9 with the three new details; the publication's new reason; the cell's two new texts; the seal's source graph and audit_corrections; the dump at Proposition 2.1 (700-756), Lemma B.1 (13635-13670), Lemma C.1 (17499-17508), Appendix C.2 (17618-17687), Lemma C.4 (17896-17906), 18004-18018, Lemma C.6 and its proof up to (C.21) (18120-18290), (D.10) (22317-22335); the module at 86-129, 236-325 and 570-699; ConditionalGradientCovariance.lean 190-221; MacroscopicDerivativeFormula.lean 298-339. Lean runs (the coordinator allowed `lake env lean <file>` in this round; Lean 4.33.0; no `lake build`): the test file elaborates with exit code 0 and no error or warning, and prints for actual_conditional_affine_energy and for conditional_affine_approximation_and_energy the axioms propext, Classical.choice, Quot.sound; the library module elaborates from source with exit code 0 and no message; a scratch file outside the repository derives from the public test theorem, for βη ≤ 1/64, a d in the closed-gradient graph with a in L²(ν), D ≥ 0 and (C.18), unique by Mathlib's LinearPMap.mem_graph_snd_inj, and for βη ≤ 1 the existence of d (exit code 0); two mutated scratch copies of the module fail as they should (constant 3 replaced by 2: the final linarith at 834; hypothesis of fibre_covariance weakened from βη ≤ 1/2 to βη ≤ 1: the call of the Lemma C.4 entry at 123, the positivity of 1 − βη at 265, and the caller at 669). Lake's recorded trace of the test build under .lake shows the same two axiom lists at lines 8 and 173. Judgment of the new content: the three new lesson details, the new reason text, the cell and seal texts, the combined test theorem with its docstring and the new example are correct (see the deltas c21-derived-from-lemma-c4, fibrewise-young-route, coordinate-of-reflected-point, covariance-bilin-zero-convention, representative-of-gradient-class, gradient-of-defect-named-by-hypothesis and the notes on steps 5, 7 and 8). The example follows from nonvacuous with α = β = 1 and V = x²/2: ((1 : ℝ≥0) : ℝ)·η ≤ 1/64 is η ≤ 1/64 after simp. A one-dimensional scratch computation at βη = 1/64, 0.3, 0.5, 0.9 and 1 (two non-Gaussian potentials and the Gaussian) confirmed I − Σ_y = ηU_η''(y), the bounds αη/(1+αη) ≤ I − Σ_y ≤ βη/(1+βη), ε_y = √η times the integral of steps 7 and 8, (C.20) with C = 2 and the inequality of step 8. Outcome: verdict unchanged; three first-round deltas removed because the changes settle them (c21-stated-without-proof-wording, c20-same-quantity-normalization, test-statement-conditional-on-gradient); one delta added for the difference of route for (C.21) that the first of them also carried (c21-derived-from-lemma-c4, informational); five deltas reworded for the new state and the line references of a sixth updated; fourteen deltas in all, none blocking; no correction requested. The Lean runs wrote nothing in the working tree, and no build artifact of this unit under .lake carries a time stamp from them. NOT CHECKED (both rounds): `lake build Tests.ProximalBPSConditionalAffineEnergy` was not repeated, so the 3913 jobs are taken as reported; my Lean runs elaborated single files against the compiled imports already present under .lake, which I did not rebuild or verify (the other ProximalBPS modules, TechnicalLemmas, Mathlib). The proofs inside the imported library modules beyond what is listed, and their transitive imports. The pinned Mathlib definitions of Measure.tilted, stdGaussian and LinearPMap.closure (taken from my knowledge of Mathlib, in agreement with the blind reconstruction). The formal identification of the closed-gradient domain with a weak-derivative Sobolev space. The proofs of Lemma D.3 and of Proposition 2.1, on which the source's route to (C.21) through (2.13) rests; I took (2.13) as the source states it. The statement that another representative of v gives the same a(y) for every y is my own hand argument and is formalized nowhere. The files of the units for (C.8) and (C.15)-(C.17) beyond their changed lines that mention this unit, and the first conjunct of the combined test theorem beyond the sentence-by-sentence comparison of the first round; they belong to other reviewers. The repository's own validators (tools/astis_publication.py, tools/astis_semantic_roundtrip.py, tools/astis.py check) were not run; I recomputed the two digests myself instead. The arXiv URLs and anchors; the rendered site. All numerics are one-dimensional and support the hand arguments only.",
+  "lesson_step_findings": [
+    {
+      "step": 1,
+      "ok": true,
+      "note": "Composition (w ↦ y + 2√η w) ∘ (x ↦ (x − y)/√η) = (x ↦ 2x − y) checked; map_affine_gibbs with p = −y, s = 2 gives the density ∝ exp(−Φ((u+y)/2)), and ‖(u+y)/2 − y‖²/(2η) = ‖u − y‖²/(8η). Matches 'X = y + √η W, Y₋ = y + 2√η W' (dump 18120-18123, 17913-17914) and p_y (17287-17293). Region 35-67 is reflected_eq_map with its whole proof and proves exactly this equality of measures."
+    },
+    {
+      "step": 2,
+      "ok": true,
+      "note": "0 ≤ (τf − g)²/(2τ) expands to fg ≤ (τ/2)f² + g²/(2τ); integrability from square integrability. Region 69-87 is integral_mul_le_young. The remark on the source's use of Cauchy-Schwarz ((C.20), (C.25), (C.27), absorption at dump 18406-18407) is accurate."
+    },
+    {
+      "step": 3,
+      "ok": true,
+      "note": "Under u = y + 2√η w: u − m_y = 2√η(w − w̄_y) and G_y(u) = ∇V(y + √η w) = η^{-1/2}g_y(w), so the integrand is 2aᵀ(w − w̄_y) bᵀg_y(w) and the integral is 2aᵀ(I − Σ_y)b. Uses the Lemma C.4 entry under βη ≤ 1/2 (Lean 121-123). Region 89-206: statement of fibre_covariance and its proof up to h3. Matches dump 18235-18238 and (C.13) (17904)."
+    },
+    {
+      "step": 4,
+      "ok": true,
+      "note": "Var_{p_y}(bᵀG_y) = η⁻¹Var_{q_y}(bᵀg_y(W)) ≤ η⁻¹·2βη·bᵀ(I − Σ_y)b = 2β bᵀ(I − Σ_y)b; second moments scale by (2√η)² = 4η. Region 207-249 is h4 and h6; h6 uses covarianceBilin_apply with the proved second moment of q_y."
+    },
+    {
+      "step": 5,
+      "ok": true,
+      "note": "Derivation valid: Var ≥ 0 and Var ≤ 2βηB with βη > 0 give B ≥ 0; Young with weight λ = βη/(1−βη) on the two centred functions gives (1+λ)B ≤ λ‖b‖², and λ/(1+λ) = βη. Region 250-319: h5, then hSp, hSid and the final exact, as the detail says. Second round, new detail: every part is true. 'We will also use' are the source's words, and no proof or reference stands at that place (dump 18267-18274). The identity I − Σ_y = η∇²U_η(y) is displayed in Appendix C.2 'by (D.10)' (dump 17675-17683), and (2.13) reads α/(1+αη) I ⪯ ∇²U_η(y) ⪯ β/(1+βη) I (dump 754), so the source's route gives αη/(1+αη) I ⪯ I − Σ_y ⪯ βη/(1+βη) I, sharper than (C.21) on both sides; the source draws the lower bound from Proposition 2.1 in this way (dump 18014-18015). The Lean route is the reason for βη ≤ 1/2 in this step: fibre_covariance assumes βη ≤ 1/2 (line 96) and uses it only to call the library entry for Lemma C.4 (121-123), whose hypothesis it is as in the source (dump 17898), and for 1 − βη > 0 (265); the route through (2.13) needs no smallness of βη. The first-round wording remark is settled."
+    },
+    {
+      "step": 6,
+      "ok": true,
+      "note": "The statement of fibre_energy (Lean 325-341) is the displayed inequality, with (16η)⁻¹∫ε²p_y. Preliminaries (square integrability of u − m_y, G_y, ε; ∫ε p_y = 0) are proved at 362-380. b − a + N = [∇(I − U_PP)w](y) by (C.8) (dump 17506) and ε(u) = e_y((u − y)/(2√η)): correct. Region 321-380."
+    },
+    {
+      "step": 7,
+      "ok": true,
+      "note": "pᵀN = ∫w pᵀG_y p_y − cḠ_p with w = c + aᵀ(· − m_y) + ε gives cḠ_p + 2aᵀ(I − Σ_y)p + ∫ε pᵀG_y p_y − cḠ_p, and ∫ε = 0 allows centring. It is the source identity Cov(w(Y₋), ∇V(X) | Y₊ = y) = 2(I − Σ_y)a_y + η^{-1/2}ε_y (dump 18244) tested against p, since ∫ε(pᵀG_y − Ḡ_p)p_y = η^{-1/2}ε_yᵀp. Region 381-414 is hN. Second round, new detail: correct. ε_y is the source's vector Cov(e_y(W), g_y(W) | Y₊ = y) (dump 18244); with g_y(W) = √η ∇V(X) = √η G_y(Y₋) and e_y(W) = ε(Y₋) the last integral is η^{-1/2}ε_yᵀp. The page's ε is the function of step 6, the source's e_y in the coordinate Y₋, and is a different object from the source's ε_y, as the new sentence says."
+    },
+    {
+      "step": 8,
+      "ok": true,
+      "note": "τ = 1/(8η): τ/2 = 1/(16η), 1/(2τ) = 4η, and 4η·2β·pᵀ(I − Σ_y)p = 8βη pᵀ(I − Σ_y)p. Region 415-442 is hY. Second round, new detail: exact. (C.20) (dump 18256-18265) bounds |ε_yᵀv|² by Cβη E[e_y(W)² | Y₊ = y] vᵀ(I − Σ_y)v, and by step 7 ε_yᵀp = √η ∫ε(pᵀG_y − Ḡ_p)p_y. 'The integral on the left' is this integral, which stands on the left of the display with a minus sign; (C.20) concerns its square, so the sign is immaterial. With C = 2, which conditional Cauchy–Schwarz and Lemma C.4 give, the square of the integral is at most 2β ∫ε²p_y · pᵀ(I − Σ_y)p, and Young's inequality with the weight 1/(8η) yields the displayed bound. The first-round wording remark is settled."
+    },
+    {
+      "step": 9,
+      "ok": true,
+      "note": "Checked: (b+a)ᵀN ≥ 2B(a,r) + 4B(a,a) − (16η)⁻¹∫ε² − 8βηB(r+2a, r+2a); 8βη ≤ 1/8 and B(r+2a, r+2a) ≥ 0; the claim reduces to (3/2)B(a,a) + (3/2)B(a,r) − (1/8)B(r,r) + (5/256)‖r‖² ≥ 0, which equals (3/8)B(r+2a, r+2a) − (1/2)B(r,r) + (5/256)‖r‖² ≥ (3/256)‖r‖² ≥ 0 by B(r,r) ≤ ‖r‖²/64 (also verified symbolically). Region 443-492: Bexp, Bright, the hints q1-q3, n1-n3, ua, ur, f1, f2 and the closing nlinarith, as described. The coefficient 4 agrees with (C.23) (dump 18314)."
+    },
+    {
+      "step": 10,
+      "ok": true,
+      "note": "With γ = ⟨u, Tu⟩, δ = ‖Tu‖², ε = ⟨Tu, T²u⟩: ⟨z, Tz⟩ ≤ ‖z‖² at z = Tu + u/2 is ε ≤ (3/4)γ + (1/4)‖u‖²; the lower bound at u − Tu is ε ≥ (3/2)δ − (1/2)‖u‖²; their sum times 8/3 is the claim. Region 496-533: norm_sub_sq_le_three and norm_sq_eq_integral. Source: dump 18276-18286 with (B.14) on the mean-zero subspace (13662-13670); the library bound is on all of L²(ν) (MacroscopicLowerBound.lean 249-271). Scalar form 3(1−t²) − (1−t)² = 2(1−t)(1+2t) ≥ 0 on [−1/2, 1]."
+    },
+    {
+      "step": 11,
+      "ok": true,
+      "note": "T is identified with the library operator through the a.e. formula (Lean 583-588) and G with the library gradient through its graph (589-592); ν⊗S is the law of (Y₊, Y₋) and ν is invariant (593-606); the three entries are called under βη ≤ 1 (608-615); d = v − w by linearity and single-valuedness of the closed gradient (617-620). ξ = a − N is the export of the (C.8) theorem. Region 570-620."
+    },
+    {
+      "step": 12,
+      "ok": true,
+      "note": "a, m, ℓ, ε, D written with the kernel agree with the statement's a and D (ea, eD) and with the entry for (C.15)-(C.17); 𝓡 ≥ 0 from (C.16); 0 ≤ D(y) ≤ βη‖a_y‖² for every y from step 5 (Lean 667-674); a_yᵀΣ_y a_y = (4η)⁻¹∫ℓ_y² p_y from step 4 gives measurability (682-689); integrability by domination (690-694). Region 621-694. The remark that the source does not discuss measurability or integrability is true."
+    },
+    {
+      "step": 13,
+      "ok": true,
+      "note": "u is square integrable under p_y for almost every y by disintegration (Lean 696-707); fibre_energy at b = v(y), a = a_y; (v − w)(y) = v(y) − a_y + N_y is (C.19) (dump 18252), since 2(I − Σ_y)a_y + η^{-1/2}ε_y = N_y. Region 695-727."
+    },
+    {
+      "step": 14,
+      "ok": true,
+      "note": "‖a‖ ≤ ‖∇w‖ from (C.16) and 𝓡 ≥ 0; Cauchy-Schwarz gives ∫⟨∇w + a, d⟩ ≤ 2‖∇w‖‖d‖, which is (C.24) (dump 18338); ∫∫ε_y² p_y π_η^Y(dy) = E[e²] ≤ 4η𝓡 by disintegration and (C.17). Region 728-772. The source uses conditional Jensen (dump 18331-18333) where Lean uses 𝓡 ≥ 0: stated accurately."
+    },
+    {
+      "step": 15,
+      "ok": true,
+      "note": "Coordinates in an orthonormal basis; T⟨b_i, ∇w⟩ = ⟨b_i, a⟩ almost everywhere (needs ∇w integrable on almost every fibre, from the (C.8) export, and the transfer of a.e. equalities to fibres); step 10 for each coordinate; Σ_i⟨b_i, x⟩² = ‖x‖². Region 773-808 is C22. Matches (C.22) (dump 18286-18294)."
+    },
+    {
+      "step": 16,
+      "ok": true,
+      "note": "Integrating step 13: 𝓡 + 2∫D ≤ 2‖∇w‖‖d‖ + (5/256)·3𝓡 + (16η)⁻¹·4η𝓡 = 2‖∇w‖‖d‖ + (15/256)𝓡 + (1/4)𝓡, so (177/256)𝓡 + 2∫D ≤ 2‖d‖‖∇w‖; times 3/2: (531/512)𝓡 + 3∫D ≤ 3‖d‖‖∇w‖, and 𝓡 ≥ 0, ∫D ≥ 0 give the claim. Region 809-834 (integrability of each term, integral_mono_ae, final linarith). The description of the source's absorption (dump 18391-18407) is accurate."
+    }
+  ],
+  "requested_corrections": [],
+  "reviewer_packet_sha256": "3361c9481d3cdd0f4f3e2e1fbb5a4eba7345d0f02a4b2f60962573ae992d69a5",
+  "compiler_evidence": {
+    "checked_commit": "541a81bf9f68fdcc3d636898938f3ffb9adf5e80",
+    "build": "The reviewer ran no build. The recorded build is the formalizer's: lake build Tests.ProximalBPSConditionalAffineEnergy passed 3913 jobs with Lean 4.33.0 at 5e117eeb09a8708c54f0397f3b5926b836a5af9a, and the theorem reports the axioms propext, Classical.choice and Quot.sound. The module, its test, the toolchain file and the manifest are byte-identical between that commit and the checked commit.",
+    "module": "AutoSamplingTheory/ExampleCases/ProximalBPS/ConditionalAffineEnergy.lean",
+    "module_sha256": "edcf5bf74c3210c46ffe9876580d131d795ad9cd249cade9a60a7d51f10d8484",
+    "test": "Tests/ProximalBPSConditionalAffineEnergy.lean",
+    "test_sha256": "d2a6afc6174228c13fefab9003fb042a713bae86ccecb461d99399ea17d85c52",
+    "verified_regions": [
+      [
+        35,
+        67,
+        "876c5037f84ff4d77bf3684c601ffffd1b6ad5c5c08f704854ce81be1c00c7a3"
+      ],
+      [
+        69,
+        87,
+        "fd62b770185c24caeb67f0e80f364ea751a9eea4f1ac7081e22e38501789a085"
+      ],
+      [
+        89,
+        206,
+        "eafb5193afee655d388cb4b8ff1903a8a8c0f906582e37d77ce5967bc19eb229"
+      ],
+      [
+        207,
+        249,
+        "17204bfdbd71bda1ac14ccee75b789d72340572622d8655cbfdafd6b5dc896d5"
+      ],
+      [
+        250,
+        319,
+        "2698abe5ad3b726029d5f2aae890800d4dd49287ee4509ade261a5721a3e9dce"
+      ],
+      [
+        321,
+        380,
+        "67e87cc7fba01829d6917d30261df645d9310f56d8c7a6337cf702c5ac6a331c"
+      ],
+      [
+        381,
+        414,
+        "4cb17b0f2145c6c8dff3506953df6be41afc42943561c59cec2f1966f8e542d4"
+      ],
+      [
+        415,
+        442,
+        "3ca58ea57135a876334597fe47163db56c644db72a0d171ccb2ba62550b14228"
+      ],
+      [
+        443,
+        492,
+        "56b93c430806aeec8a96b4dc3516de2e6abdc12e8d9835b6c32543b87c25bfa4"
+      ],
+      [
+        496,
+        533,
+        "9c052285825a3db530c652d2613d66536ced555bcd0fa3e3a513c90f52108828"
+      ],
+      [
+        570,
+        620,
+        "c456f64b0bb2bfebe6c9b7353d9e5955e8bad802ada345d1ecf17f39ca0233e9"
+      ],
+      [
+        621,
+        694,
+        "5c78cfdb7751d8829fbc2cfef1c81a94cab76491dcd72c30a46b5754b8c9ede5"
+      ],
+      [
+        695,
+        727,
+        "3d0be093195cefa73b67123f1dab38cd289c8f3c4353c257ad9c297d54189dce"
+      ],
+      [
+        728,
+        772,
+        "c27e32c9a89fe2f2112b6d4b5bc972d4e00a907c63f8f7731147ca6cdd0a0fea"
+      ],
+      [
+        773,
+        808,
+        "2af886852e60030e36c5b22bc020736e412c3967a171add2863f6c9533e07e91"
+      ],
+      [
+        809,
+        834,
+        "febd1d277948fd6f2f42bb1debdcdb73706bbc4e3394dfe34c0a3c50f41ca573"
+      ]
+    ],
+    "supports": [
+      "energy-estimate",
+      "affine-energy-integrable"
+    ],
+    "dependencies": {
+      "AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicDerivativeFormula.lean": "84efe7c2d7ee471bce61dcf2e0cb2a794b5a6750cb935d3f40c3762f00d2cd9f",
+      "AutoSamplingTheory/ExampleCases/ProximalBPS/ConditionalAffineApproximation.lean": "bc9fa0f1b74b5b311e0724d5bf23af378694ba530c14895b479384d18e80a601",
+      "AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicLowerBound.lean": "052dd7ade76c1d1c029d92f5ce83b19f12c2e21a42a854c73325568fe3aa6001",
+      "AutoSamplingTheory/ExampleCases/ProximalBPS/ConditionalGradientCovariance.lean": "78d3d32b015f3ea1b1e72f4a4f555cdeca72ca74cf948f6f531d722677b1e1bb",
+      "AutoSamplingTheory/ExampleCases/ProximalBPS/RoughMeanGradient.lean": "d50c11c58e04d6bc79900313e79d58c771a2ea8292788319a852f1fe85ba5a50",
+      "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredDefectOperator.lean": "86a7a748127ecd28cb687e64bf6413a0373b1d11601a8edb357ebf8e2cb5bb90",
+      "AutoSamplingTheory/TechnicalLemmas/Measure/AffineGibbs.lean": "8847b628e189fb29a41b99448389aa1976ebf88d013e4ccd223c38bc8cddb9b4",
+      "AutoSamplingTheory/TechnicalLemmas/Analysis/Calculus/Gradient.lean": "9482edb1349892d5a8104f25080e5ce2a0b6135862a3ece6ec283a614e42920a"
+    },
+    "source_text_sha256": "54c638435394bc2b58168005f7e9b7dcd7e5894528104ea154554b1d5a6a02bb",
+    "publication_binding_sha256": "f20d20ba2a1702008f97645fe7f1dbb27f9bad2005d2e0edfc670436e99317d7",
+    "reviewer_packet_sha256": "3361c9481d3cdd0f4f3e2e1fbb5a4eba7345d0f02a4b2f60962573ae992d69a5",
+    "reviewer_packet_id": "ASTIS-REVIEW-3569994036666045",
+    "raw_review_packet_sha256": "ecf7f7b86a51798579f44a0d1237580fc98ff6cc235e8627771c91d67543fa06",
+    "blind_packet_id": "ASTIS-BLIND-7af367a5868a096c",
+    "blind_input_sha256": "5d0628b4ffcfb23c832594f74ea8e0df8cb6c2b2daca3e5c28a519cef5b36561",
+    "raw_blind_packet_sha256": "34e603197ec1ab567ab774703926eb213f69b40d6909d6e9865de5750e7d75c1",
+    "raw_decoder_result_sha256": "fb4f6a72fbef0ac16be5fbe8210d62d3864572d8826b402bc18fecdec5ca4483",
+    "decoder_run_sha256": "6d2fa4857cd648c1a3652e4c9fc94b4a3266c105d348555a4ba5703e3ec2e3e8",
+    "reconstruction_sha256": "8313ae789014113cc84b7cccc8d9790d8f62c53730b1feaf0a210442f635b0d3",
+    "focus_target": "Tests.ProximalBPSConditionalAffineEnergy",
+    "source_url": "https://arxiv.org/html/2609.06905v1#A3.E18",
+    "publication_declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy.actual_conditional_affine_energy",
+    "audit_id": "ASTIS-RT-20261203-PBPSConditionalAffineEnergy",
+    "cell": "ASTIS-SW-PBPS-conditional-affine-energy",
+    "review_rounds": ""
+  },
+  "review_run_sha256": "65c37974b25f7fff781d6dbe9471ba17beecb10921246918fcfcf9869417da73"
+}

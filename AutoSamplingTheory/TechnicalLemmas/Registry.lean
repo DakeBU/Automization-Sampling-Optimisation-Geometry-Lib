@@ -150,6 +150,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
 import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound
 import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -194,6 +195,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.conditionalAffineEnergy"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy.actual_conditional_affine_energy"
+    upstreamDecl := "Energy bound for the conditional affine approximation, equation (C.18)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.3, Lemma C.6, second part: (C.18), with (C.19)–(C.27)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "microscopic component", "energy estimate", "conditional covariance", "closed gradient"]
+    saldUse := "The proof of Proposition C.5 bounds the affine energy ∫ a_yᵀ(I − Σ_y)a_y dπ_η^Y and, through (C.17), the error term by ‖∇(I − U_PP)w‖‖∇w‖ with this estimate, on the route to Proposition B.2 (B.17) and Theorem 3.5."
+    note := "For βη ≤ 1/64 and w in the closed gradient domain, 𝓡 + ∫ a_yᵀ(I − Σ_y)a_y dπ_η^Y ≤ 3‖∇(I − U_PP)w‖‖∇w‖. The source states the estimate with unnamed universal constants c and C. Lemma C.4 is carried from the law of W to the conditional law of Y₋ and gives (C.21). On each fibre the gradient of (I − U_PP)w, taken from (C.8), is paired with ∇w(y) + a_y, and the cross terms are bounded by Young's inequality with fixed weights, where the source applies the Cauchy–Schwarz inequality after integration. Integration over y, (C.17) and (C.22) give the estimate. The inequality (I − U_PP)² ⪯ 3(I − U_PP²) before (C.22) is proved from self-adjointness, contraction and the lower bound −1/2, without the spectral theorem. The conclusion also states that a_yᵀ(I − Σ_y)a_y is nonnegative for every y and integrable."
+  },
   {
     key := "pbps.conditionalAffineApproximation"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation.actual_conditional_affine_approximation"

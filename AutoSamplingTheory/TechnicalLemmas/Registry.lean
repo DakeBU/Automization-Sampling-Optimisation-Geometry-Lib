@@ -149,6 +149,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
 import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound
 import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -193,6 +194,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.conditionalAffineApproximation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation.actual_conditional_affine_approximation"
+    upstreamDecl := "Conditional affine approximation, equations (C.15)–(C.17)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.3, Lemma C.6, first part: (C.15), (C.16) and (C.17)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "microscopic component", "affine approximation", "conditional Poincaré", "closed gradient"]
+    saldUse := "The proof of the energy estimate (C.18) uses (C.15), (C.16) and (C.17). The proof of Proposition C.5 decomposes U_⊥P w by (C.15), applies Proposition C.2 to the affine part and bounds the error term with (C.17) and (C.18), on the route to Proposition B.2 and Theorem 3.5."
+    note := "The conditional law of Y₋ given Y₊ = y satisfies the Poincaré inequality with constant 4η on C¹ functions. For a function of the closed gradient domain, approximating smooth functions converge in L² on almost every fibre along a subsequence, and the inequality passes to the limit for the function minus a linear function. With the coefficient a_y this bounds the error on each fibre by 4η times the conditional variance of the gradient, and integration over the fibres gives (C.16) and (C.17). The block P^⊥UP is identified with u(Y₋) − (U_PP u)(Y₊) for (C.15). The statement is written in the coordinate Y₋ instead of the coordinate W = (X − Y₊)/√η of the source, which equals (Y₋ − Y₊)/(2√η). The hypothesis βη ≤ 1 is the range η ∈ (0, 1/β] in which Section 2.2 introduces the scale; the first part of Lemma C.6 does not repeat it."
+  },
   {
     key := "pbps.macroscopicDerivativeFormula"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula.actual_macroscopic_derivative_formula"
@@ -6543,7 +6554,7 @@ def probabilityMemory : List LemmaMemoryEntry := [
     upstreamFile := "Mathlib db584cd6d46c92f209a44c0f1c829460d327499d Probability/Kernel/Invariance, Measure.lintegral_bind and lintegral_tsum"
     status := LemmaMemoryStatus.formalizedLocal
     tags := ["KERN", "MEAS", "Lp", "invariance", "subsequence", "PBPS", "shared"]
-    saldUse := "Intended for the proofs of PBPS Lemma C.1 (C.8) and Lemma C.6 (C.17), where conditional integrals of limits in L²(π_η^Y) are taken on almost every fibre. No SALD use."
+    saldUse := "Used in the proofs of PBPS Lemma C.1 (C.8) and of the first part of Lemma C.6, before (C.17), where conditional integrals of limits in L²(π_η^Y) are taken on almost every fibre. No SALD use."
     note := "For a measure μ with μκ = μ, an exponent 0 < p < ∞ and f_n → g in L^p(μ), one strictly increasing sequence n_k is such that, for μ-almost every y, every f_n and g belong to L^p(κ_y) and f_{n_k} → g in L^p(κ_y). Neither finiteness of μ nor total mass one of the fibres is assumed. The proof averages the p-th moments of the differences over the fibres by invariance and extracts a subsequence whose averaged moments are summable."
   },
   {

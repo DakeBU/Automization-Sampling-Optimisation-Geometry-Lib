@@ -148,6 +148,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
 import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound
+import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -192,6 +193,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.macroscopicDerivativeFormula"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula.actual_macroscopic_derivative_formula"
+    upstreamDecl := "Derivative formula for U_PP, equation (C.8)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.1, Lemma C.1 with (C.1), (C.8) and (C.9)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "macroscopic block", "conditional covariance", "integration by parts", "closed gradient"]
+    saldUse := "The proof of Lemma C.6 substitutes the decomposition of the conditional covariance that follows from (C.15) into this formula and obtains (C.19), the gradient of (I − U_PP)w, on the route to Proposition C.5 and Theorem 3.5."
+    note := "For smooth compactly supported functions the formula follows at every point from the representation (C.1), the integration by parts (C.9) against the conditional law and the vanishing conditional mean of the gradient of the conditional potential. For a function of the closed gradient domain, approximating smooth functions converge in L² on almost every fibre along a subsequence, and the three conditional integrals pass to the limit. The hypothesis βη ≤ 1 is the range η ∈ (0, 1/β] in which Section 2.2 introduces the scale; the statement of Lemma C.1 does not repeat it."
+  },
   {
     key := "pbps.macroscopicLowerBound"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound.actual_macroscopic_lower_bound"

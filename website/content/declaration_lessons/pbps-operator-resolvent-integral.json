@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Representing the real operator inverse by a resolvent integral",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.OperatorResolventIntegral.inverse_eq_resolvent_integral",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem4",
+          "label": "Appendix D.3, proof of Lemma D.4, first operator integral display after normalization",
+          "scope": "Bochner inverse representation used before sandwiching by A."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSOperatorResolventIntegral"
+      ],
+      "assumptions": [
+        "The paper uses the operator identity after normalization, with $I\\preceq B\\preceq KI$. The lower bound alone suffices for this identity.",
+        "Definition D.1 uses real $L^2$. Here bounded operators are continuous real-linear endomorphisms of a complete real Hilbert space.",
+        "The Loewner lower bound entails positivity and self-adjointness. Invertibility of $B$ and of each shifted square follows from coercivity.",
+        "The integral is for Lebesgue measure in operator norm. The singleton $t=0$ has measure zero."
+      ],
+      "statement": "Let $B$ be a bounded operator on a real Hilbert space with $I\\preceq B$ in Loewner order. Then $B$ is invertible and $t\\mapsto (t^2I+B^2)^{-1}$ is Bochner integrable on the positive ray. Its integral gives the inverse of $B$.",
+      "formula": "B^{-1}=\\frac{2}{\\pi}\\int_0^\\infty (t^2I+B^2)^{-1}\\,dt.",
+      "boundary": "This closes the real operator inverse-integral representation and its Bochner integrability. The sandwich by A, the resulting operator norm bound and the concluding Loewner comparison are separate steps.",
+      "steps": [
+        {
+          "title": "Use coercivity to bound the inverse",
+          "text": "From $B\\succeq I$ obtain $\\langle Bu,u\\rangle\\ge\\|u\\|^2$ and $\\|Bu\\|\\ge\\|u\\|$ by Cauchy–Schwarz. The shifted square is self-adjoint and its form has lower bound $1+t^2$. The coercivity criterion gives a bounded inverse with norm at most the reciprocal of that lower bound.",
+          "formula": "\\langle (t^2I+B^2)u,u\\rangle=t^2\\|u\\|^2+\\|Bu\\|^2\\ge(1+t^2)\\|u\\|^2.",
+          "detail": "Lean applies a real Hilbert-space invertibility criterion and then estimates the norm on the inverse image of an arbitrary vector.",
+          "lean": "private theorem unit_and_inverse_norm_of_coercive (T : Op) {c : ℝ}\n    (hc : 0 < c) (hT : ∀ u : H, c * ‖u‖ ^ 2 ≤ inner ℝ (T u) u) :\n    IsUnit T ∧ ‖T⁻¹ʳ‖ ≤ c⁻¹ := by\n  have huT : IsUnit T := by\n    apply isUnit_of_forall_le_norm_inner_map T (c := ⟨c, hc.le⟩) hc\n    intro u\n    rw [mul_comm]\n    exact (hT u).trans (le_abs_self _)\n  refine ⟨huT, opNorm_le_bound _ (inv_nonneg.mpr hc.le) ?_⟩\n  intro x\n  let u := T⁻¹ʳ x\n  change ‖u‖ ≤ c⁻¹ * ‖x‖\n  have hTu : T u = x := by\n    change (T * T⁻¹ʳ) x = x\n    rw [Ring.mul_inverse_cancel T huT, one_apply_eq_self]\n  by_cases hu : u = 0\n  · simp [hu, mul_nonneg (inv_nonneg.mpr hc.le) (norm_nonneg x)]\n  apply (le_inv_mul_iff₀ hc).2\n  apply le_of_mul_le_mul_right _ (norm_pos_iff.mpr hu)\n  calc\n    c * ‖u‖ * ‖u‖ = c * ‖u‖ ^ 2 := by rw [pow_two, mul_assoc]\n    _ ≤ inner ℝ (T u) u := hT u\n    _ ≤ ‖x‖ * ‖u‖ := hTu ▸ real_inner_le_norm x u\n\nprivate noncomputable def shiftedSquare (B : Op) (t : ℝ) : Op :=\n  t ^ 2 • (1 : Op) + B ^ 2\n\nomit [CompleteSpace H] in\nprivate theorem lower_form (B : Op) (hB : 1 ≤ B) (u : H) :\n    ‖u‖ ^ 2 ≤ inner ℝ (B u) u := by\n  have h := ((ContinuousLinearMap.le_def _ _).mp hB).inner_nonneg_left u\n  simpa [sub_apply, one_apply_eq_self, inner_sub_left, real_inner_self_eq_norm_sq] using h\n\nprivate theorem shifted_unit_and_norm (B : Op) (hB : 1 ≤ B) (t : ℝ) :\n    IsUnit (shiftedSquare B t) ∧ ‖(shiftedSquare B t)⁻¹ʳ‖ ≤ (1 + t ^ 2)⁻¹ := by\n  have hId : (0 : Op) ≤ 1 := (nonneg_iff_isPositive _).mpr isPositive_one\n  have hBpos := (nonneg_iff_isPositive B).mp (hId.trans hB)\n  apply unit_and_inverse_norm_of_coercive _ (by positivity)\n  intro u\n  have hB_lower : ‖u‖ ≤ ‖B u‖ := by\n    by_cases hu : u = 0\n    · simp [hu]\n    · apply le_of_mul_le_mul_right _ (norm_pos_iff.mpr hu)\n      simpa [pow_two] using (lower_form B hB u).trans (real_inner_le_norm (B u) u)\n  have hBsq : inner ℝ (B (B u)) u = ‖B u‖ ^ 2 :=\n    (hBpos.isSymmetric (B u) u).trans (real_inner_self_eq_norm_sq _)\n  have hinner : inner ℝ (shiftedSquare B t u) u = t ^ 2 * ‖u‖ ^ 2 + ‖B u‖ ^ 2 := by\n    simp [shiftedSquare, pow_two B, add_apply, smul_apply, one_apply_eq_self, mul_apply_eq_comp,\n      inner_add_left, real_inner_smul_left, hBsq]\n  calc\n    (1 + t ^ 2) * ‖u‖ ^ 2 = t ^ 2 * ‖u‖ ^ 2 + ‖u‖ ^ 2 := by ring\n    _ ≤ t ^ 2 * ‖u‖ ^ 2 + ‖B u‖ ^ 2 :=\n      add_le_add le_rfl (pow_le_pow_left₀ (norm_nonneg _) hB_lower _)\n    _ = inner ℝ (shiftedSquare B t u) u := hinner.symm\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/OperatorResolventIntegral.lean",
+            "source_raw_sha256": "9028b491e912c892b627c698a711558b1c1f8907c3048e324b9d8773a22d7f9c",
+            "exact_code_raw_sha256": "9e20a2c5ab34b4bc2b83a26b94d362d5b178a4aa4f7adaf9109bcf557694a9b5",
+            "start_line": 17,
+            "end_line": 70
+          }
+        },
+        {
+          "title": "Differentiate along operators with the same lower bound",
+          "text": "Set $B_s=I+s^2(B-I)$ and $R_s(t)=(t^2I+B_s^2)^{-1}$. The lower bound holds for all real $s$. The operators $B_s$, its derivative $d_s=2s(B-I)$ and $R_s(t)$ commute. Differentiate the bounded inverse and use $(t^2I+B_s^2)R_s(t)=I$ to express the parameter derivative.",
+          "formula": "\\partial_s[B_sR_s(t)]=d_s\\bigl(2t^2 R_s(t)^2-R_s(t)\\bigr).",
+          "detail": "The inverse-derivative rule applies at an actual algebra unit and does not need a functional-calculus instance on real operators.",
+          "lean": "private theorem hasDerivAt_ringInverse_curve {f : ℝ → Op} {d : Op} {s : ℝ}\n    (hf : HasDerivAt f d s) (hu : IsUnit (f s)) :\n    HasDerivAt (fun w => (f w)⁻¹ʳ) (-((f s)⁻¹ʳ * d * (f s)⁻¹ʳ)) s := by\n  obtain ⟨u, hu⟩ := hu\n  have hi := hasFDerivAt_ringInverse (𝕜 := ℝ) u\n  have h := (hu ▸ hi).comp_hasDerivAt s hf\n  simpa only [neg_apply, ContinuousLinearMap.mulLeftRight_apply,\n    Function.comp_def, ← Ring.inverse_unit, hu] using h\n\nprivate theorem hasDerivAt_shifted_inverse (B : Op) (hB : 1 ≤ B) (t : ℝ) :\n    HasDerivAt (fun x => (shiftedSquare B x)⁻¹ʳ)\n      (-(2 * t) • ((shiftedSquare B t)⁻¹ʳ * (shiftedSquare B t)⁻¹ʳ)) t := by\n  have hT : HasDerivAt (shiftedSquare B) ((2 * t) • (1 : Op)) t := by\n    change HasDerivAt (fun x : ℝ => x ^ 2 • (1 : Op) + B ^ 2) ((2 * t) • (1 : Op)) t\n    simpa using ((((hasDerivAt_id t).pow 2).smul_const (1 : Op)).add_const (B ^ 2))\n  simpa [mul_smul_comm, smul_mul_assoc, neg_smul] using\n    hasDerivAt_ringInverse_curve hT (shifted_unit_and_norm B hB t).1\n\nprivate noncomputable def operatorPath (B : Op) (s : ℝ) : Op :=\n  1 + s ^ 2 • (B - 1)\n\nomit [CompleteSpace H] in\nprivate theorem one_le_operatorPath (B : Op) (hB : 1 ≤ B) (s : ℝ) :\n    1 ≤ operatorPath B s := by\n  have hpos := (ContinuousLinearMap.le_def _ _).mp hB\n  rw [ContinuousLinearMap.le_def, operatorPath, add_sub_cancel_left]\n  exact hpos.smul_of_nonneg (sq_nonneg _)\n\nprivate noncomputable def pathInverse (B : Op) (s t : ℝ) : Op :=\n  (shiftedSquare (operatorPath B s) t)⁻¹ʳ\n\nprivate noncomputable def pathIntegrand (B : Op) (s t : ℝ) : Op :=\n  operatorPath B s * pathInverse B s t\n\nprivate noncomputable def pathVelocity (B : Op) (s : ℝ) : Op :=\n  (2 * s) • (B - 1)\n\nprivate noncomputable def derivativeIntegrand (B : Op) (s t : ℝ) : Op :=\n  pathVelocity B s * ((2 * t ^ 2) • (pathInverse B s t * pathInverse B s t) -\n    pathInverse B s t)\n\nomit [CompleteSpace H] in\nprivate theorem commute_ringInverse_right {X Y : Op} (hXY : Commute X Y)\n    (hY : IsUnit Y) : Commute X Y⁻¹ʳ := by\n  obtain ⟨Y, rfl⟩ := hY\n  rw [Ring.inverse_unit]\n  exact hXY.units_inv_right\n\nprivate theorem hasDerivAt_pathIntegrand (B : Op) (hB : 1 ≤ B) (s t : ℝ) :\n    HasDerivAt (fun v => pathIntegrand B v t) (derivativeIntegrand B s t) s := by\n  let U := operatorPath B s\n  let d := pathVelocity B s\n  let R := pathInverse B s t\n  let T := shiftedSquare U t\n  have hunit : IsUnit T := (shifted_unit_and_norm U (one_le_operatorPath B hB s) t).1\n  have hU : HasDerivAt (operatorPath B) d s := by\n    change HasDerivAt (fun x : ℝ => 1 + x ^ 2 • (B - 1)) ((2 * s) • (B - 1)) s\n    simpa using ((((hasDerivAt_id s).pow 2).smul_const (B - 1)).const_add (1 : Op))\n  have hT : HasDerivAt (fun v => shiftedSquare (operatorPath B v) t) (d * U + U * d) s := by\n    change HasDerivAt (fun v => t ^ 2 • (1 : Op) + operatorPath B v ^ 2) (d * U + U * d) s\n    simpa only [Pi.mul_apply, ← pow_two] using (hU.mul hU).const_add (t ^ 2 • (1 : Op))\n  have hR := hasDerivAt_ringInverse_curve hT hunit\n  have hdU : Commute d U := by\n    exact ((Commute.one_right (B - 1)).add_right\n      ((Commute.refl (B - 1)).smul_right (s ^ 2))).smul_left (2 * s)\n  have hUR : Commute U R := commute_ringInverse_right\n    (((Commute.one_right U).smul_right (t ^ 2)).add_right ((Commute.refl U).pow_right 2)) hunit\n  have hdR : Commute d R := commute_ringInverse_right\n    (((Commute.one_right d).smul_right (t ^ 2)).add_right (hdU.pow_right 2)) hunit\n  have hcancel : (t ^ 2 • (1 : Op) + U ^ 2) * R = 1 := Ring.mul_inverse_cancel T hunit\n  have hURR : U ^ 2 * (R * R) = R - t ^ 2 • (R * R) := by\n    apply eq_sub_of_add_eq\n    calc\n      U ^ 2 * (R * R) + t ^ 2 • (R * R) = (t ^ 2 • (1 : Op) + U ^ 2) * (R * R) := by\n        simp [add_mul, add_comm]\n      _ = R := by rw [← mul_assoc, hcancel, one_mul]\n  have hmove : U * (R * (d * U) * R) = d * (U ^ 2 * (R * R)) := by\n    calc\n      U * (R * (d * U) * R) = U * ((R * d) * (U * R)) := by simp only [mul_assoc]\n      _ = U * (d * (U * (R * R))) := by\n        rw [← hdR.eq, mul_assoc d, ← mul_assoc R, ← hUR.eq]\n        simp [mul_assoc]\n      _ = d * (U ^ 2 * (R * R)) := by rw [← mul_assoc U, ← hdU.eq]; simp [pow_two, mul_assoc]\n  have hcalc : d * R + U * (- (R * (d * U + U * d) * R)) =\n      d * ((2 * t ^ 2) • (R * R) - R) := by\n    rw [← hdU.eq, ← two_smul ℝ (d * U), mul_smul_comm, smul_mul_assoc, mul_neg,\n      mul_smul_comm, hmove, hURR]\n    simp only [mul_sub, mul_smul_comm, smul_sub, smul_smul]\n    module\n  change HasDerivAt (fun v => operatorPath B v * (shiftedSquare (operatorPath B v) t)⁻¹ʳ)\n    (d * ((2 * t ^ 2) • (R * R) - R)) s\n  rw [← hcalc]\n  exact hU.mul hR\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/OperatorResolventIntegral.lean",
+            "source_raw_sha256": "9028b491e912c892b627c698a711558b1c1f8907c3048e324b9d8773a22d7f9c",
+            "exact_code_raw_sha256": "8cb3282c5ca05bbfb8b47a94e271402e4981134c9eebf65ee631959f403fb373",
+            "start_line": 72,
+            "end_line": 164
+          }
+        },
+        {
+          "title": "Dominate the integrand and its parameter derivative",
+          "text": "Continuity in $t$ gives strong measurability. The resolvent norm is bounded by $(1+t^2)^{-1}$, which is integrable. On $-2<s<2$, use $t^2\\|R_s(t)\\|\\le1$ and $\\|d_s\\|\\le4\\|B-I\\|$ to bound the derivative by the same integrable profile times a constant.",
+          "formula": "\\bigl\\|\\partial_s[B_sR_s(t)]\\bigr\\|\\le 12\\|B-I\\|(1+t^2)^{-1}.",
+          "detail": "This interval is a neighborhood of every s in [0,1], including the endpoints.",
+          "lean": "private theorem continuous_pathInverse (B : Op) (hB : 1 ≤ B) (s : ℝ) :\n    Continuous (pathInverse B s) :=\n  continuous_iff_continuousAt.2 fun t =>\n    (hasDerivAt_shifted_inverse (operatorPath B s) (one_le_operatorPath B hB s) t).continuousAt\n\nprivate theorem integrable_pathInverse (B : Op) (hB : 1 ≤ B) (s : ℝ) :\n    IntegrableOn (pathInverse B s) (Ioi 0) := by\n  apply Integrable.mono' integrable_inv_one_add_sq.integrableOn\n    (continuous_pathInverse B hB s).aestronglyMeasurable\n  exact Eventually.of_forall fun t =>\n    (shifted_unit_and_norm (operatorPath B s) (one_le_operatorPath B hB s) t).2\n\nprivate theorem norm_derivativeIntegrand_le (B : Op) (hB : 1 ≤ B) {s : ℝ} (hs : s ∈ Ioo (-2) 2)\n    (t : ℝ) : ‖derivativeIntegrand B s t‖ ≤ (12 * ‖B - 1‖) * (1 + t ^ 2)⁻¹ := by\n  let R := pathInverse B s t\n  let b : ℝ := (1 + t ^ 2)⁻¹\n  have hR : ‖R‖ ≤ b := (shifted_unit_and_norm (operatorPath B s) (one_le_operatorPath B hB s) t).2\n  have htR : t ^ 2 * ‖R‖ ≤ 1 := calc\n    _ ≤ t ^ 2 * b := mul_le_mul_of_nonneg_left hR (sq_nonneg _)\n    _ ≤ 1 := (div_le_one₀ (by positivity : 0 < 1 + t ^ 2)).2 (le_add_of_nonneg_left zero_le_one)\n  have hQ : ‖(2 * t ^ 2) • (R * R) - R‖ ≤ 3 * b := calc\n    _ ≤ ‖(2 * t ^ 2) • (R * R)‖ + ‖R‖ := norm_sub_le _ _\n    _ ≤ (2 * t ^ 2) * (‖R‖ * ‖R‖) + ‖R‖ := by\n      rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (by positivity)]\n      gcongr\n      exact norm_mul_le _ _\n    _ = 2 * (t ^ 2 * ‖R‖) * ‖R‖ + ‖R‖ := by ring\n    _ ≤ 2 * 1 * b + b := by gcongr\n    _ = 3 * b := by ring\n  have hd : ‖pathVelocity B s‖ ≤ 4 * ‖B - 1‖ := by\n    rw [pathVelocity, norm_smul, Real.norm_eq_abs]\n    apply mul_le_mul_of_nonneg_right _ (norm_nonneg _)\n    exact abs_le.2 ⟨by linarith [hs.1], by linarith [hs.2]⟩\n  calc\n    _ ≤ ‖pathVelocity B s‖ * ‖(2 * t ^ 2) • (R * R) - R‖ := norm_mul_le _ _\n    _ ≤ (4 * ‖B - 1‖) * (3 * b) :=\n      mul_le_mul hd hQ (norm_nonneg _) (by positivity)\n    _ = (12 * ‖B - 1‖) * (1 + t ^ 2)⁻¹ := by dsimp [b]; ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/OperatorResolventIntegral.lean",
+            "source_raw_sha256": "9028b491e912c892b627c698a711558b1c1f8907c3048e324b9d8773a22d7f9c",
+            "exact_code_raw_sha256": "c8b2d5b6d29c3595aa2d1cd8461338d060dc0d587358b5727e93d7b62afd0b2c",
+            "start_line": 166,
+            "end_line": 203
+          }
+        },
+        {
+          "title": "Integrate the derivative as a boundary term",
+          "text": "The parameter derivative is also the $t$-derivative of $-d_s\\,t R_s(t)$. That expression vanishes at zero and tends to zero at infinity since $t\\|R_s(t)\\|\\le t^{-1}$ for $t>0$. The fundamental theorem of calculus on the ray shows that its derivative integrates to zero. Dominated differentiation therefore gives a zero derivative for the parameter integral.",
+          "formula": "\\frac{d}{ds}\\int_0^\\infty B_sR_s(t)\\,dt=\\int_0^\\infty\\frac{d}{dt}[-d_s\\,t R_s(t)]\\,dt=0.",
+          "detail": "The proof verifies both the tail limit in operator norm and the hypotheses for differentiation under the Bochner integral.",
+          "lean": "private theorem integral_derivativeIntegrand_zero (B : Op) (hB : 1 ≤ B) (s : ℝ)\n    (hi : IntegrableOn (derivativeIntegrand B s) (Ioi 0)) :\n    (∫ t in Ioi (0 : ℝ), derivativeIntegrand B s t) = 0 := by\n  let G (t : ℝ) := -(pathVelocity B s * (t • pathInverse B s t))\n  have hderiv (t : ℝ) : HasDerivAt G (derivativeIntegrand B s t) t := by\n    have hR := hasDerivAt_shifted_inverse (operatorPath B s) (one_le_operatorPath B hB s) t\n    have hh := (((hasDerivAt_id t).smul hR).const_mul (pathVelocity B s)).neg\n    have ht : t * (2 * t) = 2 * t ^ 2 := by ring\n    convert hh using 1 <;> try rfl\n    simp only [derivativeIntegrand, pathInverse, id_eq, one_smul, neg_smul, smul_neg, smul_smul, ht]\n    simp only [mul_sub, mul_add, mul_neg]\n    abel\n  have htop : Tendsto G atTop (𝓝 0) := by\n    apply tendsto_zero_iff_norm_tendsto_zero.2\n    refine squeeze_zero' (g := fun t => ‖pathVelocity B s‖ * t⁻¹)\n      (.of_forall fun t => norm_nonneg (G t)) ?_ ?_\n    · filter_upwards [eventually_ge_atTop (1 : ℝ)] with t ht\n      have ht0 : 0 < t := zero_lt_one.trans_le ht\n      have hdiv : t * (1 + t ^ 2)⁻¹ ≤ t⁻¹ := by\n        rw [← div_eq_mul_inv, ← one_div]\n        exact (div_le_div_iff₀ (by positivity) ht0).2 (by nlinarith)\n      calc\n        ‖G t‖ ≤ ‖pathVelocity B s‖ * (t * ‖pathInverse B s t‖) := by\n          calc\n            ‖G t‖ = ‖pathVelocity B s * (t • pathInverse B s t)‖ := norm_neg _\n            _ ≤ ‖pathVelocity B s‖ * ‖t • pathInverse B s t‖ := norm_mul_le _ _\n            _ = _ := by rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg ht0.le]\n        _ ≤ ‖pathVelocity B s‖ * (t * (1 + t ^ 2)⁻¹) :=\n          mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left\n            (shifted_unit_and_norm (operatorPath B s) (one_le_operatorPath B hB s) t).2 ht0.le)\n            (norm_nonneg _)\n        _ ≤ ‖pathVelocity B s‖ * t⁻¹ := mul_le_mul_of_nonneg_left hdiv (norm_nonneg _)\n    · simpa using (tendsto_inv_atTop_zero (𝕜 := ℝ)).const_mul ‖pathVelocity B s‖\n  simpa [G] using integral_Ioi_of_hasDerivAt_of_tendsto' (fun t _ => hderiv t) hi htop\n\nprivate theorem hasDerivAt_pathIntegral_zero (B : Op) (hB : 1 ≤ B) {s : ℝ}\n    (hs : s ∈ Ioo (-2) 2) :\n    HasDerivAt (fun v => ∫ t in Ioi (0 : ℝ), pathIntegrand B v t) 0 s := by\n  let μ := (volume : Measure ℝ).restrict (Ioi 0)\n  have hFcont (x : ℝ) : Continuous (pathIntegrand B x) :=\n    continuous_const.mul (continuous_pathInverse B hB x)\n  have hDcont : Continuous (derivativeIntegrand B s) := by\n    have hR := continuous_pathInverse B hB s\n    unfold derivativeIntegrand\n    fun_prop\n  have hFint : Integrable (pathIntegrand B s) μ :=\n    (ContinuousLinearMap.mul ℝ Op (operatorPath B s)).integrable_comp (integrable_pathInverse B hB s)\n  have hbound : Integrable (fun t : ℝ => (12 * ‖B - 1‖) * (1 + t ^ 2)⁻¹) μ :=\n    (integrable_inv_one_add_sq.integrableOn :\n      Integrable (fun t : ℝ => (1 + t ^ 2)⁻¹) μ).const_mul _\n  obtain ⟨hint, hderiv⟩ := hasDerivAt_integral_of_dominated_loc_of_deriv_le\n    (μ := μ) (F := pathIntegrand B) (F' := derivativeIntegrand B)\n    (Ioo_mem_nhds hs.1 hs.2)\n    (.of_forall fun x => (hFcont x).aestronglyMeasurable) hFint hDcont.aestronglyMeasurable\n    (.of_forall fun t x hx => norm_derivativeIntegrand_le B hB hx t) hbound\n    (.of_forall fun t x _ => hasDerivAt_pathIntegrand B hB x t)\n  rw [integral_derivativeIntegrand_zero B hB s hint] at hderiv\n  exact hderiv\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/OperatorResolventIntegral.lean",
+            "source_raw_sha256": "9028b491e912c892b627c698a711558b1c1f8907c3048e324b9d8773a22d7f9c",
+            "exact_code_raw_sha256": "334e9f27f5597342f66109be983a2dd1c78ea5161bb08d034bb4b6e27e75e08e",
+            "start_line": 205,
+            "end_line": 262
+          }
+        },
+        {
+          "title": "Evaluate at the identity and recover the inverse",
+          "text": "The integral is constant on $[0,1]$. At $s=0$ it is the identity times the scalar integral of $1/(1+t^2)$, namely $\\pi/2$. At $s=1$, move the fixed factor $B$ outside the operator integral and multiply by the genuine inverse of $B$.",
+          "formula": "B\\int_0^\\infty (t^2I+B^2)^{-1}\\,dt=\\frac{\\pi}{2}I.",
+          "detail": "Mathlib evaluates the scalar ray integral by the arctangent. The ratio 2/π converts the unnormalized integral to the inverse.",
+          "lean": "private theorem integral_pathIntegrand_zero (B : Op) :\n    (∫ t in Ioi (0 : ℝ), pathIntegrand B 0 t) = (Real.pi / 2) • (1 : Op) := by\n  have heq (t : ℝ) : pathIntegrand B 0 t = (1 + t ^ 2)⁻¹ • (1 : Op) := by\n    have hshift : shiftedSquare (1 : Op) t = (1 + t ^ 2) • (1 : Op) := by\n      simp [shiftedSquare, add_smul, add_comm]\n    have hunit := (shifted_unit_and_norm (1 : Op) le_rfl t).1\n    change operatorPath B 0 * (shiftedSquare (operatorPath B 0) t)⁻¹ʳ = _\n    have hPath : operatorPath B 0 = 1 := by simp [operatorPath]\n    rw [hPath, one_mul]\n    symm\n    rw [← one_mul ((shiftedSquare (1 : Op) t)⁻¹ʳ)]\n    apply (Ring.eq_mul_inverse_iff_mul_eq _ _ _ hunit).2\n    rw [hshift, smul_mul_smul, one_mul, inv_mul_cancel₀ (by positivity), one_smul]\n  simp_rw [heq]\n  rw [integral_smul_const, integral_Ioi_inv_one_add_sq, Real.arctan_zero, sub_zero]\n\nend Proof\n\n/-- The real operator inverse as a convergent resolvent integral in PBPS Lemma D.4. -/\ntheorem inverse_eq_resolvent_integral {H : Type*} [NormedAddCommGroup H]\n    [InnerProductSpace ℝ H] [CompleteSpace H]\n    (B : H →L[ℝ] H) (hB : 1 ≤ B) :\n    IsUnit B ∧\n      IntegrableOn (fun t : ℝ => (t ^ 2 • (1 : H →L[ℝ] H) + B ^ 2)⁻¹ʳ) (Set.Ioi 0) ∧\n      B⁻¹ʳ = (2 / Real.pi) •\n        (∫ t in Set.Ioi (0 : ℝ), (t ^ 2 • (1 : H →L[ℝ] H) + B ^ 2)⁻¹ʳ) := by\n  have hunit : IsUnit B := (unit_and_inverse_norm_of_coercive B zero_lt_one (by\n    simpa only [one_mul] using lower_form B hB)).1\n  let J (s : ℝ) := ∫ t in Ioi (0 : ℝ), pathIntegrand B s t\n  have hderiv (s : ℝ) (hs : s ∈ Icc 0 1) : HasDerivAt J 0 s :=\n    hasDerivAt_pathIntegral_zero B hB ⟨by linarith [hs.1], by linarith [hs.2]⟩\n  have hj : J 1 = J 0 :=\n    constant_of_has_deriv_right_zero\n      (fun s hs => (hderiv s hs).continuousAt.continuousWithinAt)\n      (fun s hs => (hderiv s (mem_Icc_of_Ico hs)).hasDerivWithinAt) 1 (by norm_num)\n  have hPath : operatorPath B 1 = B := by simp [operatorPath]\n  have hint : IntegrableOn (fun t : ℝ => (shiftedSquare B t)⁻¹ʳ) (Ioi 0) := by\n    have h := integrable_pathInverse B hB 1\n    change IntegrableOn (fun t => (shiftedSquare (operatorPath B 1) t)⁻¹ʳ) (Ioi 0) at h\n    rwa [hPath] at h\n  let I : H →L[ℝ] H := ∫ t in Ioi (0 : ℝ), (shiftedSquare B t)⁻¹ʳ\n  have hmul : B * I = (Real.pi / 2) • (1 : H →L[ℝ] H) := calc\n    _ = J 1 := by\n      dsimp only [J, I, pathIntegrand, pathInverse]\n      rw [hPath, integral_const_mul_of_integrable hint]\n    _ = J 0 := hj\n    _ = _ := integral_pathIntegrand_zero B\n  have hI : I = (Real.pi / 2) • B⁻¹ʳ := by\n    have h := congrArg (fun x => B⁻¹ʳ * x) hmul\n    simpa only [Ring.inverse_mul_cancel_left B I hunit, mul_smul_comm, mul_one] using h\n  refine ⟨hunit, hint, ?_⟩\n  change B⁻¹ʳ = (2 / Real.pi) • I\n  have hfactor : (2 / Real.pi) * (Real.pi / 2) = 1 := by field_simp [Real.pi_ne_zero]\n  rw [hI, smul_smul, hfactor, one_smul]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/OperatorResolventIntegral.lean",
+            "source_raw_sha256": "9028b491e912c892b627c698a711558b1c1f8907c3048e324b9d8773a22d7f9c",
+            "exact_code_raw_sha256": "afd23b9e4e9fcfabd0d8a4f0a8339a5ac30c469e121acd32ccdabe0fb0c4f097",
+            "start_line": 264,
+            "end_line": 317
+          }
+        }
+      ],
+      "lean_statement": "Invertibility, positive-ray Bochner integrability, and equality with the scaled integral.",
+      "lean_proof": "Prove a uniform inverse bound and differentiate along a real operator path. A vanishing boundary term makes the integral constant, giving the exact normalization.",
+      "astis_dependencies": [],
+      "mathlib_dependencies": [
+        "ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map",
+        "ContinuousLinearMap.opNorm_le_bound",
+        "Ring.mul_inverse_cancel",
+        "ContinuousLinearMap.IsPositive.isSymmetric",
+        "hasFDerivAt_ringInverse",
+        "Commute.units_inv_right",
+        "integrable_inv_one_add_sq",
+        "MeasureTheory.Integrable.mono'",
+        "MeasureTheory.integral_Ioi_of_hasDerivAt_of_tendsto'",
+        "hasDerivAt_integral_of_dominated_loc_of_deriv_le",
+        "constant_of_has_deriv_right_zero",
+        "MeasureTheory.integral_smul_const",
+        "integral_Ioi_inv_one_add_sq",
+        "MeasureTheory.integral_const_mul_of_integrable"
+      ]
+    }
+  ]
+}

@@ -137,15 +137,16 @@ private theorem hessian (z t : ℝ) :
   rw [fd, fderiv_eq_smul_deriv, dD.deriv]
   simp [I, Real.norm_eq_abs, sq]
 
-/-- The standard Gaussian target at the endpoint βη = 1 satisfies the standing assumptions,
-and the estimate holds for the gradient constructed for it. -/
-example :
+/-- The standard Gaussian target satisfies the standing assumptions for every scale
+`η ∈ (0, 1]`, the endpoint `βη = 1` included, and the estimate holds for the gradient
+constructed for it. -/
+example (η : ℝ) (hη : 0 < η) (hη1 : η ≤ 1) :
     let μ := (volume : Measure ℝ).tilted (fun x => -V x)
-    let J := (μ.prod (stdGaussian ℝ)).map (fun p : ℝ × ℝ => (p.1, p.1 + Real.sqrt 1 • p.2))
+    let J := (μ.prod (stdGaussian ℝ)).map (fun p : ℝ × ℝ => (p.1, p.1 + Real.sqrt η • p.2))
     let ν := J.snd
     let Λ := J.map (fun p : ℝ × ℝ => (p.2, (2 : ℝ) • p.1 - p.2))
     let S := fun y : ℝ => (volume : Measure ℝ).tilted
-      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * 1))
+      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))
     ∃ G : Lp ℝ 2 ν →ₗ.[ℝ] Lp ℝ 2 ν,
       (∀ (u : Lp ℝ 2 ν) (v : Lp ℝ 2 ν), (u, v) ∈ G.graph ↔
         ∃ φ : ℝ → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧
@@ -156,9 +157,9 @@ example :
         let m := fun y : ℝ => ∫ x, x ∂S y
         let e := fun p : ℝ × ℝ =>
           u p.2 - (∫ x, u x ∂S p.1) - inner ℝ (a p.1) (p.2 - m p.1)
-        ∫ p, e p ^ 2 ∂Λ ≤ 4 * 1 * (‖v‖ ^ 2 - ∫ y, ‖a y‖ ^ 2 ∂ν) :=
-  nonvacuous (E := ℝ) (V := V) (α := 1) (β := 1) (η := 1) (by norm_num) le_rfl c2 hessian
-    one_pos (by norm_num)
+        ∫ p, e p ^ 2 ∂Λ ≤ 4 * η * (‖v‖ ^ 2 - ∫ y, ‖a y‖ ^ 2 ∂ν) :=
+  nonvacuous (E := ℝ) (V := V) (α := 1) (β := 1) (η := η) (by norm_num) le_rfl c2 hessian
+    hη (by simpa using hη1)
 
 end
 end ProximalBPSConditionalAffineApproximationTest

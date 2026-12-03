@@ -108,9 +108,10 @@ private theorem each_term
 /-- Both parts of the lemma in one statement. For every scale with `βη ≤ 1`: the conditional
 mean of the gradient, the affine part and the error are square integrable, the block
 `P^⊥ U P` applied to `u` is represented by the sum of the affine part and the error, which is
-(C.15), the error has conditional mean zero, and (C.16) and (C.17) hold. If moreover
-`βη ≤ 1/64`, then for the gradient `d` of `(I - U) u` the function `a_yᵀ (I - Σ_y) a_y` is
-nonnegative and integrable and the energy estimate (C.18) holds with the constant 3. -/
+(C.15), the error has conditional mean zero, and (C.16) and (C.17) hold. The function
+`(I - U) u` has a gradient `d` in the closed-gradient domain, by the formula of Lemma C.1.
+If moreover `βη ≤ 1/64`, then for this `d` the function `a_yᵀ (I - Σ_y) a_y` is nonnegative
+and integrable and the energy estimate (C.18) holds with the constant 3. -/
 theorem conditional_affine_approximation_and_energy
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
@@ -155,13 +156,18 @@ theorem conditional_affine_approximation_and_energy
             MemLp (fun p : E × E => v p.2 - a p.1) 2 Λ ∧
             ∫ p, ‖v p.2 - a p.1‖ ^ 2 ∂Λ = ‖v‖ ^ 2 - ∫ y, ‖a y‖ ^ 2 ∂ν ∧
             ∫ p, e p ^ 2 ∂Λ ≤ 4 * η * (‖v‖ ^ 2 - ∫ y, ‖a y‖ ^ 2 ∂ν)) ∧
+          (∃ d : Lp E 2 ν, (u - T u, d) ∈ G.closure.graph) ∧
           ((β : ℝ) * η ≤ 1 / 64 →
             ∀ d : Lp E 2 ν, (u - T u, d) ∈ G.closure.graph →
               (∀ y, 0 ≤ D y) ∧ Integrable D ν ∧
                 (‖v‖ ^ 2 - ∫ y, ‖a y‖ ^ 2 ∂ν) + ∫ y, D y ∂ν ≤ 3 * ‖d‖ * ‖v‖) := by
   intro μ J ν P Λ S q T hT G hG u v huv a m ℓ e D
+  obtain ⟨w, hw, -⟩ :=
+    MacroscopicDerivativeFormula.actual_macroscopic_derivative_formula
+      hα hαβ hV hH hη hβη T hT G hG u v huv
   exact ⟨ConditionalAffineApproximation.actual_conditional_affine_approximation
       hα hαβ hV hH hη hβη G hG u v huv,
+    ⟨v - w, G.closure.graph.sub_mem huv hw⟩,
     fun h d hd => actual_conditional_affine_energy hα hαβ hV hH hη h T hT G hG u v d huv hd⟩
 
 #print axioms conditional_affine_approximation_and_energy
@@ -182,18 +188,17 @@ private theorem hessian (z t : ℝ) :
   rw [fd, fderiv_eq_smul_deriv, dD.deriv]
   simp [I, Real.norm_eq_abs, sq]
 
-/-- The standard Gaussian target at the endpoint βη = 1/64 satisfies the hypotheses, and the
-estimate holds for the operator and the gradient constructed for it. -/
-example :
+/-- The standard Gaussian target satisfies the standing assumptions for every scale
+`η ∈ (0, 1/64]`, the endpoint `βη = 1/64` included, and the estimate holds for the operator and
+the gradient constructed for it. -/
+example (η : ℝ) (hη : 0 < η) (hη1 : η ≤ 1 / 64) :
     let μ := (volume : Measure ℝ).tilted (fun x => -V x)
-    let J := (μ.prod (stdGaussian ℝ)).map
-      (fun p : ℝ × ℝ => (p.1, p.1 + Real.sqrt (1 / 64) • p.2))
+    let J := (μ.prod (stdGaussian ℝ)).map (fun p : ℝ × ℝ => (p.1, p.1 + Real.sqrt η • p.2))
     let ν := J.snd
     let S := fun y : ℝ => (volume : Measure ℝ).tilted
-      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * (1 / 64)))
+      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))
     let q := fun y : ℝ => ((volume : Measure ℝ).tilted
-      (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * (1 / 64))))).map
-        (fun x => (Real.sqrt (1 / 64))⁻¹ • (x - y))
+      (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))).map (fun x => (Real.sqrt η)⁻¹ • (x - y))
     ∃ (T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν) (G : Lp ℝ 2 ν →ₗ.[ℝ] Lp ℝ 2 ν),
       (∀ u : Lp ℝ 2 ν, (T u : ℝ → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) ∧
       (∀ (u : Lp ℝ 2 ν) (v : Lp ℝ 2 ν), (u, v) ∈ G.graph ↔
@@ -205,8 +210,8 @@ example :
           (‖v‖ ^ 2 - ∫ y, ‖∫ x, v x ∂S y‖ ^ 2 ∂ν) +
             ∫ y, (‖∫ x, v x ∂S y‖ ^ 2 -
               covarianceBilin (q y) (∫ x, v x ∂S y) (∫ x, v x ∂S y)) ∂ν ≤ 3 * ‖d‖ * ‖v‖ :=
-  nonvacuous (E := ℝ) (V := V) (α := 1) (β := 1) (η := 1 / 64) (by norm_num) le_rfl c2 hessian
-    (by norm_num) (by norm_num)
+  nonvacuous (E := ℝ) (V := V) (α := 1) (β := 1) (η := η) (by norm_num) le_rfl c2 hessian
+    hη (by simpa using hη1)
 
 end
 end ProximalBPSConditionalAffineEnergyTest

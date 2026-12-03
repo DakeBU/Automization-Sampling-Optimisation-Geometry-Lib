@@ -98,14 +98,16 @@ private theorem hessian (z t : ℝ) :
   rw [fd, fderiv_eq_smul_deriv, dD.deriv]
   simp [I, Real.norm_eq_abs, sq]
 
-/-- The standard Gaussian target at the endpoint βη = 1 satisfies the standing assumptions,
-and the formula holds for the operator and the gradient constructed for it. -/
-example :
+/-- The standard Gaussian target satisfies the standing assumptions for every scale
+`η ∈ (0, 1]`, the endpoint `βη = 1` included, and the formula holds for the operator and the
+gradient constructed for it. At the endpoint both sides of the formula vanish; for `η < 1`
+they do not in general. -/
+example (η : ℝ) (hη : 0 < η) (hη1 : η ≤ 1) :
     let μ := (volume : Measure ℝ).tilted (fun x => -V x)
-    let J := (μ.prod (stdGaussian ℝ)).map (fun p : ℝ × ℝ => (p.1, p.1 + Real.sqrt 1 • p.2))
+    let J := (μ.prod (stdGaussian ℝ)).map (fun p : ℝ × ℝ => (p.1, p.1 + Real.sqrt η • p.2))
     let ν := J.snd
     let S := fun y : ℝ => (volume : Measure ℝ).tilted
-      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * 1))
+      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))
     let g := fun y x : ℝ => gradient V ((1 / 2 : ℝ) • (y + x))
     ∃ (T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν) (G : Lp ℝ 2 ν →ₗ.[ℝ] Lp ℝ 2 ν),
       (∀ u : Lp ℝ 2 ν, (T u : ℝ → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) ∧
@@ -117,8 +119,8 @@ example :
         ∃ w : Lp ℝ 2 ν, (T u, w) ∈ G.closure.graph ∧
           ∀ᵐ y ∂ν, w y = (∫ x, v x ∂S y) -
             ((∫ x, u x • g y x ∂S y) - (∫ x, u x ∂S y) • ∫ x, g y x ∂S y) :=
-  nonvacuous (E := ℝ) (V := V) (α := 1) (β := 1) (η := 1) (by norm_num) le_rfl c2 hessian
-    one_pos (by norm_num)
+  nonvacuous (E := ℝ) (V := V) (α := 1) (β := 1) (η := η) (by norm_num) le_rfl c2 hessian
+    hη (by simpa using hη1)
 
 end
 end ProximalBPSMacroscopicDerivativeFormulaTest

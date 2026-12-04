@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-f9a13d8e503f17e4",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "density_writer",
+    "blind_decoder": "decode_fs1",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "Samplinglib standard measure theory on Mathlib db584cd6d46c92f209a44c0f1c829460d327499d",
+    "anchor": "Standard measure theory, stated and proved here: convergence in L^p under a measure invariant for a kernel passes to almost every fibre along a subsequence. PBPS arXiv:2609.06905v1 states no lemma of this form; it is needed at the end of the proof of Lemma C.1 and before (C.17) in the proof of Lemma C.6.",
+    "original_text": "Let \\(X\\) be a measurable space, \\(\\mu\\) a measure on \\(X\\) and \\(\\kappa\\) a kernel on \\(X\\): a measurable family \\(y\\mapsto\\kappa_y\\) of measures on \\(X\\). Assume that \\(\\mu\\) is invariant, that is \\(\\int\\kappa_y(A)\\,\\mu(dy)=\\mu(A)\\) for every measurable set \\(A\\). Let \\(0<p<\\infty\\) and let \\(F\\) be a normed additive commutative group. The measure \\(\\mu\\) need not be finite and the measures \\(\\kappa_y\\) need not have total mass one. Let \\(f_n\\) and \\(g\\) be functions \\(X\\to F\\) that belong to \\(L^p(\\mu)\\), with \\(\\|f_n-g\\|_{L^p(\\mu)}\\to0\\). Then there is a strictly increasing sequence of indices \\(n_k\\) such that, for \\(\\mu\\)-almost every \\(y\\), every \\(f_n\\) and \\(g\\) belong to \\(L^p(\\kappa_y)\\) and \\(\\|f_{n_k}-g\\|_{L^p(\\kappa_y)}\\to0\\) as \\(k\\to\\infty\\). The exceptional set of \\(y\\) does not depend on \\(n\\) or \\(k\\). \\(\\|f_n-g\\|_{L^p(\\mu)}\\to0\\quad\\Longrightarrow\\quad\\exists\\,n_1<n_2<\\cdots:\\quad\\|f_{n_k}-g\\|_{L^p(\\kappa_y)}\\xrightarrow[k\\to\\infty]{}0\\quad\\text{for }\\mu\\text{-a.e. }y.\\)",
+    "text_sha256": "dd15602027a8b247ab52aa56f7591a7cbd758f4d9df92219a2038f4838047aac"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence.invariant_kernel_fibre_subsequence",
+    "file": "AutoSamplingTheory/TechnicalLemmas/Probability/KernelFibreSubsequence.lean",
+    "statement": "theorem anonymous_target\n    {X : Type*} [MeasurableSpace X] {μ : Measure X} {κ : Kernel X X} (hκ : κ.Invariant μ)\n    {F : Type*} [NormedAddCommGroup F] {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ∞)\n    (f : ℕ → X → F) (g : X → F)\n    (hf : ∀ n, MemLp (f n) p μ) (hg : MemLp g p μ)\n    (hlim : Tendsto (fun n => eLpNorm (fun x => f n x - g x) p μ) atTop (𝓝 0)) :\n    ∃ ns : ℕ → ℕ, StrictMono ns ∧\n      ∀ᵐ y ∂μ, (∀ n, MemLp (f n) p (κ y)) ∧ MemLp g p (κ y) ∧\n        Tendsto (fun k => eLpNorm (fun x => f (ns k) x - g x) p (κ y)) atTop (𝓝 0)",
+    "statement_sha256": "dfe0fb679a1892b8a7b3bd4260178695948fc9aa9cb0f5fba4f73038f059fd5e",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "SETTING. Let X be a set (a type, of arbitrary universe level) equipped with a σ-algebra, so that X is a measurable space; no topology and no further structure on X is assumed. Let μ be a measure on X, that is, a countably additive set function on the σ-algebra of X with values in the extended nonnegative reals [0, ∞]; μ is otherwise arbitrary. Let κ be a kernel from X to X, that is, a family (κ(y))_{y ∈ X} of measures on X, indexed by the points y of the same measurable space X and depending measurably on y (in the standard sense: for each measurable A ⊆ X the map y ↦ κ(y)(A) is measurable); no normalization of the measures κ(y) is assumed.\n\nAssume that μ is invariant for κ, which means exactly the equality of measures μκ = μ, where μκ is the measure on X determined by (μκ)(A) = ∫_X κ(y)(A) dμ(y) for every measurable set A ⊆ X. In other words: ∫_X κ(y)(A) dμ(y) = μ(A) for every measurable set A ⊆ X.\n\nLet F be a normed additive commutative group (a type, of arbitrary universe level, independent of that of X): an abelian group written additively, with a norm ‖·‖ whose associated distance is the metric of F. Let p be an extended nonnegative real number, p ∈ [0, ∞], with p ≠ 0 and p ≠ ∞. Thus p can be read as a real number with 0 < p < ∞; exponents with 0 < p < 1 are allowed, and the endpoint cases p = 0 and p = ∞ are excluded.\n\nNOTATION. For a measure m on X and a function h : X → F put\n    N_p(h; m) := ( ∫_X ‖h(x)‖^p dm(x) )^(1/p), an element of [0, ∞],\nwhere the integral is the lower Lebesgue integral with respect to m of the [0, ∞]-valued function x ↦ ‖h(x)‖^p (it is defined for every such integrand, without a measurability requirement, and may be ∞). Say that h belongs to L^p(m) when both (i) h is almost everywhere strongly measurable with respect to m (in the standard sense: h agrees m-almost everywhere with a strongly measurable function, i.e. with a pointwise limit of a sequence of measurable simple functions X → F), and (ii) N_p(h; m) < ∞. Here h is an honest function, not an equivalence class of functions.\n\nDATA AND HYPOTHESES. Let (f_n)_{n ∈ ℕ} be a sequence of functions f_n : X → F, indexed by all natural numbers n = 0, 1, 2, ..., and let g : X → F be a function. Assume:\n(H1) for every n ∈ ℕ, f_n belongs to L^p(μ);\n(H2) g belongs to L^p(μ);\n(H3) N_p(f_n − g; μ) → 0 as n → ∞, where f_n − g is the pointwise difference x ↦ f_n(x) − g(x), and the convergence is convergence to 0, in [0, ∞], of the full sequence.\n\nCONCLUSION. There exists a strictly increasing map ns : ℕ → ℕ (strictly increasing means: a < b implies ns(a) < ns(b)) such that for μ-almost every y ∈ X the following three statements hold together:\n(C1) for every n ∈ ℕ, f_n belongs to L^p(κ(y)); this is for every index n, not only for the indices ns(k) of the subsequence;\n(C2) g belongs to L^p(κ(y));\n(C3) N_p(f_{ns(k)} − g; κ(y)) → 0 as k → ∞; that is, the sequence k ↦ ( ∫_X ‖f_{ns(k)}(x) − g(x)‖^p dκ(y)(x) )^(1/p) of elements of [0, ∞] converges to 0.\n\nEquivalently: there exist a strictly increasing map ns : ℕ → ℕ and a μ-null set E ⊆ X such that (C1), (C2) and (C3) all hold for every y ∈ X outside E. The map ns is chosen before y and is the same for all y. The exceptional set E is one set serving (C1) for all n simultaneously, (C2) and (C3); it does not depend on n or on k, but it may depend on ns and on all the data X, μ, κ, F, p, (f_n), g.\n\nThe statement contains no let-definitions and no numerical constants other than the exponent p and the limit value 0.\n\nWHAT IS NOT ASSUMED OR ASSERTED. (a) μ is not assumed finite, σ-finite or a probability measure. (b) κ is not assumed to be a Markov kernel (the measures κ(y) are not assumed to have total mass 1), nor sub-Markov, finite, s-finite or σ-finite; no reversibility is assumed; κ(y) is not assumed absolutely continuous with respect to μ. (c) Invariance is the exact equality μκ = μ, not an inequality. (d) F is not assumed to be a normed vector space, nor complete, nor separable. (e) p ≥ 1 is not assumed. (f) The functions f_n and g are not assumed measurable; only almost everywhere strong measurability with respect to μ is assumed, as part of (H1) and (H2). (g) The convergence in (C3) is asserted only along the subsequence (ns(k))_k, not for the full sequence (f_n), although hypothesis (H3) concerns the full sequence and (C1) concerns all n. (h) No rate of convergence and no quantitative bound is asserted: no bound on N_p(f_n; κ(y)) or N_p(g; κ(y)) beyond finiteness, no uniformity in y or in n, and no comparison between the quantities taken with respect to κ(y) and those taken with respect to μ. (i) Nothing is asserted for y in the exceptional μ-null set. (j) No pointwise or almost everywhere convergence of f_{ns(k)}(x) to g(x) is asserted, and nothing is asserted about measurability in y of the quantities N_p(·; κ(y)). (k) Only the single kernel κ appears; no iterates of κ are involved.",
+    "text_sha256": "8b89fcdbf6138e635715f6045388530f22acac4a01e10dbfdff21ffbd55a85ac",
+    "decoder": "decode_fs1",
+    "decoder_packet_sha256": "c8ba089211477713072e3d12394f3716c5704537221b619c6c4195ef3c5b4a8d",
+    "decoder_run_sha256": "42df960f476c9e273083332d3a0f49bebf2c020fa65f0e7b6e47cf241639c41a",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "19e658365fe5e952b46f4a0ddee447e5a33e8cf5d75529feb009eb9aba5741dc",
+  "candidate_publication_context": {
+    "file": "a448906a5b13742e14f5d8d2df8ec6c6dee2ab1541412c0e2ae9df8ddf16eaa2",
+    "current_lean_module": "import Mathlib.Probability.Kernel.Invariance\nimport Mathlib.Probability.Kernel.Composition.MeasureComp\nimport Mathlib.MeasureTheory.Function.LpSeminorm.Basic\nimport Mathlib.Analysis.SpecialFunctions.Pow.Continuity\n\n/-!\n# Convergence in `L^p` on the fibres of an invariant kernel\n\nA measure `μ` is invariant under a kernel `κ` when `∫ κ y A ∂μ = μ A` for every measurable\n`A`. Then the average over `y` of the `p`-th moment of a function under `κ y` is its `p`-th\nmoment under `μ`. Consequently a function in `L^p(μ)` is in `L^p(κ y)` for almost every `y`,\nand a sequence converging in `L^p(μ)` has a subsequence converging in `L^p(κ y)` for almost\nevery `y`. Neither finiteness of `μ` nor `κ y Set.univ = 1` is assumed.\n\nThe consumers are the proofs of Lemma C.1 and Lemma C.6 of PBPS (arXiv:2609.06905v1), where\n`μ` is the law of `Y₊` and `κ y` the conditional law of `Y₋` given `Y₊ = y`. The paper\nstates no lemma of this form.\n-/\n\nnamespace AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence\nopen MeasureTheory ProbabilityTheory Filter\nopen scoped ENNReal Topology\nnoncomputable section\n\n/-- Summable integrals give almost-everywhere convergence to zero. -/\nprivate theorem ae_tendsto_zero_of_tsum_lintegral {X : Type*} [MeasurableSpace X] {μ : Measure X}\n    (d : ℕ → X → ℝ≥0∞) (hd : ∀ k, Measurable (d k))\n    (hsum : ∑' k, ∫⁻ y, d k y ∂μ ≠ ∞) :\n    ∀ᵐ y ∂μ, Tendsto (fun k => d k y) atTop (𝓝 0) := by\n  have h1 : ∫⁻ y, ∑' k, d k y ∂μ ≠ ∞ := by\n    rw [lintegral_tsum fun k => (hd k).aemeasurable]\n    exact hsum\n  filter_upwards [ae_lt_top (Measurable.tsum hd) h1] with y hy\n  exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hy.ne\n\n/-- A sequence tending to zero has a subsequence with summable terms. -/\nprivate theorem exists_subseq_tsum_ne_top (c : ℕ → ℝ≥0∞) (hc : Tendsto c atTop (𝓝 0)) :\n    ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∑' k, c (ns k) ≠ ∞ := by\n  have h (k : ℕ) : ∀ᶠ n in atTop, c n ≤ (2⁻¹ : ℝ≥0∞) ^ k :=\n    hc.eventually_le_const (ENNReal.pow_pos (by simp) k)\n  obtain ⟨ns, hns, hle⟩ := extraction_forall_of_eventually h\n  refine ⟨ns, hns, ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hle)⟩\n  rw [ENNReal.tsum_geometric]\n  simp\n\n/-- **Convergence in `L^p` under an invariant measure passes to the fibres of the kernel.**\nLet `κ` be a kernel on `X` and `μ` a measure with `μ κ = μ`, and let `0 < p < ∞`. If\n`f n → g` in `L^p(μ)`, then every `f n` and `g` belong to `L^p(κ y)` for `μ`-almost every `y`,\nand along a subsequence `f (ns k) → g` in `L^p(κ y)` for `μ`-almost every `y`. -/\ntheorem invariant_kernel_fibre_subsequence\n    {X : Type*} [MeasurableSpace X] {μ : Measure X} {κ : Kernel X X} (hκ : κ.Invariant μ)\n    {F : Type*} [NormedAddCommGroup F] {p : ℝ≥0∞} (hp0 : p ≠ 0) (hp : p ≠ ∞)\n    (f : ℕ → X → F) (g : X → F)\n    (hf : ∀ n, MemLp (f n) p μ) (hg : MemLp g p μ)\n    (hlim : Tendsto (fun n => eLpNorm (fun x => f n x - g x) p μ) atTop (𝓝 0)) :\n    ∃ ns : ℕ → ℕ, StrictMono ns ∧\n      ∀ᵐ y ∂μ, (∀ n, MemLp (f n) p (κ y)) ∧ MemLp g p (κ y) ∧\n        Tendsto (fun k => eLpNorm (fun x => f (ns k) x - g x) p (κ y)) atTop (𝓝 0) := by\n  classical\n  set q := p.toReal with hq\n  have hq0 : 0 < q := ENNReal.toReal_pos hp0 hp\n  -- strongly measurable versions\n  let f' : ℕ → X → F := fun n => (hf n).1.mk (f n)\n  let g' : X → F := hg.1.mk g\n  have hf' (n : ℕ) : StronglyMeasurable (f' n) := (hf n).1.stronglyMeasurable_mk\n  have hg' : StronglyMeasurable g' := hg.1.stronglyMeasurable_mk\n  have ef (n : ℕ) : f n =ᵐ[μ] f' n := (hf n).1.ae_eq_mk\n  have eg : g =ᵐ[μ] g' := hg.1.ae_eq_mk\n  -- a property holding `μ`-almost everywhere holds almost everywhere on almost every fibre\n  have tr {P : X → Prop} (h : ∀ᵐ x ∂μ, P x) : ∀ᵐ y ∂μ, ∀ᵐ x ∂κ y, P x := by\n    apply Measure.ae_ae_of_ae_comp\n    rw [hκ.def]\n    exact h\n  have efib : ∀ᵐ y ∂μ, (∀ n, f n =ᵐ[κ y] f' n) ∧ g =ᵐ[κ y] g' := by\n    have h1 : ∀ᵐ x ∂μ, (∀ n, f n x = f' n x) ∧ g x = g' x := by\n      filter_upwards [ae_all_iff.mpr ef, eg] with x h1 h2 using ⟨h1, h2⟩\n    filter_upwards [tr h1] with y hy\n    exact ⟨fun n => hy.mono fun x hx => hx.1 n, hy.mono fun x hx => hx.2⟩\n  -- invariance for integrals of nonnegative measurable functions\n  have inv (h : X → ℝ≥0∞) (hh : Measurable h) :\n      ∫⁻ y, ∫⁻ x, h x ∂κ y ∂μ = ∫⁻ x, h x ∂μ := by\n    have h1 := Measure.lintegral_bind (m := μ) (μ := κ) κ.measurable.aemeasurable\n      hh.aemeasurable\n    rw [← h1, hκ.def]\n  -- fibre moments of the differences\n  let D : ℕ → X → ℝ≥0∞ := fun n y => ∫⁻ x, ‖f' n x - g' x‖ₑ ^ q ∂κ y\n  have mD (n : ℕ) : Measurable fun x => ‖f' n x - g' x‖ₑ ^ q :=\n    ((hf' n).sub hg').enorm.pow_const q\n  have hD (n : ℕ) : Measurable (D n) := Measurable.lintegral_kernel (mD n)\n  have iD (n : ℕ) : ∫⁻ y, D n y ∂μ = eLpNorm (fun x => f n x - g x) p μ ^ q := by\n    rw [inv _ (mD n)]\n    have e : (fun x => f n x - g x) =ᵐ[μ] fun x => f' n x - g' x := (ef n).sub eg\n    rw [eLpNorm_congr_ae e, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, ← ENNReal.rpow_mul,\n      one_div, inv_mul_cancel₀ hq0.ne', ENNReal.rpow_one]\n  have lim : Tendsto (fun n => ∫⁻ y, D n y ∂μ) atTop (𝓝 0) := by\n    simp only [iD]\n    have h := (ENNReal.continuous_rpow_const (y := q)).tendsto 0 |>.comp hlim\n    simpa [Function.comp_def, ENNReal.zero_rpow_of_pos hq0] using h\n  -- a subsequence along which the fibre moments tend to zero almost everywhere\n  obtain ⟨ns, hns, hsum⟩ := exists_subseq_tsum_ne_top _ lim\n  have hae := ae_tendsto_zero_of_tsum_lintegral (fun k => D (ns k)) (fun k => hD (ns k)) hsum\n  -- finiteness of the fibre moments\n  have fin (h : X → F) (hh : StronglyMeasurable h) (hm : eLpNorm h p μ < ∞) :\n      ∀ᵐ y ∂μ, MemLp h p (κ y) := by\n    have h1 : ∫⁻ y, ∫⁻ x, ‖h x‖ₑ ^ q ∂κ y ∂μ ≠ ∞ := by\n      rw [inv _ (hh.enorm.pow_const q)]\n      exact (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp hm).ne\n    filter_upwards [ae_lt_top (Measurable.lintegral_kernel (hh.enorm.pow_const q)) h1] with y hy\n    exact ⟨hh.aestronglyMeasurable,\n      (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hp).mpr hy⟩\n  have finf : ∀ᵐ y ∂μ, ∀ n, MemLp (f' n) p (κ y) :=\n    ae_all_iff.mpr fun n => fin (f' n) (hf' n) (by\n      rw [← eLpNorm_congr_ae (ef n)]\n      exact (hf n).2)\n  have fing : ∀ᵐ y ∂μ, MemLp g' p (κ y) := fin g' hg' (by\n    rw [← eLpNorm_congr_ae eg]\n    exact hg.2)\n  -- conclusion on the fibres, for the original functions\n  refine ⟨ns, hns, ?_⟩\n  filter_upwards [efib, finf, fing, hae] with y hy hfy hgy hty\n  refine ⟨fun n => (hfy n).ae_eq (hy.1 n).symm, hgy.ae_eq hy.2.symm, ?_⟩\n  have e (k : ℕ) : eLpNorm (fun x => f (ns k) x - g x) p (κ y) = D (ns k) y ^ (1 / q) := by\n    have e1 : (fun x => f (ns k) x - g x) =ᵐ[κ y] fun x => f' (ns k) x - g' x :=\n      (hy.1 (ns k)).sub hy.2\n    rw [eLpNorm_congr_ae e1, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]\n  simp only [e]\n  have h := (ENNReal.continuous_rpow_const (y := 1 / q)).tendsto 0 |>.comp hty\n  simpa [Function.comp_def, ENNReal.zero_rpow_of_pos (inv_pos.mpr hq0)] using h\n\nend\nend AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "licensed original",
+      "url": "https://github.com/leanprover-community/mathlib4/blob/db584cd6d46c92f209a44c0f1c829460d327499d/Mathlib/Probability/Kernel/Invariance.lean",
+      "attribution": "Original Samplinglib statement and proof of a standard fact of measure theory, built on pinned Mathlib (Apache 2.0). It is not a quoted or numbered result of PBPS by Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang, whose proofs of Lemma C.1 and Lemma C.6 are its consumers.",
+      "edition": "Mathlib db584cd6d46c92f209a44c0f1c829460d327499d; PBPS arXiv:2609.06905v1 as consumer only",
+      "anchor": "Standard measure theory, stated and proved here: convergence in L^p under a measure invariant for a kernel passes to almost every fibre along a subsequence. PBPS arXiv:2609.06905v1 states no lemma of this form; it is needed at the end of the proof of Lemma C.1 and before (C.17) in the proof of Lemma C.6."
+    },
+    "statement": "Let \\(f_n\\) and \\(g\\) be functions \\(X\\to F\\) that belong to \\(L^p(\\mu)\\), with \\(\\|f_n-g\\|_{L^p(\\mu)}\\to0\\). Then there is a strictly increasing sequence of indices \\(n_k\\) such that, for \\(\\mu\\)-almost every \\(y\\), every \\(f_n\\) and \\(g\\) belong to \\(L^p(\\kappa_y)\\) and \\(\\|f_{n_k}-g\\|_{L^p(\\kappa_y)}\\to0\\) as \\(k\\to\\infty\\). The exceptional set of \\(y\\) does not depend on \\(n\\) or \\(k\\).",
+    "formulae": [
+      {
+        "label": "Convergence on almost every fibre along a subsequence",
+        "tex": "\\|f_n-g\\|_{L^p(\\mu)}\\to0\\quad\\Longrightarrow\\quad\\exists\\,n_1<n_2<\\cdots:\\quad\\|f_{n_k}-g\\|_{L^p(\\kappa_y)}\\xrightarrow[k\\to\\infty]{}0\\quad\\text{for }\\mu\\text{-a.e. }y."
+      }
+    ],
+    "assumptions": [
+      "Let \\(X\\) be a measurable space, \\(\\mu\\) a measure on \\(X\\) and \\(\\kappa\\) a kernel on \\(X\\): a measurable family \\(y\\mapsto\\kappa_y\\) of measures on \\(X\\). Assume that \\(\\mu\\) is invariant, that is \\(\\int\\kappa_y(A)\\,\\mu(dy)=\\mu(A)\\) for every measurable set \\(A\\). Let \\(0<p<\\infty\\) and let \\(F\\) be a normed additive commutative group. The measure \\(\\mu\\) need not be finite and the measures \\(\\kappa_y\\) need not have total mass one."
+    ],
+    "obligations": [
+      {
+        "id": "fibre-subsequence",
+        "label": "Pass convergence in L^p under an invariant measure to almost every fibre along a subsequence."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "Convergence in L^p under an invariant measure passes to almost every fibre along a subsequence",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence.invariant_kernel_fibre_subsequence",
+      "sources": [
+        {
+          "url": "https://github.com/leanprover-community/mathlib4/blob/db584cd6d46c92f209a44c0f1c829460d327499d/Mathlib/Probability/Kernel/Invariance.lean",
+          "label": "Mathlib, invariance of a measure under a kernel",
+          "scope": "The definition of invariance used in the statement. The theorem itself is not in Mathlib."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Thmtheorem1",
+          "label": "PBPS, Appendix C.1, end of the proof of Lemma C.1",
+          "scope": "First use: the formula (C.8) is extended from smooth compactly supported functions to H¹(π_η^Y) by density. The paper states no lemma of this form."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.E17",
+          "label": "PBPS, Appendix C.3, the step before (C.17) in the proof of Lemma C.6",
+          "scope": "Second use: the Poincaré inequality of the conditional law is applied to a function of H¹(π_η^Y)."
+        }
+      ],
+      "tests": [
+        "lake build Tests.KernelFibreSubsequence"
+      ],
+      "assumptions": [
+        "Let \\(X\\) be a measurable space, \\(\\mu\\) a measure on \\(X\\) and \\(\\kappa\\) a kernel on \\(X\\): a measurable family \\(y\\mapsto\\kappa_y\\) of measures on \\(X\\). Assume that \\(\\mu\\) is invariant, that is \\(\\int\\kappa_y(A)\\,\\mu(dy)=\\mu(A)\\) for every measurable set \\(A\\). Let \\(0<p<\\infty\\) and let \\(F\\) be a normed additive commutative group. The measure \\(\\mu\\) need not be finite and the measures \\(\\kappa_y\\) need not have total mass one."
+      ],
+      "statement": "Let \\(f_n\\) and \\(g\\) be functions \\(X\\to F\\) that belong to \\(L^p(\\mu)\\), with \\(\\|f_n-g\\|_{L^p(\\mu)}\\to0\\). Then there is a strictly increasing sequence of indices \\(n_k\\) such that, for \\(\\mu\\)-almost every \\(y\\), every \\(f_n\\) and \\(g\\) belong to \\(L^p(\\kappa_y)\\) and \\(\\|f_{n_k}-g\\|_{L^p(\\kappa_y)}\\to0\\) as \\(k\\to\\infty\\). The exceptional set of \\(y\\) does not depend on \\(n\\) or \\(k\\).",
+      "lean_statement": "Let \\(f_n\\) and \\(g\\) be functions \\(X\\to F\\) that belong to \\(L^p(\\mu)\\), with \\(\\|f_n-g\\|_{L^p(\\mu)}\\to0\\). Then there is a strictly increasing sequence of indices \\(n_k\\) such that, for \\(\\mu\\)-almost every \\(y\\), every \\(f_n\\) and \\(g\\) belong to \\(L^p(\\kappa_y)\\) and \\(\\|f_{n_k}-g\\|_{L^p(\\kappa_y)}\\to0\\) as \\(k\\to\\infty\\). The exceptional set of \\(y\\) does not depend on \\(n\\) or \\(k\\).",
+      "formula": "\\|f_n-g\\|_{L^p(\\mu)}\\to0\\quad\\Longrightarrow\\quad\\exists\\,n_1<n_2<\\cdots:\\quad\\|f_{n_k}-g\\|_{L^p(\\kappa_y)}\\xrightarrow[k\\to\\infty]{}0\\quad\\text{for }\\mu\\text{-a.e. }y.",
+      "steps": [
+        {
+          "title": "Summable integrals give convergence to zero almost everywhere",
+          "text": "Let \\(d_k\\ge0\\) be measurable functions on \\(X\\) with \\(\\sum_k\\int d_k\\,d\\mu<\\infty\\). By Tonelli's theorem for series, \\(\\int\\sum_kd_k\\,d\\mu=\\sum_k\\int d_k\\,d\\mu<\\infty\\). Hence \\(\\sum_kd_k(y)<\\infty\\) for \\(\\mu\\)-almost every \\(y\\), and the terms of a convergent series tend to zero.",
+          "formula": "\\sum_k\\int d_k\\,d\\mu<\\infty\\quad\\Longrightarrow\\quad d_k(y)\\to0\\quad\\text{for }\\mu\\text{-a.e. }y.",
+          "detail": "The functions take values in [0,∞], so Tonelli's theorem needs measurability only.",
+          "lean": "/-- Summable integrals give almost-everywhere convergence to zero. -/\nprivate theorem ae_tendsto_zero_of_tsum_lintegral {X : Type*} [MeasurableSpace X] {μ : Measure X}\n    (d : ℕ → X → ℝ≥0∞) (hd : ∀ k, Measurable (d k))\n    (hsum : ∑' k, ∫⁻ y, d k y ∂μ ≠ ∞) :\n    ∀ᵐ y ∂μ, Tendsto (fun k => d k y) atTop (𝓝 0) := by\n  have h1 : ∫⁻ y, ∑' k, d k y ∂μ ≠ ∞ := by\n    rw [lintegral_tsum fun k => (hd k).aemeasurable]\n    exact hsum\n  filter_upwards [ae_lt_top (Measurable.tsum hd) h1] with y hy\n  exact ENNReal.tendsto_atTop_zero_of_tsum_ne_top hy.ne\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/KernelFibreSubsequence.lean",
+            "source_raw_sha256": "a448906a5b13742e14f5d8d2df8ec6c6dee2ab1541412c0e2ae9df8ddf16eaa2",
+            "exact_code_raw_sha256": "4aa5e6184bac67f784456f3f4b76eeaa86dd13cdf8caa3bf72b5936b7e8af011",
+            "start_line": 25,
+            "end_line": 34
+          }
+        },
+        {
+          "title": "A sequence tending to zero has a summable subsequence",
+          "text": "Let \\(c_n\\in[0,\\infty]\\) with \\(c_n\\to0\\). For each \\(k\\), all but finitely many \\(n\\) satisfy \\(c_n\\le2^{-k}\\). Choose \\(n_1<n_2<\\cdots\\) with \\(c_{n_k}\\le2^{-k}\\). Then \\(\\sum_kc_{n_k}\\le\\sum_k2^{-k}<\\infty\\).",
+          "formula": "c_{n_k}\\le2^{-k}\\quad\\Longrightarrow\\quad\\sum_kc_{n_k}<\\infty.",
+          "detail": "The indices are chosen one after the other, each larger than the previous one.",
+          "lean": "/-- A sequence tending to zero has a subsequence with summable terms. -/\nprivate theorem exists_subseq_tsum_ne_top (c : ℕ → ℝ≥0∞) (hc : Tendsto c atTop (𝓝 0)) :\n    ∃ ns : ℕ → ℕ, StrictMono ns ∧ ∑' k, c (ns k) ≠ ∞ := by\n  have h (k : ℕ) : ∀ᶠ n in atTop, c n ≤ (2⁻¹ : ℝ≥0∞) ^ k :=\n    hc.eventually_le_const (ENNReal.pow_pos (by simp) k)\n  obtain ⟨ns, hns, hle⟩ := extraction_forall_of_eventually h\n  refine ⟨ns, hns, ne_top_of_le_ne_top ?_ (ENNReal.tsum_le_tsum hle)⟩\n  rw [ENNReal.tsum_geometric]\n  simp\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/KernelFibreSubsequence.lean",
+            "source_raw_sha256": "a448906a5b13742e14f5d8d2df8ec6c6dee2ab1541412c0e2ae9df8ddf16eaa2",
+            "exact_code_raw_sha256": "00c695b24dca0636e52d607c405a5df795e43a57885c46cfd1a45c7ddad22d59",
+            "start_line": 36,
+            "end_line": 44
+          }
+        },
+        {
+          "title": "Replace the functions by measurable versions, also on the fibres",
+          "text": "Each \\(f_n\\) and \\(g\\) is equal \\(\\mu\\)-almost everywhere to a strongly measurable function, written \\(f_n'\\) and \\(g'\\). Invariance transports null sets: if \\(N\\) is measurable and \\(\\mu(N)=0\\), then \\(\\int\\kappa_y(N)\\,\\mu(dy)=\\mu(N)=0\\), so \\(\\kappa_y(N)=0\\) for \\(\\mu\\)-almost every \\(y\\). Therefore a property that holds \\(\\mu\\)-almost everywhere holds \\(\\kappa_y\\)-almost everywhere for \\(\\mu\\)-almost every \\(y\\). Applied to the countably many equalities \\(f_n=f_n'\\) and to \\(g=g'\\), this gives one \\(\\mu\\)-null set of \\(y\\) outside of which all these equalities hold \\(\\kappa_y\\)-almost everywhere.",
+          "formula": "\\mu(N)=0\\quad\\Longrightarrow\\quad\\kappa_y(N)=0\\quad\\text{for }\\mu\\text{-a.e. }y.",
+          "detail": "Every null set is contained in a measurable null set, so taking N measurable loses nothing. The transport of almost-everywhere properties is a Mathlib lemma applied to the identity μκ=μ.",
+          "lean": "  classical\n  set q := p.toReal with hq\n  have hq0 : 0 < q := ENNReal.toReal_pos hp0 hp\n  -- strongly measurable versions\n  let f' : ℕ → X → F := fun n => (hf n).1.mk (f n)\n  let g' : X → F := hg.1.mk g\n  have hf' (n : ℕ) : StronglyMeasurable (f' n) := (hf n).1.stronglyMeasurable_mk\n  have hg' : StronglyMeasurable g' := hg.1.stronglyMeasurable_mk\n  have ef (n : ℕ) : f n =ᵐ[μ] f' n := (hf n).1.ae_eq_mk\n  have eg : g =ᵐ[μ] g' := hg.1.ae_eq_mk\n  -- a property holding `μ`-almost everywhere holds almost everywhere on almost every fibre\n  have tr {P : X → Prop} (h : ∀ᵐ x ∂μ, P x) : ∀ᵐ y ∂μ, ∀ᵐ x ∂κ y, P x := by\n    apply Measure.ae_ae_of_ae_comp\n    rw [hκ.def]\n    exact h\n  have efib : ∀ᵐ y ∂μ, (∀ n, f n =ᵐ[κ y] f' n) ∧ g =ᵐ[κ y] g' := by\n    have h1 : ∀ᵐ x ∂μ, (∀ n, f n x = f' n x) ∧ g x = g' x := by\n      filter_upwards [ae_all_iff.mpr ef, eg] with x h1 h2 using ⟨h1, h2⟩\n    filter_upwards [tr h1] with y hy\n    exact ⟨fun n => hy.mono fun x hx => hx.1 n, hy.mono fun x hx => hx.2⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/KernelFibreSubsequence.lean",
+            "source_raw_sha256": "a448906a5b13742e14f5d8d2df8ec6c6dee2ab1541412c0e2ae9df8ddf16eaa2",
+            "exact_code_raw_sha256": "0db255ec872515ea5937d5ee50db992ffcccbdd8820fbef2f84db29d24c5e430",
+            "start_line": 59,
+            "end_line": 78
+          }
+        },
+        {
+          "title": "Average the fibre moments of the differences",
+          "text": "For measurable \\(h\\ge0\\), invariance gives \\(\\int\\!\\int h\\,d\\kappa_y\\,\\mu(dy)=\\int h\\,d\\mu\\): for an indicator this is the definition of invariance, and the general case follows by monotone convergence. Put \\(D_n(y)=\\int\\|f_n'-g'\\|^p\\,d\\kappa_y\\), which is a measurable function of \\(y\\). Then \\(\\int D_n\\,d\\mu=\\int\\|f_n'-g'\\|^p\\,d\\mu=\\|f_n-g\\|_{L^p(\\mu)}^p\\), and this tends to zero by hypothesis.",
+          "formula": "\\int D_n\\,d\\mu=\\|f_n-g\\|_{L^p(\\mu)}^{\\,p}\\longrightarrow0,\\qquad D_n(y)=\\int\\|f_n'-g'\\|^p\\,d\\kappa_y.",
+          "detail": "Measurability of y ↦ ∫h dκ_y for measurable h ≥ 0 follows from the definition of a kernel by monotone convergence. Under μ the measurable versions may replace f_n and g because they agree almost everywhere.",
+          "lean": "  -- invariance for integrals of nonnegative measurable functions\n  have inv (h : X → ℝ≥0∞) (hh : Measurable h) :\n      ∫⁻ y, ∫⁻ x, h x ∂κ y ∂μ = ∫⁻ x, h x ∂μ := by\n    have h1 := Measure.lintegral_bind (m := μ) (μ := κ) κ.measurable.aemeasurable\n      hh.aemeasurable\n    rw [← h1, hκ.def]\n  -- fibre moments of the differences\n  let D : ℕ → X → ℝ≥0∞ := fun n y => ∫⁻ x, ‖f' n x - g' x‖ₑ ^ q ∂κ y\n  have mD (n : ℕ) : Measurable fun x => ‖f' n x - g' x‖ₑ ^ q :=\n    ((hf' n).sub hg').enorm.pow_const q\n  have hD (n : ℕ) : Measurable (D n) := Measurable.lintegral_kernel (mD n)\n  have iD (n : ℕ) : ∫⁻ y, D n y ∂μ = eLpNorm (fun x => f n x - g x) p μ ^ q := by\n    rw [inv _ (mD n)]\n    have e : (fun x => f n x - g x) =ᵐ[μ] fun x => f' n x - g' x := (ef n).sub eg\n    rw [eLpNorm_congr_ae e, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp, ← ENNReal.rpow_mul,\n      one_div, inv_mul_cancel₀ hq0.ne', ENNReal.rpow_one]\n  have lim : Tendsto (fun n => ∫⁻ y, D n y ∂μ) atTop (𝓝 0) := by\n    simp only [iD]\n    have h := (ENNReal.continuous_rpow_const (y := q)).tendsto 0 |>.comp hlim\n    simpa [Function.comp_def, ENNReal.zero_rpow_of_pos hq0] using h\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/KernelFibreSubsequence.lean",
+            "source_raw_sha256": "a448906a5b13742e14f5d8d2df8ec6c6dee2ab1541412c0e2ae9df8ddf16eaa2",
+            "exact_code_raw_sha256": "d09c177b1b35bbc12cfe01209c36a9a44f89d9bcfa290c8a57f999d1bc3abcc3",
+            "start_line": 79,
+            "end_line": 98
+          }
+        },
+        {
+          "title": "Choose the subsequence",
+          "text": "By the second step there are indices \\(n_1<n_2<\\cdots\\) with \\(\\sum_k\\int D_{n_k}\\,d\\mu<\\infty\\). By the first step, \\(D_{n_k}(y)\\to0\\) for \\(\\mu\\)-almost every \\(y\\).",
+          "formula": "D_{n_k}(y)\\longrightarrow0\\quad\\text{for }\\mu\\text{-a.e. }y.",
+          "detail": "One subsequence serves every y outside a single null set.",
+          "lean": "  -- a subsequence along which the fibre moments tend to zero almost everywhere\n  obtain ⟨ns, hns, hsum⟩ := exists_subseq_tsum_ne_top _ lim\n  have hae := ae_tendsto_zero_of_tsum_lintegral (fun k => D (ns k)) (fun k => hD (ns k)) hsum\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/KernelFibreSubsequence.lean",
+            "source_raw_sha256": "a448906a5b13742e14f5d8d2df8ec6c6dee2ab1541412c0e2ae9df8ddf16eaa2",
+            "exact_code_raw_sha256": "c3ae2ae528795246594d3545f502caff220c49fb8184650c050b30fc40030012",
+            "start_line": 99,
+            "end_line": 101
+          }
+        },
+        {
+          "title": "The functions belong to L^p of almost every fibre",
+          "text": "Let \\(h\\) be strongly measurable with \\(\\|h\\|_{L^p(\\mu)}<\\infty\\). By the identity of the fourth step, \\(\\int\\!\\int\\|h\\|^p\\,d\\kappa_y\\,\\mu(dy)=\\int\\|h\\|^p\\,d\\mu<\\infty\\). A nonnegative function with finite integral is finite almost everywhere, so \\(\\int\\|h\\|^p\\,d\\kappa_y<\\infty\\), that is \\(h\\in L^p(\\kappa_y)\\), for \\(\\mu\\)-almost every \\(y\\). Apply this to every \\(f_n'\\) and to \\(g'\\).",
+          "formula": "\\int\\Bigl(\\int\\|h\\|^p\\,d\\kappa_y\\Bigr)\\mu(dy)=\\int\\|h\\|^p\\,d\\mu<\\infty.",
+          "detail": "Countably many null sets are discarded, one for each n and one for g'.",
+          "lean": "  -- finiteness of the fibre moments\n  have fin (h : X → F) (hh : StronglyMeasurable h) (hm : eLpNorm h p μ < ∞) :\n      ∀ᵐ y ∂μ, MemLp h p (κ y) := by\n    have h1 : ∫⁻ y, ∫⁻ x, ‖h x‖ₑ ^ q ∂κ y ∂μ ≠ ∞ := by\n      rw [inv _ (hh.enorm.pow_const q)]\n      exact (lintegral_rpow_enorm_lt_top_of_eLpNorm_lt_top hp0 hp hm).ne\n    filter_upwards [ae_lt_top (Measurable.lintegral_kernel (hh.enorm.pow_const q)) h1] with y hy\n    exact ⟨hh.aestronglyMeasurable,\n      (eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top hp0 hp).mpr hy⟩\n  have finf : ∀ᵐ y ∂μ, ∀ n, MemLp (f' n) p (κ y) :=\n    ae_all_iff.mpr fun n => fin (f' n) (hf' n) (by\n      rw [← eLpNorm_congr_ae (ef n)]\n      exact (hf n).2)\n  have fing : ∀ᵐ y ∂μ, MemLp g' p (κ y) := fin g' hg' (by\n    rw [← eLpNorm_congr_ae eg]\n    exact hg.2)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/KernelFibreSubsequence.lean",
+            "source_raw_sha256": "a448906a5b13742e14f5d8d2df8ec6c6dee2ab1541412c0e2ae9df8ddf16eaa2",
+            "exact_code_raw_sha256": "3ea67035017fbda9c527378f86622026b55a2ae974054276bfd921f02c2da8e5",
+            "start_line": 102,
+            "end_line": 117
+          }
+        },
+        {
+          "title": "Return to the original functions",
+          "text": "Fix \\(y\\) outside the null sets of the third, fifth and sixth steps. On the fibre \\(\\kappa_y\\), \\(f_n=f_n'\\) for all \\(n\\) and \\(g=g'\\) almost everywhere. Hence every \\(f_n\\) and \\(g\\) belong to \\(L^p(\\kappa_y)\\), and \\(\\|f_{n_k}-g\\|_{L^p(\\kappa_y)}=D_{n_k}(y)^{1/p}\\). The right-hand side tends to zero because \\(t\\mapsto t^{1/p}\\) is continuous at zero.",
+          "formula": "\\|f_{n_k}-g\\|_{L^p(\\kappa_y)}=D_{n_k}(y)^{1/p}\\longrightarrow0.",
+          "detail": "The exceptional set is a countable union of null sets and does not depend on n or k.",
+          "lean": "  -- conclusion on the fibres, for the original functions\n  refine ⟨ns, hns, ?_⟩\n  filter_upwards [efib, finf, fing, hae] with y hy hfy hgy hty\n  refine ⟨fun n => (hfy n).ae_eq (hy.1 n).symm, hgy.ae_eq hy.2.symm, ?_⟩\n  have e (k : ℕ) : eLpNorm (fun x => f (ns k) x - g x) p (κ y) = D (ns k) y ^ (1 / q) := by\n    have e1 : (fun x => f (ns k) x - g x) =ᵐ[κ y] fun x => f' (ns k) x - g' x :=\n      (hy.1 (ns k)).sub hy.2\n    rw [eLpNorm_congr_ae e1, eLpNorm_eq_lintegral_rpow_enorm_toReal hp0 hp]\n  simp only [e]\n  have h := (ENNReal.continuous_rpow_const (y := 1 / q)).tendsto 0 |>.comp hty\n  simpa [Function.comp_def, ENNReal.zero_rpow_of_pos (inv_pos.mpr hq0)] using h\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/KernelFibreSubsequence.lean",
+            "source_raw_sha256": "a448906a5b13742e14f5d8d2df8ec6c6dee2ab1541412c0e2ae9df8ddf16eaa2",
+            "exact_code_raw_sha256": "cbc8483d1842f4baf60bc43c84be53d351e90b9bc42b15f2151bc252b87f8e7e",
+            "start_line": 118,
+            "end_line": 128
+          }
+        }
+      ],
+      "lean_proof": "Pass to measurable versions, average the p-th moments of the differences over the fibres by invariance, extract a subsequence whose averaged moments are summable, and read off convergence and membership on almost every fibre.",
+      "helpers": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence.ae_tendsto_zero_of_tsum_lintegral",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence.exists_subseq_tsum_ne_top"
+      ],
+      "astis_dependencies": [],
+      "mathlib_dependencies": [
+        "ProbabilityTheory.Kernel.Invariant",
+        "MeasureTheory.Measure.ae_ae_of_ae_comp",
+        "MeasureTheory.Measure.lintegral_bind",
+        "Measurable.lintegral_kernel",
+        "MeasureTheory.lintegral_tsum",
+        "MeasureTheory.ae_lt_top",
+        "ENNReal.tendsto_atTop_zero_of_tsum_ne_top",
+        "Filter.extraction_forall_of_eventually",
+        "ENNReal.tsum_geometric",
+        "MeasureTheory.eLpNorm_eq_lintegral_rpow_enorm_toReal",
+        "MeasureTheory.eLpNorm_congr_ae",
+        "MeasureTheory.eLpNorm_lt_top_iff_lintegral_rpow_enorm_lt_top",
+        "ENNReal.continuous_rpow_const"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence.invariant_kernel_fibre_subsequence",
+      "role": "prerequisite",
+      "supports": [
+        "fibre-subsequence"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "No paper statement. The standard fact concerns a measure invariant under a kernel.",
+        "lean": "An arbitrary measurable space, an arbitrary measure μ and a kernel κ with μ.bind κ = μ. Neither finiteness of μ nor total mass one of the fibres is assumed."
+      },
+      {
+        "source": "Functions in L^p for one exponent 0<p<∞, with values in a normed additive commutative group.",
+        "lean": "p is an extended nonnegative real with p≠0 and p≠∞; the functions take values in a normed additive commutative group; membership in L^p is almost-everywhere strong measurability together with a finite L^p seminorm."
+      },
+      {
+        "source": "Convergence on almost every fibre along a subsequence.",
+        "lean": "One strictly increasing ns : ℕ → ℕ and one almost-everywhere statement in y containing membership of every f n and of g in L^p(κ y) and the convergence of the seminorms of f (ns k) − g."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "90093f9f4350eb3387776587c62d308b490e47a81245f1fa4b4cda82831d5237"
+}

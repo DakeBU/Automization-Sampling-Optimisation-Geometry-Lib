@@ -65,3 +65,46 @@ example {n : ℕ} (π ν : Measure (Fin (n + 1) → Bool))
     eLpNorm (((randomScan π) ∘ₘ ν).rnDeriv π) p π ≤ eLpNorm (ν.rnDeriv π) p π :=
   eLpNorm_rnDeriv_comp_le (randomScan π) (randomScan_isReversible π).invariant hν hp
 -- End of the density example.
+
+-- The nonreversible three-state witness + the stationary concentration theorem.
+-- The statement is on the actual trajectory law; V is the sum of marginal variances.
+example : ∃ (P : Kernel (Fin 3) (Fin 3)) (_ : IsMarkovKernel P)
+    (π : Measure (Fin 3)) (_ : IsProbabilityMeasure π), ¬ P.IsReversible π ∧
+    ∀ {T : ℕ}, 1 ≤ T → ∀ {c u : ℝ}, 0 < c → 0 < u → ∀ (f : ℕ → Fin 3 → ℝ),
+      (∀ t < T, Measurable (f t)) → (∀ t < T, ∫ x, f t x ∂π = 0) →
+      (∀ t < T, ∀ x, |f t x| ≤ c) →
+      let V := ∑ t ∈ Finset.range T, ∫ x, f t x ^ 2 ∂π
+      (TauCeti.Probability.markovChainLaw π P).real
+          {w | u ≤ ∑ t ∈ Finset.range T, f t (w t)} ≤
+        Real.exp (-u ^ 2 / (6 * V + 20 * c * u)) := by
+  obtain ⟨P, hP, π, ν, hπp, _hνp, hπ, hnr, hρ, hα₁, hα₂, _⟩ :=
+    exists_nonReversible_markovChain_jiangBernstein
+  let := hP
+  let := hπp
+  refine ⟨P, hP, π, hπp, hnr, ?_⟩
+  intro T hT c u hc hu f hm hz hb
+  have hlaw : HasLaw (fun w : ℕ → Fin 3 => fun t => w t)
+      (TauCeti.Probability.markovChainLaw π P) (TauCeti.Probability.markovChainLaw π P) :=
+    ⟨measurable_id.aemeasurable, Measure.map_id⟩
+  have h := measureReal_sum_ge_le_jiangBernstein_stationary P hlaw hπ (by rw [hρ]; norm_num)
+    hT hc hm hz hb hu
+  dsimp only at h ⊢
+  rw [hα₁, hα₂] at h
+  convert h using 1
+  congr 2
+  field_simp [show (T : ℝ) ≠ 0 by exact_mod_cast Nat.ne_of_gt hT]
+  ring
+-- End of the three-state concentration example.
+
+-- A gambler's ruin calculation from every starting site, not just site one.
+open scoped ENNReal NNReal in
+example (N : ℕ) (x : Fin (N + 2)) :
+    (chainDigraph N (fun _ ↦ 1) (fun _ ↦ 1)).exitProb {Fin.last (N + 1)} {0} x =
+      ((x.val / ((N + 1 : ℕ) : ℝ≥0) : ℝ≥0) : ℝ≥0∞) := by
+  rw [chainDigraph_exitProb_eq N _ _ (fun _ _ _ ↦ zero_lt_one)]
+  have hw (i : ℕ) : chainWeight (fun _ ↦ (1 : ℝ≥0)) (fun _ ↦ 1) i = 1 := by
+    induction i with
+    | zero => rfl
+    | succ i ih => simp [ih]
+  simp [chainPrefixSum, hw]
+-- End of the gambler's ruin example.

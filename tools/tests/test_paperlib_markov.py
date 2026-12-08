@@ -72,12 +72,20 @@ class PaperLibIntake(unittest.TestCase):
         property_name = "TauCeti.Probability.MarkovChain.MarkovProperty"
         self.assertEqual(flat(intake.closed_layers(data, {property_name})) - plain, fixed)
         consumers = {"SmallStep/NormanVariance.lean", "SpectralGapBernstein/BlockMGF.lean"}
-        self.assertEqual(set(intake.validate_vendor(data)), extended | spectral | process | fixed | consumers)
+        prior = extended | spectral | process | fixed | consumers
+        bernstein = {"SpectralGapBernstein/JiangBernstein.lean"}
+        absorbing = "TauCeti.Probability.MarkovChain.Examples.Absorbing"
+        support_names = intake.support_modules()
+        self.assertEqual(flat(intake.closed_layers(data, support_names - {absorbing, "TauCeti.Probability.Kernel.Invariance"})), prior)
+        self.assertEqual(flat(intake.closed_layers(data, support_names - {absorbing})), prior | bernstein)
+        hitting = {"HomogeneousHitting.lean", "PotentialTheory.lean", "ConductanceDigraph.lean",
+                   "ChainExitProb.lean", "TraceReduction.lean"}
+        self.assertEqual(set(intake.validate_vendor(data)), prior | bernstein | hitting)
         with tempfile.TemporaryDirectory() as tmp:
             support = Path(tmp) / "support"
             shutil.copytree(intake.SOURCE_ZIP.parent / "support", support)
             self.assertEqual(intake.support_modules(support), intake.support_modules())
-            self.assertEqual(len(intake.support_modules(support)), 11)
+            self.assertEqual(len(intake.support_modules(support)), 15)
             (support / "LICENSE").write_text("wrong license", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Wrong source or license"):
                 intake.support_modules(support)
@@ -121,6 +129,8 @@ class PaperLibIntake(unittest.TestCase):
         self.assertIn("eLpNorm_rnDeriv_comp_le (randomScan π)", html)
         self.assertIn("No independent trials, stationary law, or limiting visit frequency", html)
         self.assertIn("does not transfer unbounded costs", html)
+        self.assertIn('id="bernstein-tail"', html)
+        self.assertIn("exists_nonReversible_markovChain_jiangBernstein", html)
 
 
 if __name__ == "__main__":

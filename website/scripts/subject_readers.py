@@ -106,6 +106,10 @@ def discrete_body(rows: list[dict], original: str) -> str:
             + '<p>' + a(rel, 'resources/paperlib-markov.html#spectral',
                          'Apply detailed balance: why this heat bath is self-adjoint on L²')
             + ' (worked Lean example; not a mixing-time bound).</p></section>'
+            '<details class="subject-contents"><summary>Which boundary does the walk reach first?</summary><p>'
+            + a(rel, 'resources/paperlib-markov.html#chain-exit', 'Calculate the exit probability on a finite path')
+            + ', then ' + a(rel, 'resources/paperlib-markov.html#trace-exit', 'remove one state and see what survives')
+            + '. The exit probability is preserved, not the time to exit.</p></details>'
             '<section id="beyond-invariance"><h2>What is still needed for fast mixing?</h2><div class="resource-grid">'
             + card(rel, 'libraries/discrete-sampling/chapter-03.html', 'Kernel → quantitative contraction',
                    'Reversibility alone leaves ergodicity, the right spectral gap and its quantitative bound open. Pull §3 forward.')

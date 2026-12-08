@@ -33,6 +33,12 @@ directly or through their imports. Their statements answer different questions:
 | How does variance about the chain's own mean scale on a fixed time interval? | `SmallStep.NormanVariance` | An ODE limit, or a bound uniform over infinite time |
 | Does an invariant Markov update increase the density's extended Lp seminorm? | `SpectralGapBernstein.BlockMGF` | A strict contraction rate or a cost transfer from TV proximity |
 
+The separate `SpectralGapBernstein.JiangBernstein` module **does** give a tail bound: it assumes
+a strict mean-zero operator-norm gap and the specified process law. Its nonstationary theorem additionally
+requires absolute continuity and a finite density norm; positive burn-in does not guarantee strict improvement.
+The [worked three-state example](examples/NewProof.lean) combines the actual nonreversible witness with the stationary
+tail inequality, keeping its constants. No gap is asserted for an arbitrary sampler.
+
 The external [reader proof](examples/NewProof.lean) applies the barrier to the actual halving kernel and the density estimate to Samplinglib's random-site heat bath. Both libraries compile in the same environment.
 
 | Import suffix | What can be reused | Boundary |
@@ -41,6 +47,17 @@ The external [reader proof](examples/NewProof.lean) applies the barrier to the a
 | HamiltonFilter | Prediction, Gaussian emissions and normalization in a two-regime hidden Markov model. | A Bayesian filtering update is not a draw from the posterior or a mixing-time theorem. |
 | BernoulliRunCounts | Exact finite-word run counts and sums over the induced partition into step blocks. | The combinatorial partition does not require or establish independence of random steps. |
 | RostShape | Explicit shape integrals and moment-convergence bridges for growth processes. | The algebraic/analytic bridges do not supply all probabilistic inputs to a shape theorem. |
+
+**A finite-path calculation.** With unit jump rates on sites $0,\ldots,N+1$,
+the probability of reaching the right endpoint before the left from site $x$
+is $x/(N+1)$. [The worked Lean proof](examples/NewProof.lean) obtains this by
+specializing the uneven-rate formula in ChainExitProb: every resistance
+weight is one. HomogeneousHitting answers eventual entrance, PotentialTheory
+identifies the least superharmonic majorant, and ConductanceDigraph supplies
+the directed network. TraceReduction preserves the exit probability when a
+positive-out-rate vertex is eliminated under the boundary reachability assumptions;
+it does not assert preservation of hitting times or mixing. These imports reuse
+[Tau Ceti's absorbing-chain support](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Probability/MarkovChain/Examples/Absorbing.lean).
 
 ## More importable modules
 

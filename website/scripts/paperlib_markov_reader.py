@@ -46,8 +46,26 @@ def render():
         ("reversible_iff_fixed_on_positive", "When do the forward and backward rows agree?",
          r"The forward chain is reversible exactly when its rows equal the reverse on positive atoms. The singleton balance test supplied by Samplinglib turns those atomic equations into the setwise detailed-balance condition."),
     ]
-    rows = "".join(f'<details><summary>{title}</summary><p>{proof}</p><details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name,src)}</code></pre></details></details>' for name,title,proof in proofs)
+    rows = "".join(f'<details><summary>{escape(title)}</summary><p>{escape(proof)}</p><details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name,src)}</code></pre></details></details>' for name,title,proof in proofs)
     native_guides = {
+        "HomogeneousHitting.lean": ("absorbingChain_ae_exists_mem_true", "Will a two-state chain ever reach its absorbing state?",
+            r"Start from any probability law on \(\{0,1\}\). State 1 is absorbing; from 0 the probability of staying put is \(0\le p<1\). Then the chain reaches 1 at a finite time almost surely.",
+            r"If the chain has not yet hit 1, its chance of reaching 1 in the very next step is \(1-p>0\). Iterating this bound gives \(\Pr(T>n)\le p^n\to0\). The Lean proof supplies that one-step path to the uniform hitting theorem. At \(p=1\), a chain started at 0 never hits 1. This is entrance, not positive-time return."),
+        "PotentialTheory.lean": ("isLeast_entranceProb", "Why is the hitting probability the least superharmonic majorant?",
+            r"For a Markov kernel \(P\) on a measurable space and a measurable target \(A\), let \(u(x)\) be the probability of ever entering \(A\), counting time zero. Among measurable \(v:S\to[0,\infty]\) with \(v\ge1\) on \(A\) and \(Pv\le v\) off \(A\), \(u\) is the pointwise least.",
+            r"First-step conditioning gives \(u=1\) on \(A\) and \(Pu=u\) off \(A\). For the reverse comparison, bound the probability of a hit by time \(n\) by \(v\): at each point outside \(A\), apply \(P\) to the preceding bound and then use \(Pv\le v\). Take the increasing union over \(n\). No finite expected hitting time or uniqueness of all harmonic solutions is assumed."),
+        "ConductanceDigraph.lean": ("cutsetFlux_eq_of_isDivFree", "What does a cut measure in a finite directed network?",
+            r"Partition the vertices into \(V_L,V_R\). A real current \(j(x,y)=-j(y,x)\) has zero divergence at each interior vertex. If \(L\subseteq V_L\) and \(V_L\setminus L\) is interior, the outward flux across the cut equals the total divergence on \(L\).",
+            r"Sum \(\sum_y j(x,y)\) over \(x\in V_L\). Terms on internal edges cancel in opposite pairs. The remaining double sum is the flux to \(V_R\). Removing interior vertices with zero divergence leaves \(\sum_{x\in L}\sum_y j(x,y)\). The current is antisymmetric; the theorem does not assume symmetric transition rates."),
+        "ChainExitProb.lean": ("chainDigraph_exitProb_eq", "Which endpoint does a nearest-neighbor walk reach first?",
+            r"On \(\{0,\ldots,N+1\}\), let \(c_R(i)>0\) at each interior vertex and allow nonnegative left rates (the rate from \(i\) to \(i-1\) is \(c_L(i-1)\)). Define \(w_0=1,\ w_{i+1}=w_i c_L(i)/c_R(i+1)\) for \(0\le i<N\), and \(S_m=\sum_{i<m}w_i\). From \(x\), the probability of reaching \(N+1\) before 0 is \(S_x/S_{N+1}\).",
+            r"The boundary values are 0 and 1 because \(S_{N+1}\ge w_0=1\). Inside, \(c_R(i)w_i=c_L(i-1)w_{i-1}\), exactly the balance of the adjacent increments of \(S\). Thus the ratio is harmonic. The positive right rates give a path to the boundary; the finite Dirichlet problem identifies the ratio with the exit probability."),
+        "TraceReduction.lean": ("exitProb_traceVertex_eq", "Can we remove a state without changing who wins the exit race?",
+            r"On a finite discrete conductance digraph, remove a vertex \(z\) outside two disjoint target sets \(A,B\). Assume positive out-rate at \(z\); every vertex outside the targets must have positive out-rate and a positive-rate path to their union. From any retained state, the trace graph gives exactly the original probability of hitting \(A\) before \(B\).",
+            r"Solve the harmonic equation at \(z\) and substitute its value into the remaining equations. For \(i\ne j\), this produces the rate \(q'_{ij}=q_{ij}+q_{iz}q_{zj}/q_z\), with \(q_z\) the total out-rate. Reachability survives elimination; the boundary values and harmonic equations therefore give the same exit probability. This does not preserve the number of steps or the path law."),
+        "SpectralGapBernstein/JiangBernstein.lean": ("measureReal_sum_ge_le_jiangBernstein_stationary", "When does a dependent sum have a Bernstein tail?",
+            r"Take a process with the actual stationary path law of a Markov kernel with invariant probability \(\pi\). The norm of its real operator on mean-zero \(L^2(\pi)\) must satisfy \(\rho<1\); reversibility is not required. For \(T\ge1\), let each observable \(f_t\) be measurable, centered under \(\pi\) and bounded everywhere by \(|f_t|\le c\), with \(c>0\). Write \(S=\sum_{t<T} f_t(X_t)\) and \(V=\sum_{t<T}\int f_t^2\,d\pi\), the sum of marginal variances, not the variance of the sum. For \(u>0\), \(\Pr(S\ge u)\le\exp[-u^2/(2\alpha_1V+2\alpha_2cu)]\), with \(\alpha_1=(1+\rho)/(1-\rho)\), \(\alpha_2=1/3\) if \(\rho=0\) and \(5/(1-\rho)\) otherwise.",
+            r"Transfer the sum to the canonical path law. The block exponential-moment bound controls \(\mathbb E e^{sS}\); Chernoff’s inequality and an admissible choice of \(s>0\) give the displayed tail. For a different initial probability \(\nu\ll\pi\), the separate burn-in result requires a finite density norm for \(1<p\le\infty\): its prefactor after burn-in is no larger than the original norm and the denominator picks up the conjugate exponent. No strict improvement with burn-in is promised."),
         "SmallStep/UniformReachability.lean": ("markovChain_ae_frequently_mem_of_uniform_reach", "When will the chain return arbitrarily late?",
             r"Start at a point in a measurable region \(S\) that each transition preserves almost surely. For a measurable target \(U\), suppose there is one time \(n_0\ge0\) and one \(\eta>0\) such that \(\Pr_x(X_{n_0}\in U)\ge\eta\) for every \(x\in S\). Then with probability one, for every \(m\) there is a \(t\ge m\) with \(X_t\in U\).",
             r"At a fixed block boundary the Markov property restarts the chain at its current state. For positive block length, missing the target in successive blocks has probability at most \((1-\eta)^j\) after \(j\) trials. Apply the hitting argument after each deterministic time and take the countable intersection; zero block length means the allowed states are already in the target. No independent trials, stationary law, or limiting visit frequency is assumed."),
@@ -119,7 +137,11 @@ def render():
                    'FosterLyapunovDrift.lean': ' id="drift-tail"',
                    'SmallStep/Defs.lean': ' id="step-moments"', 'SmallStep/UniformReachability.lean': ' id="return-visits"',
                    'StochasticBarrier.lean': ' id="path-safety"', 'SmallStep/NormanVariance.lean': ' id="step-variance"',
-                   'SpectralGapBernstein/BlockMGF.lean': ' id="density-contraction"'}.get(file, '')
+                   'SpectralGapBernstein/BlockMGF.lean': ' id="density-contraction"',
+                   'SpectralGapBernstein/JiangBernstein.lean': ' id="bernstein-tail"',
+                   'HomogeneousHitting.lean': ' id="absorbing-hit"', 'PotentialTheory.lean': ' id="least-entrance"',
+                   'ConductanceDigraph.lean': ' id="cut-flux"', 'ChainExitProb.lean': ' id="chain-exit"',
+                   'TraceReduction.lean': ' id="trace-exit"'}.get(file, '')
         example = ""
         if file == "SpectralGapBernstein/MarkovL2.lean":
             demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
@@ -148,7 +170,27 @@ def render():
                        + escape(demo[demo.index(start_tag):demo.index(end_tag)].strip()) + '</code></pre></details>')
             if file == "SpectralGapBernstein/BlockMGF.lean":
                 example += '<p><a href="../lean-foundations.html?view=functor&amp;focus=transport:proxy-warm-handoff">Compare the proxy warm-start handoff</a>: this is a related mechanism, not a proof of that composition.</p>'
-        native_rows += (f'<details{card_id}><summary>{question} · {file[:-5]}</summary><p>{statement}</p><p>{proof}</p>'
+        elif file == "SpectralGapBernstein/JiangBernstein.lean":
+            demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
+            snippet = demo[demo.index("-- The nonreversible three-state witness"):demo.index("-- End of the three-state concentration example.")]
+            example = (r'<p><strong>A nonreversible example.</strong> On the lazy directed three-cycle the norm is \(1/2\); hence \(\alpha_1=3\), \(\alpha_2=10\), and the denominator is \(6V+20cu\). In contrast the reversible identity chain on two states has norm one and a centered observable whose upper tail at threshold \(T\) stays at \(1/2\) for all \(T\ge1\).</p>'
+                       + '<details><summary>Lean: combine the three-state witness with the tail theorem</summary><pre><code class="language-lean">'
+                       + escape(snippet.strip()) + '</code></pre></details>'
+                       + '<p><a href="../lean-foundations.html?view=functor&amp;focus=transport:mcmc-stationary-pair-reversal">Compare reversibility and gap on the graph</a>. Neither replaces the actual path-law assumption.</p>')
+        elif file == "TraceReduction.lean":
+            example = ('<p><a href="../lean-foundations.html?view=functor&amp;focus=transport:discrete-boundary-elimination">'
+                       'Locate boundary elimination in the conceptual graph</a>. The named source theorem above, '
+                       'not this graph edge, proves the exit-probability identity.</p>')
+        elif file == "ChainExitProb.lean":
+            demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
+            snippet = demo[demo.index("-- A gambler's ruin calculation"):demo.index("-- End of the gambler's ruin example.")]
+            example = (r'<p><strong>Try unit rates.</strong> Now \(w_i=1\) by induction, so \(S_m=m\). '
+                       r'The probability is \(x/(N+1)\) from every site, including both endpoints.</p>'
+                       + '<details><summary>Lean: derive the answer from any starting site</summary><pre><code class="language-lean">'
+                       + escape(snippet.strip()) + '</code></pre></details>')
+        # Guide prose is plain text plus TeX, not markup. In particular an index
+        # such as i<N must survive HTML parsing before MathJax sees the text.
+        native_rows += (f'<details{card_id}><summary>{escape(question)} · {escape(file[:-5])}</summary><p>{escape(statement)}</p><p>{escape(proof)}</p>'
                         + anchor(f"{file}#L{line}", "Original theorem and proof · The PaperLib contributors")
                         + f' · {status(file)}<details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name, local)}</code></pre></details>' + example + '</details>')
     by_path = {r["path"]: r for r in data["modules"]}
@@ -173,8 +215,14 @@ def render():
                   + '">' + anchor(r["path"], r["title"]) + " <code>" + escape(r["path"]) + "</code>"
                   + " · " + status(r["path"])
                   + (" · explicit upstream trust command" if r["explicit_trust_commands"] else "") + "</li>" for r in data["modules"])
-    return ('''<header><p class="eyebrow">Sampling resources / Markov chains</p><h1>Which way does a stationary chain run?</h1>
-<p class="lede">Watch two successive states at equilibrium. Swapping their order defines backward traffic; seeing the same traffic in both directions is an extra symmetry.</p></header>
+    return ('''<header><p class="eyebrow">Sampling resources / Markov chains</p><h1>Markov chains: from a question to a proof</h1>
+<p class="lede">Choose the quantity you want to understand. Each reading starts with a calculation; open the Lean only when you want to see exactly what is checked.</p>
+<nav aria-label="Markov-chain reading paths"><ul>
+<li><a href="#reverse">Which way does a stationary chain run?</a> Compare forward and backward traffic.</li>
+<li><a href="#chain-exit">Which endpoint does a walk hit first?</a> Start with a finite path, then <a href="#trace-exit">remove one state</a>.</li>
+<li><a href="#bernstein-tail">How large can a sum along a trajectory get?</a> Check the gap and initialization.</li>
+<li><a href="#imports">Which modules can I import?</a> Use the pinned package, not the source archive.</li>
+</ul></nav></header>
 <section id="reverse"><h2>Countable-state time reversal</h2>
 <p>Write π<sub>x</sub> for the mass at x and K(x,y) for a singleton transition. The state space is countable with measurable singletons, and π is sigma-finite and invariant. Proving that π is stationary for the backward kernel uses the extra assumption that each forward row has mass one. The fixed-point criterion itself does not need it.</p>'''
             + rows + '<p>Source: ' + anchor("TimeReversal.lean#L67-L230", "The PaperLib contributors, TimeReversal") +

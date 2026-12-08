@@ -42,3 +42,26 @@ example (x : ℝ) (n : ℕ) (r : ℝ) (hr : 0 < r) :
       exact (Set.notMem_empty z hz).elim
   simpa using drift.prob_ge_le (by fun_prop) n x hr
 -- End of the halving-chain example.
+
+-- A path event, not only a single marginal: the unit interval is safe up to any fixed H.
+example (H : ℕ) :
+    let K : Kernel ℝ ℝ := Kernel.deterministic (fun z : ℝ => z / 2) (by fun_prop)
+    1 ≤ K.finiteHorizonSafetyProb (fun _ => {z | |z| ≤ 1}) H 0 := by
+  intro K
+  have h := K.finiteHorizonSafetyProb_const_ge_of_barrier
+    (X_s := {z : ℝ | |z| ≤ 1}) (B := abs) (β := 0)
+    (measurableSet_le measurable_abs measurable_const) abs_nonneg
+    (fun _ hx => le_of_lt (lt_of_not_ge hx)) le_rfl (fun z _ => ?_) H 0
+  · simpa using h
+  · rw [show K z = Measure.dirac (z / 2) from Kernel.deterministic_apply _ _]
+    exact ⟨integrable_dirac enorm_lt_top, by simp [abs_div]⟩
+-- End of the safety example.
+
+-- A real sampler: one random-site heat-bath update cannot increase the density p-norm.
+open scoped ENNReal in
+open AutoSamplingTheory.TechnicalLemmas.Probability.RandomScanHeatBath in
+example {n : ℕ} (π ν : Measure (Fin (n + 1) → Bool))
+    [IsProbabilityMeasure π] [IsFiniteMeasure ν] (hν : ν ≪ π) {p : ℝ≥0∞} (hp : 1 ≤ p) :
+    eLpNorm (((randomScan π) ∘ₘ ν).rnDeriv π) p π ≤ eLpNorm (ν.rnDeriv π) p π :=
+  eLpNorm_rnDeriv_comp_le (randomScan π) (randomScan_isReversible π).invariant hν hp
+-- End of the density example.

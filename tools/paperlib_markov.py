@@ -13,10 +13,15 @@ from pathlib import Path
 PIN = "e40841e338ca701766205118b02a9f4339ceef94"
 TREE = "e406982054adbd66cbad5a194210203ba4976936"
 TAUCETI_433 = "300a11453493c8aed49d49a49409c79b8fd185c5"
-# The *PaperLib* lock, not the TauCeti 4.33 release. Only this original
-# Mathlib-only module is imported; the rest of TauCeti is not a dependency.
+# The *PaperLib* lock, not the TauCeti 4.33 release. These are original
+# Mathlib-only modules; the rest of TauCeti is not a dependency.
 TAU_LOCK = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
 QUADRATIC = "TauCeti.Analysis.SpecialFunctions.Exp.QuadraticBound"
+POWER = "TauCeti.Probability.Kernel.Composition.Power"
+SUPPORT_HASHES = {
+    QUADRATIC: "3c24099cb2dfbb8aac522afe5fadd9e070f01344423dedf17c3cbe9bc60f3fd1",
+    POWER: "469c700d6a857350d24f1d52e725fa163dcfbbc29ae55f39ac4d634a90ad37b4",
+}
 PREFIX = "PaperLib/Probability/MarkovChain"
 REPO = "https://github.com/google-deepmind/formal-papers"
 INDEX = Path(__file__).resolve().parents[1] / "research-wiki/external-lean-libraries/paperlib-markov-index.json"
@@ -172,14 +177,14 @@ def check_pins(root=None):
 def support_modules(directory=None):
     """Verify the complete licensed support slice, not an installed TauCeti namespace."""
     directory = SOURCE_ZIP.parent / "support" if directory is None else directory
-    relative = QUADRATIC.replace(".", "/") + ".lean"
-    if {p.relative_to(directory).as_posix() for p in directory.rglob("*.lean")} != {relative}:
+    files = {mod.replace(".", "/") + ".lean": sha for mod, sha in SUPPORT_HASHES.items()}
+    if {p.relative_to(directory).as_posix() for p in directory.rglob("*.lean")} != set(files):
         raise ValueError("Unexpected TauCeti support module set")
-    for name, sha in ((relative, "3c24099cb2dfbb8aac522afe5fadd9e070f01344423dedf17c3cbe9bc60f3fd1"),
-                      ("LICENSE", "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1")):
+    files["LICENSE"] = "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
+    for name, sha in files.items():
         if hashlib.sha256((directory / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != sha:
             raise ValueError("Wrong source or license at TauCeti " + TAU_LOCK + ": " + name)
-    return {QUADRATIC}
+    return set(SUPPORT_HASHES)
 
 
 def closed_layers(data, support=()):
@@ -222,7 +227,12 @@ def validate_vendor(data):
         raise ValueError("Upstream license changed")
     for name, file in modules.items():
         if name in adapted:
-            digest = hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            normalized = file.read_bytes().replace(b"\r\n", b"\n")
+            header = normalized.partition(b"\nmodule\n")[0]
+            if not (b"compatibility adaptation by Samplinglib" in header and PIN.encode() in header
+                    and b"Changes:" in header):
+                raise ValueError("Missing upstream attribution or modification notice: " + name)
+            digest = hashlib.sha256(normalized).hexdigest()
             if digest != adapted[name]["sha256_lf"] or not adapted[name]["change"].strip():
                 raise ValueError("4.33 adaptation drifted: " + name)
         elif blob(file) != upstream[name]:
@@ -285,6 +295,8 @@ def main():
                 target = (PREFIX + "/" + file[:-5]).replace("/", ".")
                 subprocess.run(["lake", "build", target], cwd=package, check=True)
         subprocess.run(["lake", "build", "MarkovIntakeCheck"], cwd=package, check=True)
+        subprocess.run(["lake", "build", "AutoSamplingTheory.TechnicalLemmas.Probability.RandomScanHeatBathReversibility"],
+                       cwd=package, check=True)
         subprocess.run(["lake", "env", "lean", "examples/NewProof.lean"], cwd=package, check=True)
     elif a.command == "compat":
         layers = closed_layers(data, support_modules())

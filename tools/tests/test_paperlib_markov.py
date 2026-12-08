@@ -39,20 +39,34 @@ class PaperLibIntake(unittest.TestCase):
         data = intake.load()
         flat = lambda layers: {p for group in layers for p in group}
         plain = flat(intake.closed_layers(data))
-        extended = flat(intake.closed_layers(data, intake.support_modules()))
+        extended = flat(intake.closed_layers(data, {intake.QUADRATIC}))
         self.assertEqual(extended - plain, {"DriftAnalysis/NegativeDriftMGF.lean",
                                             "DriftAnalysis/SymWalkSurvival.lean"})
-        self.assertEqual(set(intake.validate_vendor(data)), extended)
+        spectral = {"SpectralGapBernstein/MarkovL2.lean"}
+        self.assertEqual(flat(intake.closed_layers(data, {intake.POWER})) - plain, spectral)
+        self.assertEqual(set(intake.validate_vendor(data)), extended | spectral)
         with tempfile.TemporaryDirectory() as tmp:
             support = Path(tmp) / "support"
             shutil.copytree(intake.SOURCE_ZIP.parent / "support", support)
-            self.assertEqual(intake.support_modules(support), {intake.QUADRATIC})
+            self.assertEqual(intake.support_modules(support), {intake.QUADRATIC, intake.POWER})
             (support / "LICENSE").write_text("wrong license", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Wrong source or license"):
                 intake.support_modules(support)
             (support / "Unreviewed.lean").write_text("-- unlisted", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Unexpected TauCeti"):
                 intake.support_modules(support)
+
+    def test_spectral_card_connects_an_actual_sampler_without_a_gap_claim(self):
+        html = reader.render()
+        self.assertEqual(html.count('id="spectral"'), 1)
+        self.assertIn("theorem isReversible_iff_isSelfAdjoint_markovL2Op", html)
+        self.assertIn("(randomScan_isReversible π).invariant", html)
+        self.assertIn("supplies no strict contraction rate", html)
+        graph = intake.json.loads((ROOT / "website/content/functor_hypergraph.json").read_text(encoding="utf-8"))
+        edge = next(e for e in graph["hyperedges"] if e["id"] == "transport:mcmc-stationary-pair-reversal")
+        self.assertEqual(edge["status"], "not-Lean-certified")
+        self.assertIn("paperlib-spectral-e40841e", edge["source_ids"])
+        self.assertIn(intake.PIN, graph["sources"]["paperlib-spectral-e40841e"]["url"])
 
 
 if __name__ == "__main__":

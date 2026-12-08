@@ -48,6 +48,9 @@ def render():
     ]
     rows = "".join(f'<details><summary>{title}</summary><p>{proof}</p><details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name,src)}</code></pre></details></details>' for name,title,proof in proofs)
     native_guides = {
+        "SpectralGapBernstein/MarkovL2.lean": ("isReversible_iff_isSelfAdjoint_markovL2Op", "What does detailed balance look like on observables?",
+            r"Let \(K\) be a Markov kernel with finite invariant measure \(\pi\). The operator \(Tf(x)=\int f(y)K(x,dy)\) on real \(L^2(\pi)\) is self-adjoint exactly when \(K\) is reversible. No strictly positive atom masses, finite state space, or positive gap is required.",
+            r"At stationarity the two-point measure is \(J(dx,dy)=\pi(dx)K(x,dy)\). Detailed balance lets us swap \(x,y\) in the inner product, giving \(\langle Tf,g\rangle=\langle f,Tg\rangle\). Conversely, test that identity on the indicators of two measurable sets: they belong to \(L^2\) since \(\pi\) is finite. The resulting equality is precisely the balance of traffic between the two sets."),
         "DriftAnalysis/SymWalkSurvival.lean": ("symWalkSurv_lower_bound", "How long can a lazy symmetric walk stay inside an interval?",
             r"Start the killed-walk recurrence at zero, with probabilities \(r,1-2r,r\) for a left step, a hold and a right step. For natural radius \(d\) and step count \(m\), assume \(4\log 10\le d\), \(0\le 2r\le1\) and \(2rm\le d^2/(2\log 10)\). Its surviving mass after \(m\) steps is at least \(4/5\).",
             r"Apply one step to \(z\mapsto\cosh(\theta z)\): it multiplies the function by \(1+2r(\cosh\theta-1)\). Compare the killed recurrence with this barrier and take \(\theta=2\log(10)/d\). Bounding the multiplier through \(m\) steps leaves at most \(1/5\) mass lost. This theorem is about the specified recurrence; identifying a different stochastic process with it needs another proof."),
@@ -94,9 +97,19 @@ def render():
         if not start:
             raise ValueError("Missing attributed theorem " + name)
         line = original.count("\n", 0, start.start()) + 1
-        native_rows += (f'<details><summary>{question} · {file[:-5]}</summary><p>{statement}</p><p>{proof}</p>'
+        card_id = ' id="spectral"' if file == "SpectralGapBernstein/MarkovL2.lean" else ''
+        example = ""
+        if card_id:
+            demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
+            begin = demo.index("open AutoSamplingTheory.TechnicalLemmas.Probability.RandomScanHeatBath in")
+            end = demo.index("-- End of the random-site example.", begin)
+            example = (r'<p><strong>Try it on a sampler.</strong> Samplinglib proves detailed balance for its actual random-site Boolean heat bath even when some states have zero target mass. Apply the forward implication above: its operator is self-adjoint. An ordered sweep need not be. This argument supplies no strict contraction rate: even the identity kernel is reversible.</p>'
+                       + '<details><summary>Lean: the Samplinglib heat bath meets the PaperLib criterion</summary><pre><code class="language-lean">'
+                       + escape(demo[begin:end].strip()) + '</code></pre></details>'
+                       + '<p><a href="../lean-foundations.html?view=functor&amp;focus=transport:mcmc-stationary-pair-reversal">See the stationary-pair symmetry on the conceptual graph</a></p>')
+        native_rows += (f'<details{card_id}><summary>{question} · {file[:-5]}</summary><p>{statement}</p><p>{proof}</p>'
                         + anchor(f"{file}#L{line}", "Original theorem and proof · The PaperLib contributors")
-                        + f' · {status(file)}<details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name, local)}</code></pre></details></details>')
+                        + f' · {status(file)}<details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name, local)}</code></pre></details>' + example + '</details>')
     by_path = {r["path"]: r for r in data["modules"]}
     routes = [
         ("How long until the chain hits a set?", ["UniformHitting", "HarmonicHittingTime", "AbsorbingMarkovChain/Moments"]),

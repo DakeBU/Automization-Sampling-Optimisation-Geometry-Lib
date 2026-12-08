@@ -102,7 +102,10 @@ def discrete_body(rows: list[dict], original: str) -> str:
             + formula_html(r'P=\frac1n\sum_{i=1}^{n}P_i,\qquad n\ge1.')
             + '<p>Null conditioning fibers need an explicit kernel convention. The existing Lean treatment handles '
             'zero target atoms; it does not assume full support. Read these two proofs in order:</p>'
-            + discrete_proofs(rows) + '</section>'
+            + discrete_proofs(rows)
+            + '<p>' + a(rel, 'resources/paperlib-markov.html#spectral',
+                         'Apply detailed balance: why this heat bath is self-adjoint on L²')
+            + ' (worked Lean example; not a mixing-time bound).</p></section>'
             '<section id="beyond-invariance"><h2>What is still needed for fast mixing?</h2><div class="resource-grid">'
             + card(rel, 'libraries/discrete-sampling/chapter-03.html', 'Kernel → quantitative contraction',
                    'Reversibility alone leaves ergodicity, the right spectral gap and its quantitative bound open. Pull §3 forward.')

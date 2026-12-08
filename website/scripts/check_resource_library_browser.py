@@ -13,6 +13,23 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def check_spectral_example(page):
+    card = page.locator('#spectral')
+    card.locator(':scope > summary').click()
+    assert card.locator('mjx-container').count() and not card.locator('mjx-merror, [data-mjx-error]').count()
+    assert card.locator('pre:visible').count() == 0
+    for title, code in [('Exact Lean: isReversible_iff_isSelfAdjoint_markovL2Op',
+                         'theorem isReversible_iff_isSelfAdjoint_markovL2Op'),
+                        ('Lean: the Samplinglib heat bath meets the PaperLib criterion',
+                         '(randomScan_isReversible π).invariant')]:
+        toggle = card.get_by_text(title, exact=True)
+        toggle.click()
+        assert code in card.locator('pre:visible').inner_text()
+        assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
+        toggle.click()
+    card.locator(':scope > summary').click()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT / '_site')
@@ -60,6 +77,7 @@ def main() -> None:
                     module.get_by_text('Exact Lean: ' + name, exact=True).click()
                     assert 'theorem ' + name in module.locator('pre:visible').inner_text()
                     module.locator(':scope > summary').click()
+                check_spectral_example(page)
                 page.locator('summary', has_text='213 upstream modules').click()
                 page.get_by_label('Module or topic').fill('UniformHitting')
                 assert page.locator('[data-resource-entry]:visible').count() == 1
@@ -93,6 +111,8 @@ def main() -> None:
                     page.evaluate('() => MathJax.startup.promise')
                     page.wait_for_timeout(400)
                     assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), name
+                    if name == 'paperlib-markov':
+                        check_spectral_example(page)
                     page.screenshot(path=str(args.evidence / (name.replace('/', '-') + '-mobile.png')), full_page=True)
                 page.set_viewport_size({'width': 1440, 'height': 1000})
                 page.goto(base + 'resources/index.html')

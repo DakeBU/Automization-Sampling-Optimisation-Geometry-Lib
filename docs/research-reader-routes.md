@@ -123,6 +123,18 @@ There are two different laws in the shell comparison:
    follow just by dividing the outside probability by the inside probability.
    Neither an adaptive query transcript nor a conditional coefficient law is being bounded.
 
+**How do you actually sample the two reference coordinates in Eq. (65)?**
+Draw the position $X$ from the Eq. (71) position marginal, independently draw a
+standard Gaussian coefficient vector $Z$, and return $(Z+s(X),X)$.
+Why is this the right joint law? At a [fixed position](../AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceCoefficientSlice.lean),
+completing the square turns the normalized coefficient weight into translation
+by the measurable shift $s(x)$. For a [joint event](../AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceJointShift.lean),
+integrate its fixed-position sections against the actual position marginal.
+Subtracting the shift recovers the product law: it is the **centered**
+coefficient, not the original one, that is independent of $X$. This proves
+the coefficient–position part of [Eq. (65)](https://arxiv.org/html/2611.05813v1#S7.E65),
+not the hidden direction, random seed, or comparison with the nonlinear warm input.
+
 Separately, [Lemma 6.2](https://arxiv.org/html/2611.05813v1#S6.SS2)
 compares the **nonlinear** gated masses to the same scale. That branch needs the
 earlier gates' measurability and a conditional estimate at each level; exchanging

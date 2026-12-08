@@ -34,6 +34,7 @@ GAUSSIAN_ITEMS = (
 OPTIMISATION_ITEMS = ("chewi-opt-v1-exercise-3-3-convex-gap-sharpness",)
 WARM_REFERENCE_ITEMS = ("slc-lsi-spatial-moment", "slc-lsi-joint-linear-moment",
                         "slc-lsi-reference-location-law")
+COEFFICIENT_ITEMS = ("slc-lsi-reference-coefficient-slice", "slc-lsi-reference-joint-shift")
 SHELL_ITEMS = ("std-gaussian-quadratic-mgf", "slc-lsi-baseline-shell", "slc-lsi-reference-shell")
 # Fixed primary reading references, not publication bindings or proof credit.
 METROPOLIZED_SOURCE = "https://papers.nips.cc/paper/2021/hash/9c4e6233c6d5ff637e7984152a3531d5-Abstract.html"
@@ -104,6 +105,7 @@ def render(model: dict, items: dict, data: dict, nodes: dict) -> str:
     opt = reviewed_readings(OPTIMISATION_ITEMS, items, data, nodes)
     gaussian = reviewed_readings(GAUSSIAN_ITEMS, items, data, nodes)
     warm = reviewed_readings(WARM_REFERENCE_ITEMS, items, data, nodes)
+    coefficients = reviewed_readings(COEFFICIENT_ITEMS, items, data, nodes)
     shell = reviewed_readings(SHELL_ITEMS, items, data, nodes)
     midpoint = case_link(model, "ASTIS-SW-MIDPOINT-2026", "Midpoint Langevin reader")
     gaussian_case = case_link(model, "ASTIS-SW-GAUSSIAN-COMPLEXITY-2026", "Gaussian Complexity reader")
@@ -186,6 +188,12 @@ def render(model: dict, items: dict, data: dict, nodes: dict) -> str:
                'In the paper this constructs a reference law, not a lower bound on the number of queries.</p>'
                + components(warm, "Read the reviewed steps in the reference-law calculation")
                if warm else '')
+            + ('<p><strong>Which coefficients are independent of the starting point?</strong> '
+               'Draw the reference position and an independent standard Gaussian vector. Add a shift '
+               'determined by the position to obtain the reference coefficient. Subtracting that shift '
+               'recovers independence; the uncentered coefficient need not be independent.</p>'
+               + components(coefficients, "See the fixed-position calculation and the joint law (Eq. 65)")
+               if coefficients else '')
             + ('<p><strong>Why does the starting point stay in the shell?</strong> '
                'For the variance-2/3 Gaussian, a two-sided bound for each block and a union bound control '
                'the exception. Tilting could change that probability. Here the coefficient-averaged '

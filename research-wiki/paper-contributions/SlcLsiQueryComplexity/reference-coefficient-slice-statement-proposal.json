@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "§4.2 Eq. (27) value identity and zero-extended features; Eq. (70)–(71) linear weight; §7.3 square completion at a fixed position, used in Eq. (65). Only the normalized coefficient slices, not the joint experiment.",
+  "namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice",
+  "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceCoefficientSlice.lean",
+  "signature": "theorem referenceCoefficientSlice_eq_map_add_shift (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let sCoord := fun (x : X) (k : Σ b : B, C b) ↦\n      let i := k.1.1\n      let p := k.1.2\n      if ∃ j, tail x i j = 0 then 0 else\n        -(β i) * c x i * (Real.sqrt n.val * a i p) *\n          ∏ r, (NormedSpace.normalize (tail x i r.2.1)) (k.2 r)\n    let shift := fun x : X ↦ (WithLp.toLp 2 (sCoord x) : Ω)\n    let w := fun (x : X) (ξ : Ω) ↦ Real.exp (-(∑ i : L, β i * H x ξ i))\n    let m := fun x : X ↦ ∫ ξ, w x ξ ∂μ\n    Measurable shift ∧ (∀ x ξ, inner ℝ (shift x) ξ = -(∑ i : L, β i * H x ξ i)) ∧\n      ∀ x : X, m x = Real.exp (‖shift x‖ ^ 2 / 2) ∧\n        μ.withDensity (fun ξ ↦ ENNReal.ofReal (w x ξ / m x)) =\n          μ.map (fun ξ ↦ ξ + shift x)",
+  "binder_audit": {
+    "SOURCE": [
+      "Exact tensor coordinates, amplitude, cutoff, zero extension and shift −βᵢΦᵢ,p(x). The base coefficient law is the original standard Gaussian; normalizer is the actual coefficient integral m(x)."
+    ],
+    "TYPING": [
+      "n positive; natural depth; finite Euclidean coefficient and spatial carriers with Borel structures."
+    ],
+    "SOURCE_SCOPE_DIFFERENCE": [
+      "At this fixed slice the identity is valid for arbitrary natural h and deterministic real β, rather than the §4.1 depth schedule and Eq. (18) recursive weights. No generalization of the full oracle experiment is asserted."
+    ],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Measurability of the literal shift, inner-product identity, exact positive normalizer and equality of the slice density to the actual translated Gaussian."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "body": "No new global definitions. Local shift coordinates are the explicit tensor products times the zero-extended radial multiplier and the negative source weights. Local w is Eq. (70)'s linear L_Ξ, not its nonlinear w_Ξ. The same existing angularDegreeComponent defines the exponent; m is its actual expectation, not an assumed formula.",
+    "imported_definition_expansions": [
+      "angularDegreeComponent is √n aᵢ,p times the finite sum of each ordered coefficient coordinate times the product of the normalized direction entries in its tensor slots, with the amplitude from Eq. (14).",
+      "expNegInvGlue(t)=exp(−1/t) for t>0 and zero otherwise; NormedSpace.normalize divides by the norm on nonzero vectors and is zero at zero."
+    ]
+  },
+  "source_regions": [
+    {
+      "id": "coefficient-gaussian-base",
+      "locator": "§4.1.1 around Eq. (14)–(15), independent standard coefficient tensors",
+      "status": "NODE",
+      "meaning": "The original coefficient law is the centered identity-covariance Gaussian on the full direct sum of all ordered blocks; this is the base law of both normalization and translation."
+    },
+    {
+      "id": "literal-shift",
+      "locator": "§4.1.1 Eq. (14)–(16), §4.2 feature paragraph and zero extension before Eq. (27), and Eq. (65) sign",
+      "status": "NODE",
+      "meaning": "Use the same ordered tensor slots and multiplicities; shift by negative βᵢ times the actual feature, zero if any participating block vanishes."
+    },
+    {
+      "id": "linear-value",
+      "locator": "Lemma 4.3 Eq. (27), two value identities",
+      "status": "NODE",
+      "meaning": "Weighted sum of zero-extended radial fields is the finite inner product on the concatenated coefficient carrier."
+    },
+    {
+      "id": "shift-measurable",
+      "locator": "Lemma 4.3 regularity paragraph, measurable consequence only",
+      "status": "NODE",
+      "meaning": "Show Borel measurability using measurable normalized coordinates and measurable zero-block event; no nonzero-location restriction."
+    },
+    {
+      "id": "actual-normalizer",
+      "locator": "Eq. (70) linear weight L_Ξ (not nonlinear w_Ξ) and §7.3 m before Eq. (71)",
+      "status": "NODE",
+      "meaning": "Its actual Gaussian expectation equals exp of one half the squared norm of the complete shift."
+    },
+    {
+      "id": "norm-evaluation",
+      "locator": "§7.3 display of ||Φᵢ,p||²=n aᵢ,p² Cᵢ² and explicit coordinate sum in m",
+      "status": "EXCLUDED",
+      "reason": "The direct sum identity ||s||²=Σᵢ,p βᵢ²||Φᵢ,p||² links the abstract norm to the source's displayed sum. This packet retains the actual squared norm and does not certify that explicit evaluation; the verified weighted scalar MGF is a separate route."
+    },
+    {
+      "id": "complete-square",
+      "locator": "§7.3 Conditional Gaussian coefficients, first square completion display",
+      "status": "NODE",
+      "meaning": "Divide the linear weight by its coefficient integral; obtain the fixed-position law of standard coefficients plus the exact shift, on the full coefficient product."
+    },
+    {
+      "id": "kernel-join",
+      "locator": "§7.3 conclusion after square completion, centered variables independent of x°, Eq. (65)",
+      "status": "EXCLUDED",
+      "reason": "The equality of the measurable family with the conditional law of the entire Eq. (71) probability, the probability/marginal claims and reference tails are separate. No centered-coefficient independence from a random location is proved."
+    },
+    {
+      "id": "global-and-nonlinear-weights",
+      "locator": "Eq. (70) nonlinear w_Ξ,Z_Ξ; §7.3 global 𝔐 and m≤m_*",
+      "status": "EXCLUDED",
+      "reason": "The conclusion concerns the coefficient integral at a single fixed location, not the nonlinear target, global normalization, or spatial upper bound."
+    },
+    {
+      "id": "feature-derivative",
+      "locator": "Lemma 4.3 global smoothness and derivative formula",
+      "status": "EXCLUDED",
+      "reason": "Only measurable feature coordinates and value identity are needed by this fixed-location slice consumer."
+    }
+  ],
+  "source_edges": [
+    {
+      "parents": [
+        "literal-shift"
+      ],
+      "consumer": "linear-value",
+      "use_site": "Eq. (27) with level weights and the negative tilt sign."
+    },
+    {
+      "parents": [
+        "literal-shift"
+      ],
+      "consumer": "shift-measurable",
+      "use_site": "Borel measurability of the fixed-position shift as a function of location, a consequence of Lemma 4.3's regularity paragraph."
+    },
+    {
+      "parents": [
+        "linear-value",
+        "coefficient-gaussian-base"
+      ],
+      "consumer": "actual-normalizer",
+      "use_site": "Take the actual coefficient expectation of the exponent."
+    },
+    {
+      "parents": [
+        "literal-shift",
+        "actual-normalizer",
+        "linear-value",
+        "coefficient-gaussian-base"
+      ],
+      "consumer": "complete-square",
+      "use_site": "The normalized coefficient density is the shifted identity-covariance Gaussian at fixed x."
+    }
+  ],
+  "reuse_search": [
+    "Samplinglib literal angular component and verified radial envelope; existing finite Gaussian shifted-density identity in Girsanov. No duplicate Gaussian change-of-measure theorem.",
+    "Pinned Mathlib finite products, scalar Gaussian add translation, continuous linear Gaussian MGF and measurable finite coefficient coordinates.",
+    "Live lower-bound cells and open PRs: reference-shell comparison, #403 integration, and #385 separate Gaussian affinity; no competing reference coefficient slice."
+  ],
+  "truth_boundary": "Every deterministic position slice of the actual linear coefficient tilt, with its measurable shift field. No conditional kernel or full Eq. (65) joint law, no independence of centered coefficients from the random position yet, no feature differentiability, and no nonlinear target or warm initializer."
+}

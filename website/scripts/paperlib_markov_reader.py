@@ -37,10 +37,37 @@ def render():
          r"Now assume the forward kernel is Markov. Sum the flux identity in the other direction: the forward row sums to one. Equality on all singletons determines a measure on this countable space."),
         ("involution_on_positive", "What happens if we reverse twice?",
          r"Use flux twice and cancel the finite positive mass of the starting atom. This recovers the original row on positive atoms, with no equality claimed off support."),
-        ("reversible_iff_fixed_on_positive", "When can a stationary movie be played backwards?",
+        ("reversible_iff_fixed_on_positive", "When do the forward and backward rows agree?",
          r"The forward chain is reversible exactly when its rows equal the reverse on positive atoms. The singleton balance test supplied by Samplinglib turns those atomic equations into the setwise detailed-balance condition."),
     ]
     rows = "".join(f'<details><summary>{title}</summary><p>{proof}</p><details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name,src)}</code></pre></details></details>' for name,title,proof in proofs)
+    native_guides = {
+        "UniformHitting.lean": ("ae_exists_mem_of_partialTraj_reach", "When is a hit certain?",
+            r"Start with a probability law supported on a measurable invariant region. If every history ending there has probability at least \(\varepsilon>0\) to hit a measurable target within a fixed positive number of steps, almost every trajectory eventually hits it.",
+            r"Condition on each successive block. Its chance of missing again is at most \(1-\varepsilon\); after \(m\) blocks the probability of never having hit is at most \((1-\varepsilon)^m\to0\). The blocks need not be independent, and the kernels may change with time."),
+        "HamiltonFilter.lean": ("sum_hamiltonFilterStep_eq_one", "Why does a filter update still sum to one?",
+            r"Start from two nonnegative regime weights summing to one. In the two-state Gaussian model with a common mean, positive standard deviations and valid transition probabilities, the filtered weights sum to one for every real observation.",
+            r"Predict the two regime masses, multiply each by its emission density, and call the results \(a_0,a_1\). Their sum is the strictly positive marginal likelihood. Thus \(\sum_j a_j/(a_0+a_1)=1\). The Lean proof establishes positivity before cancelling the denominator."),
+        "BernoulliRunCounts.lean": ("sum_eq_sum_stepBlockLengths", "Why can repeated steps be counted in blocks?",
+            r"Take a nonempty finite word with values in an additive commutative monoid. A true internal indicator requires its neighboring values to agree. Summing over all positions gives the same answer as weighting one representative of each block by its length.",
+            r"Partition the positions into consecutive intervals of lengths \(\ell_i\). Each interval contributes \(\ell_i\) copies of its representative. The lengths sum to the word length, so there are neither gaps nor overlaps. This identity does not assume random or independent indicators."),
+        "RostShape.lean": ("finsetSecondMoment_eq_variance_add_sq", "How does squared error split into variance and bias?",
+            r"For finite real weights summing to one, put \(m=\sum_i w_i f_i\). Then \(\sum_i w_i(f_i-c)^2=\sum_i w_i(f_i-m)^2+(m-c)^2\). The identity itself does not require nonnegative weights.",
+            r"Expand \((f_i-m+m-c)^2\). The cross term vanishes because \(\sum_i w_i(f_i-m)=0\). Nonnegativity is needed later to bound squared bias by the second moment; it is not needed for this algebraic identity.")
+    }
+    if set(native_guides) != set(native):
+        raise ValueError("Every locally importable original needs its reading card")
+    native_rows = ""
+    for file in native:
+        name, question, statement, proof = native_guides[file]
+        original = (intake.SOURCE_ZIP.parent / "upstream" / intake.PREFIX / file).read_text(encoding="utf-8")
+        start = re.search(r"(?m)^theorem " + name + r"\b", original)
+        if not start:
+            raise ValueError("Missing attributed theorem " + name)
+        line = original.count("\n", 0, start.start()) + 1
+        native_rows += (f'<details><summary>{question} · {file[:-5]}</summary><p>{statement}</p><p>{proof}</p>'
+                        + anchor(f"{file}#L{line}", "Original theorem and proof · The PaperLib contributors")
+                        + f'<details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name, original)}</code></pre></details></details>')
     by_path = {r["path"]: r for r in data["modules"]}
     routes = [
         ("How long until the chain hits a set?", ["UniformHitting", "HarmonicHittingTime", "AbsorbingMarkovChain/Moments"]),
@@ -71,9 +98,8 @@ def render():
             '. The Lean 4.33 adaptation uses Samplinglib’s existing singleton balance theorem. In the ordered two-bit heat bath the reverse differs once but restores the sweep after two reversals. This tests the actual chain, not an assumed counterexample. Full path-law reversal is not ported.</p><p><a href="data/AtomicReversal.lean" download>Download adapted Lean</a> · <a href="data/AtomicReversalTests.lean" download>Read the two-bit test</a> · <a href="../lean-foundations.html?view=functor&amp;focus=transport:mcmc-stationary-pair-reversal">Locate the mechanism on the graph</a></p></section>'
             + '<details><summary>Another use of conditioning: the proximal sampler</summary><p>A Gaussian forward step adds noise; the backward step draws from the normalized posterior. For a normalized measurable density and a positive step size the position update preserves the target and is reversible. This does not prove reversibility of the ordered joint update or any query-cost bound. Samplinglib already constructs the conditional for an arbitrary initial probability measure.</p>'
             + anchor("ProximalSampler.lean#L426-L598", "Inspect the upstream construction") + ' · <a href="../lean-foundations.html?view=functor&amp;focus=transport:gibbs-prox">Compare a proximal minimizer with a Gibbs draw</a></details>'
-            + '<section><h2>What can I import?</h2><p>Samplinglib stays on Lean 4.33.0. These four unmodified, separately licensed modules build in its optional PaperLib target:</p><ul>'
-            + ''.join('<li>'+anchor(n,n[:-5])+': '+escape(next(r["title"] for r in data["modules"] if r["path"]==n))+'</li>' for n in native)
-            + '</ul><pre><code>import PaperLib.Probability.MarkovChain.UniformHitting\nimport AtomicReversal</code></pre><p>Compatibility and local axiom checks do not confer ASTIS ownership, independent source certification or textbook completion.</p></section>'
+            + '<section><h2>What can I import?</h2><p>Samplinglib stays on Lean 4.33.0. Open a worked theorem from each of the four unmodified PaperLib modules:</p>' + native_rows
+            + '<pre><code>import PaperLib.Probability.MarkovChain.UniformHitting\nimport AtomicReversal</code></pre><p>Compatibility and local axiom checks do not confer ASTIS ownership, independent source certification or textbook completion.</p></section>'
             + '<section><h2>Explore by mathematical question</h2><p>These reading paths select source modules; they do not turn their results into local proofs.</p>' + trail + '</section>'
             + '<p><a href="data/paperlib-markov-source.zip" download>Download all original Lean sources and their license</a>. For reading and porting; this archive is not a standalone build.</p>'
             + f'<details><summary>Search all {len(data["modules"])} upstream modules</summary><label for="resource-query">Module or topic</label> <input id="resource-query" type="search"><p data-resource-count aria-live="polite"></p><ol class="resource-list">{inv}</ol></details>'

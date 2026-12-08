@@ -27,7 +27,7 @@ class PaperLibIntake(unittest.TestCase):
         intake.check_bundle(data)
         html = reader.render()
         self.assertEqual(html.count("<li data-resource-entry "), len(data["modules"]))
-        self.assertEqual(html.count("Exact Lean:"), 6)
+        self.assertEqual(html.count("Exact Lean:"), 10)
         self.assertIn("theorem reversible_iff_fixed_on_positive", html)
         self.assertIn("paperlib-markov-source.zip", html)
 

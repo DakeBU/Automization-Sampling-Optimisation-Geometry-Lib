@@ -45,6 +45,16 @@ def main() -> None:
                     assert page.locator('[data-resource-navigation="true"]').count() == 1
                     assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), rel
                     checked.append(rel)
+                page.goto(base + 'resources/paperlib-markov.html')
+                page.locator('summary', has_text='Why does the backward flux match?').click()
+                page.evaluate('() => MathJax.startup.promise')
+                assert page.locator('#reverse details[open] mjx-container').count() > 0
+                page.get_by_text('Exact Lean: flux', exact=True).click()
+                assert 'theorem flux' in page.locator('#reverse pre:visible').inner_text()
+                page.locator('summary', has_text='213 upstream modules').click()
+                page.get_by_label('Module or topic').fill('UniformHitting')
+                assert page.locator('[data-resource-entry]:visible').count() == 1
+                assert page.request.get(base + 'resources/data/paperlib-markov-source.zip').status == 200
                 page.goto(base + 'resources/forum/algorithms.html')
                 page.evaluate('() => MathJax.startup.promise')
                 assert page.locator('mjx-container').count() > 0
@@ -68,7 +78,7 @@ def main() -> None:
                 page.evaluate('() => MathJax.startup.promise')
                 assert page.locator('mjx-container').count() > 0
                 assert page.locator('mjx-merror, [data-mjx-error]').count() == 0
-                for name in ('index', 'optimisation', 'sampling', 'geometry', 'forum/algorithms'):
+                for name in ('index', 'optimisation', 'sampling', 'geometry', 'forum/algorithms', 'paperlib-markov'):
                     page.set_viewport_size({'width': 412, 'height': 915})
                     page.goto(base + 'resources/' + name + '.html')
                     page.evaluate('() => MathJax.startup.promise')

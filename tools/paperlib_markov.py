@@ -1,0 +1,204 @@
+"""Index upstream Git blobs, not working copies. External discovery is not proof admission."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import zipfile
+from collections import Counter
+from pathlib import Path
+
+PIN = "e40841e338ca701766205118b02a9f4339ceef94"
+TREE = "e406982054adbd66cbad5a194210203ba4976936"
+PREFIX = "PaperLib/Probability/MarkovChain"
+REPO = "https://github.com/google-deepmind/formal-papers"
+INDEX = Path(__file__).resolve().parents[1] / "research-wiki/external-lean-libraries/paperlib-markov-index.json"
+SOURCE_ZIP = INDEX.parents[2] / "integrations/paperlib-markov/paperlib-markov-source.zip"
+DIRECT_IMPORT = re.compile(r"(?m)^[ \t]*(?:(?:public|private|meta|all)\s+)*import\s+([A-Za-z0-9_'.]+)")
+RISK = re.compile(r"(?m)^[ \t]*(?:(?:private|public|noncomputable|protected|unsafe)\s+)*(axiom|megatheorem)\s+(\S+)")
+# Only match actual commands, not documentation examples in nested Lean comments.
+NORMAL = re.compile(r'/-|--[^\n]*|"(?:\\.|[^"\\])*"', re.S)
+BLOCK = re.compile(r'/-|-/')
+
+
+def commands(src):
+    depth = 0
+    chunks = []
+    pos = 0
+    while pos < len(src):
+        token = (BLOCK if depth else NORMAL).search(src, pos)
+        stop = token.start() if token else len(src)
+        segment = src[pos:stop]
+        chunks.append(("\n" * segment.count("\n") or " ") if depth else segment)
+        if not token:
+            break
+        s = token.group()
+        if s == "/-":
+            depth += 1
+        elif s == "-/" and depth:
+            depth -= 1
+        chunks.append("\n" * s.count("\n") or " ")
+        pos = token.end()
+    return "".join(chunks)
+
+
+def git(checkout, *args, data=None):
+    return subprocess.run(["git", "-C", str(checkout), *args], input=data,
+                          stdout=subprocess.PIPE, check=True).stdout
+
+
+def git_sources(checkout):
+    actual = git(checkout, "rev-parse", f"{PIN}:{PREFIX}").decode().strip()
+    if actual != TREE:
+        raise ValueError("Wrong upstream tree")
+    rows = [x.split("\t", 1) for x in git(checkout, "ls-tree", "-r", PIN, "--", PREFIX).decode().splitlines()]
+    blobs = [(name[len(PREFIX) + 1:], head.split()[2]) for head, name in rows if name.endswith(".lean")]
+    stream = git(checkout, "cat-file", "--batch", data="".join(h + "\n" for _, h in blobs).encode())
+    pos = 0
+    for name, oid in blobs:
+        end = stream.index(b"\n", pos)
+        sha, typ, length = stream[pos:end].split()
+        raw = stream[end + 1:end + 1 + int(length)]
+        pos = end + 2 + int(length)
+        if sha.decode() != oid or typ != b"blob":
+            raise ValueError("Unexpected Git blob")
+        yield name, oid, raw
+
+
+def record(name, oid, raw):
+    src = raw.decode("utf-8-sig")
+    title = re.search(r"(?m)^#\s+(.+)", src)
+    code = commands(src)
+    return dict(path=name, blob=oid, title=title[1].strip() if title else name[:-5],
+                imports=sorted(set(DIRECT_IMPORT.findall(code))),
+                explicit_trust_commands=[" ".join(m) for m in RISK.findall(code)])
+
+
+def snapshot(checkout):
+    return dict(revision=PIN, tree=TREE, modules=[record(*row) for row in git_sources(checkout)])
+
+
+def source_bundle(checkout):
+    """Portable source evidence; deliberately outside all Lake source roots."""
+    with zipfile.ZipFile(SOURCE_ZIP, "w", compression=zipfile.ZIP_DEFLATED) as archive:
+        def put(name, raw):
+            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            info.create_system = 3
+            info.external_attr = 0o100644 << 16
+            archive.writestr(info, raw, compress_type=zipfile.ZIP_DEFLATED)
+        put("LICENSE", git(checkout, "show", PIN + ":LICENSE"))
+        put("SOURCE.txt", f"The PaperLib contributors · Google DeepMind formal-papers\n{REPO}/tree/{PIN}/{PREFIX}\nUnmodified source only. See LICENSE (Apache-2.0). Not a standalone Lake project.\n".encode())
+        for name, _, raw in git_sources(checkout):
+            put(PREFIX + "/" + name, raw)
+
+
+def check_bundle(data):
+    with zipfile.ZipFile(SOURCE_ZIP) as archive:
+        names = ["LICENSE", "SOURCE.txt"] + [PREFIX + "/" + r["path"] for r in data["modules"]]
+        if archive.namelist() != names or archive.read("LICENSE") != (SOURCE_ZIP.parent / "upstream/LICENSE").read_bytes().replace(b"\r\n", b"\n"):
+            raise ValueError("Incorrect source bundle or license")
+        if PIN.encode() not in archive.read("SOURCE.txt"):
+            raise ValueError("Missing upstream pin in archive")
+        for r in data["modules"]:
+            raw = archive.read(PREFIX + "/" + r["path"])
+            oid = hashlib.sha1(b"blob " + str(len(raw)).encode() + b"\0" + raw).hexdigest()
+            if record(r["path"], oid, raw) != r:
+                raise ValueError("Source bytes or metadata differ: " + r["path"])
+
+
+def validate(data):
+    if (data["revision"], data["tree"]) != (PIN, TREE):
+        raise ValueError("Wrong revision or subtree")
+    # Reconstruct the Git tree ID recursively. Deleting even a nested module
+    # or substituting an object changes the Merkle root. This slice is Lean-only.
+    tree = {}
+    for r in data["modules"]:
+        parts = r["path"].split("/")
+        if not all(re.fullmatch(r"[A-Za-z0-9_]+", x) for x in parts[:-1]) or not re.fullmatch(r"[A-Za-z0-9_]+\.lean", parts[-1]):
+            raise ValueError("Invalid module path")
+        d = tree
+        for part in parts[:-1]:
+            d = d.setdefault(part, {})
+        if parts[-1] in d:
+            raise ValueError("Duplicate module")
+        d[parts[-1]] = bytes.fromhex(r["blob"])
+        if not r["title"] or sorted(set(r["imports"])) != r["imports"]:
+            raise ValueError("Invalid inventory row")
+    def digest(d):
+        buf = bytearray()
+        for name, entry in sorted(d.items(), key=lambda kv: kv[0] + ("/" if isinstance(kv[1], dict) else "")):
+            directory = isinstance(entry, dict)
+            buf.extend((("40000" if directory else "100644") + " " + name).encode() + b"\0")
+            buf.extend(digest(entry) if directory else entry)
+        return hashlib.sha1(b"tree " + str(len(buf)).encode() + b"\0" + buf).digest()
+    if digest(tree).hex() != TREE:
+        raise ValueError("Inventory does not match upstream's complete subtree")
+
+
+def load():
+    data = json.loads(INDEX.read_text(encoding="utf-8"))
+    validate(data)
+    validate_vendor(data)
+    return data
+
+
+def validate_vendor(data):
+    base = INDEX.parents[2] / "integrations/paperlib-markov/upstream"
+    library = base / PREFIX
+    modules = {p.relative_to(library).as_posix(): p for p in library.rglob("*.lean")}
+    upstream = {r["path"]: r["blob"] for r in data["modules"]}
+    required = {"BernoulliRunCounts.lean", "HamiltonFilter.lean", "RostShape.lean", "UniformHitting.lean"}
+    if set(modules) != required:
+        raise ValueError("Unaudited change to the optional PaperLib target")
+    def blob(path):
+        # Native Windows worktrees may convert LF in an unmodified text file.
+        b = path.read_bytes().replace(b"\r\n", b"\n")
+        return hashlib.sha1(b"blob " + str(len(b)).encode() + b"\0" + b).hexdigest()
+    if blob(base / "LICENSE") != "d645695673349e3947e8e5ae42332d0ac3164cd7":
+        raise ValueError("Upstream license changed")
+    for name, file in modules.items():
+        if blob(file) != upstream[name]:
+            raise ValueError("Vendored source no longer matches PaperLib: " + name)
+    return sorted(modules)
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("command", choices=("refresh", "check", "search", "find-lean"))
+    p.add_argument("query", nargs="?", default="")
+    p.add_argument("--checkout", type=Path, help="Git clone containing the exact pin (required for refresh)")
+    a = p.parse_args()
+    if a.command == "refresh":
+        if not a.checkout:
+            p.error("refresh needs --checkout")
+        data = snapshot(a.checkout)
+        validate(data)
+        source_bundle(a.checkout)
+        INDEX.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n", encoding="utf-8", newline="\n")
+    data = load()
+    if a.command in ("refresh", "check", "find-lean"):
+        check_bundle(data)
+    if a.command == "check" and a.checkout and data != snapshot(a.checkout):
+        raise ValueError("Stale module metadata")
+    if a.command == "find-lean":
+        if not a.query.strip():
+            p.error("find-lean needs literal text or a declaration name")
+        with zipfile.ZipFile(SOURCE_ZIP) as archive:
+            for row in data["modules"]:
+                name = PREFIX + "/" + row["path"]
+                for i, line in enumerate(archive.read(name).decode("utf-8-sig").splitlines(), 1):
+                    if a.query.casefold() in line.casefold():
+                        print(f"{REPO}/blob/{PIN}/{name}#L{i}  {line.strip()}")
+    elif a.command == "search":
+        for r in data["modules"]:
+            if a.query.casefold() in (r["path"] + " " + r["title"]).casefold():
+                print(f"{r['path']}: {r['title']}\n  {REPO}/blob/{PIN}/{PREFIX}/{r['path']}")
+    else:
+        flags = Counter(x.split()[0] for r in data["modules"] for x in r["explicit_trust_commands"])
+        print(f"{len(data['modules'])} pinned source modules; explicit trust commands: {dict(flags)}; no proof credit")
+
+
+if __name__ == "__main__":
+    main()

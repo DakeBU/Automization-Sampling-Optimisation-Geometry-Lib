@@ -245,11 +245,12 @@
       "formula": "\\begin{gathered}E_{y,h}(x)=g(x)+\\frac{\\|x-y\\|^2}{2h}\\\\\\operatorname{prox}_{hg}(y)\\in\\arg\\min E_{y,h}\\\\Q_{y,h}(dx)\\propto e^{-E_{y,h}(x)}dx\\end{gathered}",
       "mechanism": "Optimization selects a minimum; an RGO draws from a normalized exponential of the same energy. This is a span through a common energy, not an equivalence of outputs.",
       "hypothesis_map": "Require existence (and, when claimed, uniqueness) of the minimizer; separately require 0 < partition function < infinity. Fix temperature and quadratic scaling.",
-      "conclusion_map": "Quadratic regularization, convexity and some perturbation lemmas are shared; kernel simulation and target invariance are extra.",
-      "failure_boundary": "An RGO is not itself the full proximal sampler, not automatically a JKO step, and not an exact deterministic proximal map.",
+      "conclusion_map": "A minimizer and a conditional draw use the same tilted energy. In the cited PaperLib construction an exact forward Gaussian draw followed by its normalized backward conditional preserves the target and is reversible on positions.",
+      "failure_boundary": "For the PaperLib example the target is a normalized measurable Lebesgue density on finite-dimensional Euclidean space and the Gaussian step is strictly positive. No log-concavity is needed for this identity. It does not certify reversibility of the ordered joint sweep, a PBPS implementation, a rate or an expected query cost.",
       "source_ids": [
         "prox",
-        "opt"
+        "opt",
+        "paperlib-proximal-e40841e"
       ],
       "shared_stages": [
         "convex",
@@ -871,6 +872,31 @@
       }
     },
     {
+      "id": "transport:mcmc-stationary-pair-reversal",
+      "label": "Read a stationary transition backwards",
+      "family_ids": ["family:stationary-pair-law"],
+      "tails": ["concept:probability", "concept:discrete-sampling"],
+      "heads": ["concept:mcmc"],
+      "relation_kind": "swap a stationary pair and condition; conceptual correspondence candidate",
+      "status": "not-Lean-certified",
+      "formula": "\\pi_x K^*(x,y)=\\pi_y K(y,x)",
+      "mechanism": "Swap the two coordinates of the stationary one-step law. On a countable space normalization at an atom gives the backward row. Symmetry of pair law is stronger than stationarity.",
+      "hypothesis_map": "Countable space with measurable singletons; sigma-finite invariant measure. Full row invariance of the reverse also uses a forward Markov kernel. In general spaces one needs disintegration and must track almost-everywhere versions.",
+      "conclusion_map": "The atomic reverse agrees with the original on positive-mass atoms precisely under detailed balance. The ordered two-bit heat bath is stationary but its reverse differs.",
+      "failure_boundary": "The Dirac fallback fixes a convention at null or infinite atoms. No pointwise uniqueness off support, general-space path reversal, convergence rate or certified functor follows.",
+      "source_ids": ["paperlib-reversal-e40841e", "mcmc-rr"],
+      "shared_stages": ["kernel-algebra", "mcmc-invariance"],
+      "formal_refs": [],
+      "url": "resources/paperlib-markov.html#reverse",
+      "review": {"status":"candidate","proposed_by":"samplinglib-paperlib-intake","independent_reviewer":null,"evidence":[]},
+      "category_contract": {
+        "objects": "Stationary pair measures and marginal kernels with specified versions.",
+        "morphisms": "Swap and conditionalization are different operations; no category morphism is asserted.",
+        "identity": "The local involution is on positive atoms, not a categorical identity certificate.",
+        "composition": "No unqualified composition law across kernels or spaces."
+      }
+    },
+    {
       "id": "transport:mcmc-scaling",
       "label": "MCMC weak limits ↔ diffusion analysis",
       "family_ids": [
@@ -1288,6 +1314,16 @@
       "title": "Levin–Peres (with Wilmer): Markov Chains and Mixing Times, 2nd ed.",
       "url": "https://pages.uoregon.edu/dlevin/MARKOV/",
       "anchor": "Reversibility, spectral gaps, coupling and mixing; discrete/continuous-time conventions"
+    },
+    "paperlib-reversal-e40841e": {
+      "title": "The PaperLib contributors (Google DeepMind formal-papers): TimeReversal",
+      "url": "https://github.com/google-deepmind/formal-papers/blob/e40841e338ca701766205118b02a9f4339ceef94/PaperLib/Probability/MarkovChain/TimeReversal.lean#L67-L230",
+      "anchor": "Atomic reverse, mass identity, normalized rows, involution and detailed balance. Apache-2.0; full path-law results outside the local adaptation."
+    },
+    "paperlib-proximal-e40841e": {
+      "title": "The PaperLib contributors (Google DeepMind formal-papers): ProximalSampler",
+      "url": "https://github.com/google-deepmind/formal-papers/blob/e40841e338ca701766205118b02a9f4339ceef94/PaperLib/Probability/MarkovChain/ProximalSampler.lean#L426-L598",
+      "anchor": "Everywhere-normalized backward conditional; composition with the Gaussian forward kernel; marginal stationarity and detailed balance. Apache-2.0; upstream source, not a local transport certificate."
     },
     "mcmc-primary": {
       "title": "Scalable Monte Carlo for Bayesian Learning",

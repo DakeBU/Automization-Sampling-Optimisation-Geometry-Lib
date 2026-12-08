@@ -11,3 +11,12 @@ require mathlib from git
 lean_lib AutoSamplingTheory
 
 lean_lib Tests
+
+-- Optional third-party modules, replayed on the same 4.33 pin. No global
+-- dependency on upstream PaperLib or its 4.36 toolchain is introduced.
+lean_lib PaperLib where
+  srcDir := "integrations/paperlib-markov/upstream"
+
+-- Importable compatibility proof; admission as a blue ASTIS node is separate.
+lean_lib AtomicReversal where
+  srcDir := "proof-attempts/paperlib-markov"

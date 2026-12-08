@@ -4,8 +4,11 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
+import shutil
 import subprocess
+import tempfile
 import zipfile
 from collections import Counter
 from pathlib import Path
@@ -171,6 +174,65 @@ def check_pins(root=None):
         raise ValueError("Adapter Lake manifest drifted from the project's locked dependencies")
 
 
+def check_compiler(version, lake_version, pin, workspace):
+    # A release candidate (or 4.33.0+local) isn't the pinned release.
+    wanted = pin.removeprefix("leanprover/lean4:v")
+    if (not re.match(r"Lean \(version " + re.escape(wanted) + r"[,)]", version)
+            or f"(Lean version {wanted})" not in lake_version):
+        raise ValueError(f"{workspace}: expected Lean and Lake from {pin}, got "
+                         f"{version.strip()} / {lake_version.strip()}. Check PATH, "
+                         "ELAN_TOOLCHAIN and directory overrides; do not upgrade the manifest.")
+
+
+def check_runtime(root):
+    check_pins(root)
+    pin = (root / "lean-toolchain").read_text(encoding="utf-8").strip()
+    for cwd in (root, root / "integrations/paperlib-markov"):
+        output = [subprocess.check_output([name, "--version"], cwd=cwd, text=True).strip()
+                  for name in ("lean", "lake")]
+        check_compiler(*output, pin, cwd)
+    base = json.loads((root / "lake-manifest.json").read_text(encoding="utf-8"))
+    packages = root / base["packagesDir"]
+    check_cached_revisions(packages, base["packages"])
+    return packages
+
+
+def check_cached_revisions(packages, dependencies):
+    for dep in dependencies:
+        checkout = packages / dep["name"]
+        if dep["type"] == "git" and checkout.exists():
+            if not (checkout / ".git").exists() or git(checkout, "rev-parse", "HEAD").decode().strip() != dep["rev"]:
+                raise ValueError(f"Cached {dep['name']} is not at locked {dep['rev']}. "
+                                 "Leave local work intact; use a clean pinned dependency checkout.")
+
+
+def check_external_consumer(root, packages):
+    """Let a new Lake project resolve this path dependency and compile the actual examples."""
+    adapter = root / "integrations/paperlib-markov"
+    clean_env = {k: v for k, v in os.environ.items() if k.upper() not in ("LEAN_PATH", "LEAN_SRC_PATH")}
+    # The package already populated the exact dependency cache. Creating a
+    # consumer manifest shouldn't trigger a second whole-Mathlib download.
+    clean_env["MATHLIB_NO_CACHE_ON_UPDATE"] = "1"
+    with tempfile.TemporaryDirectory(prefix="samplinglib-consumer-") as temporary:
+        client = Path(temporary)
+        shutil.copyfile(root / "lean-toolchain", client / "lean-toolchain")
+        shutil.copyfile(adapter / "examples/NewProof.lean", client / "ReaderProof.lean")
+        quote = lambda p: json.dumps(p.resolve().as_posix(), ensure_ascii=False)
+        (client / "lakefile.toml").write_text(
+            'name = "samplinglib_external_reader"\ndefaultTargets = ["ReaderProof"]\n'
+            f'packagesDir = {quote(packages)}\n\n[[require]]\n'
+            f'name = "samplinglib_paperlib_markov"\npath = {quote(adapter)}\n\n'
+            '[[lean_lib]]\nname = "ReaderProof"\n', encoding="utf-8")
+        subprocess.run(["lake", "build"], cwd=client, env=clean_env, check=True)
+        def commits(path):
+            manifest = json.loads((path / "lake-manifest.json").read_text(encoding="utf-8"))
+            return {d["name"]: (d["url"], d["rev"], d.get("subDir")) for d in manifest["packages"]
+                    if d["type"] == "git"}
+        if commits(client) != commits(root):
+            raise ValueError("Fresh downstream Lake resolution changed the project's pinned dependencies")
+    print("New external project compiled the reader proofs with the same locked dependencies.")
+
+
 def support_modules(directory=None, *, checkout=None):
     """Verify the complete licensed support slice, not an installed TauCeti namespace."""
     directory = SOURCE_ZIP.parent / "support" if directory is None else directory
@@ -270,11 +332,16 @@ def validate_vendor(data):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command", choices=("refresh", "check", "search", "find-lean", "compat", "build", "tau-audit"))
+    p.add_argument("command", choices=("refresh", "check", "search", "find-lean", "compat", "build", "doctor", "tau-audit"))
     p.add_argument("query", nargs="?", default="")
     p.add_argument("--checkout", type=Path, help="Git clone containing the exact pin (required for refresh)")
     p.add_argument("--support-checkout", type=Path, help="With check: compare TauCeti originals against its pinned Git objects")
     a = p.parse_args()
+    root = INDEX.parents[2]
+    if a.command == "doctor":
+        check_runtime(root)
+        print("Lean and Lake run on the fixed 4.33.0 release in both workspaces; existing dependency revisions match.")
+        return
     if a.command == "refresh":
         if not a.checkout:
             p.error("refresh needs --checkout")
@@ -311,6 +378,7 @@ def main():
         # Large independent Mathlib imports can exceed the memory of CI or a laptop when
         # launched together. Build the complete modules in dependency order; Lake reuses them.
         package = SOURCE_ZIP.parent
+        packages = check_runtime(root)
         validate_vendor(data)
         for layer in closed_layers(data, support_modules()):
             for file in layer:
@@ -319,7 +387,7 @@ def main():
         subprocess.run(["lake", "build", "MarkovIntakeCheck"], cwd=package, check=True)
         subprocess.run(["lake", "build", "AutoSamplingTheory.TechnicalLemmas.Probability.RandomScanHeatBathReversibility"],
                        cwd=package, check=True)
-        subprocess.run(["lake", "env", "lean", "examples/NewProof.lean"], cwd=package, check=True)
+        check_external_consumer(root, packages)
     elif a.command == "compat":
         layers = closed_layers(data, support_modules())
         for i, layer in enumerate(layers, 1):

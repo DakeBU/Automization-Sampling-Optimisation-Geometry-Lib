@@ -4,6 +4,7 @@ Samplinglib keeps its own Lean 4.33.0/Mathlib pin. This opt-in Lake **package** 
 
 ```sh
 python tools/paperlib_markov.py build
+python tools/paperlib_markov.py doctor
 python tools/paperlib_markov.py compat
 python tools/paperlib_markov.py check
 python tools/paperlib_markov.py search conductance
@@ -13,6 +14,13 @@ python tools/paperlib_markov.py find-lean glauber_grid_three_coloring_mixing
 **Write a proof.** Open `integrations/paperlib-markov` as the Lean editor workspace. Start a file with `import SamplinglibMarkov` for both libraries, or import only `AtomicReversal` or `PaperLib.Probability.MarkovChain.UniformHitting`. See [a complete downstream proof](examples/NewProof.lean). From the repository root, `python tools/paperlib_markov.py build` also builds the example’s Samplinglib prerequisites and checks the proof. From a separate Lake project on the same toolchain, require the subpackage (e.g. in your `lakefile.toml`, add a `[[require]]` named `samplinglib_paperlib_markov` with `path = "../Samplinglib/integrations/paperlib-markov"` adjusted for your checkout); then `lake build` resolves the imports normally. No `LEAN_PATH`, second compiler, or copied oleans.
 
 **Credit.** The complete Markov-chain modules are from [The PaperLib contributors, Google DeepMind formal-papers](https://github.com/google-deepmind/formal-papers/tree/e40841e338ca701766205118b02a9f4339ceef94/PaperLib/Probability/MarkovChain), Apache-2.0. `compat` reports byte-identical files separately from [attributed proof adaptations](compatibility.json); the counts are derived from the source closure. The unchanged archive retains all originals and [the license](upstream/LICENSE). The umbrella import, compatibility tests, guide and index are Samplinglib additions. No endorsement is implied. None is a new ASTIS-owned leaf.
+
+**Troubleshooting version drift.** From the repository root, run `python tools/paperlib_markov.py doctor`.
+It checks both effective Lean/Lake installations, both manifests and the Git revisions of already installed
+dependencies without running `lake update` or rewriting a lock. If Lean is not installed yet, Elan may
+install the pinned release. Run `build` for proof evidence:
+CI also creates a fresh external Lake project, resolves the path dependency, checks the reader proofs without
+a custom `LEAN_PATH`, and compares its resulting dependency revisions to Samplinglib's.
 
 | Import suffix | What can be reused | Boundary |
 |---|---|---|

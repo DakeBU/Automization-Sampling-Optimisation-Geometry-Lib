@@ -164,12 +164,35 @@ def check_pins(root=None):
         raise ValueError("Adapter Lake manifest drifted from the project's locked dependencies")
 
 
+def closed_layers(data):
+    """Least import closure from Mathlib; no inference from filenames or upstream build badges."""
+    prefix = PREFIX.replace("/", ".") + "."
+    needs = {prefix + r["path"][:-5].replace("/", "."):
+             {i for i in r["imports"] if i != "Mathlib" and not i.startswith("Mathlib.")}
+             for r in data["modules"]}
+    ready, layers = set(), []
+    while batch := sorted(n for n, deps in needs.items() if n not in ready and deps <= ready):
+        ready.update(batch)
+        layers.append([n[len(prefix):].replace(".", "/") + ".lean" for n in batch])
+    return layers
+
+
+def ports():
+    spec = json.loads((SOURCE_ZIP.parent / "compatibility.json").read_text(encoding="utf-8"))
+    if spec["revision"] != PIN or spec["schema_version"] != 1:
+        raise ValueError("Wrong port record")
+    return spec["ports"]
+
+
 def validate_vendor(data):
     base = INDEX.parents[2] / "integrations/paperlib-markov/upstream"
     library = base / PREFIX
     modules = {p.relative_to(library).as_posix(): p for p in library.rglob("*.lean")}
     upstream = {r["path"]: r["blob"] for r in data["modules"]}
-    required = {"BernoulliRunCounts.lean", "HamiltonFilter.lean", "RostShape.lean", "UniformHitting.lean"}
+    required = {n for layer in closed_layers(data) for n in layer}
+    adapted = ports()
+    if not set(adapted) <= required:
+        raise ValueError("Unexpected or unintegrated adaptation")
     if set(modules) != required:
         raise ValueError("Unaudited change to the optional PaperLib target")
     def blob(path):
@@ -179,14 +202,25 @@ def validate_vendor(data):
     if blob(base / "LICENSE") != "d645695673349e3947e8e5ae42332d0ac3164cd7":
         raise ValueError("Upstream license changed")
     for name, file in modules.items():
-        if blob(file) != upstream[name]:
+        if name in adapted:
+            digest = hashlib.sha256(file.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
+            if digest != adapted[name]["sha256_lf"] or not adapted[name]["change"].strip():
+                raise ValueError("4.33 adaptation drifted: " + name)
+        elif blob(file) != upstream[name]:
             raise ValueError("Vendored source no longer matches PaperLib: " + name)
+    prefix = PREFIX.replace("/", ".") + "."
+    expected = {prefix + n[:-5].replace("/", ".") for n in required}
+    umbrella = set(DIRECT_IMPORT.findall(commands((base / "PaperLib.lean").read_text(encoding="utf-8"))))
+    trust = set(re.findall(r"`(PaperLib\.Probability\.MarkovChain\.[A-Za-z.0-9_]+)",
+                           (base.parent / "MarkovIntakeCheck.lean").read_text(encoding="utf-8")))
+    if umbrella != expected or trust != expected:
+        raise ValueError("Every listed module must be importable and kernel-audited")
     return sorted(modules)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command", choices=("refresh", "check", "search", "find-lean"))
+    p.add_argument("command", choices=("refresh", "check", "search", "find-lean", "compat", "build"))
     p.add_argument("query", nargs="?", default="")
     p.add_argument("--checkout", type=Path, help="Git clone containing the exact pin (required for refresh)")
     a = p.parse_args()
@@ -200,11 +234,33 @@ def main():
     data = load()
     if a.command in ("refresh", "check", "find-lean"):
         check_bundle(data)
-    if a.command == "check":
+    if a.command in ("check", "compat", "build"):
         check_pins()
     if a.command == "check" and a.checkout and data != snapshot(a.checkout):
         raise ValueError("Stale module metadata")
-    if a.command == "find-lean":
+    if a.command == "build":
+        # Large independent Mathlib imports can exceed the memory of CI or a laptop when
+        # launched together. Build the nine new modules in dependency order; Lake reuses them.
+        package = SOURCE_ZIP.parent
+        for layer in closed_layers(data):
+            for file in layer:
+                target = (PREFIX + "/" + file[:-5]).replace("/", ".")
+                subprocess.run(["lake", "build", target], cwd=package, check=True)
+        subprocess.run(["lake", "build", "MarkovIntakeCheck"], cwd=package, check=True)
+        subprocess.run(["lake", "env", "lean", "examples/NewProof.lean"], cwd=package, check=True)
+    elif a.command == "compat":
+        layers = closed_layers(data)
+        for i, layer in enumerate(layers, 1):
+            print(f"Import layer {i}: " + ", ".join(layer))
+        names = {p for layer in layers for p in layer}
+        print(f"{len(names)} full modules ({len(names) - len(ports())} unchanged; {len(ports())} adapted); "
+              f"{len(data['modules']) - len(names)} outside the self-contained closure. Atomic time reversal is a separate partial port.")
+        if a.query:
+            for r in data["modules"]:
+                if a.query.casefold() in r["path"].casefold():
+                    deps = [d for d in r["imports"] if not d.startswith("Mathlib.")]
+                    print(r["path"], "imports:", ", ".join(deps) or "Mathlib only")
+    elif a.command == "find-lean":
         if not a.query.strip():
             p.error("find-lean needs literal text or a declaration name")
         with zipfile.ZipFile(SOURCE_ZIP) as archive:

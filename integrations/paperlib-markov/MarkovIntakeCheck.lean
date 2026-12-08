@@ -9,7 +9,12 @@ run_cmd do
   let modules := #[`PaperLib.Probability.MarkovChain.BernoulliRunCounts,
     `PaperLib.Probability.MarkovChain.HamiltonFilter,
     `PaperLib.Probability.MarkovChain.RostShape,
-    `PaperLib.Probability.MarkovChain.UniformHitting, `AtomicReversal]
+    `PaperLib.Probability.MarkovChain.UniformHitting,
+    `PaperLib.Probability.MarkovChain.BinomialDecay,
+    `PaperLib.Probability.MarkovChain.BirthDeathHardy,
+    `PaperLib.Probability.MarkovChain.GenerativeFlowNetwork,
+    `PaperLib.Probability.MarkovChain.PolyaUrn.Basic,
+    `PaperLib.Probability.MarkovChain.RunLengthEmbedding, `AtomicReversal]
   let allowed := #[`propext, `Quot.sound, `Classical.choice]
   let mut selected := #[]
   for mod in modules do

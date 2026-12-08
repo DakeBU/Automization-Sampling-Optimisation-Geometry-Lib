@@ -3,6 +3,7 @@ import sys
 import shutil
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -12,11 +13,32 @@ import paperlib_markov_reader as reader
 
 
 class PaperLibIntake(unittest.TestCase):
+    def test_effective_versions_must_be_the_exact_release(self):
+        pin = "leanprover/lean4:v4.33.0"
+        lean = "Lean (version 4.33.0, x86_64-unknown-linux-gnu, commit abc, Release)"
+        lake = "Lake version 5.0.0-src+abc (Lean version 4.33.0)"
+        intake.check_compiler(lean, lake, pin, "external project")
+        for a, b in [(lean.replace("4.33.0", x), lake) for x in ("4.36.0", "4.33.0-rc1", "4.33.0+local")] + [
+                (lean, lake.replace("4.33.0", "4.36.0"))]:
+            with self.subTest(lean=a, lake=b), self.assertRaisesRegex(ValueError, "ELAN_TOOLCHAIN"):
+                intake.check_compiler(a, b, pin, "external project")
+
     def test_nested_comments_strings_and_line_comments(self):
         src = '/- text " -- /- axiom hidden : False -/ -/\nimport Mathlib\n-- axiom alsoHidden\n' + 'def s := "axiom bogus /-"\nmegatheorem realClaim : True\n'
         code = intake.commands(src)
         self.assertEqual(intake.DIRECT_IMPORT.findall(code), ["Mathlib"])
         self.assertEqual(intake.RISK.findall(code), [("megatheorem", "realClaim")])
+
+    def test_cache_is_optional_but_an_existing_wrong_revision_is_not_repaired(self):
+        dep = {"type": "git", "name": "mathlib", "rev": "abc"}
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp)
+            intake.check_cached_revisions(cache, [dep])
+            (cache / "mathlib/.git").mkdir(parents=True)
+            with patch.object(intake, "git", return_value=b"def\n") as read_only:
+                with self.assertRaisesRegex(ValueError, "not at locked abc"):
+                    intake.check_cached_revisions(cache, [dep])
+                read_only.assert_called_once_with(cache / "mathlib", "rev-parse", "HEAD")
 
     def test_deleted_nested_module_breaks_tree(self):
         data = intake.load()

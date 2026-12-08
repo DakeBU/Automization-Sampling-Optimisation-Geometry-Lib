@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-52fe02e22ec8c1e6",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let ops := halfTurnAndReflection hα hαβ hV hH hη hsmall ρ hρ hρ'\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P\n    let D := Q ∘L ops.1 ∘L Q\n    let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)\n    ∀ T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν,\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) →\n      ∀ Γ : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν, Γ.IsPositive → Γ * Γ = 1 - T * T →\n        let A := T - (1 / 2 : ℝ) • (1 : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n        ∃ K : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν, K.IsPositive ∧ K * K = A * A ∧\n          let H := (K - A).ker\n          (∀ w ∈ Hᗮ, A w = -K w) ∧ (∀ w : Lp ℝ 2 ν, A w = 0 → w ∈ H) ∧\n          ∀ w ∈ H, let b := Q (ops.2 (M w))\n            ‖b + D b‖ ^ 2 ≤ 64 * ‖Γ w‖ * ‖Γ (Γ (Γ w))‖",
+    "statement_sha256": "52fe02e22ec8c1e6c1c80c7ee8b3eac499ece06102d4813ab4a45c89c9aa5998",
+    "compiled": true,
+    "approved_definition_context": [
+      "Measure.tilted m h normalizes exp(h) against m. stdGaussian E denotes the centered identity-covariance Gaussian. Measure.map is pushforward, prod is the product of independent measures, snd is the second marginal.",
+      "Lp denotes the space of almost-everywhere classes of p-integrable functions. The L-arrow denotes a bounded real linear operator. The Hilbert adjoint is used on L².",
+      "halfTurnAndReflection returns a pair of operators on the displayed augmented law. The first sends a function f of (x,y) to the conditional mean of f(x′,y). At fixed y the construction draws an independent reference from the conditional position law proportional to exp(−V(t)−‖t−y‖²/(2η)), a standard Gaussian momentum, and independent rate-one exponential clocks. x′ is the first coordinate of the resulting piecewise harmonic trajectory at time π. The second operator is pullback by (x,y) ↦ (x,2x−y), as a real linear isometry. Both operators are the witnesses of one and the same prior construction at the supplied parameters. Projections .1 and .2 select the entries of this ordered pair.",
+      "lpMeas is the closed subspace of functions measurable up to null sets for the indicated smaller sigma-algebra. condExpL2 gives the conditional expectation into that subspace. subtypeL includes it back into the ambient Hilbert space. The comap of the second-coordinate sigma-algebra describes functions of the observation. The isometry compMeasurePreservingₗᵢ pulls a marginal function back along the specified map. Operator 1 is the identity and ∘L is composition read right to left.",
+      "The action formula of T holds up to a marginal null set for each input. A positive operator is symmetric with nonnegative quadratic form. Products denote composition. A superscript orthogonal denotes the orthogonal complement. The kernel is the linear null space."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "f49e29b6715f2941b0cc31e8645849bbe33ba2fc6837957195c8f065fbcb94a6"
+}

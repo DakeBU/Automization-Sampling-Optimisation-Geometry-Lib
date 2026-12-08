@@ -1,0 +1,95 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Proposition C.5. Interpolation on the upper spectral subspace",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation.actual_upper_spectral_interpolation",
+      "sources": [
+        {
+          "label": "Proposition C.5, (C.14)",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.E14",
+          "scope": "The upper spectral interpolation bound."
+        },
+        {
+          "label": "Equation (C.28)",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.E28",
+          "scope": "The two gradient estimates."
+        },
+        {
+          "label": "Final gradient-product display",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Ex70",
+          "scope": "The actual microscopic half-turn residual."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSUpperSpectralInterpolation"
+      ],
+      "statement": "On the upper spectral subspace, the effect of the actual microscopic half-turn on the fluctuation created by the reflection is bounded by the first and third powers of the macroscopic defect root.",
+      "formula": "\\|(I+\\mathsf H_{\\perp\\perp})\\mathsf U_{\\perp\\mathsf P}w\\|^2=\\|b+Db\\|^2\\le64\\,\\|\\Gamma w\\|\\,\\|\\Gamma^3 w\\|.",
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a finite-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\), and fix \\(\\eta>0\\), \\(\\beta\\eta\\le1/64\\), and the chain parameter \\(0<\\rho<1\\).",
+        "Let \\(X\\sim\\mu\\propto e^{-V}\\), let \\(Z\\) be an independent standard Gaussian, and set \\(Y_\\pm=X\\pm\\sqrt\\eta Z\\). Write \\(J\\) for the law of \\((X,Y_+)\\) and \\(\\nu\\) for the observation marginal. The conditional mean is \\(Tw(y)=\\mathbb E[w(Y_-)\\mid Y_+=y]\\). Take \\(\\Gamma=(I-T^2)^{1/2}\\) and \\(w\\in\\operatorname{ran}\\mathbf1_{[1/2,1]}(T)\\).",
+        "On \\(L^2(J)\\), let \\(P\\) be conditional expectation given \\(Y_+\\), \\(Q=I-P\\), \\(Mw(x,y)=w(y)\\), and \\(Uf(x,y)=f(x,2x-y)\\). If \\(L\\) averages the position returned by the conditional PBPS trajectory at time \\(\\pi\\), put \\(D=QLQ\\) and \\(b=QUMw\\)."
+      ],
+      "lean_statement": "For the physical conditional mean and its positive defect root, Lean constructs the sharp interval using the positive square root of \\((T-I/2)^2\\), includes the endpoint, and proves the squared-norm inequality with coefficient 64 for every vector in the range.",
+      "steps": [
+        {
+          "title": "Obtain both gradients on the upper spectral subspace",
+          "text": "Use the closed gradient obtained from the actual conditional kernel in (B.13). For \\(A=T-I/2\\), the upper spectral subspace is \\(H=\\ker(|A|-A)\\). On \\(H\\), \\(A=|A|\\); on \\(H^\\perp\\), \\(A=-|A|\\). Threshold eigenvectors belong to \\(H\\). The spectral estimate (C.28), proved by applying (B.13) to the two inverse images under \\(T|_H\\), gives vectors \\(v=\\nabla w\\) and \\(d=\\nabla(I-T)w\\).",
+          "formula": "\\sqrt\\eta\\|v\\|\\le\\|\\Gamma w\\|,\\qquad\\sqrt\\eta\\|d\\|\\le\\tfrac23\\|\\Gamma^3w\\|.",
+          "detail": "Both graph memberships are conclusions. The input on this spectral range may begin as an arbitrary marginal L² class.",
+          "lean": "  obtain ⟨-, G, -, -, -, hG, -⟩ := RoughMeanGradient.actual_rough_mean_gradient\n    hα hαβ hV hH hη (hsmall.trans (by norm_num))\n  obtain ⟨K, hK, hKs, hminus, hthreshold, gradients⟩ :=\n    UpperSpectralGradients.actual_upper_spectral_gradient_bounds\n      hα hαβ hV hH hη hsmall T hT G hG Γ hΓ hs\n  refine ⟨K, hK, hKs, ?_⟩\n  intro H\n  refine ⟨hminus, hthreshold, ?_⟩\n  intro w hw b\n  obtain ⟨v, d, hv, hd, hv_bound, hd_bound⟩ := gradients w hw\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralInterpolation.lean",
+            "source_raw_sha256": "25870e71b816507a745f48bb0e414fe87b66dfca59c17d2cc6e5702ce43a79e2",
+            "exact_code_raw_sha256": "e9f92313c2cb1689480d6a9d336a7587500c4d0e2f0a82d40178a40e0957c647",
+            "start_line": 48,
+            "end_line": 57
+          }
+        },
+        {
+          "title": "Use the same gradient in the half-turn estimate",
+          "text": "Decompose \\(b\\) into its centered conditional affine part and the error of Lemma C.6. Proposition C.2 bounds the half-turn of the affine part. Contraction and (C.17) bound the residual, and (C.18) gives the gradient product. This estimate uses the half-turn of the same joint process as \\(D\\). Its witness for the gradient of \\(w-Tw\\) agrees with \\(d\\), since the closed gradient is single-valued.",
+          "formula": "\\|b+Db\\|^2\\le96\\eta\\,\\|d\\|\\,\\|v\\|.",
+          "detail": "Lean obtains both witnesses in the same partial linear operator graph. The domain vectors have the same underlying marginal function, so their images coincide.",
+          "lean": "  obtain ⟨d', hd', residual⟩ := HalfTurnGradientBound.actual_half_turn_gradient_bound\n    hα hαβ hV hH hη hsmall ρ hρ hρ' T hT G hG w v hv\n  have same : d' = d := by\n    obtain ⟨x, hx, hval⟩ := G.closure.mem_graph_iff.mp hd'\n    obtain ⟨y, hy, hyval⟩ := G.closure.mem_graph_iff.mp hd\n    have hxy : x = y := Subtype.ext (hx.trans hy.symm)\n    exact hval.symm.trans (hxy ▸ hyval)\n  subst d'\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralInterpolation.lean",
+            "source_raw_sha256": "25870e71b816507a745f48bb0e414fe87b66dfca59c17d2cc6e5702ce43a79e2",
+            "exact_code_raw_sha256": "2cbe6e7db36f856c8af23c7ec5c746676f3208ed2e383cc013223653a86ae20e",
+            "start_line": 58,
+            "end_line": 65
+          }
+        },
+        {
+          "title": "Multiply the spectral estimates",
+          "text": "Group the two factors of \\(\\sqrt\\eta\\) with the two gradient norms. Substitution of (C.28) cancels the scale and gives the numerical constant \\(96\\times 2/3=64\\). The isometry \\(M\\) identifies observation functions with the joint macroscopic subspace and transports the defect root there.",
+          "formula": "96(\\sqrt\\eta\\,\\|v\\|)(\\sqrt\\eta\\,\\|d\\|)\\le64\\|\\Gamma w\\|\\,\\|\\Gamma^3w\\|.",
+          "detail": "The regression takes an arbitrary vector of the joint macroscopic subspace whose pullback lies in H and checks the same bound with the transported root.",
+          "lean": "  calc\n    ‖b + D b‖ ^ 2 ≤ 96 * η * ‖d‖ * ‖v‖ := residual\n    _ = 96 * (Real.sqrt η)^2 * ‖d‖ * ‖v‖ := by rw [Real.sq_sqrt hη.le]\n    _ = 96 * (Real.sqrt η * ‖v‖) * (Real.sqrt η * ‖d‖) := by ring\n    _ ≤ 96 * ‖Γ w‖ * ((2 / 3 : ℝ) * ‖Γ (Γ (Γ w))‖) := by gcongr\n    _ = 64 * ‖Γ w‖ * ‖Γ (Γ (Γ w))‖ := by ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralInterpolation.lean",
+            "source_raw_sha256": "25870e71b816507a745f48bb0e414fe87b66dfca59c17d2cc6e5702ce43a79e2",
+            "exact_code_raw_sha256": "2f375c4ac3e6900ada8fcf5d5f92f7dca7ba8c7fdf32e59a95634e6b69a01796",
+            "start_line": 66,
+            "end_line": 71
+          }
+        }
+      ],
+      "boundary": "This proves (C.14). Proposition B.2 subsequently uses the polar isometry, the logarithmic comparison in Lemma D.4, and a separate estimate on the complementary subspace to reach (B.17).",
+      "lean_proof": "Apply the two spectral estimates and the actual half-turn estimate on a single gradient graph. Match the defect-gradient witnesses and multiply the nonnegative bounds.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.actual_upper_spectral_gradient_bounds",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound.actual_half_turn_gradient_bound",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RoughMeanGradient.actual_rough_mean_gradient"
+      ],
+      "mathlib_dependencies": [
+        "LinearPMap.mem_graph_iff",
+        "Subtype.ext",
+        "Real.sq_sqrt"
+      ]
+    }
+  ]
+}

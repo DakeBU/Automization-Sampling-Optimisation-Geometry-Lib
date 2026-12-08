@@ -1,0 +1,128 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Gradient estimates on the upper spectral subspace",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.actual_upper_spectral_gradient_bounds",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.E28",
+          "label": "Equation (C.28)",
+          "scope": "Both weighted gradient bounds in the proof of Proposition C.5."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E13",
+          "label": "Equation (B.13)",
+          "scope": "Energy estimate for the gradient of the conditional mean."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSUpperSpectralGradients"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a finite-dimensional real Euclidean space satisfy \\(\\alpha I\\preceq\\nabla^2 V\\preceq\\beta I\\), with \\(0<\\alpha\\le\\beta\\). Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1/64\\).",
+        "Let \\(X\\) have the normalized Gibbs law of \\(V\\). For an independent standard Gaussian \\(Z\\), put \\(Y_\\pm=X\\pm\\sqrt\\eta Z\\), and write \\(\\nu\\) for their common marginal. On \\(L^2(\\nu)\\) let \\(Tf(y)=\\mathbb E[f(Y_-)\\mid Y_+=y]\\) and \\(\\Gamma=(I-T^2)^{1/2}\\). The gradient is the closure of the gradient on smooth compactly supported functions."
+      ],
+      "statement": "If \\(w\\) lies in the spectral subspace of \\(T\\) for \\([1/2,1]\\), then \\(w\\) and \\((I-T)w\\) both have square-integrable gradients. Their gradient norms obey the two inequalities below.",
+      "lean_statement": "Lean constructs \\(K=|T-I/2|\\), identifies the sign on the orthogonal complement of \\(H=\\ker(K-(T-I/2))\\) and includes the threshold in \\(H\\). For every \\(w\\in H\\), it produces the two closed-gradient graph witnesses and proves the inequalities with constants 1 and 2/3.",
+      "formula": "\\sqrt\\eta\\,\\|\\nabla w\\|\\le\\|\\Gamma w\\|,\\qquad \\sqrt\\eta\\,\\|\\nabla(I-T)w\\|\\le\\tfrac23\\,\\|\\Gamma^3w\\|.",
+      "boundary": "These are both lines of (C.28). Proposition C.5 next substitutes them into the gradient-product estimate for the actual microscopic half-turn to obtain (C.14).",
+      "steps": [
+        {
+          "title": "Identify the diffusion scale, the mean and the gradient",
+          "text": "The law of \\(Y_-\\) given \\(Y_+=y\\) fixes \\(T\\) by its integral action. The smooth compactly supported graph fixes the gradient core, and positivity and the square identity fix \\(\\Gamma\\). Consequently the energy inequality (B.13) and the defect-root identity refer to this same \\(T\\). Write \\(Du=\\nabla(Tu)\\).",
+          "formula": "4\\eta\\|Du\\|^2\\le\\|u\\|^2-\\|Tu\\|^2=\\|\\Gamma u\\|^2.",
+          "detail": "The proof identifies bounded operators by their action almost everywhere on every input and identifies the partial gradients by equality of graphs.",
+          "lean": "  intro μ J ν S T hT G hG Γ hΓ hsq A\n  have hscale : (β : ℝ) * η ≤ 1 := hsmall.trans (by norm_num)\n  obtain ⟨-, -, -, kernel, -, hkernel, -, -, -, T₀, hsa, haction, -, root, -, -,\n      hnorm, unique⟩ := RealDefectRootUnique.actual_unique_positive_real_defect_root\n        hα hαβ hV hH hη hscale\n  have eqT : T₀ = T := by\n    ext u : 1\n    apply Lp.ext\n    apply (haction u).2.1.trans\n    filter_upwards [hT u] with y hy\n    rw [hy, hkernel y]\n  subst T₀\n  have eqRoot : Γ = root := unique Γ hΓ hsq\n  subst root\n  obtain ⟨-, G₀, -, -, -, hcore, T', D, hD⟩ :=\n    RoughMeanGradient.actual_rough_mean_gradient hα hαβ hV hH hη hscale\n  have eqT' : T' = T := ContinuousLinearMap.ext fun u =>\n    Lp.ext ((hD u).2.2.1.trans (hT u).symm)\n  subst T'\n  have eqG : G = G₀ := LinearPMap.eq_of_eq_graph (by ext ⟨a, b⟩; rw [hG, hcore])\n  subst G₀\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralGradients.lean",
+            "source_raw_sha256": "ae87708bc868dd9c93d06040be241e705dec02e89140421ee25959da80573780",
+            "exact_code_raw_sha256": "3a8708d96b440126e6284535fe781d9066f49bcc2adb87d9ad5ba50532d742fb",
+            "start_line": 193,
+            "end_line": 213
+          }
+        },
+        {
+          "title": "Select the closed spectral interval",
+          "text": "Set \\(A=T-I/2\\), take the positive square root \\(K=\\sqrt{A^2}\\), and define \\(H=\\ker(K-A)\\). Since \\(T\\) is a self-adjoint contraction, \\(I+T\\) is positive. Commuting with this shift lets the real square-root commutation theorem pass commutation from a square to its positive square root. Thus \\(K\\) commutes with \\(T\\) and \\(\\Gamma\\), and both preserve \\(H\\). On \\(H\\), \\(A=K\\ge0\\). On its orthogonal complement, the closure of the range of \\(K-A\\), the identity \\((A+K)(K-A)=0\\) gives \\(A=-K\\le0\\). Every vector with \\(Aw=0\\) belongs to \\(H\\). These two signs and the endpoint give the sharp interval used in the paper.",
+          "formula": "H=\\ker(|T-\\tfrac12 I|-(T-\\tfrac12 I)),\\qquad \\langle Tz,z\\rangle\\ge\\tfrac12\\|z\\|^2\\quad(z\\in H).",
+          "detail": "The kernel is closed. If \\(Aw=0\\), then \\(\\|Kw\\|^2=\\langle A^2w,w\\rangle=0\\). This includes the endpoint even if it is an eigenvalue.",
+          "lean": "/-- The two signs of the shifted reflection on the kernel of its negative part\nand its orthogonal complement. The kernel includes every threshold eigenvector. -/\nprivate theorem upper_split {Ω : Type*} [MeasurableSpace Ω] (ν : Measure Ω)\n    (T Γ : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν) (hT : IsSelfAdjoint T)\n    (hn : ∀ x, ‖T x‖ ≤ ‖x‖) (hΓ : Γ.IsPositive) (hc : Commute Γ T) :\n    let A := T - (1 / 2 : ℝ) • (1 : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n    ∃ K : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν, K.IsPositive ∧ K * K = A * A ∧\n      let H := (K - A).ker\n      (∀ w ∈ Hᗮ, A w = -K w) ∧ (∀ w : Lp ℝ 2 ν, A w = 0 → w ∈ H) ∧\n      (∀ w ∈ H, T w ∈ H) ∧ (∀ w ∈ H, Γ w ∈ H) ∧\n      ∀ w ∈ H, ‖w‖ ^ 2 * (1 / 2 : ℝ) ≤ inner ℝ (T w) w := by\n  intro A\n  have hA : IsSelfAdjoint A := hT.sub ((IsSelfAdjoint.all (1/2 : ℝ)).smul (IsSelfAdjoint.one _))\n  have hAsq : (A * A).IsPositive := by\n    simpa only [ContinuousLinearMap.mul_def, hA.adjoint_eq] using ContinuousLinearMap.isPositive_adjoint_comp_self A\n  obtain ⟨K, hK, hKs, hnorm⟩ := TechnicalLemmas.Measure.L2RealSquareRoot.exists_positive_real_square_root ν (A * A) hAsq\n  have hTA : Commute T A := (Commute.refl T).sub_right ((Commute.one_right T).smul_right _)\n  have hΓA : Commute Γ A := hc.sub_right ((Commute.one_right Γ).smul_right _)\n  have hKT : Commute K T := commute_of_shift ν K T hK hT hn (hKs ▸ hTA.symm.mul_left hTA.symm)\n  have hKA : Commute K A := hKT.sub_right ((Commute.one_right K).smul_right _)\n  have hKΓ : Commute K Γ := TechnicalLemmas.Measure.L2RealSquareCommute.positive_square_commutation\n    ν K Γ hK hΓ (hKs ▸ hΓA.symm.mul_left hΓA.symm)\n  let H := (K - A).ker\n  have invariant (B : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν) (hB : Commute (K - A) B)\n      (w : Lp ℝ 2 ν) (hw : w ∈ H) : B w ∈ H := by\n    change (K - A) (B w) = 0\n    have eqw := DFunLike.congr_fun hB.eq w\n    change (K - A) (B w) = B ((K - A) w) at eqw\n    rw [eqw, show (K - A) w = 0 from hw, map_zero]\n  refine ⟨K, hK, hKs, ?_⟩\n  intro H'\n  refine ⟨?_, ?_, invariant T (hKT.sub_left hTA.symm), invariant Γ (hKΓ.sub_left hΓA.symm), ?_⟩\n  · have annihilates : (A + K) * (K - A) = 0 := by\n      rw [add_mul, mul_sub A K A, mul_sub K K A, hKs, hKA.eq]; abel\n    have hRange : (K - A).range ≤ (A + K).ker := by\n      rintro _ ⟨x, rfl⟩\n      exact DFunLike.congr_fun annihilates x\n    have incl : H'ᗮ ≤ (A + K).ker := by\n      rw [show H'ᗮ = (K - A).range.topologicalClosure by\n        rw [ContinuousLinearMap.orthogonal_ker, (hK.isSelfAdjoint.sub hA).adjoint_eq]]\n      exact Submodule.topologicalClosure_minimal _ hRange (A + K).isClosed_ker\n    intro w hw\n    exact eq_neg_of_add_eq_zero_left (show A w + K w = 0 from incl hw)\n  · intro w hw\n    have zero : K w = 0 := by\n      have h := hnorm w\n      change ‖K w‖ ^ 2 = inner ℝ (A (A w)) w at h\n      rw [hw, map_zero, inner_zero_left] at h\n      exact norm_eq_zero.mp (by nlinarith [sq_nonneg ‖K w‖])\n    change K w - A w = 0\n    rw [zero, hw, sub_zero]\n  · intro w hw\n    have eqw := sub_eq_zero.mp (show K w - A w = 0 from hw)\n    have hpos := hK.re_inner_nonneg_left w\n    change 0 ≤ inner ℝ (K w) w at hpos\n    rw [eqw] at hpos\n    change 0 ≤ inner ℝ (T w - (1/2 : ℝ) • w) w at hpos\n    simpa [inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq, mul_comm,\n      sub_nonneg] using hpos\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralGradients.lean",
+            "source_raw_sha256": "ae87708bc868dd9c93d06040be241e705dec02e89140421ee25959da80573780",
+            "exact_code_raw_sha256": "2670953fc4f59f5186402596919cb9931e40f7e981c5dcc57037bd55285323c9",
+            "start_line": 28,
+            "end_line": 86
+          }
+        },
+        {
+          "title": "Take the two inverse images",
+          "text": "The lower form bound makes the restriction of \\(T\\) to the complete space \\(H\\) invertible. For \\(w\\in H\\), choose \\(x,y\\in H\\) with \\(Tx=w\\) and \\(Ty=(I-T)w\\). The second right-hand side belongs to \\(H\\) because \\(T\\) preserves it. Formula (B.13) supplies \\(Dx\\) and \\(Dy\\) as the two closed gradients.",
+          "formula": "Tx=w,\\qquad Ty=(I-T)w,\\qquad 2\\sqrt\\eta\\,\\|Dz\\|\\le\\|\\Gamma z\\|.",
+          "detail": "Coercivity gives surjectivity on the closed subspace. Graph membership from (B.13) proves the existence of the gradients even for rough spectral inputs.",
+          "lean": "/-- Coercivity makes the endomorphism of the closed upper subspace surjective. -/\nprivate theorem upper_preimage {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    (H : Submodule ℝ F) [CompleteSpace H] (T : F →L[ℝ] F)\n    (hT : ∀ w ∈ H, T w ∈ H)\n    (hlower : ∀ w ∈ H, ‖w‖ ^ 2 * (1 / 2 : ℝ) ≤ inner ℝ (T w) w)\n    {w : F} (hw : w ∈ H) : ∃ z ∈ H, T z = w := by\n  let R : H →L[ℝ] H := T.restrict hT\n  have coercive (z : H) : ‖z‖ ^ 2 * ((1 / 2 : ℝ≥0) : ℝ) ≤ ‖inner ℝ (R z) z‖ := by\n    rw [Real.norm_eq_abs]\n    apply le_trans _ (le_abs_self _)\n    change ‖(z : F)‖ ^ 2 * ((1 / 2 : ℝ≥0) : ℝ) ≤ inner ℝ (T z) (z : F)\n    simpa using hlower z z.property\n  have unit := ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map R\n    (c := (1 / 2 : ℝ≥0)) (by norm_num) coercive\n  obtain ⟨z, hz⟩ := (ContinuousLinearMap.isUnit_iff_bijective.mp unit).surjective ⟨w, hw⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralGradients.lean",
+            "source_raw_sha256": "ae87708bc868dd9c93d06040be241e705dec02e89140421ee25959da80573780",
+            "exact_code_raw_sha256": "38f9725ddd1a4d21a804466343e29a6e182433d0a232571d21ef05e006a0c5a5",
+            "start_line": 88,
+            "end_line": 102
+          }
+        },
+        {
+          "title": "Control the gradient of the input",
+          "text": "For \\(z\\in H\\), the form bound and Cauchy–Schwarz give \\(\\|z\\|\\le2\\|Tz\\|\\). Apply this to \\(z=\\Gamma x\\); commutation gives \\(T\\Gamma x=\\Gamma w\\). Combining this inequality with (B.13) at \\(x\\) proves the first line.",
+          "formula": "2\\sqrt\\eta\\,\\|Dx\\|\\le\\|\\Gamma x\\|\\le2\\|\\Gamma w\\|.",
+          "detail": "The concrete constant in the first line is one.",
+          "lean": "      Real.sqrt η * ‖v‖ ≤ ‖Γ w‖ ∧\n      Real.sqrt η * ‖d‖ ≤ (2 / 3 : ℝ) * ‖Γ (Γ (Γ w))‖ := by\n  obtain ⟨x, hx, hTx⟩ := upper_preimage H T hT hlower hw\n  obtain ⟨y, hy, hTy⟩ := upper_preimage H T hT hlower (H.sub_mem hw (hT _ hw))\n  refine ⟨D x, D y, hTx ▸ hgraph x, hTy ▸ hgraph y, ?_⟩\n  have rough (z : F) : 2 * Real.sqrt η * ‖D z‖ ≤ ‖Γ z‖ := by\n    apply le_of_sq_le_sq _ (norm_nonneg _)\n    calc\n      (2 * Real.sqrt η * ‖D z‖)^2 = 4 * η * ‖D z‖^2 := by\n        rw [mul_pow, mul_pow, Real.sq_sqrt hη.le]; ring\n      _ ≤ _ := henergy z\n  have commute (z : F) : Γ (T z) = T (Γ z) := DFunLike.congr_fun hcomm.eq z\n  have lower (z : F) (hz : z ∈ H) : (1/2 : ℝ) * ‖z‖ ≤ ‖T z‖ :=\n    bound_from_form (hlower z hz)\n  constructor\n  · have h := lower (Γ x) (hΓ _ hx)\n    rw [← commute, hTx] at h\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralGradients.lean",
+            "source_raw_sha256": "ae87708bc868dd9c93d06040be241e705dec02e89140421ee25959da80573780",
+            "exact_code_raw_sha256": "9942dfbaedf14ceb17de9f4594bbf7ca8f6a75f86cbd97a1b0d31c709c245fc5",
+            "start_line": 129,
+            "end_line": 145
+          }
+        },
+        {
+          "title": "Control the gradient of the defect",
+          "text": "For \\(z\\in H\\) the same form estimate gives \\(\\|(I+T)z\\|\\ge(3/2)\\|z\\|\\). Factor \\(\\Gamma^2=(I+T)(I-T)\\), substitute \\(Ty=(I-T)w\\), and commute \\(\\Gamma\\) through \\(T\\). The lower bounds for \\(T\\) and \\(I+T\\) now give \\(\\|\\Gamma y\\|\\le(4/3)\\|\\Gamma^3w\\|\\). Apply (B.13) at \\(y\\) and divide by two.",
+          "formula": "\\Gamma^3 w=(I+T)T\\Gamma y,\\qquad \\sqrt\\eta\\,\\|Dy\\|\\le\\tfrac23\\|\\Gamma^3w\\|.",
+          "detail": "The estimates all use the norm of the same observation law. The vector norm for each gradient uses its vector-valued L² space.",
+          "lean": "    linarith only [rough x, h]\n  · have second (z : F) (hz : z ∈ H) : (3/2 : ℝ) * ‖z‖ ≤ ‖z + T z‖ := by\n      apply bound_from_form\n      rw [inner_add_left, real_inner_self_eq_norm_sq]\n      linarith only [hlower z hz]\n    have numerator : Γ (Γ w) = T y + T (T y) := by\n      have eqw : Γ (Γ w) = w - T (T w) := DFunLike.congr_fun hsq w\n      rw [eqw, hTy, map_sub]; abel\n    have hn : Γ (Γ (Γ w)) = T (Γ y) + T (T (Γ y)) := by\n      calc\n        Γ (Γ (Γ w)) = Γ (T y + T (T y)) := congrArg Γ numerator\n        _ = _ := by rw [map_add, commute, commute, commute]\n    have lo := lower (Γ y) (hΓ _ hy)\n    have hi := second (T (Γ y)) (hT _ (hΓ _ hy))\n    rw [← hn] at hi\n    linarith only [rough y, lo, hi]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralGradients.lean",
+            "source_raw_sha256": "ae87708bc868dd9c93d06040be241e705dec02e89140421ee25959da80573780",
+            "exact_code_raw_sha256": "4fe343a22c139ded0ed09554b7cd86421b910946738bd00757dd88fd56f76ed6",
+            "start_line": 146,
+            "end_line": 161
+          }
+        }
+      ],
+      "lean_proof": "Use the same conditional mean in (B.13) and in the positive defect root, construct the upper spectral space, and apply the energy estimate at its two inverse images.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.commute_of_shift",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.upper_split",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.upper_preimage",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.bound_from_form",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.two_estimates"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RealDefectRootUnique.actual_unique_positive_real_defect_root",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RoughMeanGradient.actual_rough_mean_gradient",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.L2RealSquareRoot.exists_positive_real_square_root",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.L2RealSquareCommute.positive_square_commutation"
+      ],
+      "mathlib_dependencies": [
+        "ContinuousLinearMap.orthogonal_ker",
+        "Submodule.topologicalClosure_minimal",
+        "ContinuousLinearMap.isPositive_adjoint_comp_self",
+        "ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map",
+        "ContinuousLinearMap.isUnit_iff_bijective",
+        "LinearPMap.eq_of_eq_graph",
+        "MeasureTheory.Lp.ext"
+      ]
+    }
+  ]
+}

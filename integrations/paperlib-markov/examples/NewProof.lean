@@ -95,3 +95,16 @@ example : ∃ (P : Kernel (Fin 3) (Fin 3)) (_ : IsMarkovKernel P)
   field_simp [show (T : ℝ) ≠ 0 by exact_mod_cast Nat.ne_of_gt hT]
   ring
 -- End of the three-state concentration example.
+
+-- A gambler's ruin calculation from every starting site, not just site one.
+open scoped ENNReal NNReal in
+example (N : ℕ) (x : Fin (N + 2)) :
+    (chainDigraph N (fun _ ↦ 1) (fun _ ↦ 1)).exitProb {Fin.last (N + 1)} {0} x =
+      ((x.val / ((N + 1 : ℕ) : ℝ≥0) : ℝ≥0) : ℝ≥0∞) := by
+  rw [chainDigraph_exitProb_eq N _ _ (fun _ _ _ ↦ zero_lt_one)]
+  have hw (i : ℕ) : chainWeight (fun _ ↦ (1 : ℝ≥0)) (fun _ ↦ 1) i = 1 := by
+    induction i with
+    | zero => rfl
+    | succ i ih => simp [ih]
+  simp [chainPrefixSum, hw]
+-- End of the gambler's ruin example.

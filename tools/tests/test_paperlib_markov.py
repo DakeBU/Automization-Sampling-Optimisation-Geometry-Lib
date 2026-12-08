@@ -74,13 +74,18 @@ class PaperLibIntake(unittest.TestCase):
         consumers = {"SmallStep/NormanVariance.lean", "SpectralGapBernstein/BlockMGF.lean"}
         prior = extended | spectral | process | fixed | consumers
         bernstein = {"SpectralGapBernstein/JiangBernstein.lean"}
-        self.assertEqual(flat(intake.closed_layers(data, intake.support_modules() - {"TauCeti.Probability.Kernel.Invariance"})), prior)
-        self.assertEqual(set(intake.validate_vendor(data)), prior | bernstein)
+        absorbing = "TauCeti.Probability.MarkovChain.Examples.Absorbing"
+        support_names = intake.support_modules()
+        self.assertEqual(flat(intake.closed_layers(data, support_names - {absorbing, "TauCeti.Probability.Kernel.Invariance"})), prior)
+        self.assertEqual(flat(intake.closed_layers(data, support_names - {absorbing})), prior | bernstein)
+        hitting = {"HomogeneousHitting.lean", "PotentialTheory.lean", "ConductanceDigraph.lean",
+                   "ChainExitProb.lean", "TraceReduction.lean"}
+        self.assertEqual(set(intake.validate_vendor(data)), prior | bernstein | hitting)
         with tempfile.TemporaryDirectory() as tmp:
             support = Path(tmp) / "support"
             shutil.copytree(intake.SOURCE_ZIP.parent / "support", support)
             self.assertEqual(intake.support_modules(support), intake.support_modules())
-            self.assertEqual(len(intake.support_modules(support)), 14)
+            self.assertEqual(len(intake.support_modules(support)), 15)
             (support / "LICENSE").write_text("wrong license", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Wrong source or license"):
                 intake.support_modules(support)

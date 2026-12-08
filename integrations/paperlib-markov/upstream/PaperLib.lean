@@ -18,3 +18,8 @@ import PaperLib.Probability.MarkovChain.StochasticBarrier
 import PaperLib.Probability.MarkovChain.SmallStep.NormanVariance
 import PaperLib.Probability.MarkovChain.SpectralGapBernstein.BlockMGF
 import PaperLib.Probability.MarkovChain.SpectralGapBernstein.JiangBernstein
+import PaperLib.Probability.MarkovChain.HomogeneousHitting
+import PaperLib.Probability.MarkovChain.PotentialTheory
+import PaperLib.Probability.MarkovChain.ConductanceDigraph
+import PaperLib.Probability.MarkovChain.ChainExitProb
+import PaperLib.Probability.MarkovChain.TraceReduction

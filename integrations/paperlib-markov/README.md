@@ -48,6 +48,17 @@ The external [reader proof](examples/NewProof.lean) applies the barrier to the a
 | BernoulliRunCounts | Exact finite-word run counts and sums over the induced partition into step blocks. | The combinatorial partition does not require or establish independence of random steps. |
 | RostShape | Explicit shape integrals and moment-convergence bridges for growth processes. | The algebraic/analytic bridges do not supply all probabilistic inputs to a shape theorem. |
 
+**A finite-path calculation.** With unit jump rates on sites $0,\ldots,N+1$,
+the probability of reaching the right endpoint before the left from site $x$
+is $x/(N+1)$. [The worked Lean proof](examples/NewProof.lean) obtains this by
+specializing the uneven-rate formula in ChainExitProb: every resistance
+weight is one. HomogeneousHitting answers eventual entrance, PotentialTheory
+identifies the least superharmonic majorant, and ConductanceDigraph supplies
+the directed network. TraceReduction preserves the exit probability when a
+positive-out-rate vertex is eliminated under the boundary reachability assumptions;
+it does not assert preservation of hitting times or mixing. These imports reuse
+[Tau Ceti's absorbing-chain support](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Probability/MarkovChain/Examples/Absorbing.lean).
+
 ## More importable modules
 
 Five more complete modules are available in this package: **BirthDeathHardy** (weighted Hardy bounds and birth–death gaps), **GenerativeFlowNetwork** (finite DAG flow and trajectory balance), **PolyaUrn/Basic** (balanced urns and their process), **BinomialDecay** (survivor counts and hitting probabilities), and **RunLengthEmbedding** (exact finite-state embedding of run counts). The last one calls the retained Bernoulli-run module. All five preserve upstream public statements and definitions. In BinomialDecay the local private exponential change-of-variables proofs use the 4.33 Jacobian theorem on all of ℝ, not an added integrability assumption. Independent source comparison checked these diffs against the pin; this does not certify unrelated source modules or create Registry entries.

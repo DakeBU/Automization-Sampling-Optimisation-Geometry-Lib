@@ -109,8 +109,20 @@ after Eq. (51), through [the product integral and Fubini](../AutoSamplingTheory/
 in Eq. (70), to [the position marginal](../AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceLocationLaw.lean)
 in Eq. (71). The last step identifies the density on measurable position
 events; it neither conditions the coefficients nor bounds a query transcript.
-For the shell comparison, look up the existing `SLC-LSI-baseline-shell` and
-`SLC-LSI-reference-shell` cells or handoffs before starting another proof.
+There are two different laws in the shell comparison:
+
+1. For the baseline, the [standard Gaussian squared-norm moment](../AutoSamplingTheory/TechnicalLemmas/Probability/StdGaussianQuadraticMGF.lean)
+   controls both tails of a variance-2/3 block. A union bound over the
+   $h+1$ blocks gives [Eq. (53)](../AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/BaselineShell.lean).
+   The logarithm estimates use the odd-power series for $0\le r<1$;
+   the two substitutions are $r=5/59$ and $r=43/443$.
+2. For the [actual reference position marginal](../AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceShell.lean),
+   the position density relative to the baseline equals its maximum on the entire shell.
+   The normalizer cannot exceed this maximum; hence the shell gains mass, and
+   its complement inherits the same finite bound. This last conclusion does **not**
+   follow just by dividing the outside probability by the inside probability.
+   Neither an adaptive query transcript nor a conditional coefficient law is being bounded.
+
 Separately, [Lemma 6.2](https://arxiv.org/html/2611.05813v1#S6.SS2)
 compares the **nonlinear** gated masses to the same scale. That branch needs the
 earlier gates' measurability and a conditional estimate at each level; exchanging

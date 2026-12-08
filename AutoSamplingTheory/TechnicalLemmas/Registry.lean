@@ -38,6 +38,7 @@ import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialLevels
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw
+import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell
 import AutoSamplingTheory.TechnicalLemmas.Analysis.Integrability
 import AutoSamplingTheory.TechnicalLemmas.Analysis.SubgradientMethod
 import AutoSamplingTheory.TechnicalLemmas.Analysis.GradientAECongruence
@@ -6429,6 +6430,36 @@ def probabilityMemory : List LemmaMemoryEntry := [
       tags := ["Gaussian", "measurability", "Fubini", "lower-bound"],
       saldUse := "Supplies the integrable density and exact normalizer for the joint reference law.",
       note := "The Gaussian coefficient and spatial averages may be exchanged for the linear weight, including the zero-block branch. No claim about the nonlinear target weight."
+    },
+    {
+      key := "probability.std-gaussian-quadratic-mgf",
+      localDecl := "AutoSamplingTheory.TechnicalLemmas.Probability.StdGaussianQuadraticMGF.integrable_exp_mul_norm_sq_and_integral_stdGaussian",
+      upstreamDecl := "Squared-norm exponential moment of a standard finite-dimensional real Gaussian; used before Zhou–Suzuki Eq. (53)",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S6.E53",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "integrability", "exponential-moment"],
+      saldUse := "BaselineShell uses positive and negative tilts to estimate the two tails of a block norm.",
+      note := "For t < 1/2, including negative t and dimension zero. The input is the standard Gaussian, not the paper's variance-2/3 law."
+    },
+    {
+      key := "probability.slc-lsi-baseline-shell",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.BaselineShell.baselineGaussian_measureReal_compl_shell_le",
+      upstreamDecl := "Zhou–Suzuki Eq. (53): complement of the closed block-radius shell under the product baseline",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S6.E53",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "shell", "Chernoff", "lower-bound"],
+      saldUse := "ReferenceShell transports the bound on this same shell to the actual reference position marginal.",
+      note := "Positive block dimension, h+1 blocks, coordinate variance 2/3. The baseline estimate alone does not apply to a tilted law."
+    },
+    {
+      key := "probability.slc-lsi-reference-shell",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell.referenceLocation_measureReal_compl_shell_le",
+      upstreamDecl := "Zhou–Suzuki §7.3 after Eq. (71): the reference position stays in the typical shell",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S7.E71",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "shell", "density", "lower-bound"],
+      saldUse := "Controls the reference initial-position exception in the paper's warm-start localization.",
+      note := "Proves positive baseline shell mass, the source ratio, and a finite complement bound; not conditional coefficient concentration or the warm query theorem."
     },
     {
       key := "probability.slc-lsi-reference-location-law",

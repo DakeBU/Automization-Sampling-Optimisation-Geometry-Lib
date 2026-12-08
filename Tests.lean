@@ -395,6 +395,9 @@ import Tests.SlcLsiRadialEnvelope
 import Tests.SlcLsiSpatialMoment
 import Tests.SlcLsiJointLinearMoment
 import Tests.SlcLsiReferenceLocationLaw
+import Tests.StdGaussianQuadraticMGF
+import Tests.SlcLsiBaselineShell
+import Tests.SlcLsiReferenceShell
 import Tests.LowerBoundsGradientSpanDistance
 import Tests.OrderedHeatBath
 

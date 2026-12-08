@@ -34,6 +34,7 @@ GAUSSIAN_ITEMS = (
 OPTIMISATION_ITEMS = ("chewi-opt-v1-exercise-3-3-convex-gap-sharpness",)
 WARM_REFERENCE_ITEMS = ("slc-lsi-spatial-moment", "slc-lsi-joint-linear-moment",
                         "slc-lsi-reference-location-law")
+SHELL_ITEMS = ("std-gaussian-quadratic-mgf", "slc-lsi-baseline-shell", "slc-lsi-reference-shell")
 # Fixed primary reading references, not publication bindings or proof credit.
 METROPOLIZED_SOURCE = "https://papers.nips.cc/paper/2021/hash/9c4e6233c6d5ff637e7984152a3531d5-Abstract.html"
 WARM_MALA_SOURCE = "https://arxiv.org/abs/2109.13055v2"
@@ -103,6 +104,7 @@ def render(model: dict, items: dict, data: dict, nodes: dict) -> str:
     opt = reviewed_readings(OPTIMISATION_ITEMS, items, data, nodes)
     gaussian = reviewed_readings(GAUSSIAN_ITEMS, items, data, nodes)
     warm = reviewed_readings(WARM_REFERENCE_ITEMS, items, data, nodes)
+    shell = reviewed_readings(SHELL_ITEMS, items, data, nodes)
     midpoint = case_link(model, "ASTIS-SW-MIDPOINT-2026", "Midpoint Langevin reader")
     gaussian_case = case_link(model, "ASTIS-SW-GAUSSIAN-COMPLEXITY-2026", "Gaussian Complexity reader")
     nonlinear = case_link(model, "ASTIS-SW-SLC-LSI-COMPLEXITY-2026", "SLC / LSI query-complexity reader")
@@ -183,7 +185,13 @@ def render(model: dict, items: dict, data: dict, nodes: dict) -> str:
                'integrals. Finally divide by the resulting normalizer and take the position marginal. '
                'In the paper this constructs a reference law, not a lower bound on the number of queries.</p>'
                + components(warm, "Read the reviewed steps in the reference-law calculation")
-               if warm else '') + '</details></section>'
+               if warm else '')
+            + ('<p><strong>Why does the starting point stay in the shell?</strong> '
+               'For the variance-2/3 Gaussian, a two-sided bound for each block and a union bound control '
+               'the exception. Tilting could change that probability. Here the coefficient-averaged '
+               'position weight attains its maximum everywhere inside the shell, so normalization can only increase its mass.</p>'
+               + components(shell, "Follow the Gaussian moment → baseline shell → reference shell")
+               if shell else '') + '</details></section>'
             '<section id="connections"><h2>Shared mathematics, not isolated shelves</h2>'
             '<p>Read an algorithm’s upper and lower bounds beside the same definitions. Then ask which '
             'proof ingredients can be reused in another subject—not merely which papers have similar titles.</p>'

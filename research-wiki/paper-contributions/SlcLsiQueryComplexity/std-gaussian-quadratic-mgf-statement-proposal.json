@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S6.E53",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "The exact exponential moment of the standardized Gaussian block, immediately before the Chernoff calculation in §6.2. The reference shell calculation in §7.3 invokes chi-square Chernoff tails; the exact MGF is an implicit upstream ingredient, not a reprinted or directly cited formula there. This packet isolates the standard Gaussian input rather than asserting the actual block's law or a tail bound.",
+  "secondary_source": "arXiv:2602.01338v1, Lemma B.6 for s=1 and Appendix D.1 proof of Claim 1, used in SPHMC Appendix A.4(2); the existing SPHMC exact private moment is stronger than the bound used there.",
+  "namespace": "AutoSamplingTheory.TechnicalLemmas.Probability.StdGaussianQuadraticMGF",
+  "file": "AutoSamplingTheory/TechnicalLemmas/Probability/StdGaussianQuadraticMGF.lean",
+  "signature": "theorem integrable_exp_mul_norm_sq_and_integral_stdGaussian {E : Type*}\n    [NormedAddCommGroup E] [InnerProductSpace ℝ E] [FiniteDimensional ℝ E]\n    [MeasurableSpace E] [BorelSpace E] (t : ℝ) (ht : t < 1 / 2) :\n    Integrable (fun x : E ↦ Real.exp (t * ‖x‖ ^ 2)) (stdGaussian E) ∧\n      (∫ x : E, Real.exp (t * ‖x‖ ^ 2) ∂stdGaussian E) =\n        ((Real.sqrt (1 - 2 * t))⁻¹) ^ Module.finrank ℝ E",
+  "binder_audit": {
+    "SOURCE": [
+      "Real parameter t < 1/2; both positive and negative t are retained."
+    ],
+    "TYPING": [
+      "Finite-dimensional real inner-product space with its Borel measurable structure. The norm and finrank refer to that same space."
+    ],
+    "STANDING": [
+      "Actual Mathlib standard Gaussian is the independent standard-coordinate law; no Gaussianity or law is postulated. Allows dimension zero by the empty product."
+    ],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Exponential integrability and its exact integral. The domain positivity 1-2t>0 follows from ht."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "body": "No new global definitions; actual stdGaussian, squared norm, and natural power of the reciprocal positive square root. This real expression is (1−2t)^(−dim(E)/2)."
+  },
+  "source_regions": [
+    {
+      "id": "standardized-block",
+      "locator": "§6.2 paragraph before Eq. (53), first clause",
+      "status": "NODE",
+      "meaning": "After normalization the squared block norm is a chi-square variable with block dimension as degrees of freedom. Actual variance 2/3 scaling is a separate adapter."
+    },
+    {
+      "id": "exact-square-mgf",
+      "locator": "§6.2 paragraph before Eq. (53), second clause",
+      "status": "NODE",
+      "meaning": "Exact MGF at every real t<1/2."
+    },
+    {
+      "id": "coordinate-integral",
+      "locator": "Implicit behind the displayed chi-square MGF",
+      "status": "SOURCE_GAP",
+      "meaning": "Use the actual independent standard Gaussian density, square completion by combining the exponents, positive coefficient and integrable Gaussian integral; apply finite product integration."
+    },
+    {
+      "id": "reference-shell-context",
+      "locator": "§7.3 proof of Lemma 7.2, reference initial-point law, paragraph after Eq. (71)",
+      "status": "EXCLUDED",
+      "reason": "It restates the standardized block chi-square law and invokes chi-square Chernoff bounds without displaying or citing the exact MGF. The MGF is an implicit upstream tool for the later Lean shell proof; neither that proof nor the spatial comparison belongs to this packet."
+    },
+    {
+      "id": "sp-b5-centered",
+      "locator": "arXiv:2602.01338v1 Lemma B.5, second displayed inequality, centered case",
+      "status": "NODE",
+      "meaning": "Set v=0 in the quadratic bound and rescale its parameter to the coefficient multiplying the squared norm. This is the cited input to B.6, not the exact MGF formula."
+    },
+    {
+      "id": "sp-b6-bound",
+      "locator": "arXiv:2602.01338v1 Lemma B.6, s=1",
+      "status": "NODE",
+      "meaning": "The source bounds the centered Gaussian exponential of the squared norm for a smaller parameter domain; it invokes Lemma B.5."
+    },
+    {
+      "id": "sp-moment-consumer",
+      "locator": "arXiv:2602.01338v1 Appendix D.1 proof of Claim 1, last inequality, s=1",
+      "status": "NODE",
+      "meaning": "The gradient-arc proof invokes the bound in B.6 with s=1, actual scaled Gaussian and coefficient 3ηλ²β₁²≤1/(4η)."
+    },
+    {
+      "id": "sp-b5-linear",
+      "locator": "arXiv:2602.01338v1 Appendix D.1 proof of Claim 1, earlier absolute linear exponential step",
+      "status": "EXCLUDED",
+      "reason": "Distinct use of B.5 for a linear Gaussian exponential; no change to this SPHMC dependency."
+    },
+    {
+      "id": "out-of-scope",
+      "locator": "Chernoff inequalities, rational radii, Eq. (53), reference spatial comparison and remaining Lemma 7.2",
+      "status": "EXCLUDED",
+      "reason": "No tail, spatial-law transformation, nonlinear weight, conditional shift, algorithm or lower bound in this shared packet."
+    }
+  ],
+  "source_edges": [
+    {
+      "parents": [
+        "standardized-block",
+        "coordinate-integral"
+      ],
+      "consumer": "exact-square-mgf",
+      "use_site": "Normalized squared-block expectation in §6.2 immediately before the Markov step."
+    },
+    {
+      "parents": [
+        "sp-b5-centered"
+      ],
+      "consumer": "sp-b6-bound",
+      "use_site": "B.6 cites B.5 at its centered quadratic exponential inequality."
+    },
+    {
+      "parents": [
+        "sp-b6-bound"
+      ],
+      "consumer": "sp-moment-consumer",
+      "use_site": "Last inequality in the D.1 proof of Claim 1 cites B.6. The existing Lean proof derives that s=1 bound from the exact standardized MGF; that is implementation reuse, not a paper-to-paper source edge."
+    }
+  ],
+  "reuse_search": [
+    "Samplinglib StdGaussianMoment (polynomial second moment), Gaussian sharp concentration (Lipschitz) and SPHMC SmoothGradientArcMoment.quadratic_stdGaussian (existing private exact proof). No public exact duplicate.",
+    "Pinned Mathlib Gaussian.Multivariate stdGaussian construction; Gaussian.Real Gaussian density; GaussianIntegral integrable_exp_neg_mul_sq and integral_gaussian; finite product integration. No named exact quadratic MGF over stdGaussian.",
+    "Shared Foundations and live Frontier/PR review; no competing squared-norm moment promotion. No Optlib/CvxLean relevance to the integration."
+  ],
+  "consumers": [
+    "Existing SPHMC SmoothGradientArcMoment.smooth_gradient_arc_moment, currently through its private quadratic_stdGaussian_bound helper; migrate only after fresh file-bound review.",
+    "Zhou–Suzuki §6.2 Eq. (53) and Lemma 7.2 proof: use the exact MGF of standardized actual blocks in both Chernoff tails."
+  ],
+  "truth_boundary": "Exact finite moment of the actual standard Gaussian squared norm; no shell, nonlinear mass, chi-square distribution API, parameter outside the domain, or theorem completion."
+}

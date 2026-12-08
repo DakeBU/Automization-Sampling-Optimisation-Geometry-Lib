@@ -1,0 +1,283 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-b2a5ee5222171579",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "/root",
+    "blind_decoder": "/root/anonymous_20261110_l",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "slc-lsi-complexity-2026",
+    "anchor": "§7.3 Eq. (70) and identification with the spatial integral; Eq. (13)–(16), (51)",
+    "original_text": "Faithful scoped restatement of §7.3 Eq. (70) and the following identification. For positive integer n, finite depth h and deterministic weights β_i, use the actual angular polynomials, cutoff C_i and zero-extended fields H_i from Eq. (13)–(16) or their equivalent feature description in Eq. (27). Let μ_n be the original unconditioned ordered standard Gaussian coefficient law and γ_n the centered Gaussian with covariance (2/3)I on all spatial coordinates. Define L(Ξ,x)=exp(−∑_i β_i H_i^Ξ(x)) and M=∫_x(∫_Ξ L(Ξ,x)dμ_n)dγ_n. The actual L is jointly Borel measurable and integrable on μ_n×γ_n. Its product integral and the Eq. (70) coefficient-outer integral ∫_Ξ(∫_x L(Ξ,x)dγ_n)dμ_n both equal M. This fills the joint measurability and Fubini justification using the exact fixed-location exponential moment and finite spatial integral. It does not construct the normalized joint law in Eq. (71), its marginals or conditional laws, the nonlinear gated mass or any lower bound.",
+    "text_sha256": "2d449f56aab92261dbce34bf36823f7eaa69050adf96ecb977859462402528de"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment.linearWeight_joint_integrable_integral_eq",
+    "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/JointLinearMoment.lean",
+    "statement": "let g := fun (n : ℕ+) (h : ℕ) (i : Fin (h + 1))\n    (p : {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    (u : Fin (h - i.val + 1) → EuclideanSpace ℝ (Fin n.val))\n    (ξ : EuclideanSpace ℝ\n      ((Fin p.val × (Σ j : Fin (h - i.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)) ↦\n  let S : ℕ := ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n  let a : ℝ := 1 / ((p.val : ℝ) ^ 4 * (S : ℝ) ^ 2 *\n    Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S)))\n  Real.sqrt n.val * a * ∑ c, ξ c * ∏ s, u s.2.1 (c s)\n;\n∀ (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ),\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, g n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let w := fun z : Ω × X ↦ Real.exp (-(∑ i : L, β i * H z.2 z.1 i))\n    let M := ∫ x, (∫ ξ, w (ξ, x) ∂μ) ∂γ\n    Measurable w ∧ Integrable w (μ.prod γ) ∧\n      (∫ z, w z ∂(μ.prod γ)) = M ∧\n      (∫ ξ, (∫ x, w (ξ, x) ∂γ) ∂μ) = M",
+    "statement_sha256": "ebab68831795b66eea1085d4ea8ec6489cbb2bc2e76458e037bf883804b46b6a",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "For every positive integer n, every nonnegative integer h, and every family of real numbers (beta_i)_{i in L}, where L = {0,...,h}, make the following definitions. Let X = (R^n)^L, K = 2^(64(h+1)), Q = 2^(74(h+1)), and P = {p : p is an even integer and 4 <= p <= K}.\n\nFor i in L write d_i = h-i+1, S_i = sum_{j=0}^{d_i-1} Q^j, and, for p in P, put\n  D_{i,p} = {(a,j,b) : 0 <= a < p, 0 <= j < d_i, 0 <= b < Q^j}, with integer indices,\n  C_{i,p} = {c : D_{i,p} -> {0,...,n-1}},\n  A_{i,p} = 1 / (p^4 S_i^2 sqrt(d_i log(2 K S_i))).\nFor u = (u_j)_{j=0}^{d_i-1} in (R^n)^{d_i} and z in R^{C_{i,p}}, define\n  g_{i,p}(u,z) = sqrt(n) A_{i,p} sum_{c in C_{i,p}} z_c product_{(a,j,b) in D_{i,p}} (u_j)_{c(a,j,b)}.\n\nLet e(t) = exp(-1/t) for t > 0 and e(t) = 0 for t <= 0. Define the radial cutoff\n  chi(r) = [e(r-13/20)/(e(r-13/20)+e(7/10-r))]\n           [e(1-r)/(e(1-r)+e(r-19/20))].\nLet Omega = R^{disjoint union of C_{i,p} over (i,p) in L x P}. For xi in Omega, denote the restriction to the (i,p) coordinates by xi^{i,p}. For x = (x_k)_{k in L} in X and i in L, set H_i(x,xi) = 0 if x_{i+j} = 0 for any 0 <= j < d_i. Otherwise set\n  H_i(x,xi) = [product_{j=0}^{d_i-1} chi(||x_{i+j}||/sqrt(n))]\n               sum_{p in P} g_{i,p}((x_{i+j}/||x_{i+j}||)_{j=0}^{d_i-1}, xi^{i,p}).\n\nLet mu be the centered Gaussian measure with identity covariance on Omega. Let gamma be the law on X in which every scalar coordinate of every block is an independent centered real Gaussian of variance 2/3. On Omega x X define\n  w(xi,x) = exp(-sum_{i in L} beta_i H_i(x,xi)).\nSet M = integral_X (integral_Omega w(xi,x) dmu(xi)) dgamma(x).\n\nThen w is measurable and Bochner integrable for mu x gamma, and\n  integral_{Omega x X} w(xi,x) d(mu x gamma)(xi,x) = M\n  = integral_Omega (integral_X w(xi,x) dgamma(x)) dmu(xi).",
+    "text_sha256": "922a21386cc68fd16dd57dbc47ee575ac8d9a8bd059fbcd868ffe29a2621192f",
+    "decoder": "/root/anonymous_20261110_l",
+    "decoder_packet_sha256": "e5998ce905405422dda0c1b48f33c151a0dfa9eddb068f286536410610ada7cc",
+    "decoder_run_sha256": "24aa9fe757f1c599a8e9dbd89bfaccf957d62f324d7a77e8621dbcaa9213bf1f",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "b5001f6d0a8d1397a18b4c420fc0149718047ac2239049b4c1d80f7e2e6552ed",
+  "candidate_publication_context": {
+    "file": "b635600fda554d702320f423f259c58b139ba23d4a28ba18a39c1380952eac14",
+    "current_lean_module": "/-\nCopyright (c) 2026 Samplinglib contributors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\n-/\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment\nimport Mathlib.MeasureTheory.Integral.Prod\n\nopen MeasureTheory ProbabilityTheory\nopen scoped BigOperators Classical\nopen AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree\n\n/-!\n# Joint integrability of the literal linear Gaussian weight\n\nZhou–Suzuki, arXiv:2611.05813v1 (CC BY 4.0), Eq. (70) and the identification\nof its normalizer with the spatial integral of Eq. (51). This proves the\nneeded joint measurability and Fubini step, not the normalized law of Eq. (71).\n-/\n\nnamespace AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment\n\nopen RadialEnvelope WeightedRadialMGF SpatialMoment\n\n/-- The actual linear exponential is jointly measurable and product-integrable.\nBoth the product integral and the coefficient-outer integral equal the\nlocation-outer spatial normalizer. -/\ntheorem linearWeight_joint_integrable_integral_eq (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let w := fun z : Ω × X ↦ Real.exp (-(∑ i : L, β i * H z.2 z.1 i))\n    let M := ∫ x, (∫ ξ, w (ξ, x) ∂μ) ∂γ\n    Measurable w ∧ Integrable w (μ.prod γ) ∧\n      (∫ z, w z ∂(μ.prod γ)) = M ∧\n      (∫ ξ, (∫ x, w (ξ, x) ∂γ) ∂μ) = M := by\n  intro L X P B C E degree χ tail c field Ω H μ γ w M\n  have hEval {J : Type} [Fintype J] (k : J) :\n      Measurable (fun u : EuclideanSpace ℝ J ↦ u k) :=\n    (measurable_pi_apply k).comp (WithLp.measurable_ofLp 2 (J → ℝ))\n  have hTail (i : L) (j : Fin (h - i.val + 1)) :\n      Measurable (fun z : Ω × X ↦ tail z.2 i j) :=\n    (measurable_pi_apply (⟨i.val + j.val, by omega⟩ : L)).comp measurable_snd\n  have hNorm (i : L) (j : Fin (h - i.val + 1)) :\n      Measurable (fun z : Ω × X ↦ NormedSpace.normalize (tail z.2 i j)) :=\n    (hTail i j).norm.inv.smul (hTail i j)\n  let block := fun (i : L) (p : P) (z : Ω × X) ↦\n    (WithLp.toLp 2 (fun k : C (i, p) ↦ z.1 ⟨(i, p), k⟩) : E (i, p))\n  have hBlock (i : L) (p : P) : Measurable (block i p) :=\n    (WithLp.measurable_toLp 2 (C (i, p) → ℝ)).comp\n      (measurable_pi_lambda _ (fun k ↦\n        (hEval (⟨(i, p), k⟩ : Σ b : B, C b)).comp measurable_fst))\n  have hTerm (i : L) (p : P) :\n      Measurable (fun z : Ω × X ↦ angularDegreeComponent n h i (degree p)\n        (fun j ↦ NormedSpace.normalize (tail z.2 i j)) (block i p z)) := by\n    dsimp only [angularDegreeComponent]\n    refine measurable_const.mul (Finset.measurable_fun_sum Finset.univ fun k _ ↦ ?_)\n    refine ((hEval k).comp (hBlock i p)).mul (Finset.measurable_fun_prod Finset.univ fun s _ ↦ ?_)\n    exact (hEval (k s)).comp (hNorm i s.2.1)\n  have hZero (i : L) : MeasurableSet {z : Ω × X | ∃ j, tail z.2 i j = 0} := by\n    rw [show {z : Ω × X | ∃ j, tail z.2 i j = 0} =\n        ⋃ j : Fin (h - i.val + 1), {z : Ω × X | tail z.2 i j = 0} by\n      ext z\n      simp]\n    exact MeasurableSet.iUnion (fun j ↦ measurableSet_eq_fun (hTail i j) measurable_const)\n  have hH (i : L) : Measurable (fun z : Ω × X ↦ H z.2 z.1 i) := by\n    have hc : Continuous (fun x : X ↦ c x i) :=\n      (radialCutoff_continuous_mem_Icc_eq_one n h i).1\n    change Measurable (fun z : Ω × X ↦\n      if ∃ j, tail z.2 i j = 0 then 0 else c z.2 i * ∑ p : P,\n        angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail z.2 i j)) (block i p z))\n    exact Measurable.ite (hZero i) measurable_const\n      ((hc.measurable.comp measurable_snd).mul (Finset.measurable_fun_sum _ fun p _ ↦ hTerm i p))\n  have hw : Measurable w := Real.continuous_exp.measurable.comp\n    (Finset.measurable_fun_sum Finset.univ (fun i _ ↦ measurable_const.mul (hH i))).neg\n  let ν : Measure (EuclideanSpace ℝ (Fin n.val)) :=\n    (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n  let _ : IsProbabilityMeasure ν :=\n    Measure.isProbabilityMeasure_map (WithLp.measurable_toLp 2 (Fin n.val → ℝ)).aemeasurable\n  let _ : IsProbabilityMeasure γ :=\n    show IsProbabilityMeasure (Measure.pi fun _ : L ↦ ν) from inferInstance\n  have hSection (x : X) : Integrable (fun ξ ↦ w (ξ, x)) μ :=\n    (weightedRadialLevels_gaussian_mgf n h β x).2.1\n  have hmInt : Integrable (fun x ↦ ∫ ξ, w (ξ, x) ∂μ) γ :=\n    (linearMoment_spatialEnvelope n h β).2.1\n  have hwInt : Integrable w (μ.prod γ) := by\n    refine (integrable_prod_iff' hw.aestronglyMeasurable).2\n      ⟨Filter.Eventually.of_forall hSection, ?_⟩\n    have hnorm (z : Ω × X) : ‖w z‖ = w z := Real.norm_of_nonneg (Real.exp_pos _).le\n    simpa only [hnorm] using hmInt\n  have hProd : (∫ z, w z ∂(μ.prod γ)) = M := integral_prod_symm w hwInt\n  exact ⟨hw, hwInt, hProd, (integral_prod w hwInt).symm.trans hProd⟩\n\nend AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "id": "slc-lsi-complexity-2026",
+      "url": "https://arxiv.org/html/2611.05813v1#S7.E70",
+      "anchor": "§7.3 Eq. (70) and identification with the spatial integral; Eq. (13)–(16), (51)",
+      "edition": "arXiv:2611.05813v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Huanjian Zhou and Taiji Suzuki, CC BY 4.0. Samplinglib makes the joint measurability and Fubini hypotheses explicit."
+    },
+    "statement": "Under the original coefficient Gaussian and the independent spatial reference Gaussian, the actual linear exponential weight is jointly Borel measurable and integrable. Its product integral and the coefficient-outer integral in Eq. (70) both equal M, the location integral of the fixed-location coefficient expectation.",
+    "formulae": [
+      {
+        "label": "Actual positive linear weight and both integration orders",
+        "tex": "\\begin{gathered}L(\\Xi,x)=\\exp\\!\\left(-\\sum_{i=0}^h\\beta_i H_i^\\Xi(x)\\right),\\\\\nM=\\int \\left(\\int L(\\Xi,x)\\,d\\mu_n(\\Xi)\\right)d\\gamma_n(x),\\\\\n\\int L\\,d(\\mu_n\\otimes\\gamma_n)=\n\\int \\left(\\int L(\\Xi,x)\\,d\\gamma_n(x)\\right)d\\mu_n(\\Xi)=M.\n\\end{gathered}"
+      },
+      {
+        "label": "Underlying coefficient and spatial measures",
+        "tex": "\\mu_n=\\mathcal N(0,I)\\ \\text{on the ordered coefficient space},\\qquad\n\\gamma_n=\\mathcal N(0,(2/3)I)\\ \\text{on the spatial block product}."
+      }
+    ],
+    "assumptions": [
+      "The dimension is a positive integer, depth is nonnegative, and the weights are deterministic. The isolated identity works for real weights and hence includes the paper's chosen positive weights and depth.",
+      "The coefficient measure is the actual ordered joint standard Gaussian. The spatial reference measure has independent real Gaussian coordinates of variance 2/3, packed into Euclidean blocks without rescaling.",
+      "The fields use the literal angular polynomials, radial cutoffs, normalized trailing directions and explicit zero-block extension. Joint measurability and integrability are conclusions, not hypotheses."
+    ],
+    "obligations": [
+      {
+        "id": "actual-joint-measurability",
+        "label": "Establish joint measurability with the source fields and zero extension"
+      },
+      {
+        "id": "joint-integrability",
+        "label": "Derive product integrability from Eq. (51) and the spatial envelope"
+      },
+      {
+        "id": "actual-fubini",
+        "label": "Identify Eq. (70) and the product integral with the same finite M"
+      }
+    ],
+    "lesson": {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment.linearWeight_joint_integrable_integral_eq",
+      "title": "Why the two integrals in the reference normalizer can be exchanged",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E70",
+          "label": "Zhou–Suzuki, Eq. (70) and the next paragraph",
+          "scope": "Actual linear weight and identification of the reference normalizer. Eq. (71) normalization is separate."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S4.E16",
+          "label": "Eq. (13)–(16), angular and radial fields",
+          "scope": "Actual finite polynomial, literal cutoff and zero-block extension."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.E51",
+          "label": "Eq. (51) and the spatial envelope",
+          "scope": "Fixed-location integrable exponential and integrable spatial expectation."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiJointLinearMoment"
+      ],
+      "assumptions": [
+        "The dimension is a positive integer, depth is nonnegative, and the weights are deterministic. The isolated identity works for real weights and hence includes the paper's chosen positive weights and depth.",
+        "The coefficient measure is the actual ordered joint standard Gaussian. The spatial reference measure has independent real Gaussian coordinates of variance 2/3, packed into Euclidean blocks without rescaling.",
+        "The fields use the literal angular polynomials, radial cutoffs, normalized trailing directions and explicit zero-block extension. Joint measurability and integrability are conclusions, not hypotheses."
+      ],
+      "statement": "Under the original coefficient Gaussian and the independent spatial reference Gaussian, the actual linear exponential weight is jointly Borel measurable and integrable. Its product integral and the coefficient-outer integral in Eq. (70) both equal M, the location integral of the fixed-location coefficient expectation.",
+      "formula": "\\begin{gathered}L(\\Xi,x)=\\exp\\!\\left(-\\sum_{i=0}^h\\beta_i H_i^\\Xi(x)\\right),\\\\\nM=\\int \\left(\\int L(\\Xi,x)\\,d\\mu_n(\\Xi)\\right)d\\gamma_n(x),\\\\\n\\int L\\,d(\\mu_n\\otimes\\gamma_n)=\n\\int \\left(\\int L(\\Xi,x)\\,d\\gamma_n(x)\\right)d\\mu_n(\\Xi)=M.\n\\end{gathered}",
+      "reader_note": "The previous theorem integrates coefficients first. Eq. (70) integrates locations first. The equality is a conclusion of Fubini after joint integrability, not an inference from the separate existence of totalized integrals.",
+      "steps": [
+        {
+          "title": "Show the actual weight is jointly measurable",
+          "text": "Coordinate extraction and packing are measurable. Each normalized direction is the product of the inverse norm and the original block; inversion uses its ordinary Borel real function, including the value at zero. Each angular field is a finite sum of finite products of these coordinates and coefficients. The event that a trailing block vanishes is a finite union of measurable zero sets. The exact zero extension, continuous cutoff and final exponential therefore preserve measurability.",
+          "formula": "\\begin{gathered}\n\\{(\\Xi,x):\\exists j\\ge i,\\ x_j=0\\}=\\bigcup_{j=i}^h\\{(\\Xi,x):x_j=0\\},\\\\\nu_j(x)=\\|x_j\\|^{-1}x_j,\\qquad\n(\\Xi,x)\\longmapsto H_i^\\Xi(x)\\longmapsto L(\\Xi,x)\n\\ \\text{Borel measurable}.\n\\end{gathered}",
+          "lean": "WithLp coordinate maps and Finset.measurable_fun_prod/sum handle the actual tensors. Measurable.ite uses the zero-block event; the exact cutoff's continuity comes from its independently checked lemma."
+        },
+        {
+          "title": "Use the two genuine integrability results",
+          "text": "At each fixed location, the Gaussian moment theorem supplies integrability in the coefficient variable. The weight is positive, so its norm is itself and the norm integral of a section is exactly the earlier spatial function m. That function was proved integrable under the actual spatial probability law. Together with joint measurability, these are the hypotheses of the product integrability criterion.",
+          "formula": "\\begin{gathered}\nL(\\cdot,x)\\in L^1(\\mu_n),\\qquad\n\\int |L(\\Xi,x)|\\,d\\mu_n(\\Xi)=m(x),\\\\\nm\\in L^1(\\gamma_n)\\quad\\Longrightarrow\\quad\nL\\in L^1(\\mu_n\\otimes\\gamma_n).\n\\end{gathered}",
+          "lean": "weightedRadialLevels_gaussian_mgf gives every coefficient section and linearMoment_spatialEnvelope gives spatial integrability. integrable_prod_iff' joins them after rewriting the norm using positivity."
+        },
+        {
+          "title": "Apply Fubini in both orders",
+          "text": "The product integral is now a genuine finite Bochner integral. Fubini identifies it with each iterated integral. The location-outer form is M by definition, so the coefficient-outer normalizer in Eq. (70) is exactly the same number.",
+          "formula": "\\begin{gathered}\n\\int_{\\Xi}\\int_x L(\\Xi,x)\\,d\\gamma_n(x)\\,d\\mu_n(\\Xi)\n=\\int L\\,d(\\mu_n\\otimes\\gamma_n)\\\\\n=\\int_x\\int_{\\Xi} L(\\Xi,x)\\,d\\mu_n(\\Xi)\\,d\\gamma_n(x)=M.\n\\end{gathered}",
+          "lean": "integral_prod and integral_prod_symm provide the two equalities from one product-integrability proof. Neither operation constructs the probability measure with the normalized density."
+        }
+      ],
+      "lean_statement": "The local definitions fix the exact two Gaussian measures, fields and positive exponential on coefficient × location. The returned conjunction provides measurable and integrable witnesses and two exact scalar equalities, with no normalization assumed.",
+      "lean_proof": "Work from measurable field components to the product integrability criterion, then use Fubini. The zero branch is explicit, and there is no smoothness or differentiability hypothesis.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree.angularDegreeComponent",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope.radialCutoff_continuous_mem_Icc_eq_one",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF.weightedRadialLevels_gaussian_mgf",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope"
+      ],
+      "mathlib_dependencies": [
+        "WithLp.measurable_ofLp",
+        "WithLp.measurable_toLp",
+        "Finset.measurable_fun_prod",
+        "Finset.measurable_fun_sum",
+        "Measurable.ite",
+        "MeasureTheory.integrable_prod_iff'",
+        "MeasureTheory.integral_prod",
+        "MeasureTheory.integral_prod_symm"
+      ],
+      "dependency_notes": "The fixed-location Gaussian proof and the spatial m envelope supply different integrability obligations. Source-feature smoothness is an alternative source justification for measurability, not a Lean dependency of this proof."
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment.linearWeight_joint_integrable_integral_eq",
+      "role": "proof-edge",
+      "supports": [
+        "actual-joint-measurability",
+        "joint-integrability",
+        "actual-fubini"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Source depth and weights are chosen for the hard family.",
+        "lean": "Any positive dimension, finite natural depth and deterministic real weights."
+      },
+      {
+        "source": "Eq. (70) is based on the original coefficient Gaussian and independent spatial reference Gaussian.",
+        "lean": "Exact ordered standard coefficient Gaussian and packed variance-2/3 coordinate product on location."
+      },
+      {
+        "source": "The two orders are identified when constructing the reference law.",
+        "lean": "Derive joint measurability and integrability and use both orders of Fubini, without constructing the normalized joint law."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "ed5d3c0bd80b265f3b9c446b945edefd062506ffc33e1a44e90e91faa4f490bc"
+}

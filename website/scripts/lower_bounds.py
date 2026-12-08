@@ -32,6 +32,8 @@ GAUSSIAN_ITEMS = (
     "huanjian-single-block-affinity",  # Optional until admitted on the built checkout.
 )
 OPTIMISATION_ITEMS = ("chewi-opt-v1-exercise-3-3-convex-gap-sharpness",)
+WARM_REFERENCE_ITEMS = ("slc-lsi-spatial-moment", "slc-lsi-joint-linear-moment",
+                        "slc-lsi-reference-location-law")
 # Fixed primary reading references, not publication bindings or proof credit.
 METROPOLIZED_SOURCE = "https://papers.nips.cc/paper/2021/hash/9c4e6233c6d5ff637e7984152a3531d5-Abstract.html"
 WARM_MALA_SOURCE = "https://arxiv.org/abs/2109.13055v2"
@@ -100,6 +102,7 @@ def components(rows: list[dict], label: str) -> str:
 def render(model: dict, items: dict, data: dict, nodes: dict) -> str:
     opt = reviewed_readings(OPTIMISATION_ITEMS, items, data, nodes)
     gaussian = reviewed_readings(GAUSSIAN_ITEMS, items, data, nodes)
+    warm = reviewed_readings(WARM_REFERENCE_ITEMS, items, data, nodes)
     midpoint = case_link(model, "ASTIS-SW-MIDPOINT-2026", "Midpoint Langevin reader")
     gaussian_case = case_link(model, "ASTIS-SW-GAUSSIAN-COMPLEXITY-2026", "Gaussian Complexity reader")
     nonlinear = case_link(model, "ASTIS-SW-SLC-LSI-COMPLEXITY-2026", "SLC / LSI query-complexity reader")
@@ -174,7 +177,13 @@ def render(model: dict, items: dict, data: dict, nodes: dict) -> str:
             'layered Gaussian tensor fields for strongly log-concave targets, and hidden angular caps '
             'for smooth targets satisfying LSI. Cold-start, unknown warm-start and LSI results have separate contracts.</p>'
             '<p>' + nonlinear + '</p><p>All main results are open in Lean. The source outline locates what must be proved; '
-            'it does not certify reuse of Gaussian Complexity or optimisation lower bounds.</p></details></section>'
+            'it does not certify reuse of Gaussian Complexity or optimisation lower bounds.</p>'
+            + ('<p>To follow the warm-start comparison, first average the linear weight over the '
+               'random coefficients at a fixed position. Next justify exchanging the two Gaussian '
+               'integrals. Finally divide by the resulting normalizer and take the position marginal. '
+               'In the paper this constructs a reference law, not a lower bound on the number of queries.</p>'
+               + components(warm, "Read the reviewed steps in the reference-law calculation")
+               if warm else '') + '</details></section>'
             '<section id="connections"><h2>Shared mathematics, not isolated shelves</h2>'
             '<p>Read an algorithm’s upper and lower bounds beside the same definitions. Then ask which '
             'proof ingredients can be reused in another subject—not merely which papers have similar titles.</p>'

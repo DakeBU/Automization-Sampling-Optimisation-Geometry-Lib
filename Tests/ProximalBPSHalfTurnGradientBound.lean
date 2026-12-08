@@ -9,6 +9,7 @@ open scoped NNReal RealInnerProductSpace ContDiff
 noncomputable section
 
 -- Supply the actual conditional-mean operator and the densely defined gradient.
+set_option maxHeartbeats 2400000 in
 set_option maxRecDepth 12000 in
 example
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]

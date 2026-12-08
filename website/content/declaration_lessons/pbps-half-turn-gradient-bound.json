@@ -42,7 +42,7 @@
           "lean": "/-- Centering commutes with the coordinate change from the normalized displacement to\nthe reflected observation. The identity holds on every fibre, including exceptional\nobservations for which a version of a conditional expectation would be ambiguous. -/\nprivate theorem reflected_mean {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1/2) (y : E) :\n    let S := (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let R := (volume : Measure E).tilted (fun x => -(V x + ‖x-y‖ ^ 2 / (2*η)))\n    let q := R.map (fun x => (Real.sqrt η)⁻¹ • (x-y))\n    (∫ x, x ∂S) = y + (2 * Real.sqrt η) • ∫ t, t ∂q := by\n  intro S R q\n  let r := Real.sqrt η\n  have hr : r ≠ 0 := (Real.sqrt_pos.mpr hη).ne'\n  let μ := (volume : Measure E).tilted (fun x => -V x)\n  have hI := Integrable.of_integral_ne_zero\n    (GibbsAugmentation.normalized_augmentation_density hα hV (fun x v => (hH x v).1) hη).1.ne'\n  have hR : μ.tilted (fun x => -‖x-y‖^2/(2*η)) = R := by\n    rw [tilted_tilted hI]\n    congr 1\n    funext x\n    simp only [Pi.add_apply]\n    ring\n  have law := (LiteralReflectedMean.reflected_gibbs_mean_c1 hα hV (fun x v => (hH x v).1)\n    hη (f := fun _ : E => (0 : ℝ)) contDiff_const HasCompactSupport.zero).1 y\n  change S = (μ.tilted _).map _ at law\n  rw [hR] at law\n  have reflected : S = q.map (fun t => y + (2*r) • t) := by\n    rw [law, Measure.map_map (by fun_prop) (by fun_prop)]\n    congr 1\n    funext x\n    change (2:ℝ) • x - y = y + (2*r) • (r⁻¹ • (x-y))\n    rw [smul_smul, mul_assoc, mul_inv_cancel₀ hr, mul_one]\n    module\n  obtain ⟨hq, hid, -⟩ := ConditionalGradientCovariance.conditional_gradient_covariance\n    hα (by exact_mod_cast hαβ) hV hH hη hsmall y\n  let : IsProbabilityMeasure q := hq\n  have iid : Integrable (fun t : E => t) q := hid.integrable (by norm_num)\n  rw [reflected, integral_map (by fun_prop) (f := fun x : E => x) continuous_id.aestronglyMeasurable]\n  change (∫ t, y + (2*r) • t ∂q) = _\n  rw [integral_add (f := fun _ : E => y) (g := fun t : E => (2*r) • t)\n    (integrable_const y) (iid.smul (2*r)), integral_const, integral_smul]\n  simp [r]\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnGradientBound.lean",
-            "source_raw_sha256": "d8cf7e99ba10949667e63358a8a3aea84705fc5ceedf55620c608b415731ef0d",
+            "source_raw_sha256": "3d4c86106d93f1dd7e7520e52d151bb4a5447f1ed190832bc84125c5e8ce796a",
             "exact_code_raw_sha256": "a636a8f79a956742156821c06d5424388ad7c93fcda85fde56f0a5b6d9fecab5",
             "start_line": 15,
             "end_line": 61
@@ -56,24 +56,24 @@
           "lean": "  obtain ⟨gradTw, hgradTw, -⟩ := MacroscopicDerivativeFormula.actual_macroscopic_derivative_formula\n    hα hαβ hV hH hη hcap T hT G hG w v hw\n  let d := v - gradTw\n  have hd : (w - T w, d) ∈ G.closure.graph := G.closure.graph.sub_mem hw hgradTw\n  refine ⟨d, hd, ?_⟩\n  intro b\n  let r := Real.sqrt η\n  let F := fun p : E × E => (p.2, (2:ℝ) • p.1 - p.2)\n  let Λ := J.map F\n  let mp : MeasurePreserving F J Λ := ⟨by dsimp [F]; fun_prop, rfl⟩\n  let R := fun y : E => (volume : Measure E).tilted (fun x => -(V x + ‖x-y‖^2/(2*η)))\n  let q := fun y : E => (R y).map (fun x => r⁻¹ • (x-y))\n  let a := fun y : E => ∫ x, v x ∂S y\n  let defect := fun y : E => ‖a y‖^2 - covarianceBilin (q y) (a y) (a y)\n  let affine := fun p : E × E => inner ℝ (a p.1) (p.2 - ∫ x, x ∂S p.1)\n  let e := fun p : E × E => w p.2 - (∫ x, w x ∂S p.1) - affine p\n  let residual := ‖v‖^2 - ∫ y, ‖a y‖^2 ∂ν\n  obtain ⟨_, _, he, split, _, _, hvariance, herr⟩ :=\n    ConditionalAffineApproximation.actual_conditional_affine_approximation\n      hα hαβ hV hH hη hcap G hG w v hw\n  change MemLp e 2 Λ at he\n  change ∫ x, e x ^ 2 ∂Λ ≤ 4 * η * residual at herr\n  change (∫ p, ‖v p.2 - a p.1‖^2 ∂Λ) = residual at hvariance\n  have hres : 0 ≤ residual := by\n    rw [← hvariance]\n    exact integral_nonneg fun p => sq_nonneg _\n  obtain ⟨hpos, hint, henergy⟩ := ConditionalAffineEnergy.actual_conditional_affine_energy\n    hα hαβ hV hH hη hsmall T hT G hG w v d hw hd\n  change Integrable defect ν at hint\n  change residual + ∫ y, defect y ∂ν ≤ 3 * ‖d‖ * ‖v‖ at henergy\n  have hpos' : 0 ≤ ∫ y, defect y ∂ν := integral_nonneg hpos\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnGradientBound.lean",
-            "source_raw_sha256": "d8cf7e99ba10949667e63358a8a3aea84705fc5ceedf55620c608b415731ef0d",
+            "source_raw_sha256": "3d4c86106d93f1dd7e7520e52d151bb4a5447f1ed190832bc84125c5e8ce796a",
             "exact_code_raw_sha256": "d73f27b21384d75b689d12f74c13e6f17a1855a53ef11b802f161df566b82c03",
-            "start_line": 106,
-            "end_line": 136
+            "start_line": 130,
+            "end_line": 160
           }
         },
         {
           "title": "Apply Proposition C.2 to the same half-turn",
           "text": "Integration against the conditional kernel makes \\(y\\mapsto a_y\\) measurable. Starting from any observation and position, both constructions use the same endpoint at time \\(\\pi\\) with the same reference, momentum and clock laws. Their operators agree on square-integrable representatives. Apply the global affine estimate to \\(L=\\langle a_y,W-\\mathbb E[W\\mid y]\\rangle\\).",
           "formula": "\\|(I+D)L\\|^2\\le 88\\beta\\eta B.",
-          "detail": "The proof equates the two kernels pointwise and then the two bounded operators by their actions on all L² classes.",
+          "detail": "The typed pair halfTurnAndReflection selects A and U from one construction. The pointwise equality of the two physical return kernels gives equality of their actions on every square-integrable representative.",
           "lean": "  -- Use the conditional kernel to select a measurable version of the coefficient.\n  obtain ⟨_, _, _, S₀, hS₀, hS, _⟩ := CenteredDefectOperator.actual_centered_selfadjoint_defect\n    hα hαβ hV hH hη hcap\n  let : IsMarkovKernel S₀ := hS₀\n  have ha : Measurable a := by\n    have eq : a = fun y => ∫ x, v x ∂S₀ y := funext fun y => by\n      change (∫ x, v x ∂S y) = _\n      rw [hS y]\n    rw [eq]\n    exact ((Lp.stronglyMeasurable v).comp_measurable measurable_snd\n      |>.integral_kernel_prod_right' (κ := S₀)).measurable\n  obtain ⟨H', A', _, law', act', _, global⟩ := ActualAffineHalfTurn.actual_affine_half_turn\n    hα hαβ hV hH hη hhalf ρ hρ hρ'\n  -- Equality on every starting pair identifies the returned-position kernel of C.2.\n  let H := micro.2.choose_spec.choose_spec.2.2.2.2.choose_spec.2.2.choose\n  have row (y x : E) : H' (y,x) = H (y,x) := by\n    have eqR : R y = (volume : Measure E).tilted (fun t => -V t - ‖t-y‖^2/(2*η)) :=\n      have exponents (t : E) : -(V t + ‖t-y‖^2/(2*η)) = -V t - ‖t-y‖^2/(2*η) := by ring\n      congrArg ((volume : Measure E).tilted) (funext exponents)\n    have eqDraw := congrArg (fun m : Measure E => (m.prod (stdGaussian E)).prod\n      (Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ)))) eqR\n    let Z := micro.2.choose_spec.choose\n    let endpoint := fun u : (E × E) × (ℕ → ℝ) =>\n      (Z y u.1.1 (x, u.1.2) ⟨Real.pi, Real.pi_pos.le⟩ u.2).1\n    exact (law' y x).trans ((congrArg (Measure.map endpoint) eqDraw).trans (ret.2.2.1 y x).symm)\n  have sameOp : A' = A := by\n    apply ContinuousLinearMap.ext\n    intro g\n    apply Lp.ext\n    have h1 := act' (g : E × E → ℝ) (Lp.memLp g)\n    have h2 := (half.2.2.2.choose_spec.2.2.1 (g : E × E → ℝ) (Lp.memLp g)).2\n    change (A' _) =ᵐ[J] (fun z : E × E => ∫ t, g (t,z.2) ∂H' (z.2,z.1)) at h1\n    change (A _) =ᵐ[J] (fun z : E × E => ∫ t, g (t,z.2) ∂H (z.2,z.1)) at h2\n    rw [Lp.toLp_coeFn] at h1 h2\n    refine h1.trans (Filter.EventuallyEq.trans ?_ h2.symm)\n    filter_upwards with z\n    exact congrArg (fun m : Measure E => ∫ t, g (t,z.2) ∂m) (row z.2 z.1)\n  subst A'\n  let f := fun z : E × E => inner ℝ (a z.2) (r⁻¹ • (z.1-z.2) - ∫ t, t ∂q z.2)\n  obtain ⟨hf, _, hbound⟩ := global a ha hint\n  change MemLp f 2 J at hf\n  let L := hf.toLp f\n  change ‖L + D L‖^2 ≤ 88 * (β : ℝ) * η * ∫ y, defect y ∂ν at hbound\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnGradientBound.lean",
-            "source_raw_sha256": "d8cf7e99ba10949667e63358a8a3aea84705fc5ceedf55620c608b415731ef0d",
+            "source_raw_sha256": "3d4c86106d93f1dd7e7520e52d151bb4a5447f1ed190832bc84125c5e8ce796a",
             "exact_code_raw_sha256": "6551acb3d08ba23e78d31ac0dd5d19c95011e5d9f7b1b59d22b5d35a9fc2811e",
-            "start_line": 137,
-            "end_line": 179
+            "start_line": 161,
+            "end_line": 203
           }
         },
         {
@@ -84,10 +84,10 @@
           "lean": "  let err := (Lp.compMeasurePreservingₗᵢ ℝ F mp) (he.toLp e)\n  have hcoord (p : E × E) : affine (F p) = (2*r) * f p := by\n    have mean := reflected_mean hα hαβ hV hH hη hhalf p.2\n    change (∫ x, x ∂S p.2) = p.2 + (2*r) • ∫ t, t ∂q p.2 at mean\n    change inner ℝ (a p.2) ((2:ℝ) • p.1 - p.2 - ∫ x, x ∂S p.2) = _\n    rw [mean]\n    change _ = (2*r) * inner ℝ (a p.2) _\n    rw [← real_inner_smul_right]\n    congr 1\n    rw [smul_sub, smul_smul, mul_assoc, mul_inv_cancel₀ (Real.sqrt_pos.mpr hη).ne', mul_one]\n    module\n  have hU := half.2.2.2.choose_spec.2.2.2.2.2.choose_spec.1\n  have hsplit := split U.toContinuousLinearMap hU M.toContinuousLinearMap\n    (fun g => Lp.coeFn_compMeasurePreserving g ⟨measurable_snd, rfl⟩)\n  have heRep : ⇑err =ᵐ[J] fun z => e (F z) :=\n    (Lp.coeFn_compMeasurePreserving _ mp).trans (mp.quasiMeasurePreserving.ae_eq_comp he.coeFn_toLp)\n  have hb : b = (2*r) • L + err := by\n    apply Lp.ext\n    filter_upwards [hsplit, Lp.coeFn_add ((2*r) • L) err, Lp.coeFn_smul (2*r) L,\n      hf.coeFn_toLp, heRep] with p hs hsum hsm hL her\n    change b p = affine (F p) + e (F p) at hs\n    change L p = f p at hL\n    change b p = (((2*r) • L + err : Lp ℝ 2 J) : E × E → ℝ) p\n    rw [hs, hsum, Pi.add_apply, hsm, Pi.smul_apply, hL, her, hcoord]\n    rfl\n  have en : ‖err‖^2 = ∫ p, e p ^ 2 ∂Λ := by\n    rw [show ‖err‖ = ‖he.toLp e‖ from (Lp.compMeasurePreservingₗᵢ ℝ F mp).norm_map _,\n      ← real_inner_self_eq_norm_sq, L2.inner_def]\n    apply integral_congr_ae\n    filter_upwards [he.coeFn_toLp] with x hx\n    simp [hx, sq]\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnGradientBound.lean",
-            "source_raw_sha256": "d8cf7e99ba10949667e63358a8a3aea84705fc5ceedf55620c608b415731ef0d",
+            "source_raw_sha256": "3d4c86106d93f1dd7e7520e52d151bb4a5447f1ed190832bc84125c5e8ce796a",
             "exact_code_raw_sha256": "da4ce2593934c2d497249235cce278d3d2b29799b1171e4ecf0625825b2f26cf",
-            "start_line": 180,
-            "end_line": 210
+            "start_line": 204,
+            "end_line": 234
           }
         },
         {
@@ -98,16 +98,17 @@
           "lean": "  let Y := lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J\n  let : Fact (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E) ≤\n      (inferInstance : MeasurableSpace (E × E))) := ⟨measurable_snd.comap_le⟩\n  have hQ (x : Lp ℝ 2 J) : ‖Q x‖ ≤ ‖x‖ := by\n    change ‖((1 : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J) - Y.starProjection) x‖ ≤ ‖x‖\n    rw [← Y.starProjection_orthogonal']\n    exact Yᗮ.norm_starProjection_apply_le x\n  have hA : ‖A‖ ≤ 1 := half.2.2.2.choose_spec.2.1\n  have hD : ‖D err‖ ≤ ‖err‖ := (hQ _).trans <| (A.le_opNorm _).trans <|\n    (mul_le_mul_of_nonneg_right hA (norm_nonneg _)).trans (by simpa using hQ err)\n  have hErr := (norm_add_le err (D err)).trans (add_le_add le_rfl hD)\n  have result : b + D b = (2*r) • (L + D L) + (err + D err) := by\n    rw [hb, map_add, map_smul, smul_add]\n    abel\n  have htri := norm_add_le ((2*r) • (L + D L)) (err + D err)\n  rw [← result, norm_smul, Real.norm_of_nonneg (by positivity : 0 ≤ 2*r)] at htri\n  have hlin : ‖b + D b‖ ≤ (2*r)*‖L+D L‖ + 2*‖err‖ := by linarith only [htri, hErr]\n  have hr2 : r^2 = η := Real.sq_sqrt hη.le\n  have hsq := pow_le_pow_left₀ (norm_nonneg _) hlin 2\n  have hsum : ‖b+D b‖^2 ≤ 8 * η * ‖L+D L‖^2 + 8 * ‖err‖^2 := by\n    nlinarith only [hsq, sq_nonneg ((2*r)*‖L+D L‖ - 2*‖err‖),\n      congrArg (fun z => z * ‖L+D L‖^2) hr2]\n  rw [en] at hsum\n  have hcoef : 8 * η * (88 * (β : ℝ) * η * ∫ y, defect y ∂ν) ≤ 32 * η * ∫ y, defect y ∂ν := by\n    nlinarith only [mul_nonneg (mul_nonneg hη.le hpos') (sub_nonneg.mpr hsmall),\n      mul_nonneg hη.le hpos']\n  nlinarith only [hsum, mul_le_mul_of_nonneg_left hbound (show 0 ≤ 8*η by positivity),\n    hcoef, herr, mul_le_mul_of_nonneg_left henergy (show 0 ≤ 32*η by positivity)]\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnGradientBound.lean",
-            "source_raw_sha256": "d8cf7e99ba10949667e63358a8a3aea84705fc5ceedf55620c608b415731ef0d",
+            "source_raw_sha256": "3d4c86106d93f1dd7e7520e52d151bb4a5447f1ed190832bc84125c5e8ce796a",
             "exact_code_raw_sha256": "68f9643d14274ed5f364d1fffa7d700fb727c84824936fa5437dfc3cd1fefd7d",
-            "start_line": 211,
-            "end_line": 238
+            "start_line": 235,
+            "end_line": 262
           }
         }
       ],
       "lean_proof": "Match the reflected and normalized affine coordinates and the returned-position kernels, pull back the error, and use the two bounds of Lemma C.6 after the triangle inequality.",
       "helpers": [
-        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound.reflected_mean"
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound.reflected_mean",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound.halfTurnAndReflection"
       ],
       "astis_dependencies": [
         "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block",

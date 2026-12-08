@@ -62,6 +62,29 @@ private theorem reflected_mean {E : Type*} [NormedAddCommGroup E] [InnerProductS
 
 set_option maxRecDepth 12000 in
 set_option maxHeartbeats 2400000 in
+/-- The joint half-turn averaging operator and the reflection isometry selected by the
+actual microscopic construction. Both act on the same Gaussian augmentation. -/
+private def halfTurnAndReflection
+    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
+    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]
+    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}
+    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)
+    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧
+      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)
+    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)
+    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :
+    let μ := (volume : Measure E).tilted (fun x => -V x)
+    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))
+    (Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J) × (Lp ℝ 2 J →ₗᵢ[ℝ] Lp ℝ 2 J) := by
+  intro μ J
+  let micro := ActualMicroscopicBlock.actual_microscopic_block hα hαβ hV hH hη
+    (hsmall.trans (by norm_num)) ρ hρ hρ'
+  let ret := micro.2.choose_spec.choose_spec.2.2.2.2.choose_spec.2.2.choose_spec
+  let half := ret.2.2.2.2.2.2.choose_spec.2.2.2.choose_spec
+  exact (half.2.2.2.choose, half.2.2.2.choose_spec.2.2.2.2.2.choose)
+
+set_option maxRecDepth 12000 in
+set_option maxHeartbeats 2400000 in
 /-- Before spectral localization, the squared microscopic half-turn residual is controlled
 by the gradients of the input and of its macroscopic defect. -/
 theorem actual_half_turn_gradient_bound
@@ -78,17 +101,12 @@ theorem actual_half_turn_gradient_bound
     let ν := J.snd
     let S := fun y : E => (volume : Measure E).tilted
       (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))
-    let micro := ActualMicroscopicBlock.actual_microscopic_block hα hαβ hV hH hη
-      (hsmall.trans (by norm_num)) ρ hρ hρ'
-    let ret := micro.2.choose_spec.choose_spec.2.2.2.2.choose_spec.2.2.choose_spec
-    let half := ret.2.2.2.2.2.2.choose_spec.2.2.2.choose_spec
-    let A := half.2.2.2.choose
-    let U := half.2.2.2.choose_spec.2.2.2.2.2.choose
+    let ops := halfTurnAndReflection hα hαβ hV hH hη hsmall ρ hρ hρ'
     let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=
       (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL
         ∘L condExpL2 ℝ ℝ measurable_snd.comap_le
     let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P
-    let D := Q ∘L A ∘L Q
+    let D := Q ∘L ops.1 ∘L Q
     let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)
     ∀ T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν,
       (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) →
@@ -97,10 +115,16 @@ theorem actual_half_turn_gradient_bound
           ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ f =ᵐ[ν] φ ∧ g =ᵐ[ν] gradient φ) →
         ∀ (w : Lp ℝ 2 ν) (v : Lp E 2 ν), (w, v) ∈ G.closure.graph →
           ∃ d : Lp E 2 ν, (w - T w, d) ∈ G.closure.graph ∧
-            let b := Q (U (M w))
+            let b := Q (ops.2 (M w))
             ‖b + D b‖ ^ 2 ≤ 96 * η * ‖d‖ * ‖v‖ := by
   classical
-  intro μ J ν S micro ret half A U P Q D M T hT G hG w v hw
+  intro μ J ν S ops P Q D M T hT G hG w v hw
+  let micro := ActualMicroscopicBlock.actual_microscopic_block hα hαβ hV hH hη
+    (hsmall.trans (by norm_num)) ρ hρ hρ'
+  let ret := micro.2.choose_spec.choose_spec.2.2.2.2.choose_spec.2.2.choose_spec
+  let half := ret.2.2.2.2.2.2.choose_spec.2.2.2.choose_spec
+  let A := ops.1
+  let U := ops.2
   have hcap : (β : ℝ) * η ≤ 1 := hsmall.trans (by norm_num)
   have hhalf : (β : ℝ) * η ≤ 1/2 := hsmall.trans (by norm_num)
   obtain ⟨gradTw, hgradTw, -⟩ := MacroscopicDerivativeFormula.actual_macroscopic_derivative_formula

@@ -1,5 +1,17 @@
 # Notices
 
+## PaperLib Markov-chain compatibility package
+
+The Markov-chain modules and original source archive in
+[`integrations/paperlib-markov`](integrations/paperlib-markov/README.md) come from
+[The PaperLib contributors, Google DeepMind formal-papers](https://github.com/google-deepmind/formal-papers/tree/e40841e338ca701766205118b02a9f4339ceef94/PaperLib/Probability/MarkovChain),
+Apache-2.0. See the [upstream license](integrations/paperlib-markov/upstream/LICENSE),
+[changed files](integrations/paperlib-markov/compatibility.json), and the separately
+attributed [partial time-reversal adaptation](proof-attempts/paperlib-markov/README.md).
+Unchanged files retain their upstream notices; adaptations identify the changes.
+Downstream users should preserve provenance and distribute the applicable license.
+No upstream endorsement or ASTIS ownership of these results is implied.
+
 ## Textbook and Blueprint website
 
 - Sinho Chewi, *Log-Concave Sampling*

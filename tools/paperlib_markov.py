@@ -12,6 +12,7 @@ from pathlib import Path
 
 PIN = "e40841e338ca701766205118b02a9f4339ceef94"
 TREE = "e406982054adbd66cbad5a194210203ba4976936"
+TAUCETI_433 = "300a11453493c8aed49d49a49409c79b8fd185c5"
 PREFIX = "PaperLib/Probability/MarkovChain"
 REPO = "https://github.com/google-deepmind/formal-papers"
 INDEX = Path(__file__).resolve().parents[1] / "research-wiki/external-lean-libraries/paperlib-markov-index.json"
@@ -220,7 +221,7 @@ def validate_vendor(data):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
-    p.add_argument("command", choices=("refresh", "check", "search", "find-lean", "compat", "build"))
+    p.add_argument("command", choices=("refresh", "check", "search", "find-lean", "compat", "build", "tau-audit"))
     p.add_argument("query", nargs="?", default="")
     p.add_argument("--checkout", type=Path, help="Git clone containing the exact pin (required for refresh)")
     a = p.parse_args()
@@ -238,7 +239,21 @@ def main():
         check_pins()
     if a.command == "check" and a.checkout and data != snapshot(a.checkout):
         raise ValueError("Stale module metadata")
-    if a.command == "build":
+    if a.command == "tau-audit":
+        if not a.checkout:
+            p.error("tau-audit needs --checkout PATH to a TauCeti clone containing v4.33.0")
+        tree = git(a.checkout, "ls-tree", "-r", "--name-only", TAUCETI_433, "--", "TauCeti").decode().splitlines()
+        found = {s[:-5].replace("/", ".") for s in tree if s.endswith(".lean")}
+        requested = {s for r in data["modules"] for s in r["imports"] if s.startswith("TauCeti.")}
+        pin = git(a.checkout, "show", TAUCETI_433 + ":lean-toolchain").decode().strip()
+        deps = json.loads(git(a.checkout, "show", TAUCETI_433 + ":lake-manifest.json"))["packages"]
+        mathlib = next(d["rev"] for d in deps if d["name"] == "mathlib")
+        print(f"TauCeti {TAUCETI_433}: {pin}; Mathlib {mathlib}")
+        print(f"{len(requested & found)}/{len(requested)} exact direct import paths present; path matches are not compiler evidence.")
+        for name in sorted(requested):
+            if not a.query or a.query.casefold() in name.casefold():
+                print(("present " if name in found else "absent  ") + name)
+    elif a.command == "build":
         # Large independent Mathlib imports can exceed the memory of CI or a laptop when
         # launched together. Build the nine new modules in dependency order; Lake reuses them.
         package = SOURCE_ZIP.parent

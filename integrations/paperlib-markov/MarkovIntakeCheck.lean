@@ -1,0 +1,30 @@
+import SamplinglibMarkov
+import Lean.Util.CollectAxioms
+
+/-! Enforce the transitive trust boundary for the entire vendored slice and the
+countable-state compatibility port, not just a grep of their source files. -/
+open Lean in
+run_cmd do
+  let env ← getEnv
+  let modules := #[`PaperLib.Probability.MarkovChain.BernoulliRunCounts,
+    `PaperLib.Probability.MarkovChain.HamiltonFilter,
+    `PaperLib.Probability.MarkovChain.RostShape,
+    `PaperLib.Probability.MarkovChain.UniformHitting,
+    `PaperLib.Probability.MarkovChain.BinomialDecay,
+    `PaperLib.Probability.MarkovChain.BirthDeathHardy,
+    `PaperLib.Probability.MarkovChain.GenerativeFlowNetwork,
+    `PaperLib.Probability.MarkovChain.PolyaUrn.Basic,
+    `PaperLib.Probability.MarkovChain.RunLengthEmbedding, `AtomicReversal]
+  let allowed := #[`propext, `Quot.sound, `Classical.choice]
+  let mut selected := #[]
+  for mod in modules do
+    let some idx := env.getModuleIdx? mod | throwError "Missing intake module: {mod}"
+    selected := selected.push idx
+  let mut seen := #[]
+  for (n, _) in env.constants.toList do
+    if let some idx := env.getModuleIdxFor? n then
+      if selected.contains idx then
+        if !seen.contains idx then seen := seen.push idx
+        for ax in (← collectAxioms n) do
+          unless allowed.contains ax do throwError "Non-standard axiom {ax} in {n}"
+  unless seen.size == modules.size do throwError "Empty intake module"

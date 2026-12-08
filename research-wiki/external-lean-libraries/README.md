@@ -10,6 +10,7 @@ declaration for it.
 | Reference | Card | Role |
 |---|---|---|
 | Mathlib | `mathlib.md` | primary local API and upstream target |
+| Google DeepMind / The PaperLib contributors | [Markov-chain intake](../../integrations/paperlib-markov/README.md) | Complete pinned subtree index; opt-in, attributed Lean 4.33 compatibility subset; upstream axioms and conceptual correspondences are not project-owned proofs. |
 | Chewi Log-Concave Sampling | `log-concave-sampling-notes.md` | primary roadmap for `ASTIS-CHEWI-001` |
 | `YuanheZ/lean-stat-learning-theory` | `lean-stat-learning-theory.md` | probability/statistics porting style and reusable proof patterns |
 | `auto-res/lean-rademacher` | `lean-rademacher.md` | Rademacher and empirical-process reference patterns |

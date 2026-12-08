@@ -1,0 +1,129 @@
+"""The Markov-chain intake reader, projected from the immutable external inventory."""
+from html import escape
+from pathlib import Path
+import re
+from zipfile import ZipFile
+import paperlib_markov as intake
+
+ROOT = Path(__file__).resolve().parents[2]
+PACKET = ROOT / "proof-attempts/paperlib-markov"
+FILE = PACKET / "AtomicReversal.lean"
+URL = f"{intake.REPO}/blob/{intake.PIN}/{intake.PREFIX}"
+
+
+def exact(name, src):
+    # Preserve the statement + proof from the compiled file; do not hand-copy Lean.
+    start = re.search(r"(?m)^(?:theorem|def) " + re.escape(name) + r"\b", src)
+    if not start:
+        raise ValueError("Missing displayed Lean declaration: " + name)
+    rest = src[start.start():]
+    end = re.search(r"\n(?:/--|/-!|@\[|(?:(?:private|protected|public|noncomputable) )*(?:theorem|lemma|def|instance|section|namespace|end|set_option)\b)", rest)
+    return escape(rest[:end.start() if end else None].strip())
+
+
+def render():
+    data = intake.load()
+    native = intake.validate_vendor(data)
+    adapted = intake.ports()
+    def status(file):
+        if file in adapted:
+            return "locally importable · 4.33 adaptation"
+        return "locally importable · unmodified upstream" if file in native else "upstream source only"
+    src = FILE.read_text(encoding="utf-8")
+    def anchor(path, title):
+        return f'<a href="{URL}/{escape(path, quote=True)}">{escape(title)}</a>'
+    proofs = [
+        ("backward", "What if the current state has mass zero?",
+         r"For \(0<\pi_x<\infty\), set \(K^*(x,y)=\pi_yK(y,x)/\pi_x\). At a null or infinite atom choose the point mass at \(x\). This specifies a version there; it is not forced by the observed flow."),
+        ("flux", "Why does the backward flux match?",
+         r"Invariance gives \(\sum_y\pi_yK(y,x)=\pi_x\). At a positive atom, multiply the definition by \(\pi_x\). At a null atom the nonnegative summands are all zero. Sigma-finiteness excludes infinite singleton mass."),
+        ("markov", "Why is every backward row a probability?",
+         r"The incoming mass at \(x\) is \(\pi_x\), so the normalized row sums to one. The fallback row also sums to one. This step does not assume the forward kernel is Markov."),
+        ("invariant", "Is the same measure stationary backwards?",
+         r"Now assume the forward kernel is Markov. Sum the flux identity in the other direction: the forward row sums to one. Equality on all singletons determines a measure on this countable space."),
+        ("involution_on_positive", "What happens if we reverse twice?",
+         r"Use flux twice and cancel the finite positive mass of the starting atom. This recovers the original row on positive atoms, with no equality claimed off support."),
+        ("reversible_iff_fixed_on_positive", "When do the forward and backward rows agree?",
+         r"The forward chain is reversible exactly when its rows equal the reverse on positive atoms. The singleton balance test supplied by Samplinglib turns those atomic equations into the setwise detailed-balance condition."),
+    ]
+    rows = "".join(f'<details><summary>{title}</summary><p>{proof}</p><details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name,src)}</code></pre></details></details>' for name,title,proof in proofs)
+    native_guides = {
+        "BinomialDecay.lean": ("binomialDecayHitProb_rec", "How do survivor counts determine a hitting probability?",
+            r"For \(0\le q<1\) and natural counts \(l<n\), let \(H_l(n)\) be the probability that the binomial decay chain starting at \(n\) ever visits \(l\). Then \(H_l(n)=\sum_{k=0}^n {n\choose k}q^k(1-q)^{n-k} H_l(k)\).",
+            r"The target is not hit at time zero. Partition by which particles survive the first step, apply the remaining-lifetime law on each event, then group subsets of the same size. The term \(k=n\) is present: all particles can survive."),
+        "BirthDeathHardy.lean": ("birthDeathGap_fin_two", "What is the exact two-state gap?",
+            r"Take positive state masses \(p_0+p_1=1\) and positive edge weight \(b\). The Poincaré gap for these weights is \(b/(p_0p_1)\).",
+            r"Variance is \(p_0p_1(f_1-f_0)^2\); the edge energy is \(b(f_1-f_0)^2\). Their ratio is constant on nonconstant functions, and a two-valued test function attains it. This is the stated energy convention, not a bound for every Markov kernel."),
+        "GenerativeFlowNetwork.lean": ("diamond_visitProb_sink_one", "Why is one sink reached with probability 3/4?",
+            r"In the specified five-state diamond flow network, sink 3 has visitation probability \(3/4\).",
+            r"The local flow-conservation theorem turns sink probability into its reward divided by all sink rewards. Here those numbers are 3 and 4. The Lean proof checks that the vertex is a sink and that total reward is positive before dividing."),
+        "PolyaUrn/Basic.lean": ("totalWeight_ae_eq", "What is deterministic in a random urn?",
+            r"In the balanced urn process with replacement row sum \(\theta\) and almost surely fixed initial vector \(x_0\), at each natural \(n\) the total weight equals \(\sum_j x_{0j}+n\theta\) almost surely.",
+            r"On each update event, sum the coordinate changes. Regardless of the colour drawn, its replacement row sums to the same \(\theta\). Induct from the initial total. The conclusion concerns the total, not individual colour counts."),
+        "RunLengthEmbedding.lean": ("measureReal_stepRunHistogram_eq_dotProduct", "Can a run histogram be computed by a finite chain?",
+            r"For a word of \(M\ge1\) steps, let its internal indicators be measurable, mutually independent and Bernoulli with common success probability \(p\) under a probability law. For target length \(b\ge2\), count cap \(L\ge\lfloor M/b\rfloor\), and \(w\le L\), the exact probability of \(w\) blocks of length \(b\) is a matrix-power observable.",
+            r"Replace the block histogram by the exact count of indicator runs of length \(b-1\). Start at the specified finite-state initial vector, apply the transition matrix \(M-1\) times, and take its dot product with the observable for \(w\). This uses independence, unlike the deterministic block-grouping identity."),
+        "UniformHitting.lean": ("ae_exists_mem_of_partialTraj_reach", "When is a hit certain?",
+            r"Start with a probability law supported on a measurable invariant region. If every history ending there has probability at least \(\varepsilon>0\) to hit a measurable target within a fixed positive number of steps, almost every trajectory eventually hits it.",
+            r"Condition on each successive block. Its chance of missing again is at most \(1-\varepsilon\); after \(m\) blocks the probability of never having hit is at most \((1-\varepsilon)^m\to0\). The blocks need not be independent, and the kernels may change with time."),
+        "HamiltonFilter.lean": ("sum_hamiltonFilterStep_eq_one", "Why does a filter update still sum to one?",
+            r"Start from two nonnegative regime weights summing to one. In the two-state Gaussian model with a common mean, positive standard deviations and valid transition probabilities, the filtered weights sum to one for every real observation.",
+            r"Predict the two regime masses, multiply each by its emission density, and call the results \(a_0,a_1\). Their sum is the strictly positive marginal likelihood. Thus \(\sum_j a_j/(a_0+a_1)=1\). The Lean proof establishes positivity before cancelling the denominator."),
+        "BernoulliRunCounts.lean": ("sum_eq_sum_stepBlockLengths", "Why can repeated steps be counted in blocks?",
+            r"Take a nonempty finite word with values in an additive commutative monoid. A true internal indicator requires its neighboring values to agree. Summing over all positions gives the same answer as weighting one representative of each block by its length.",
+            r"Partition the positions into consecutive intervals of lengths \(\ell_i\). Each interval contributes \(\ell_i\) copies of its representative. The lengths sum to the word length, so there are neither gaps nor overlaps. This identity does not assume random or independent indicators."),
+        "RostShape.lean": ("finsetSecondMoment_eq_variance_add_sq", "How does squared error split into variance and bias?",
+            r"For finite real weights summing to one, put \(m=\sum_i w_i f_i\). Then \(\sum_i w_i(f_i-c)^2=\sum_i w_i(f_i-m)^2+(m-c)^2\). The identity itself does not require nonnegative weights.",
+            r"Expand \((f_i-m+m-c)^2\). The cross term vanishes because \(\sum_i w_i(f_i-m)=0\). Nonnegativity is needed later to bound squared bias by the second moment; it is not needed for this algebraic identity.")
+    }
+    if set(native_guides) != set(native):
+        raise ValueError("Every locally importable original needs its reading card")
+    native_rows = ""
+    for file in native:
+        name, question, statement, proof = native_guides[file]
+        local = (intake.SOURCE_ZIP.parent / "upstream" / intake.PREFIX / file).read_text(encoding="utf-8")
+        with ZipFile(intake.SOURCE_ZIP) as upstream:
+            original = upstream.read(intake.PREFIX + "/" + file).decode("utf-8-sig")
+        start = re.search(r"(?m)^theorem " + name + r"\b", original)
+        if not start:
+            raise ValueError("Missing attributed theorem " + name)
+        line = original.count("\n", 0, start.start()) + 1
+        native_rows += (f'<details><summary>{question} · {file[:-5]}</summary><p>{statement}</p><p>{proof}</p>'
+                        + anchor(f"{file}#L{line}", "Original theorem and proof · The PaperLib contributors")
+                        + f' · {status(file)}<details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name, local)}</code></pre></details></details>')
+    by_path = {r["path"]: r for r in data["modules"]}
+    routes = [
+        ("How long until the chain hits a set?", ["UniformHitting", "HarmonicHittingTime", "AbsorbingMarkovChain/Moments"]),
+        ("When does equilibrium forget its starting point?", ["Conductance", "Reversible/SpectralGapMixing", "PoincareVarianceDecay"]),
+        ("How can two copies of a chain meet?", ["TrajectoryCoupling", "WilsonCoupling", "Controlled/SamplingCoupling"]),
+        ("What controls returns on an unbounded space?", ["FosterLyapunovDrift", "HarrisErgodic", "NummelinSplitting"]),
+        ("How do conditional updates build a sampler?", ["GibbsAveraging", "ProximalSampler", "IsingProximalSampler/Decomposition"]),
+        ("What changes if only observations are visible?", ["HamiltonFilter", "HiddenMarkov", "ForwardFiltering"]),
+        ("What structure survives a change of representation?", ["KernelInterop/MatrixKernelEquiv", "TimeReversal", "TransitiveLumping"]),
+    ]
+    trail = ""
+    for question, names in routes:
+        items = []
+        for name in names:
+            key = name + ".lean"
+            items.append("<li>" + anchor(key, by_path[key]["title"]) +
+                         " · " + status(key) + "</li>")
+        trail += "<details><summary>" + question + "</summary><ul>" + "".join(items) + "</ul></details>"
+    inv = "".join('<li data-resource-entry data-search="' + escape((r["path"] + " " + r["title"]).casefold(), quote=True)
+                  + '">' + anchor(r["path"], r["title"]) + " <code>" + escape(r["path"]) + "</code>"
+                  + " · " + status(r["path"])
+                  + (" · explicit upstream trust command" if r["explicit_trust_commands"] else "") + "</li>" for r in data["modules"])
+    return ('''<header><p class="eyebrow">Sampling resources / Markov chains</p><h1>Which way does a stationary chain run?</h1>
+<p class="lede">Watch two successive states at equilibrium. Swapping their order defines backward traffic; seeing the same traffic in both directions is an extra symmetry.</p></header>
+<section id="reverse"><h2>Countable-state time reversal</h2>
+<p>Write π<sub>x</sub> for the mass at x and K(x,y) for a singleton transition. The state space is countable with measurable singletons, and π is sigma-finite and invariant. Proving that π is stationary for the backward kernel uses the extra assumption that each forward row has mass one. The fixed-point criterion itself does not need it.</p>'''
+            + rows + '<p>Source: ' + anchor("TimeReversal.lean#L67-L230", "The PaperLib contributors, TimeReversal") +
+            '. The Lean 4.33 adaptation uses Samplinglib’s existing singleton balance theorem. In the ordered two-bit heat bath the reverse differs once but restores the sweep after two reversals. This tests the actual chain, not an assumed counterexample. Full path-law reversal is not ported.</p><p><a href="data/AtomicReversal.lean" download>Download adapted Lean</a> · <a href="data/AtomicReversalTests.lean" download>Read the two-bit test</a> · <a href="../lean-foundations.html?view=functor&amp;focus=transport:mcmc-stationary-pair-reversal">Locate the mechanism on the graph</a></p></section>'
+            + '<details><summary>Another use of conditioning: the proximal sampler</summary><p>A Gaussian forward step adds noise; the backward step draws from the normalized posterior. For a normalized measurable density and a positive step size the position update preserves the target and is reversible. This does not prove reversibility of the ordered joint update or any query-cost bound. Samplinglib already constructs the conditional for an arbitrary initial probability measure.</p>'
+            + anchor("ProximalSampler.lean#L426-L598", "Inspect the upstream construction") + ' · <a href="../lean-foundations.html?view=functor&amp;focus=transport:gibbs-prox">Compare a proximal minimizer with a Gibbs draw</a></details>'
+            + f'<section id="imports"><h2>What can I import?</h2><p>Samplinglib stays on Lean 4.33.0. All {len(native)} complete modules whose import chains stay within this subtree and Mathlib build here: {len(native)-len(adapted)} unchanged and {len(adapted)} compatibility ports. The other {len(data["modules"])-len(native)} depend on outside sources along their import chains. The time-reversal construction above is a separate partial port. Choose a worked theorem:</p>' + native_rows
+            + '<p>In a Samplinglib checkout, open <code>integrations/paperlib-markov</code> as your Lean workspace and run <code>lake build</code>. In a new proof file use:</p><pre><code>import SamplinglibMarkov</code></pre><p>This imports both the original modules and the countable time-reversal adaptation on the same pinned compiler. Compatibility and local axiom checks do not confer ASTIS ownership, independent source certification or textbook completion.</p></section>'
+            + '<section><h2>Explore by mathematical question</h2><p>These reading paths select source modules; they do not turn their results into local proofs.</p>' + trail + '</section>'
+            + '<p><a href="data/paperlib-markov-source.zip" download>Download all original Lean sources and their license</a>. For reading and porting; this archive is not a standalone build.</p>'
+            + f'<details><summary>Search all {len(data["modules"])} upstream modules</summary><label for="resource-query">Module or topic</label> <input id="resource-query" type="search"><p data-resource-count aria-live="polite"></p><ol class="resource-list">{inv}</ol></details>'
+            + f'<footer><p>Upstream Lean 4.36.0: <a href="{intake.REPO}/tree/{intake.PIN}/{intake.PREFIX}">Google DeepMind formal-papers / The PaperLib contributors</a> · <a href="{intake.REPO}/blob/{intake.PIN}/LICENSE">Apache-2.0</a>. Indexing is not proof admission. In particular, the grid-colouring mixing result is an explicit upstream megatheorem; check transitive axioms before reuse.</p></footer>')

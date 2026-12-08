@@ -4,6 +4,10 @@ on:
   push:
     branches: [main]
     paths:
+      - "integrations/paperlib-markov/**"
+      - "proof-attempts/paperlib-markov/**"
+      - "tools/paperlib_markov.py"
+      - "research-wiki/external-lean-libraries/paperlib-markov-index.json"
       - "AutoSamplingTheory/**"
       - "AutoSamplingTheory.lean"
       - "Tests/**"
@@ -39,6 +43,10 @@ on:
       - ".github/workflows/formalization-gate.yml"
   pull_request:
     paths:
+      - "integrations/paperlib-markov/**"
+      - "proof-attempts/paperlib-markov/**"
+      - "tools/paperlib_markov.py"
+      - "research-wiki/external-lean-libraries/paperlib-markov-index.json"
       - "AutoSamplingTheory/**"
       - "AutoSamplingTheory.lean"
       - "Tests/**"
@@ -130,6 +138,13 @@ jobs:
 
       - name: Set up Lean and Mathlib cache
         uses: ./.github/actions/setup-pinned-lean
+
+      - name: Audit the attributed PaperLib compatibility slice
+        run: |
+          python3 tools/paperlib_markov.py check
+          python3 tools/tests/test_paperlib_markov.py
+          python3 tools/paperlib_markov.py build
+          python3 proof-attempts/paperlib-markov/check_atomic_reversal.py
 
       - name: Test formalization and harness contracts
         run: |

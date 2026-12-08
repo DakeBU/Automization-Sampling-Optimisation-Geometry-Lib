@@ -48,6 +48,12 @@ def render():
     ]
     rows = "".join(f'<details><summary>{title}</summary><p>{proof}</p><details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name,src)}</code></pre></details></details>' for name,title,proof in proofs)
     native_guides = {
+        "FosterLyapunovDrift.lean": ("prob_ge_le", "How far can the chain be from its low-energy region at time n?",
+            r"Start a homogeneous Markov chain at \(x\). Let \(V\ge0\) be measurable and integrable against every transition row. Suppose \(0\le\lambda<1\), \(b\ge0\), and the one-step mean of \(V\) is at most \(\lambda V(z)\) off a set \(C\), and at most \(b\) on \(C\). For \(r>0\), the actual path law satisfies \(\Pr_x(V(X_n)\ge r)\le[\lambda^n V(x)+b/(1-\lambda)]/r\).",
+            r"Both one-step inequalities imply \(KV\le\lambda V+b\). Iterate and integrate the geometric sum, retaining integrability at each step. The time-\(n\) marginal is the \(n\)-step transition from \(x\), so Markov's inequality gives the bound. This controls one observation time, not the chance of ever leaving a set, a return time, or mixing."),
+        "SmallStep/Defs.lean": ("smallStepMoments_symmetric_step", "What do the rescaled moments of one symmetric step measure?",
+            r"Fix \(x\in\mathbb R\) and \(\theta\ne0\). Use a kernel whose row is the equal mixture of the atoms \(x+\theta\) and \(x-\theta\). At \(x\) the rescaled increment \(H=(Y-x)/\theta\) has mean zero, covariance operator \(1\otimes1\), and third absolute moment one.",
+            r"The two possible values are \(+1\) and \(-1\). They cancel in the mean; the two rank-one squares agree, and both absolute cubes equal one. This is a one-step calculation at the specified base point, not a limit theorem or an assertion that this constant kernel is a translation-invariant random walk."),
         "SpectralGapBernstein/MarkovL2.lean": ("isReversible_iff_isSelfAdjoint_markovL2Op", "What does detailed balance look like on observables?",
             r"Let \(K\) be a Markov kernel with finite invariant measure \(\pi\). The operator \(Tf(x)=\int f(y)K(x,dy)\) on real \(L^2(\pi)\) is self-adjoint exactly when \(K\) is reversible. No strictly positive atom masses, finite state space, or positive gap is required.",
             r"At stationarity the two-point measure is \(J(dx,dy)=\pi(dx)K(x,dy)\). Detailed balance lets us swap \(x,y\) in the inner product, giving \(\langle Tf,g\rangle=\langle f,Tg\rangle\). Conversely, test that identity on the indicators of two measurable sets: they belong to \(L^2\) since \(\pi\) is finite. The resulting equality is precisely the balance of traffic between the two sets."),
@@ -97,9 +103,11 @@ def render():
         if not start:
             raise ValueError("Missing attributed theorem " + name)
         line = original.count("\n", 0, start.start()) + 1
-        card_id = ' id="spectral"' if file == "SpectralGapBernstein/MarkovL2.lean" else ''
+        card_id = {'SpectralGapBernstein/MarkovL2.lean': ' id="spectral"',
+                   'FosterLyapunovDrift.lean': ' id="drift-tail"',
+                   'SmallStep/Defs.lean': ' id="step-moments"'}.get(file, '')
         example = ""
-        if card_id:
+        if file == "SpectralGapBernstein/MarkovL2.lean":
             demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
             begin = demo.index("open AutoSamplingTheory.TechnicalLemmas.Probability.RandomScanHeatBath in")
             end = demo.index("-- End of the random-site example.", begin)
@@ -107,6 +115,13 @@ def render():
                        + '<details><summary>Lean: the Samplinglib heat bath meets the PaperLib criterion</summary><pre><code class="language-lean">'
                        + escape(demo[begin:end].strip()) + '</code></pre></details>'
                        + '<p><a href="../lean-foundations.html?view=functor&amp;focus=transport:mcmc-stationary-pair-reversal">See the stationary-pair symmetry on the conceptual graph</a></p>')
+        elif file == "FosterLyapunovDrift.lean":
+            demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
+            begin = demo.index("-- A path-law tail estimate")
+            end = demo.index("-- End of the halving-chain example.", begin)
+            example = (r'<p><strong>Check it on a chain.</strong> For \(X_{n+1}=X_n/2\), take \(V(z)=|z|\), \(C=\varnothing\), \(\lambda=1/2\) and \(b=0\). Each row is a point mass, so its mean energy is exactly \(|z|/2\). The theorem gives \(\Pr_x(|X_n|\ge r)\le 2^{-n}|x|/r\).</p>'
+                       + '<details><summary>Lean: check the drift hypotheses and apply the tail bound</summary><pre><code class="language-lean">'
+                       + escape(demo[begin:end].strip()) + '</code></pre></details>')
         native_rows += (f'<details{card_id}><summary>{question} · {file[:-5]}</summary><p>{statement}</p><p>{proof}</p>'
                         + anchor(f"{file}#L{line}", "Original theorem and proof · The PaperLib contributors")
                         + f' · {status(file)}<details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name, local)}</code></pre></details>' + example + '</details>')

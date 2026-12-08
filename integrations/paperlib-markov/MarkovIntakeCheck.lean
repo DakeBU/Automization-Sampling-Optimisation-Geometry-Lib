@@ -18,8 +18,15 @@ run_cmd do
     `PaperLib.Probability.MarkovChain.DriftAnalysis.NegativeDriftMGF,
     `PaperLib.Probability.MarkovChain.DriftAnalysis.SymWalkSurvival,
     `PaperLib.Probability.MarkovChain.SpectralGapBernstein.MarkovL2,
+    `PaperLib.Probability.MarkovChain.FosterLyapunovDrift,
+    `PaperLib.Probability.MarkovChain.SmallStep.Defs,
     `TauCeti.Analysis.SpecialFunctions.Exp.QuadraticBound,
-    `TauCeti.Probability.Kernel.Composition.Power, `AtomicReversal]
+    `TauCeti.Probability.Kernel.Composition.Power,
+    `TauCeti.Probability.Kernel.IonescuTulcea.Traj,
+    `TauCeti.Probability.Kernel.Composition.MeasureCompProd,
+    `TauCeti.Probability.Process.PathLaw.Basic,
+    `TauCeti.Probability.Process.PathLaw.FiniteMarginals,
+    `TauCeti.Probability.Process.MarkovChain, `AtomicReversal]
   let allowed := #[`propext, `Quot.sound, `Classical.choice]
   let mut selected := #[]
   for mod in modules do

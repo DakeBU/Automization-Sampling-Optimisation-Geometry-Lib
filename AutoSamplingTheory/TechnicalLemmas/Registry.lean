@@ -37,6 +37,7 @@ import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialLevel
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialLevels
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment
+import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw
 import AutoSamplingTheory.TechnicalLemmas.Analysis.Integrability
 import AutoSamplingTheory.TechnicalLemmas.Analysis.SubgradientMethod
 import AutoSamplingTheory.TechnicalLemmas.Analysis.GradientAECongruence
@@ -6418,6 +6419,26 @@ def probabilityMemory : List LemmaMemoryEntry := [
       tags := ["cutoff", "continuity", "plateau", "lower-bound"],
       saldUse := "SpatialMoment uses the cutoff range and its exact plateau to identify the coefficient moment on the good shell.",
       note := "The product is continuous and takes values in [0,1]; it is one on the closed trailing-block plateau. No differentiability or shell probability estimate."
+    },
+    {
+      key := "probability.slc-lsi-joint-linear-moment",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment.linearWeight_joint_integrable_integral_eq",
+      upstreamDecl := "Zhou–Suzuki, Eq. (70): product integral for the linear reference weight",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S7.E70",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "measurability", "Fubini", "lower-bound"],
+      saldUse := "Supplies the integrable density and exact normalizer for the joint reference law.",
+      note := "The Gaussian coefficient and spatial averages may be exchanged for the linear weight, including the zero-block branch. No claim about the nonlinear target weight."
+    },
+    {
+      key := "probability.slc-lsi-reference-location-law",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd",
+      upstreamDecl := "Zhou–Suzuki, Eq. (71): the linear reference law and its position marginal",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S7.E71",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "density", "pushforward", "lower-bound"],
+      saldUse := "Gives the measure tested on position events in the warm-start reference experiment.",
+      note := "Normalizes by the actual positive M; proves the pushforward has density m/M. No conditional coefficient shift, shell concentration, or query bound."
     },
     {
       key := "probability.slc-lsi-spatial-moment",

@@ -1,0 +1,90 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S7.E70",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "§7.3 construction of reference law, Eq. (70) and equality after it, using actual Eq. (13)–(16) fields and Eq. (51) spatial linear expectation.",
+  "namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment",
+  "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/JointLinearMoment.lean",
+  "signature": "theorem linearWeight_joint_integrable_integral_eq (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let w := fun z : Ω × X ↦ Real.exp (-(∑ i : L, β i * H z.2 z.1 i))\n    let M := ∫ x, (∫ ξ, w (ξ, x) ∂μ) ∂γ\n    Measurable w ∧ Integrable w (μ.prod γ) ∧\n      (∫ z, w z ∂(μ.prod γ)) = M ∧\n      (∫ ξ, (∫ x, w (ξ, x) ∂γ) ∂μ) = M",
+  "binder_audit": {
+    "TYPING": [
+      "Positive integer n, natural h and deterministic real β indexed by source levels. Both probability laws are instantiated using the exact previously verified coefficients, Euclidean coordinate carriers, and independent variance-2/3 spatial coordinates."
+    ],
+    "STANDING": [
+      "Source uses large n, chosen depth and positive β_i. The finite linear-exponential result needs only the parameter types and hence specializes that case without changing the admissible family or any complexity claim."
+    ],
+    "SOURCE": [],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Joint Borel measurability of the actual zero-extended exponential, Bochner integrability on the product measure, and equality of the product integral and coefficient-outer Eq. (70) integral to the already bounded location-outer M. No assumed a.e. section integrability."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "body": "Use identical source angularDegreeComponent, literal trailing cutoff/normalized blocks, zero extension, ordered coefficient stdGaussian and spatial Gaussian as SpatialMoment. The joint variable is (Ξ,x) with μ_n⊗γ_n. w is the source's linear L_Ξ(x), not the nonlinear gated w_Ξ. M is the coefficient-first expectation integrated in x, exactly the preceding spatial theorem's normalizer."
+  },
+  "source_regions": [
+    {
+      "id": "literal-joint-linear-weight",
+      "locator": "Eq. (13)–(16); Eq. (70)",
+      "status": "NODE",
+      "meaning": "The actual zero-extended scalar fields evaluated jointly in the coefficient vector and location define the positive exponential L."
+    },
+    {
+      "id": "joint-measurability",
+      "locator": "Implicit at integration in Eq. (70)–(71)",
+      "status": "SOURCE_GAP",
+      "meaning": "Establish Borel measurability by measurable coordinates, normalization, finite products/sums and the measurable zero-block branch. No differentiability or smoothness assumption."
+    },
+    {
+      "id": "positive-integrable-sections",
+      "locator": "Eq. (51)",
+      "status": "NODE",
+      "meaning": "The exact Gaussian MGF gives integrable positive exponential for every fixed spatial point."
+    },
+    {
+      "id": "finite-spatial-normalizer",
+      "locator": "After Eq. (51) and after Eq. (70)",
+      "status": "NODE",
+      "meaning": "The location integral of the inner coefficient expectation is integrable and finite, not just a totalized integral value."
+    },
+    {
+      "id": "joint-integrability-and-fubini",
+      "locator": "Eq. (70) and subsequent ∫m identity",
+      "status": "SOURCE_GAP",
+      "meaning": "Combine joint measurability, fixed-location section integrability and integrability of the outer norm integral (equal to m by positivity) to apply product Fubini in both orders."
+    },
+    {
+      "id": "outside",
+      "locator": "Eq. (71) and subsequent reference law, conditional Gaussian, and TV comparisons",
+      "status": "EXCLUDED",
+      "reason": "No normalized tilt or marginal law, no Gaussian conditional transport, no nonlinear weight or target mass, no pointwise spatial-section claim for every coefficient vector, no main lower bound."
+    }
+  ],
+  "source_edges": [
+    {
+      "parents": [
+        "literal-joint-linear-weight"
+      ],
+      "consumer": "joint-measurability",
+      "use_site": "Closure under Borel operations and the exact zero branch."
+    },
+    {
+      "parents": [
+        "joint-measurability",
+        "positive-integrable-sections",
+        "finite-spatial-normalizer"
+      ],
+      "consumer": "joint-integrability-and-fubini",
+      "use_site": "integrable_prod_iff' uses these three facts; integral_prod and integral_prod_symm give both equalities."
+    }
+  ],
+  "reuse_search": [
+    "Samplinglib exact SpatialMoment.linearMoment_spatialEnvelope, WeightedRadialMGF.weightedRadialLevels_gaussian_mgf and RadialEnvelope. No previous proof of joint measurability or exchange on these actual carriers.",
+    "Pinned Mathlib finite-coordinate maps, WithLp measurable packaging, measurable piecewise/sums/products, integrable_prod_iff', integral_prod and integral_prod_symm. No duplicate general Tonelli theorem."
+  ],
+  "truth_boundary": "Actual linear weight, original independent coefficient and spatial Gaussian laws, joint measurability and integrability, two equivalent orders for M. No joint normalization, conditional law, mass comparison or hardness.",
+  "consumer": "Construct the actual normalized joint reference law of Eq. (71) with correct total mass and then identify the location marginal. These require this result, but are not yet proved."
+}

@@ -393,6 +393,8 @@ import Tests.SlcLsiRadialLevels
 import Tests.SlcLsiWeightedRadialMGF
 import Tests.SlcLsiRadialEnvelope
 import Tests.SlcLsiSpatialMoment
+import Tests.SlcLsiJointLinearMoment
+import Tests.SlcLsiReferenceLocationLaw
 import Tests.LowerBoundsGradientSpanDistance
 import Tests.OrderedHeatBath
 

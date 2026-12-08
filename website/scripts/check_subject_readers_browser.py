@@ -65,6 +65,10 @@ def main() -> None:
          'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope.radialCutoff_continuous_mem_Icc_eq_one'),
         ('slc-lsi-spatial-moment', 'linearMoment_spatialEnvelope', 'spatial-moment',
          'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope'),
+        ('slc-lsi-joint-linear-moment', 'linearWeight_joint_integrable_integral_eq', 'joint-linear-moment',
+         'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment.linearWeight_joint_integrable_integral_eq'),
+        ('slc-lsi-reference-location-law', 'referenceLaw_isProbabilityMeasure_map_snd', 'reference-location-law',
+         'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd'),
     )
     assert {case[3] for case in proof_cases} <= reviewed
     try:

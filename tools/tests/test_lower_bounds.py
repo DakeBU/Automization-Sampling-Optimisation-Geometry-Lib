@@ -68,6 +68,15 @@ class LowerBoundsTests(unittest.TestCase):
         self.assertIn("not a proved reduction", text)
         self.assertIn(r"\varepsilon", text)
 
+    def test_shell_reading_uses_reviewed_nodes_only(self):
+        model = reader.samplewiki_companions.load()
+        items = {reader.SHELL_ITEMS[-1]: self.items["result"]}
+        html = reader.render(model, items, self.data, self.nodes)
+        self.assertIn("normalization can only increase its mass", html)
+        self.assertEqual(html.count(f'data-lower-bound-lean="{self.node}"'), 1)
+        self.data["audits"]["review"]["publication_binding_sha256"] = "stale"
+        self.assertNotIn("Follow the Gaussian moment", reader.render(model, items, self.data, self.nodes))
+
     def test_algorithm_and_oracle_questions_have_distinct_hierarchies(self):
         text = reader.render(reader.samplewiki_companions.load(), {}, {"audits": {}}, {})
         method = text.split('<section id="algorithm-specific">', 1)[1].split('<section id="general">', 1)[0]

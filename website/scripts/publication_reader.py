@@ -98,6 +98,9 @@ def source_card(item: dict, page: str) -> str:
                     + escape(related['title']) + '</a>. Its own proof and evidence are recorded there.</p>'
                     if related else '')
     theorem_first = item.get('reader_layout') == 'theorem-first'
+    # A prerequisite may itself be the entire subject of its reader page.
+    # Fold supporting definitions only when a primary proof is actually above.
+    has_primary = any(b['role'] == 'proof-edge' for b in item['bindings'])
     reader_bindings = (sorted(item['bindings'], key=lambda b: b['role'] != 'proof-edge')
                        if theorem_first else item['bindings'])
     for b in reader_bindings:
@@ -125,7 +128,7 @@ def source_card(item: dict, page: str) -> str:
         rendered = rendered.replace('<h1>', '<h2>').replace('</h1>', '</h2>')
         rendered = rendered.replace('href="index.html">Teaching coverage',
                                     f'href="{astis_site.relative_prefix(page)}lessons/index.html">Teaching coverage')
-        if theorem_first and b['role'] == 'prerequisite':
+        if theorem_first and has_primary and b['role'] == 'prerequisite':
             rendered = ('<details class="reader-ledger reader-prerequisite">'
                         '<summary>Definition used above: ' + escape(lesson['title'])
                         + '</summary>' + rendered + '</details>')

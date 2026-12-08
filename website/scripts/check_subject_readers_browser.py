@@ -38,6 +38,7 @@ def main() -> None:
     import astis_publication as publication
     items = [item for item in publication.load() if item['chapter_path'] == paper]
     data = publication.inputs()
+    authored_steps = {name: len(unit['steps']) for name, unit in data['lessons'].items()}
     names = {b['declaration'] for item in items for b in item['bindings']}
     reviewed = {b['declaration'] for item in items for b in item['bindings']
                 if publication.verified_binding(b, data)}
@@ -69,6 +70,12 @@ def main() -> None:
          'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment.linearWeight_joint_integrable_integral_eq'),
         ('slc-lsi-reference-location-law', 'referenceLaw_isProbabilityMeasure_map_snd', 'reference-location-law',
          'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd'),
+        ('std-gaussian-quadratic-mgf', 'integrable_exp_mul_norm_sq_and_integral_stdGaussian', 'gaussian-quadratic-mgf',
+         'AutoSamplingTheory.TechnicalLemmas.Probability.StdGaussianQuadraticMGF.integrable_exp_mul_norm_sq_and_integral_stdGaussian'),
+        ('slc-lsi-baseline-shell', 'baselineGaussian_measureReal_compl_shell_le', 'baseline-shell',
+         'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.BaselineShell.baselineGaussian_measureReal_compl_shell_le'),
+        ('slc-lsi-reference-shell', 'referenceLocation_measureReal_compl_shell_le', 'reference-shell',
+         'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell.referenceLocation_measureReal_compl_shell_le'),
     )
     assert {case[3] for case in proof_cases} <= reviewed
     try:
@@ -165,7 +172,8 @@ def main() -> None:
                         # The source equation may intentionally live inside a
                         # closed disclosure; the first-reading claim is visible.
                         reader.locator('.reader-first-pass mjx-container').first.wait_for()
-                        assert reader.locator('.proof-reader-step').count() == 3
+                        step_count = authored_steps[declaration]
+                        assert step_count > 0 and reader.locator('.proof-reader-step').count() == step_count
                         steps = reader.locator('details.reader-proof-disclosure')
                         assert steps.evaluate_all('(xs)=>xs.every(x=>!x.open)')
                         # Private helpers have their own adjacent disclosures;
@@ -180,7 +188,7 @@ def main() -> None:
                         # Hidden source formulae and all three proof formulae.
                         page.locator('.reader-ledger').evaluate_all('(xs)=>xs.forEach(x=>x.open=true)')
                         page.evaluate('async()=>{if(window.MathJax?.startup?.promise) await MathJax.startup.promise;}')
-                        assert reader.locator('.proof-reader-step mjx-container').count() >= 3
+                        assert reader.locator('.proof-reader-step mjx-container').count() >= step_count
                         folds.first.locator('summary').click()
                         assert short_name in folds.first.inner_text()
                         folds.first.locator('summary').click()
@@ -197,7 +205,7 @@ def main() -> None:
                             const usable=x.scrollLeft>0; x.scrollLeft=before; return usable;
                         })'''), 'Long equations must be scrollable, not permanently clipped'
                         reader.locator('.reader-first-pass').screenshot(path=str(evidence / f'{image_name}-statement-{label}.png'))
-                        for step_index in range(3):
+                        for step_index in range(step_count):
                             reader.locator('.proof-reader-step').nth(step_index).screenshot(
                                 path=str(evidence / f'{image_name}-step-{step_index + 1}-{label}.png'))
                         if prerequisites.count():

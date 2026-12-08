@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.BaselineShell.baselineGaussian_measureReal_compl_shell_le",
+      "title": "The baseline Gaussian stays in the block shell",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.E53",
+          "label": "Zhou–Suzuki, §6.2, Eq. (53)",
+          "scope": "Actual Gaussian baseline shell used in the first good-mass estimate."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+          "label": "Zhou–Suzuki, §7.3, Lemma 7.2",
+          "scope": "A later application of the baseline tail to a different law; the comparison is not part of this proof."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiBaselineShell"
+      ],
+      "boundary": "Baseline shell under γ_n only. No target or reference density, conditional Gaussian shift, expected good mass, main lower bound or asymptotic statement.",
+      "assumptions": [
+        "The law is the actual finite Gaussian block product of variance 2/3 in each coordinate, not the tilted reference or target law.",
+        "The block dimension n is positive and h is a nonnegative integer. This calculation itself is valid at every such n and h; large-n and depth-growth assumptions belong to subsequent conclusions.",
+        "The shell includes both endpoints. Its complement uses strict inequalities, covered by the weak tails in the estimate. The events are Borel."
+      ],
+      "statement": "Take h+1 independent Gaussian blocks x_j in real dimension n, with independent centered coordinates of variance 2/3. For the baseline law γ_n, let ℛ be the event that every ratio ‖x_j‖/√n lies in the closed interval [3/4,9/10]. Then γ_n(ℛᶜ) ≤ 2(h+1)e^(−n/150).",
+      "formula": "\\gamma_n(\\mathcal R^c)\\le 2(h+1)e^{-n/150},\\qquad\n\\mathcal R=\\left\\{x:\\frac{\\|x_j\\|}{\\sqrt n}\\in[3/4,9/10]\\ \\text{for all }0\\le j\\le h\\right\\}.",
+      "reader_note": "No Gaussian comparison or field estimate enters this bound. The only random variables are the spatial blocks drawn from the unweighted baseline.",
+      "steps": [
+        {
+          "title": "Standardize one actual block",
+          "text": "An independent unit-variance Gaussian coordinate multiplied by √(2/3) has variance 2/3. Thus a block of the specified product law can be realized as that scalar times an actual standard Gaussian vector. Squaring its norm removes the scale after multiplication by 3/2. Use the exact shared quadratic moment, including integrability.",
+          "formula": "x_j\\stackrel{\\mathrm{law}}{=}\\sqrt{\\tfrac23}Z,\\quad\n S_j=\\tfrac32\\|x_j\\|^2\\stackrel{\\mathrm{law}}{=}\\|Z\\|^2,\\quad\n \\mathbb E e^{tS_j}=(1-2t)^{-n/2}\\quad(t<1/2).",
+          "lean": "gaussianReal_map_const_mul, pi_map_pi and the measurable Euclidean packing give the actual block pushforward. The named shared moment supplies integrability and the exact integral."
+        },
+        {
+          "title": "Use the two signs of the same Chernoff parameter",
+          "text": "For a>0 choose t=(a−1)/(2a), which is strictly below 1/2. If a>1 the exponent increases in the squared norm, so use the upper tail. If a<1 it decreases, so use the lower tail. In either case 1−2t=1/a and multiplying the moment by the Markov factor gives the same rate.",
+          "formula": "e^{-tan}(1-2t)^{-n/2}\n =e^{-nI(a)},\\qquad I(a)=\\frac{a-1-\\log a}{2}.",
+          "lean": "Use Mathlib's upper and lower exponential Markov inequalities with the respective sign and the integrable exponential. The multiplication of the MGF by the Markov factor is evaluated exactly."
+        },
+        {
+          "title": "Check the two shell thresholds without rounding",
+          "text": "The normalized squared thresholds are (3/2)(3/4)²=27/32 and (3/2)(9/10)²=243/200. Each has rate at least 1/150. For the lower threshold, bound the logarithm of its reciprocal below using the first two odd terms with r=5/59. For the upper threshold use r=43/443 and the same partial sum plus the rigorous geometric remainder.",
+          "formula": "r+\\frac{r^3}{3}\\le \\frac12\\log\\frac{1+r}{1-r}\n \\le r+\\frac{r^3}{3}+\\frac{r^5}{1-r^2},\\qquad\n I(27/32),\\, I(243/200)\\ \\ge\\ \\frac1{150}.",
+          "lean": "Real.sum_range_le_log_div and Real.log_div_le_sum_range_add give the two rational certificates. The positive square root of n and nonnegative norms justify squaring the radius comparisons."
+        },
+        {
+          "title": "Sum the per-block failures",
+          "text": "A point outside the shell has a block below its lower radius or above its upper radius. Each evaluation under the product law has exactly the stated one-block marginal. Add the two tail probabilities per block, then sum over the h+1 blocks; the union step itself does not need independence beyond identification of the marginals.",
+          "formula": "\\gamma_n(\\mathcal R^c)\\le\\sum_{j=0}^h\\left[\\Pr(S_j\\le 27n/32)+\\Pr(S_j\\ge 243n/200)\\right]\\le 2(h+1)e^{-n/150}.",
+          "lean": "measurePreserving_eval identifies each marginal; the finite union bound and the two single-block estimates produce the final factor."
+        }
+      ],
+      "lean_statement": "Measure.real is the real-valued probability of the measurable complement under the actual product. The statement uses literal local definitions, so neither a measure equality nor a tail estimate is an assumption.",
+      "lean_proof": "The proof separates product pushforward, shared exponential moment, exact signed tail and constant arithmetic, then finite union. It does not use the coefficient-field law or a weighted density.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.StdGaussianQuadraticMGF.integrable_exp_mul_norm_sq_and_integral_stdGaussian"
+      ],
+      "mathlib_dependencies": [
+        "ProbabilityTheory.gaussianReal_map_const_mul",
+        "ProbabilityTheory.map_pi_eq_stdGaussian",
+        "MeasureTheory.Measure.pi_map_pi",
+        "ProbabilityTheory.measure_ge_le_exp_mul_mgf",
+        "ProbabilityTheory.measure_le_le_exp_mul_mgf",
+        "Real.sum_range_le_log_div",
+        "Real.log_div_le_sum_range_add",
+        "MeasureTheory.measurePreserving_eval",
+        "MeasureTheory.measureReal_iUnion_fintype_le"
+      ],
+      "dependency_notes": "The standardized quadratic exponential moment is a single shared ASTIS theorem. Both source uses of the shell remain distinct consumers; this binding supplies the baseline estimate only."
+    }
+  ]
+}

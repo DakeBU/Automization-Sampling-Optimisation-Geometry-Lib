@@ -1,13 +1,15 @@
 # Markov-chain tools from PaperLib
 
-Samplinglib keeps its own Lean 4.33.0/Mathlib pin. This opt-in Lake target retains the original module and declaration names. It is a compatible **subset**, not a new dependency on the full 4.36 environment. Import the module you use, e.g. `import PaperLib.Probability.MarkovChain.UniformHitting`. Do not install a second package defining these module names in the same build.
+Samplinglib keeps its own Lean 4.33.0/Mathlib pin. This opt-in Lake **package** imports Samplinglib itself, uses the same pinned Mathlib checkout, and preserves the upstream names. It does not change the root Lake configuration (part of the historical Bench evidence). It is a compatible **subset**, not a dependency on Lean 4.36. Do not install another package defining these module names in the same workspace.
 
 ```sh
-lake build PaperLib Tests.PaperLibMarkovIntake
+lake -d integrations/paperlib-markov build MarkovIntakeCheck
 python tools/paperlib_markov.py check
 python tools/paperlib_markov.py search conductance
 python tools/paperlib_markov.py find-lean glauber_grid_three_coloring_mixing
 ```
+
+**Write a proof.** Open `integrations/paperlib-markov` as the Lean editor workspace. Start a file with `import SamplinglibMarkov` for both libraries, or import only `AtomicReversal` or `PaperLib.Probability.MarkovChain.UniformHitting`. See [a complete downstream proof](examples/NewProof.lean). From this directory, run `lake build` followed by `lake env lean examples/NewProof.lean`. From a separate Lake project on the same toolchain, require the subpackage (e.g. in your `lakefile.toml`, add a `[[require]]` named `samplinglib_paperlib_markov` with `path = "../Samplinglib/integrations/paperlib-markov"` adjusted for your checkout); then `lake build` resolves the imports normally. No `LEAN_PATH`, second compiler, or copied oleans.
 
 **Credit.** The four files under `upstream/PaperLib/Probability/MarkovChain/` are from [The PaperLib contributors, Google DeepMind formal-papers](https://github.com/google-deepmind/formal-papers/tree/e40841e338ca701766205118b02a9f4339ceef94/PaperLib/Probability/MarkovChain), Apache-2.0. Their file headers and [license](upstream/LICENSE) are retained. The umbrella import, compatibility tests, guide and index are Samplinglib additions. No endorsement is implied. These files are third-party results, not new ASTIS-owned leaves.
 

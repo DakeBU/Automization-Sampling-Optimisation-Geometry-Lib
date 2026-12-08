@@ -1,5 +1,4 @@
-import PaperLib
-import AtomicReversal
+import SamplinglibMarkov
 import Lean.Util.CollectAxioms
 
 /-! Enforce the transitive trust boundary for the entire vendored slice and the

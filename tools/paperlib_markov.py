@@ -144,6 +144,26 @@ def load():
     return data
 
 
+def check_pins(root=None):
+    """The optional workspace inherits exactly the parent's compiler and locked packages."""
+    root = INDEX.parents[2] if root is None else root
+    adapter = root / "integrations/paperlib-markov"
+    tools = [(p / "lean-toolchain").read_text(encoding="utf-8").strip() for p in (root, adapter)]
+    if tools != ["leanprover/lean4:v4.33.0"] * 2:
+        raise ValueError("Use the same pinned Lean 4.33.0 in both workspaces")
+    base, child = [json.loads((p / "lake-manifest.json").read_text(encoding="utf-8")) for p in (root, adapter)]
+    pathdeps = [p for p in child["packages"] if p["type"] != "git"]
+    if (len(pathdeps) != 1 or pathdeps[0]["name"] != "auto_sampling_theory"
+            or pathdeps[0]["type"] != "path" or (adapter / pathdeps[0]["dir"]).resolve() != root.resolve()):
+        raise ValueError("Adapter must consume the actual parent checkout")
+    def locked(packages):
+        # Only the inherited/direct flag is expected to differ between workspaces.
+        return sorted(({k: v for k, v in x.items() if k != "inherited"} for x in packages),
+                      key=lambda x: x["name"])
+    if locked(base["packages"]) != locked([p for p in child["packages"] if p["type"] == "git"]):
+        raise ValueError("Adapter Lake manifest drifted from the project's locked dependencies")
+
+
 def validate_vendor(data):
     base = INDEX.parents[2] / "integrations/paperlib-markov/upstream"
     library = base / PREFIX
@@ -180,6 +200,8 @@ def main():
     data = load()
     if a.command in ("refresh", "check", "find-lean"):
         check_bundle(data)
+    if a.command == "check":
+        check_pins()
     if a.command == "check" and a.checkout and data != snapshot(a.checkout):
         raise ValueError("Stale module metadata")
     if a.command == "find-lean":

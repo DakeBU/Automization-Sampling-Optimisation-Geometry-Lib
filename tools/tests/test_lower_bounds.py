@@ -48,6 +48,17 @@ class LowerBoundsTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "canonical graph-to-lesson"):
             reader.reviewed_readings(("result",), self.items, self.data, {})
 
+    def test_warm_reference_readings_do_not_imply_a_query_bound(self):
+        model = reader.samplewiki_companions.load()
+        items = {reader.WARM_REFERENCE_ITEMS[-1]: self.items["result"]}
+        text = reader.render(model, items, self.data, self.nodes)
+        section = text.split('id="nonlinear"', 1)[1].split('</section>', 1)[0]
+        self.assertIn("not a lower bound on the number of queries", section)
+        self.assertEqual(section.count(f'data-lower-bound-lean="{self.node}"'), 1)
+        self.data["audits"]["review"]["publication_binding_sha256"] = "stale"
+        text = reader.render(model, items, self.data, self.nodes)
+        self.assertNotIn("Read the reviewed steps in the reference-law calculation", text)
+
     def test_reader_uses_source_cases_and_separates_scopes(self):
         text = reader.render(reader.samplewiki_companions.load(), {}, {"audits": {}}, {})
         self.assertIn("companions/midpoint-langevin.html", text)

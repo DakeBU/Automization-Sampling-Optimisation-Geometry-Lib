@@ -51,6 +51,15 @@ def main() -> None:
                 assert page.locator('#reverse details[open] mjx-container').count() > 0
                 page.get_by_text('Exact Lean: flux', exact=True).click()
                 assert 'theorem flux' in page.locator('#reverse pre:visible').inner_text()
+                for suffix, name in (('DriftAnalysis/SymWalkSurvival', 'symWalkSurv_lower_bound'),
+                                     ('DriftAnalysis/NegativeDriftMGF', 'condExp_exp_mul_abs_le_of_tail_bound')):
+                    module = page.locator('#imports > details').filter(has=page.locator('summary', has_text=suffix))
+                    module.locator(':scope > summary').click()
+                    assert module.locator('mjx-container').count() and not module.locator('mjx-merror').count()
+                    assert module.locator('pre:visible').count() == 0
+                    module.get_by_text('Exact Lean: ' + name, exact=True).click()
+                    assert 'theorem ' + name in module.locator('pre:visible').inner_text()
+                    module.locator(':scope > summary').click()
                 page.locator('summary', has_text='213 upstream modules').click()
                 page.get_by_label('Module or topic').fill('UniformHitting')
                 assert page.locator('[data-resource-entry]:visible').count() == 1

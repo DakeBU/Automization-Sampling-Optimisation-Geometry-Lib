@@ -13,6 +13,10 @@ from pathlib import Path
 PIN = "e40841e338ca701766205118b02a9f4339ceef94"
 TREE = "e406982054adbd66cbad5a194210203ba4976936"
 TAUCETI_433 = "300a11453493c8aed49d49a49409c79b8fd185c5"
+# The *PaperLib* lock, not the TauCeti 4.33 release. Only this original
+# Mathlib-only module is imported; the rest of TauCeti is not a dependency.
+TAU_LOCK = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
+QUADRATIC = "TauCeti.Analysis.SpecialFunctions.Exp.QuadraticBound"
 PREFIX = "PaperLib/Probability/MarkovChain"
 REPO = "https://github.com/google-deepmind/formal-papers"
 INDEX = Path(__file__).resolve().parents[1] / "research-wiki/external-lean-libraries/paperlib-markov-index.json"
@@ -165,13 +169,26 @@ def check_pins(root=None):
         raise ValueError("Adapter Lake manifest drifted from the project's locked dependencies")
 
 
-def closed_layers(data):
-    """Least import closure from Mathlib; no inference from filenames or upstream build badges."""
+def support_modules(directory=None):
+    """Verify the complete licensed support slice, not an installed TauCeti namespace."""
+    directory = SOURCE_ZIP.parent / "support" if directory is None else directory
+    relative = QUADRATIC.replace(".", "/") + ".lean"
+    if {p.relative_to(directory).as_posix() for p in directory.rglob("*.lean")} != {relative}:
+        raise ValueError("Unexpected TauCeti support module set")
+    for name, sha in ((relative, "3c24099cb2dfbb8aac522afe5fadd9e070f01344423dedf17c3cbe9bc60f3fd1"),
+                      ("LICENSE", "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1")):
+        if hashlib.sha256((directory / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != sha:
+            raise ValueError("Wrong source or license at TauCeti " + TAU_LOCK + ": " + name)
+    return {QUADRATIC}
+
+
+def closed_layers(data, support=()):
+    """Least import closure from Mathlib and the explicitly supplied, certified support names."""
     prefix = PREFIX.replace("/", ".") + "."
     needs = {prefix + r["path"][:-5].replace("/", "."):
              {i for i in r["imports"] if i != "Mathlib" and not i.startswith("Mathlib.")}
              for r in data["modules"]}
-    ready, layers = set(), []
+    ready, layers = set(support), []
     while batch := sorted(n for n, deps in needs.items() if n not in ready and deps <= ready):
         ready.update(batch)
         layers.append([n[len(prefix):].replace(".", "/") + ".lean" for n in batch])
@@ -190,7 +207,8 @@ def validate_vendor(data):
     library = base / PREFIX
     modules = {p.relative_to(library).as_posix(): p for p in library.rglob("*.lean")}
     upstream = {r["path"]: r["blob"] for r in data["modules"]}
-    required = {n for layer in closed_layers(data) for n in layer}
+    support = support_modules()
+    required = {n for layer in closed_layers(data, support) for n in layer}
     adapted = ports()
     if not set(adapted) <= required:
         raise ValueError("Unexpected or unintegrated adaptation")
@@ -216,6 +234,10 @@ def validate_vendor(data):
                            (base.parent / "MarkovIntakeCheck.lean").read_text(encoding="utf-8")))
     if umbrella != expected or trust != expected:
         raise ValueError("Every listed module must be importable and kernel-audited")
+    support_trust = set(re.findall(r"`(TauCeti\.[A-Za-z.0-9_]+)",
+                                   (base.parent / "MarkovIntakeCheck.lean").read_text(encoding="utf-8")))
+    if support_trust != support:
+        raise ValueError("Every TauCeti support module must be kernel-audited")
     return sorted(modules)
 
 
@@ -255,21 +277,23 @@ def main():
                 print(("present " if name in found else "absent  ") + name)
     elif a.command == "build":
         # Large independent Mathlib imports can exceed the memory of CI or a laptop when
-        # launched together. Build the nine new modules in dependency order; Lake reuses them.
+        # launched together. Build the complete modules in dependency order; Lake reuses them.
         package = SOURCE_ZIP.parent
-        for layer in closed_layers(data):
+        validate_vendor(data)
+        for layer in closed_layers(data, support_modules()):
             for file in layer:
                 target = (PREFIX + "/" + file[:-5]).replace("/", ".")
                 subprocess.run(["lake", "build", target], cwd=package, check=True)
         subprocess.run(["lake", "build", "MarkovIntakeCheck"], cwd=package, check=True)
         subprocess.run(["lake", "env", "lean", "examples/NewProof.lean"], cwd=package, check=True)
     elif a.command == "compat":
-        layers = closed_layers(data)
+        layers = closed_layers(data, support_modules())
         for i, layer in enumerate(layers, 1):
             print(f"Import layer {i}: " + ", ".join(layer))
         names = {p for layer in layers for p in layer}
         print(f"{len(names)} full modules ({len(names) - len(ports())} unchanged; {len(ports())} adapted); "
-              f"{len(data['modules']) - len(names)} outside the self-contained closure. Atomic time reversal is a separate partial port.")
+              f"{sum(map(len, closed_layers(data)))} need only Mathlib and subtree imports; "
+              f"{len(data['modules']) - len(names)} remain source-only. Atomic time reversal is a separate partial port.")
         if a.query:
             for r in data["modules"]:
                 if a.query.casefold() in r["path"].casefold():

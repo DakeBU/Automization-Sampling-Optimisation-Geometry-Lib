@@ -12,6 +12,10 @@ Unchanged files retain their upstream notices; adaptations identify the changes.
 Downstream users should preserve provenance and distribute the applicable license.
 No upstream endorsement or ASTIS ownership of these results is implied.
 
+The two DriftAnalysis modules use the [Tau Ceti contributors’ quadratic exponential bounds](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/SpecialFunctions/Exp/QuadraticBound.lean).
+Their source is unchanged at the TauCeti revision in the PaperLib lock and
+retains its copyright notice and [separate Apache-2.0 license](integrations/paperlib-markov/support/LICENSE).
+
 ## Textbook and Blueprint website
 
 - Sinho Chewi, *Log-Concave Sampling*

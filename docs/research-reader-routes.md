@@ -103,6 +103,19 @@ arrows are a plan until the corresponding Lean declarations actually call each o
 The subsequent applications must prove their own measurability, positivity,
 independence and moment bounds; those do not become extra premises of Theorem 7.
 
+**Which branch needs which normalizer?** Follow the warm-start reference law
+from the [spatial moment](../AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/SpatialMoment.lean)
+after Eq. (51), through [the product integral and Fubini](../AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/JointLinearMoment.lean)
+in Eq. (70), to [the position marginal](../AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceLocationLaw.lean)
+in Eq. (71). The last step identifies the density on measurable position
+events; it neither conditions the coefficients nor bounds a query transcript.
+For the shell comparison, look up the existing `SLC-LSI-baseline-shell` and
+`SLC-LSI-reference-shell` cells or handoffs before starting another proof.
+Separately, [Lemma 6.2](https://arxiv.org/html/2611.05813v1#S6.SS2)
+compares the **nonlinear** gated masses to the same scale. That branch needs the
+earlier gates' measurability and a conditional estimate at each level; exchanging
+the integrals of the linear weight does not supply either fact.
+
 ## Discrete Sampling work, without duplicate foundations
 
 The previous source inventory's `scaffold` flags do not erase already reviewed

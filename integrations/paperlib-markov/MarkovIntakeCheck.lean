@@ -14,7 +14,10 @@ run_cmd do
     `PaperLib.Probability.MarkovChain.BirthDeathHardy,
     `PaperLib.Probability.MarkovChain.GenerativeFlowNetwork,
     `PaperLib.Probability.MarkovChain.PolyaUrn.Basic,
-    `PaperLib.Probability.MarkovChain.RunLengthEmbedding, `AtomicReversal]
+    `PaperLib.Probability.MarkovChain.RunLengthEmbedding,
+    `PaperLib.Probability.MarkovChain.DriftAnalysis.NegativeDriftMGF,
+    `PaperLib.Probability.MarkovChain.DriftAnalysis.SymWalkSurvival,
+    `TauCeti.Analysis.SpecialFunctions.Exp.QuadraticBound, `AtomicReversal]
   let allowed := #[`propext, `Quot.sound, `Classical.choice]
   let mut selected := #[]
   for mod in modules do

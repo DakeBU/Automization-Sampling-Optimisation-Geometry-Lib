@@ -1,5 +1,7 @@
 """Offline regressions for the licensed PaperLib intake."""
 import sys
+import shutil
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -32,6 +34,25 @@ class PaperLibIntake(unittest.TestCase):
         self.assertEqual(intake.closed_layers(data)[1], ["RunLengthEmbedding.lean"])
         self.assertIn("theorem reversible_iff_fixed_on_positive", html)
         self.assertIn("paperlib-markov-source.zip", html)
+
+    def test_only_the_locked_support_unlocks_the_drift_pair(self):
+        data = intake.load()
+        flat = lambda layers: {p for group in layers for p in group}
+        plain = flat(intake.closed_layers(data))
+        extended = flat(intake.closed_layers(data, intake.support_modules()))
+        self.assertEqual(extended - plain, {"DriftAnalysis/NegativeDriftMGF.lean",
+                                            "DriftAnalysis/SymWalkSurvival.lean"})
+        self.assertEqual(set(intake.validate_vendor(data)), extended)
+        with tempfile.TemporaryDirectory() as tmp:
+            support = Path(tmp) / "support"
+            shutil.copytree(intake.SOURCE_ZIP.parent / "support", support)
+            self.assertEqual(intake.support_modules(support), {intake.QUADRATIC})
+            (support / "LICENSE").write_text("wrong license", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Wrong source or license"):
+                intake.support_modules(support)
+            (support / "Unreviewed.lean").write_text("-- unlisted", encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "Unexpected TauCeti"):
+                intake.support_modules(support)
 
 
 if __name__ == "__main__":

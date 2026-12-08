@@ -36,6 +36,7 @@ import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegreeSum
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialLevel
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialLevels
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF
+import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment
 import AutoSamplingTheory.TechnicalLemmas.Analysis.Integrability
 import AutoSamplingTheory.TechnicalLemmas.Analysis.SubgradientMethod
 import AutoSamplingTheory.TechnicalLemmas.Analysis.GradientAECongruence
@@ -6408,6 +6409,26 @@ def probabilityMemory : List LemmaMemoryEntry := [
     saldUse := "Shared Gaussian potential and path-law continuity prerequisites.",
     note := "Canonical compiled result with independent source-blind reconstruction and whole-module/source/reader review. The theorem returns an actual ambient gradient and its explicit normal-component projection. Intrinsic path-length and installed Riemannian-gradient/Wasserstein API identifications are separate.; No teacher/noise generative construction, general stochastic model, convergence theorem or primary-textbook chapter completion is certified.; Derivative witnesses, domination, feature means, residual budgets and scalar-potential identities are constructed inside the proof. Constants remain qualitative and may depend on the dimension."
   },
+    {
+      key := "probability.slc-lsi-radial-envelope",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope.radialCutoff_continuous_mem_Icc_eq_one",
+      upstreamDecl := "Zhou–Suzuki, Eq. (16), footnote 2: the radial cutoff",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S4.E16",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["cutoff", "continuity", "plateau", "lower-bound"],
+      saldUse := "SpatialMoment uses the cutoff range and its exact plateau to identify the coefficient moment on the good shell.",
+      note := "The product is continuous and takes values in [0,1]; it is one on the closed trailing-block plateau. No differentiability or shell probability estimate."
+    },
+    {
+      key := "probability.slc-lsi-spatial-moment",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope",
+      upstreamDecl := "Zhou–Suzuki, after Eq. (51), Definition 6.1 and the shell comparison after Eq. (71)",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S6.E51",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "integrability", "shell", "lower-bound"],
+      saldUse := "Bounds the coefficient-first normalizer by integrating the exact pointwise moment under the spatial Gaussian.",
+      note := "The shell contributes its Gaussian probability times the full plateau value. No Fubini exchange, tilted joint law or query lower bound."
+    },
     {
       key := "probability.slc-lsi-weighted-radial-mgf",
       localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF.weightedRadialLevels_gaussian_mgf",

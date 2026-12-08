@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope",
+      "title": "From the coefficient moment to the spatial Gaussian integral",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.E51",
+          "label": "Zhou–Suzuki, Eq. (51) and the next paragraph",
+          "scope": "Actual coefficient moment, cutoff bounds, shell equality and spatial integral."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.SS1",
+          "label": "Definition 6.1",
+          "scope": "All-block closed good shell; the energy event is separate."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E71",
+          "label": "§7 after Eq. (71)",
+          "scope": "Shell lower bound on the spatial normalizing integral. Joint normalization is not proved here."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiSpatialMoment"
+      ],
+      "boundary": "Only M as the integral of the pointwise coefficient expectation. No joint measurability/integrability, Eq. (70) interchange, normalized joint tilt of Eq. (71), conditional laws, nonlinear masses, or lower bound.",
+      "assumptions": [
+        "The dimension is positive and the depth is a nonnegative integer. Weights are deterministic real numbers. The source's chosen dimension, depth and positive weights specialize this finite identity; no extension of hard-family admissibility is claimed.",
+        "The linear weight uses the exact degree amplitudes, trailing-block cutoff and zero-extension of the radial fields, under the original unconditioned coefficient Gaussian.",
+        "The spatial measure is exactly the product of independent centered real Gaussians with variance 2/3, grouped into Euclidean blocks. The closed good shell uses all blocks and normalized radii between 0.75 and 0.90. No positive probability of that shell is assumed."
+      ],
+      "statement": "For the actual Gaussian coefficient fields, take the expectation of the linear exponential at each location. This gives a continuous function m, integrable under the reference spatial Gaussian with independent variance-two-thirds coordinates. The function is between one and the uncut exponential m-star, and equals m-star on the good shell. Its spatial integral M lies in the same interval and is at least m-star times the Gaussian probability of the shell.",
+      "formula": "\\begin{gathered}1\\le m(x)\\le m_*,\\qquad x\\in\\mathcal R\\ \\Longrightarrow\\ m(x)=m_*,\\\\\nM=\\int m(x)\\,d\\gamma_n(x),\\qquad\n1\\le M\\le m_*,\\qquad\nm_*\\,\\gamma_n(\\mathcal R)\\le M.\\end{gathered}",
+      "reader_note": "The inner integral averages random coefficients at a fixed location. The outer integral here averages locations under the reference Gaussian. Reversing those two operations for the actual random field is a separate theorem.",
+      "steps": [
+        {
+          "title": "Evaluate the coefficient expectation at a fixed location",
+          "text": "The exact Gaussian moment replaces the inner expectation by an exponential involving only the deterministic cutoffs. Each cutoff is continuous and between zero and one. Since each coefficient weight in the variance is nonnegative, the exponent lies between zero and the exponent defining m-star. On the good shell, all the cutoffs are one, so the upper bound is an equality.",
+          "formula": "\\begin{gathered}\nm(x)=\\exp\\!\\left(\\frac n2\\sum_i\\beta_i^2 C_i(x)^2v_i\\right),\\\\\n0\\le C_i(x)^2\\le1,\\quad v_i\\ge0,\\quad\nx\\in\\mathcal R\\Rightarrow C_i(x)=1.\n\\end{gathered}",
+          "lean": "weightedRadialLevels_gaussian_mgf supplies the exact expectation. radialCutoff_continuous_mem_Icc_eq_one supplies the three cutoff facts, and Finset.sum_le_sum compares the variances."
+        },
+        {
+          "title": "Establish integrability under the actual reference law",
+          "text": "The exponential of a finite sum of continuous cutoff terms is continuous. The reference spatial measure has total mass one: packing independent one-dimensional Gaussians into Euclidean blocks preserves mass, and the finite block product is a probability measure. Boundedness now yields integrability. Integrating the constant lower and upper bounds preserves both bounds.",
+          "formula": "\\begin{gathered}\\gamma_n(\\text{whole space})=1,\\qquad\n\\lvert m(x)\\rvert\\le m_*,\\\\\n\\int 1\\,d\\gamma_n=1\\le \\int m\\,d\\gamma_n\n\\le \\int m_*\\,d\\gamma_n=m_*.\n\\end{gathered}",
+          "lean": "The proof builds the IsProbabilityMeasure instances for the packed block and its product, then uses Integrable.of_bound and integral_mono. The integral is not a totalized value substituted for a divergent integral."
+        },
+        {
+          "title": "Keep the full contribution of the good shell",
+          "text": "The shell is measurable because each radius is continuous and the interval is closed. Put the constant m-star on the shell and zero outside. This function is at most m everywhere: equality on the shell, and nonnegativity off it. Its integral is exactly the shell probability times m-star.",
+          "formula": "\\begin{gathered}\nm_*\\,\\mathbf 1_{\\mathcal R}(x)\\le m(x),\\\\\nm_*\\,\\gamma_n(\\mathcal R)=\n\\int m_*\\,\\mathbf 1_{\\mathcal R}\\,d\\gamma_n\\le M.\n\\end{gathered}",
+          "lean": "MeasurableSet.iInter handles the closed radius conditions. Integrable.indicator and integral_indicator_const evaluate the shell integral, and integral_mono proves the comparison."
+        }
+      ],
+      "lean_statement": "The local definitions are the actual coefficient carrier, scalar field, expectation, packed coordinate Gaussian and simultaneous shell. The conclusion bundles continuity, integrability, shell measurability and exact comparison facts so downstream use can obtain them without reproving normalization.",
+      "lean_proof": "Replace the pointwise expectation using Eq. (51), propagate cutoff facts through the variance, and integrate two constants and the shell indicator. No Fubini step occurs in the proof.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree.angularDegreeComponent",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope.radialCutoff_continuous_mem_Icc_eq_one",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF.weightedRadialLevels_gaussian_mgf"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.isProbabilityMeasure_map",
+        "WithLp.measurable_toLp",
+        "MeasureTheory.Integrable.of_bound",
+        "MeasureTheory.integral_mono",
+        "MeasureTheory.integral_indicator_const",
+        "continuous_finsetSum"
+      ],
+      "dependency_notes": "The literal deterministic cutoff and the fixed-location Gaussian moment are separate parents. The shell and probability-space comparisons are from Mathlib. The next joint-field measurability edge must be proved before identifying the normalizer with the opposite integration order."
+    }
+  ]
+}

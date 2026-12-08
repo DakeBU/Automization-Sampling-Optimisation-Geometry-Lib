@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope.radialCutoff_continuous_mem_Icc_eq_one",
+      "title": "Why the radial cutoff is continuous and equals one on the good shell",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S4.E16",
+          "label": "Zhou–Suzuki, Eq. (16) and footnote 2",
+          "scope": "Literal quotients, product over the trailing blocks, and the closed scalar plateau."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.E51",
+          "label": "§6.1 after Eq. (51)",
+          "scope": "The cutoff range and plateau bound the spatial exponential moment."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E71",
+          "label": "§7 after Eq. (71)",
+          "scope": "The same envelope controls the spatial marginal of the warm-start reference distribution."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiRadialEnvelope"
+      ],
+      "boundary": "Continuity, containment in [0,1], and the exact closed plateau of the literal deterministic cutoff only. No support or derivative estimate, random field or gate regularity, normalizer, mass estimate, or query lower bound.",
+      "assumptions": [
+        "The dimension is a positive integer, the depth is nonnegative, and the level is between zero and the depth. The paper's large-dimension depth choice is not needed for this isolated identity.",
+        "The domain is the full tuple of Euclidean blocks; the cutoff reads exactly the blocks at and above the chosen level. Blocks may vanish. The norm is the Euclidean norm, divided by the positive square root of the dimension.",
+        "Only the conclusion that the cutoff is one assumes each participating radius is in the closed plateau. Continuity and interval containment hold everywhere; no coefficient measure or spatial distribution is assumed."
+      ],
+      "statement": "Fix a positive dimension, a nonnegative depth and a level between zero and that depth. The exact cutoff formed by multiplying the two-ratio radial factor over the trailing blocks is continuous on the whole spatial product and takes values in the closed interval from zero to one. If every participating normalized radius lies between 0.70 and 0.95, inclusive, the product equals one.",
+      "formula": "\\begin{gathered}\nC_i:(\\mathbb{R}^{n})^{h+1}\\to\\mathbb{R}\\ \\text{continuous},\\qquad\n0\\le C_i(x)\\le 1,\\\\\n\\left[\\forall j=i,\\ldots,h,\\ r_j(x)\\in[0.70,0.95]\\right]\\ \\Longrightarrow\\ C_i(x)=1.\n\\end{gathered}",
+      "reader_note": "The shell used in the good event, [0.75,0.90], is narrower than the exact cutoff plateau. The test specializes the result to that narrower interval. The cutoff is not the gate, and continuity of the product does not imply differentiability of the norm at a zero block.",
+      "steps": [
+        {
+          "title": "Check the denominators before dividing",
+          "text": "In each fraction the two arguments of the glue function sum to the same positive number. At least one argument is therefore strictly positive. Its glue value is positive, and the other value is nonnegative. This rules out a zero denominator at every radius, including the endpoints.",
+          "formula": "\\begin{gathered}(r-0.65)+(0.70-r)=(1-r)+(r-0.95)=0.05,\\\\\na+b>0\\ \\Longrightarrow\\ \\rho(a)+\\rho(b)>0.\\end{gathered}",
+          "lean": "The local hden proves positivity using expNegInvGlue.pos_of_pos and nonneg. Its two specializations discharge both quotient-continuity denominators."
+        },
+        {
+          "title": "Bound both factors and evaluate them on the plateau",
+          "text": "Each numerator is nonnegative and no larger than its positive denominator, so each ratio is in the unit interval. On the closed plateau the complementary arguments are nonpositive, so their glue values vanish. Both active arguments are strictly positive there, even at the endpoints, making each ratio exactly one.",
+          "formula": "\\begin{gathered}0\\le\\frac{\\rho(a)}{\\rho(a)+\\rho(b)}\\le 1,\\\\\n0.70\\le r\\le0.95\\ \\Longrightarrow\\\n\\rho(0.70-r)=\\rho(r-0.95)=0,\\quad q_L(r)=q_R(r)=1.\\end{gathered}",
+          "lean": "div_le_one uses the strictly positive denominator. expNegInvGlue.zero_of_nonpos evaluates the two complementary terms and div_self proves each equality using the nonzero active numerator."
+        },
+        {
+          "title": "Compose with the radii and multiply over the trailing blocks",
+          "text": "Glue is smooth and hence continuous; the positive denominators make both ratios continuous. Coordinate projection, norm and constant scaling are continuous, also at a zero block. The finite product of these factors is continuous and stays in the unit interval. It is one when all its factors are one.",
+          "formula": "\\begin{gathered}x\\mapsto r_j(x)\\mapsto\\chi(r_j(x))\\ \\text{continuous},\\\\\nC_i(x)=\\prod_{j=i}^{h}\\chi(r_j(x)),\\qquad\n0\\le C_i(x)\\le 1,\\quad\n\\bigl(\\forall j\\ge i,\\ \\chi(r_j(x))=1\\bigr)\\ \\Rightarrow\\ C_i(x)=1.\\end{gathered}",
+          "lean": "Continuous.div and continuous_apply compose the scalar and spatial functions. continuous_finsetProd, Finset.prod_nonneg, Finset.prod_le_one and Finset.prod_eq_one establish the three product conclusions."
+        }
+      ],
+      "lean_statement": "The let-bindings use the source's unscaled glue quotients and the trailing index j ↦ i+j. The result is a conjunction: global continuity, closed-unit-interval membership at every x, and a separate implication for the plateau.",
+      "lean_proof": "Show denominator positivity first, derive the scalar continuity, interval membership and equality, then pass each property through the exact finite product. The norm is only used via continuity.",
+      "astis_dependencies": [],
+      "mathlib_dependencies": [
+        "expNegInvGlue.contDiff",
+        "expNegInvGlue.nonneg",
+        "expNegInvGlue.pos_of_pos",
+        "expNegInvGlue.zero_of_nonpos",
+        "Continuous.div",
+        "continuous_apply",
+        "continuous_finsetProd",
+        "Finset.prod_nonneg",
+        "Finset.prod_le_one",
+        "Finset.prod_eq_one"
+      ],
+      "dependency_notes": "This route uses Mathlib's glue and finite product calculus directly. Samplinglib's Chewi radial cutoff has a different formula. The spatial envelope that joins this theorem to the Gaussian moment is a subsequent result, not a proof dependency of this cutoff."
+    }
+  ]
+}

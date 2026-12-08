@@ -17,3 +17,4 @@ import PaperLib.Probability.MarkovChain.SmallStep.UniformReachability
 import PaperLib.Probability.MarkovChain.StochasticBarrier
 import PaperLib.Probability.MarkovChain.SmallStep.NormanVariance
 import PaperLib.Probability.MarkovChain.SpectralGapBernstein.BlockMGF
+import PaperLib.Probability.MarkovChain.SpectralGapBernstein.JiangBernstein

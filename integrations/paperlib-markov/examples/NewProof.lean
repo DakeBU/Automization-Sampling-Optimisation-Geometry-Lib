@@ -26,3 +26,19 @@ example {n : ℕ} (π : Measure (Fin (n + 1) → Bool)) [IsProbabilityMeasure π
     IsSelfAdjoint (markovL2Op (randomScan π) (randomScan_isReversible π).invariant) :=
   (isReversible_iff_isSelfAdjoint_markovL2Op _ _).mp (randomScan_isReversible π)
 -- End of the random-site example.
+
+-- A path-law tail estimate for an actual chain with no exceptional set.
+example (x : ℝ) (n : ℕ) (r : ℝ) (hr : 0 < r) :
+    let K : Kernel ℝ ℝ := Kernel.deterministic (fun z : ℝ => z / 2) (by fun_prop)
+    (TauCeti.Probability.markovChainLaw (Measure.dirac x) K).real {w | r ≤ |w n|} ≤
+      (1 / 2 : ℝ) ^ n * |x| / r := by
+  intro K
+  have drift : K.HasGeometricDrift (fun z : ℝ => |z|) ∅ (1 / 2) 0 := by
+    refine ⟨abs_nonneg, by norm_num, by norm_num, le_rfl, ?_, ?_⟩
+    · intro z _
+      rw [show K z = Measure.dirac (z / 2) from Kernel.deterministic_apply _ _]
+      exact ⟨integrable_dirac enorm_lt_top, by simp [abs_div]; linarith⟩
+    · intro z hz
+      exact (Set.notMem_empty z hz).elim
+  simpa using drift.prob_ge_le (by fun_prop) n x hr
+-- End of the halving-chain example.

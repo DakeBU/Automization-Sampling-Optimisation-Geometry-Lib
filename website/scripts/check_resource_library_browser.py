@@ -30,6 +30,23 @@ def check_spectral_example(page):
     card.locator(':scope > summary').click()
 
 
+def check_path_law_examples(page):
+    for id_, theorem in [('drift-tail', 'prob_ge_le'), ('step-moments', 'smallStepMoments_symmetric_step')]:
+        card = page.locator('#' + id_)
+        card.locator(':scope > summary').click()
+        assert card.locator('mjx-container').count() and not card.locator('mjx-merror, [data-mjx-error]').count()
+        assert card.locator('pre:visible').count() == 0
+        toggle = card.get_by_text('Exact Lean: ' + theorem, exact=True)
+        toggle.click()
+        assert 'theorem ' + theorem in card.locator('pre:visible').inner_text()
+        toggle.click()
+        if id_ == 'drift-tail':
+            card.get_by_text('Lean: check the drift hypotheses and apply the tail bound', exact=True).click()
+            assert 'K.HasGeometricDrift' in card.locator('pre:visible').inner_text()
+        assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
+        card.locator(':scope > summary').click()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT / '_site')
@@ -78,6 +95,7 @@ def main() -> None:
                     assert 'theorem ' + name in module.locator('pre:visible').inner_text()
                     module.locator(':scope > summary').click()
                 check_spectral_example(page)
+                check_path_law_examples(page)
                 page.locator('summary', has_text='213 upstream modules').click()
                 page.get_by_label('Module or topic').fill('UniformHitting')
                 assert page.locator('[data-resource-entry]:visible').count() == 1
@@ -113,6 +131,7 @@ def main() -> None:
                     assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), name
                     if name == 'paperlib-markov':
                         check_spectral_example(page)
+                        check_path_law_examples(page)
                     page.screenshot(path=str(args.evidence / (name.replace('/', '-') + '-mobile.png')), full_page=True)
                 page.set_viewport_size({'width': 1440, 'height': 1000})
                 page.goto(base + 'resources/index.html')

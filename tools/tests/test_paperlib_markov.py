@@ -44,11 +44,14 @@ class PaperLibIntake(unittest.TestCase):
                                             "DriftAnalysis/SymWalkSurvival.lean"})
         spectral = {"SpectralGapBernstein/MarkovL2.lean"}
         self.assertEqual(flat(intake.closed_layers(data, {intake.POWER})) - plain, spectral)
-        self.assertEqual(set(intake.validate_vendor(data)), extended | spectral)
+        process = {"SmallStep/Defs.lean", "FosterLyapunovDrift.lean"}
+        self.assertEqual(flat(intake.closed_layers(data, {intake.PROCESS})) - plain, process)
+        self.assertEqual(set(intake.validate_vendor(data)), extended | spectral | process)
         with tempfile.TemporaryDirectory() as tmp:
             support = Path(tmp) / "support"
             shutil.copytree(intake.SOURCE_ZIP.parent / "support", support)
-            self.assertEqual(intake.support_modules(support), {intake.QUADRATIC, intake.POWER})
+            self.assertEqual(intake.support_modules(support), intake.support_modules())
+            self.assertEqual(len(intake.support_modules(support)), 7)
             (support / "LICENSE").write_text("wrong license", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Wrong source or license"):
                 intake.support_modules(support)
@@ -67,6 +70,22 @@ class PaperLibIntake(unittest.TestCase):
         self.assertEqual(edge["status"], "not-Lean-certified")
         self.assertIn("paperlib-spectral-e40841e", edge["source_ids"])
         self.assertIn(intake.PIN, graph["sources"]["paperlib-spectral-e40841e"]["url"])
+
+    def test_modified_support_and_path_examples(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            support = Path(tmp) / "support"
+            shutil.copytree(intake.SOURCE_ZIP.parent / "support", support)
+            traj = support / "TauCeti/Probability/Kernel/IonescuTulcea/Traj.lean"
+            body = traj.read_text(encoding="utf-8")
+            self.assertIn("Copyright (c) 2024 Etienne Marion.", body)
+            traj.write_text(body.replace("Changes:", "Edits:"), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "missing its attribution"):
+                intake.support_modules(support)
+        html = reader.render()
+        self.assertIn('id="step-moments"', html)
+        self.assertIn('id="drift-tail"', html)
+        self.assertIn('drift.prob_ge_le', html)
+        self.assertIn('not the chance of ever leaving a set', html)
 
 
 if __name__ == "__main__":

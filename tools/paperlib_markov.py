@@ -13,15 +13,12 @@ from pathlib import Path
 PIN = "e40841e338ca701766205118b02a9f4339ceef94"
 TREE = "e406982054adbd66cbad5a194210203ba4976936"
 TAUCETI_433 = "300a11453493c8aed49d49a49409c79b8fd185c5"
-# The *PaperLib* lock, not the TauCeti 4.33 release. These are original
-# Mathlib-only modules; the rest of TauCeti is not a dependency.
+# The *PaperLib* lock, not the TauCeti 4.33 release. Only the licensed,
+# source-pinned support closure is exposed, not the full TauCeti package.
 TAU_LOCK = "d91980bdc255e6e50506be147ad9bcb88eb9fcc0"
 QUADRATIC = "TauCeti.Analysis.SpecialFunctions.Exp.QuadraticBound"
 POWER = "TauCeti.Probability.Kernel.Composition.Power"
-SUPPORT_HASHES = {
-    QUADRATIC: "3c24099cb2dfbb8aac522afe5fadd9e070f01344423dedf17c3cbe9bc60f3fd1",
-    POWER: "469c700d6a857350d24f1d52e725fa163dcfbbc29ae55f39ac4d634a90ad37b4",
-}
+PROCESS = "TauCeti.Probability.Process.MarkovChain"
 PREFIX = "PaperLib/Probability/MarkovChain"
 REPO = "https://github.com/google-deepmind/formal-papers"
 INDEX = Path(__file__).resolve().parents[1] / "research-wiki/external-lean-libraries/paperlib-markov-index.json"
@@ -174,17 +171,37 @@ def check_pins(root=None):
         raise ValueError("Adapter Lake manifest drifted from the project's locked dependencies")
 
 
-def support_modules(directory=None):
+def support_modules(directory=None, *, checkout=None):
     """Verify the complete licensed support slice, not an installed TauCeti namespace."""
     directory = SOURCE_ZIP.parent / "support" if directory is None else directory
-    files = {mod.replace(".", "/") + ".lean": sha for mod, sha in SUPPORT_HASHES.items()}
+    spec = json.loads((SOURCE_ZIP.parent / "support-sources.json").read_text(encoding="utf-8"))
+    if spec["revision"] != TAU_LOCK or spec["schema_version"] != 1:
+        raise ValueError("Wrong support source lock")
+    modules = spec["modules"]
+    if not all(re.fullmatch(r"TauCeti(?:\.[A-Za-z0-9_]+)+", m) for m in modules):
+        raise ValueError("Invalid TauCeti module path")
+    roots = set(re.findall(r'"(TauCeti\.[A-Za-z0-9_.]+)"', (SOURCE_ZIP.parent / "lakefile.toml").read_text(encoding="utf-8")))
+    if roots != set(modules):
+        raise ValueError("Lake must build every declared support module")
+    files = {mod.replace(".", "/") + ".lean": row for mod, row in modules.items()}
     if {p.relative_to(directory).as_posix() for p in directory.rglob("*.lean")} != set(files):
         raise ValueError("Unexpected TauCeti support module set")
-    files["LICENSE"] = "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"
-    for name, sha in files.items():
-        if hashlib.sha256((directory / name).read_bytes().replace(b"\r\n", b"\n")).hexdigest() != sha:
+    files["LICENSE"] = {"upstream_sha256": "b40930bbcf80744c86c46a12bc9da056641d722716c378f5659b9e555ef833e1"}
+    for name, row in files.items():
+        raw = (directory / name).read_bytes().replace(b"\r\n", b"\n")
+        upstream = row["upstream_sha256"]
+        if not re.fullmatch(r"[0-9a-f]{64}", upstream):
+            raise ValueError("Invalid support fingerprint: " + name)
+        if checkout is not None and hashlib.sha256(git(checkout, "show", TAU_LOCK + ":" + name)).hexdigest() != upstream:
+            raise ValueError("Support fingerprint differs from upstream Git: " + name)
+        if "sha256_lf" in row:
+            header = raw.partition(b"\nmodule\n")[0]
+            if not (row.get("change") and TAU_LOCK.encode() in header and b"Changes:" in header
+                    and b"compatibility adaptation by Samplinglib" in header and row["sha256_lf"] != upstream):
+                raise ValueError("Modified support file missing its attribution or change record: " + name)
+        if hashlib.sha256(raw).hexdigest() != row.get("sha256_lf", upstream):
             raise ValueError("Wrong source or license at TauCeti " + TAU_LOCK + ": " + name)
-    return set(SUPPORT_HASHES)
+    return set(modules)
 
 
 def closed_layers(data, support=()):
@@ -256,6 +273,7 @@ def main():
     p.add_argument("command", choices=("refresh", "check", "search", "find-lean", "compat", "build", "tau-audit"))
     p.add_argument("query", nargs="?", default="")
     p.add_argument("--checkout", type=Path, help="Git clone containing the exact pin (required for refresh)")
+    p.add_argument("--support-checkout", type=Path, help="With check: compare TauCeti originals against its pinned Git objects")
     a = p.parse_args()
     if a.command == "refresh":
         if not a.checkout:
@@ -271,6 +289,10 @@ def main():
         check_pins()
     if a.command == "check" and a.checkout and data != snapshot(a.checkout):
         raise ValueError("Stale module metadata")
+    if a.support_checkout:
+        if a.command != "check":
+            p.error("--support-checkout applies only to check")
+        support_modules(checkout=a.support_checkout)
     if a.command == "tau-audit":
         if not a.checkout:
             p.error("tau-audit needs --checkout PATH to a TauCeti clone containing v4.33.0")

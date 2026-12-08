@@ -1,5 +1,15 @@
 # Proximal BPS · formalization result window
 
+## Proposition C.5 on the upper spectral subspace (2026-12-08)
+
+Let \(T\) be the conditional mean of the reflected observation, let \(\Gamma=(I-T^2)^{1/2}\), and let \(D\) be the microscopic block of the conditional half-turn at time \(\pi\). For \(\beta\eta\le1/64\), put \(b=\mathsf U_{\perp\mathsf P}w\). Every \(w\) in the closed spectral range for \([1/2,1]\) satisfies
+\[
+\|b+Db\|^2\le64\,\|\Gamma w\|\,\|\Gamma^3w\|.
+\]
+The two inequalities in (C.28) give the closed gradients of \(w\) and \((I-T)w\), including on the threshold eigenspace. Applying the physical gradient-product bound and using single-valuedness of the gradient gives the multiplier \(96\cdot(2/3)=64\). The joint regression transports both factors through the isometry from observation functions to the macroscopic subspace. [Proposition C.5](https://arxiv.org/html/2609.06905v1#A3.E14) · [Gradient estimates](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/5827ca1d96326a786c8592777436c3534309e901/AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralGradients.lean) · [Joint regression](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/a01d8408e542fb26e63dccdb3cde542b6d2ecc71/Tests/ProximalBPSUpperSpectralInterpolation.lean)
+
+`actual_upper_spectral_gradient_bounds` and `actual_upper_spectral_interpolation` passed separate blind decodes and independent source comparisons. With Lean 4.33.0 the focused builds passed 3,926 and 4,022 jobs. The independent verifier rebuilt the root at `a01d8408e` and scanned all 1,268 Lean files. Proposition B.2 still requires the change of variables on the centered upper spectral subspace, the logarithmic comparison and the complementary-range estimate. [C.28 review](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/99e3f637ec1ee7d73f899e7d98db76eeade24ff0/runs/semantic-roundtrip/ASTIS-REVIEW-result-20261208-upper-spectral-gradients.json) · [C.5 review](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/2bf88c1f6a0cbdaa6bd0b9f6531ed2767aa66ca1/runs/semantic-roundtrip/ASTIS-REVIEW-result-20261208-upper-spectral-interpolation.json) · [Integration PR](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/pull/480)
+
 ## The gradient estimate in the proof of Proposition C.5 (2026-12-08)
 
 Let \(T=\mathsf U_{\mathsf P\mathsf P}\), \(b=\mathsf U_{\perp\mathsf P}w\) and \(D=\mathsf H_{\perp\perp}\) for the actual PBPS half-turn. If \(\beta\eta\le1/64\) and \(w\) belongs to the domain of the closed gradient, then \(w-Tw\) has a gradient and

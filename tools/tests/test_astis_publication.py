@@ -265,6 +265,15 @@ class PublicationTest(unittest.TestCase):
         self.assertIn('TODO — not closed by these contributions', text)
         self.assertIn('A deliberately unbound proof obligation', text)
 
+    def test_standalone_gaussian_prerequisite_has_a_visible_first_reading(self):
+        import publication_reader
+        item = next(i for i in p.load() if i['id'] == 'std-gaussian-quadratic-mgf')
+        self.assertEqual([b['role'] for b in item['bindings']], ['prerequisite'])
+        page = publication_reader.source_card(item, publication_reader.source_proof_path(item))
+        self.assertIn('class="reader-first-pass"', page)
+        self.assertNotIn('class="reader-ledger reader-prerequisite"', page)
+        self.assertIn('Independently verified prerequisite', page)
+
     def test_theorem_first_reader_folds_definition_without_dropping_lean(self):
         import publication_reader
         item = next(i for i in p.load() if i['id'] == 'slc-lsi-energy-truncation')

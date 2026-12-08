@@ -61,6 +61,10 @@ def main() -> None:
          'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialLevels.radialLevels_hasLaw'),
         ('slc-lsi-weighted-radial-mgf', 'weightedRadialLevels_gaussian_mgf', 'weighted-radial-mgf',
          'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF.weightedRadialLevels_gaussian_mgf'),
+        ('slc-lsi-radial-envelope', 'radialCutoff_continuous_mem_Icc_eq_one', 'radial-envelope',
+         'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope.radialCutoff_continuous_mem_Icc_eq_one'),
+        ('slc-lsi-spatial-moment', 'linearMoment_spatialEnvelope', 'spatial-moment',
+         'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope'),
     )
     assert {case[3] for case in proof_cases} <= reviewed
     try:

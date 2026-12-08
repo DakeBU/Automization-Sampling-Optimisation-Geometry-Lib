@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "review_kind": "independent-preproof-statement-and-bounded-source-topology",
+  "reviewer": "/root/spatial_moment_statement_review",
+  "review_date": "2026-11-10",
+  "verdict": "ACCEPT",
+  "scope": "Accept the exact spatial-envelope signature for the coefficient expectation in Eq. (51), its spatial integral M, and the shell lower bound for that same integral. This receipt is pre-proof and does not certify equality with the oppositely ordered expectation in Eq. (70).",
+  "proposal_path": "research-wiki/paper-contributions/SlcLsiQueryComplexity/spatial-moment-statement-proposal.json",
+  "proposal_sha256": "6c7647903808535f0972c87e74567b67ba2a6bb16341ba1d0e2d775d2a022233",
+  "checked_base_commit": "65ded190c55739850603b535426301ede9c6efd3",
+  "checked_branch": "codex/slc-lsi-spatial-moment",
+  "accepted_namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment",
+  "accepted_signature": "theorem linearMoment_spatialEnvelope (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let m := fun x : X ↦ ∫ ξ, Real.exp (-(∑ i : L, β i * H x ξ i)) ∂μ\n    let mStar := Real.exp ((n.val : ℝ) * (∑ i : L, β i ^ 2 * ∑ p : P, (a i p) ^ 2) / 2)\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let R : Set X := {x | ∀ j : L, ‖x j‖ / Real.sqrt n.val ∈ Set.Icc (3 / 4 : ℝ) (9 / 10)}\n    let M := ∫ x, m x ∂γ\n    Continuous m ∧ Integrable m γ ∧ MeasurableSet R ∧\n      (∀ x, m x ∈ Set.Icc (1 : ℝ) mStar) ∧ Set.EqOn m (fun _ ↦ mStar) R ∧\n      M ∈ Set.Icc (1 : ℝ) mStar ∧ mStar * γ.real R ≤ M",
+  "signature_utf8_sha256": "086715340ca7cc90fc4cb7edeb7105565ffd4f2bf2040ae8eb57b4a577ff7955",
+  "required_signature_corrections": [],
+  "independence": {
+    "implementation_exists_for_review": false,
+    "implementation_lean_used_to_reconstruct_source_topology": false,
+    "inputs_inspected": [
+      "Applicable AGENTS.md and proof-digestion protocol",
+      "Direct arXiv HTML v1 source, including the original Eq. (15) and Eq. (16) display MathML alttext",
+      "Exact proposed signature, literal AngularDegree component, Eq. (51) prerequisite signature and pinned scalar Gaussian variance convention"
+    ],
+    "limits": "No target implementation, proof search, elaboration or compilation was performed by this reviewer. The source topology was reconstructed from the primary source before checking the Lean definitions used to represent its objects."
+  },
+  "source": {
+    "title": "Towards the Query Complexity of Sampling under Strong Log-Concavity and Log-Sobolev Inequalities",
+    "authors": [
+      "Huanjian Zhou",
+      "Taiji Suzuki"
+    ],
+    "edition": "arXiv:2611.05813v1",
+    "url": "https://arxiv.org/html/2611.05813v1#S6.E51",
+    "source_pdf_sha256_as_supplied_by_proposal": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+    "pdf_digest_independently_recomputed": false,
+    "reviewed_primary_format": "Directly retrieved arXiv HTML v1.",
+    "bounded_inventory": "§4.1.1 Eqs. (14)–(16) and footnote 2, §4.2 zero-extension convention and relevant one-location consequence of Lemma 4.4, §6.1 Gaussian reference law and Definition 6.1 spatial shell, Eq. (51) and the immediately following bounds, §7.1 reference shell, §7.3 Eqs. (70)–(71) and the normalizer lower bound in the reference initial-point law paragraph."
+  },
+  "binder_audit": {
+    "TYPING": [
+      "n is a positive integer, h is a natural depth, and β is a deterministic real weight indexed by every level 0,…,h. The quantified objects are not a random sample, a spatial event, or a hypothesis on its measure.",
+      "The coefficient and spatial Gaussian probability measures are constructed in the statement on the correct finite Euclidean coordinate spaces; they are not supplied by callers."
+    ],
+    "STANDING": [
+      "The hard family uses prescribed depth and recursively chosen positive β. This bounded calculation specializes to those weights and dimensions, and its variance comparison uses only β_i² and nonnegative sums of squared amplitudes. The extension to arbitrary deterministic real β and all positive n and natural h applies only to this scoped result."
+    ],
+    "SOURCE": [],
+    "RULED": [],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Continuity and integrability of the actual coefficient expectation, measurability of the spatial shell, the closed interval bounds and exact shell equality.",
+      "Finite spatial probability mass, 1 ≤ M ≤ m_*, and the shell lower bound. No nonzero-block premise, differentiability, positive shell mass, gate activation, admissible coefficient event or interchange hypothesis appears as a binder."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "coefficients": "Degree labels enumerate precisely the even integers 4,…,P inclusive, with P=2^(64(h+1)); K=2^(74(h+1)). The dependent slot sum indexes the K^j repetitions for each offset j=0,…,h−i, of total size S_i, with p copies. A slot-to-coordinate function is a tensor entry in an n^(p S_i)-dimensional block. Packing coordinates with WithLp.toLp 2 adds no scaling. The standard Gaussian on the full finite Euclidean sum has precisely the paper's independent standard coordinate blocks.",
+    "fields": "The literal angular component carries sqrt(n) times the Eq. (14) amplitude, and its coordinate product is the Eq. (15) tensor contraction. The weights a and the variance sum agree with that amplitude. On nonzero participating blocks the normalized directions and the exact Eq. (16) cutoff yield the radial level field, and the explicit zero branch agrees with the source when any participating block vanishes.",
+    "cutoff_and_shell": "The glue arguments are the exact unscaled rational breakpoints 13/20, 7/10, 19/20 and 1. The offset i+j covers precisely the trailing blocks. R is the simultaneous all-block shell with normalized radii in [3/4,9/10], not the larger scalar plateau, not the event depending on the coefficient energy tests. In §7.1 the unnormalized form is equivalent since sqrt(n)>0.",
+    "spatial_measure": "The source uses the centered Gaussian with covariance (2/3)I on (h+1)n real coordinates. Each inner product law uses gaussianReal with mean 0 and variance 2/3, repacked in a Euclidean block, and the outer product takes independent blocks. This is the actual source reference law in the given coordinate identification, not a standard (variance 1) Gaussian or an unspecified probability measure. γ.real R represents the real-valued probability, with finite mass.",
+    "moment_and_boundary": "m is the actual coefficient-first expectation of the negative linear-weight exponent, not merely a replacement closed formula or the nonlinear potential weight. Its reference m_* has exponent n times the sum of β_i² v_i divided by 2. M is only the spatial integral of m. Identifying it with the opposite iterated integral denoted by 𝔐 in Eq. (70), and constructing the density in Eq. (71), are not conclusions."
+  },
+  "source_region_inventory": [
+    {
+      "id": "literal-model-and-pointwise-moment",
+      "locator": "§4.1.1 Eqs. (14)–(16); §4.2 zero extension and the relevant one-location consequence of Lemma 4.4; §6.1 Eq. (51)",
+      "disposition": "NODE",
+      "role": "The fixed-x Gaussian mean uses the actual independent coefficient blocks, exact field and variance. Eq. (51) is a consumed pointwise dependency; this packet does not reprove the covariance lemma."
+    },
+    {
+      "id": "reference-spatial-law",
+      "locator": "§6.1 before Eq. (48); §7.3 before Eq. (70)",
+      "disposition": "NODE",
+      "role": "The normalized quadratic reference law has covariance (2/3)I and probability mass one. It is the spatial integration law in both appearances."
+    },
+    {
+      "id": "shell-and-cutoff",
+      "locator": "Eq. (16) and footnote 2; Definition 6.1; §7.1 shell R_n",
+      "disposition": "NODE",
+      "role": "Literal closed all-block shell lies in every trailing cutoff's plateau. Globally each cutoff lies in [0,1]. The energy event in Definition 6.1 is separate."
+    },
+    {
+      "id": "pointwise-spatial-envelope",
+      "locator": "Paragraph immediately after Eq. (51); §7.3 display before Eq. (71)",
+      "disposition": "NODE",
+      "role": "Compare the nonnegative weighted square sums and then their exponentials to obtain 1 ≤ m ≤ m_*, with m=m_* throughout the shell."
+    },
+    {
+      "id": "spatial-regularity-and-integrability",
+      "locator": "Implicit before the integration immediately after Eq. (51)",
+      "disposition": "NODE",
+      "node_kind": "SOURCE_GAP",
+      "role": "The explicit continuous cutoff expression for m provides a continuous representative on the whole spatial domain, even at zero blocks. The radius constraints are closed and their intersection is measurable. The uniform upper bound under the probability law yields integrability."
+    },
+    {
+      "id": "integrated-envelope",
+      "locator": "Paragraph after Eq. (51); §7.3 before Eq. (71)",
+      "disposition": "NODE",
+      "role": "Integrating both constant bounds against the probability law yields 1 ≤ M ≤ m_*, in particular the needed finite positive value."
+    },
+    {
+      "id": "shell-mass-lower-bound",
+      "locator": "§7.3 reference initial-point law after Eq. (71)",
+      "disposition": "NODE",
+      "role": "For the integral of m, its exact plateau value on R and nonnegative value off R give m_* γ_n(R) ≤ M. Neither a division by shell mass nor a concentration estimate belongs to this step."
+    },
+    {
+      "id": "excluded-source-regions",
+      "locator": "Definition 6.1 energy tests, Fact 9, §6.2–6.4, and other conclusions of §7.3 around and after Eq. (71)",
+      "disposition": "EXCLUDED",
+      "reason": "No coefficient-energy restriction, gate/truncation result, mass comparisons for w or Z, joint product measurability or integration-order exchange, actual tilted law or marginal, conditional Gaussian shift, shell tail estimate, TV comparison, or query-complexity theorem is asserted."
+    }
+  ],
+  "source_edges": [
+    {
+      "parents": [
+        "literal-model-and-pointwise-moment",
+        "shell-and-cutoff"
+      ],
+      "consumer": "pointwise-spatial-envelope",
+      "use_site": "After Eq. (51), use the closed interval for C_i, nonnegative β_i² v_i and equality of every C_i on R before exponentiating."
+    },
+    {
+      "parents": [
+        "literal-model-and-pointwise-moment",
+        "shell-and-cutoff",
+        "pointwise-spatial-envelope",
+        "reference-spatial-law"
+      ],
+      "consumer": "spatial-regularity-and-integrability",
+      "use_site": "The displayed exponent is continuous in x; finite probability and uniform boundedness give spatial integrability before integration. Measurability of R comes from all closed radial constraints."
+    },
+    {
+      "parents": [
+        "pointwise-spatial-envelope",
+        "spatial-regularity-and-integrability",
+        "reference-spatial-law"
+      ],
+      "consumer": "integrated-envelope",
+      "use_site": "Compare with the constant integrable functions 1 and m_* and use that the reference law has mass one."
+    },
+    {
+      "parents": [
+        "pointwise-spatial-envelope",
+        "spatial-regularity-and-integrability",
+        "reference-spatial-law"
+      ],
+      "consumer": "shell-mass-lower-bound",
+      "use_site": "In the reference marginal paragraph, integrate the shell-restricted constant m_* as a lower bound on m, without a premise that γ_n(R)>0."
+    }
+  ],
+  "source_topology": {
+    "coverage_verdict": "Accept the scoped source closure. The two independent mathematical inputs are the literal cutoff envelope and the pointwise Gaussian identity; the reference spatial law and implicit integrability obligations are explicit in the topology.",
+    "consumer_edge": "The §6.2 normalization scale and the §7.3 reference marginal use these spatial facts. The §7.3 source passage uses the symbol 𝔐 after identifying it with ∫m; this signature only supplies the bound for ∫m and does not certify that identification.",
+    "lean_dependency_boundary": "The reviewed source edges are not claims that Lean imported/called a declaration. Checked implementation evidence must show both actual input results and discharge the probability, measurability and integrability obligations."
+  },
+  "acceptance_boundaries": {
+    "accepted_now": [
+      "Exact pre-proof signature and faithful spatial/construction semantics",
+      "Bounded source topology of pointwise comparison, spatial integrability and shell lower bound"
+    ],
+    "not_accepted_now": [
+      "Lean proof, compilation, stabilization, registry, or publication",
+      "Joint product integration or identification with Eq. (70), normalization or marginal of Eq. (71), or a conditional Gaussian law",
+      "Nonlinear potential and energy/gate results, probability tail bounds, TV comparison, or any lower-bound theorem"
+    ],
+    "future_interface_rule": "No integrability, shell positivity, field regularity, admissibility, cutoff bound or Eq. (51) premise may be added for proof convenience; a signature change requires a fresh statement seal."
+  },
+  "reviewer_actions": "Only this independent receipt was authored. No production Lean, proposal, shared metadata, ledger, or commit was changed by the reviewer."
+}

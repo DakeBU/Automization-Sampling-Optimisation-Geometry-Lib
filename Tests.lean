@@ -391,6 +391,8 @@ import Tests.SlcLsiAngularDegreeSum
 import Tests.SlcLsiRadialLevel
 import Tests.SlcLsiRadialLevels
 import Tests.SlcLsiWeightedRadialMGF
+import Tests.SlcLsiRadialEnvelope
+import Tests.SlcLsiSpatialMoment
 import Tests.LowerBoundsGradientSpanDistance
 import Tests.OrderedHeatBath
 

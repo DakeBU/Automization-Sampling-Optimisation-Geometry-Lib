@@ -1,5 +1,15 @@
 # Proximal BPS · formalization result window
 
+## The gradient estimate in the proof of Proposition C.5 (2026-12-08)
+
+Let \(T=\mathsf U_{\mathsf P\mathsf P}\), \(b=\mathsf U_{\perp\mathsf P}w\) and \(D=\mathsf H_{\perp\perp}\) for the actual PBPS half-turn. If \(\beta\eta\le1/64\) and \(w\) belongs to the domain of the closed gradient, then \(w-Tw\) has a gradient and
+\[
+\|b+Db\|^2 \le 96\eta\,\|\nabla(w-Tw)\|\,\|\nabla w\|.
+\]
+The position in both half-turn operators comes from the same conditional trajectory at time \(\pi\). Proposition C.2 controls the affine part, and (C.17) and (C.18) control its remainder and the total energy. The next step in Proposition C.5 is to prove both estimates in (C.28) on the spectral subspace for \([1/2,1]\), which give (C.14). [Source display](https://arxiv.org/html/2609.06905v1#A3.Ex70)
+
+The declaration is `HalfTurnGradientBound.actual_half_turn_gradient_bound`. A source-blind reader reconstructed the theorem and an independent reviewer checked all seven semantic slots against the original display. The regression tests every input of the form \(Tu\) using the gradient supplied by (B.13). The Lean 4.33.0 focused build passed 3,994 jobs and the independent verifier also compiled the test from source. Commit `ef6aecb0b` records the earlier regression timeout. The checked successor is `650763b20`. Registry integration, aggregate validation, deployment and public reader acceptance are tracked in PR #478. [Proof and regression](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/tree/650763b2088993a9258fd9a1df5d519841544953) · [Source review](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/650763b2088993a9258fd9a1df5d519841544953/runs/semantic-roundtrip/ASTIS-REVIEW-result-20261208-c5-gradient-v2.json) · [Integration PR](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/pull/478)
+
 ## Actual Gaussian position L2 averaging109 (2026-10-12)
 
 Independent science 86e2da02b6b1a855916adcd46363e34d8a6ecb5b. Under the original six assumptions, retain the same108 global actual process Z, phase family A and canonical flip J. Construct the position lift B and Gaussian adjoint M=B*. For every arbitrary MemLp phase representative, derive Gaussian section integrability, output L2 membership and the literal Gaussian mean class. Prove JB=B and MJ=M, then K_T=M A_T B is selfadjoint, norm at most1 and K_0=id. Identify its literal Gaussian-outer clock-inner position expectation, with both nested AE integrability statements. Rank0 included. No new source premise. Markov positivity/constants, strong continuity, restart/semigroup, separate kernel witnesses, independent-reference averaging, hypocoercivity, errors, actual expected costs, composition and all four complete papers remain open.

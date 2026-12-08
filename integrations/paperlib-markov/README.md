@@ -22,6 +22,19 @@ install the pinned release. Run `build` for proof evidence:
 CI also creates a fresh external Lake project, resolves the path dependency, checks the reader proofs without
 a custom `LEAN_PATH`, and compares its resulting dependency revisions to Samplinglib's.
 
+**Choosing a path-space result.** These four complete modules reuse the fixed-time Markov property from
+[Tau Ceti](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Probability/MarkovChain/MarkovProperty.lean)
+directly or through their imports. Their statements answer different questions:
+
+| Question | PaperLib import suffix | Not implied |
+|---|---|---|
+| Will a chain with a uniform chance to hit a target return arbitrarily late? | `SmallStep.UniformReachability` | A stationary law or positive limiting visit frequency |
+| Can one bound the chance of staying safe at **every** time up to H? | `StochasticBarrier` | Infinite-horizon safety for an arbitrary chain |
+| How does variance about the chain's own mean scale on a fixed time interval? | `SmallStep.NormanVariance` | An ODE limit, or a bound uniform over infinite time |
+| Does an invariant Markov update increase the density's extended Lp seminorm? | `SpectralGapBernstein.BlockMGF` | A strict contraction rate or a cost transfer from TV proximity |
+
+The external [reader proof](examples/NewProof.lean) applies the barrier to the actual halving kernel and the density estimate to Samplinglib's random-site heat bath. Both libraries compile in the same environment.
+
 | Import suffix | What can be reused | Boundary |
 |---|---|---|
 | UniformHitting | A time-inhomogeneous chain almost surely hits a measurable set when every admissible starting history has a uniform positive chance to reach it within a fixed block. | The initial law must be supported on the invariant starting region. Almost-sure hitting does not certify mixing. |

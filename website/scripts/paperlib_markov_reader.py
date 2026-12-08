@@ -48,6 +48,18 @@ def render():
     ]
     rows = "".join(f'<details><summary>{title}</summary><p>{proof}</p><details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name,src)}</code></pre></details></details>' for name,title,proof in proofs)
     native_guides = {
+        "SmallStep/UniformReachability.lean": ("markovChain_ae_frequently_mem_of_uniform_reach", "When will the chain return arbitrarily late?",
+            r"Start at a point in a measurable region \(S\) that each transition preserves almost surely. For a measurable target \(U\), suppose there is one time \(n_0\ge0\) and one \(\eta>0\) such that \(\Pr_x(X_{n_0}\in U)\ge\eta\) for every \(x\in S\). Then with probability one, for every \(m\) there is a \(t\ge m\) with \(X_t\in U\).",
+            r"At a fixed block boundary the Markov property restarts the chain at its current state. For positive block length, missing the target in successive blocks has probability at most \((1-\eta)^j\) after \(j\) trials. Apply the hitting argument after each deterministic time and take the countable intersection; zero block length means the allowed states are already in the target. No independent trials, stationary law, or limiting visit frequency is assumed."),
+        "StochasticBarrier.lean": ("finiteHorizonSafetyProb_const_ge_of_barrier", "How likely is the whole path to stay safe?",
+            r"Let \(K\) be a Markov kernel, \(S\) a measurable safe set and \(B\ge0\) everywhere with \(B\ge1\) outside \(S\). At every safe \(x\) require row integrability and \(KB(x)\le B(x)+\beta\), with \(\beta\ge0\). Starting at any \(x\), the chance that every state from time zero to \(H\) is safe is at least \(1-\min\{B(x)+H\beta,1\}\).",
+            r"Outside \(S\), failure has occurred and is bounded by \(B\). Inside \(S\), condition on the next state and apply the drift inequality. Backward induction adds at most one \(\beta\) per step; failure also has probability at most one. Take the complement. This finite-horizon event differs from testing safety only at time \(H\)."),
+        "SmallStep/NormanVariance.lean": ("norman_variance_bound", "How far can a small-step chain spread around its own mean?",
+            r"In a complete second-countable real Hilbert space with its Borel structure, start at a point of a measurable, almost-surely preserved region \(I_\theta\) inside a closed convex \(I\). For sufficiently small admissible \(\theta>0\), the mean rescaled increment approximates a drift \(w\) to uniform error \(K_w\theta\); \(w\) has a bounded derivative within \(I\). The rescaled increment has an integrable and uniformly bounded absolute third moment. For each finite \(T\ge0\), uniformly for \(n\theta\le T\), the mean lies in \(I\) and \(V_n=\mathbb E\|X_n-\mathbb EX_n\|^2\le C_T\theta\). The mean and centered second moment exist.",
+            r"The derivative bound on the convex set makes the drift Lipschitz. The one-step variance estimate has the form \(V_{k+1}\le(1+\alpha\theta)V_k+\gamma\theta^2\). With \(V_0=0\), summing up to \(n\le T/\theta\) gives order \(\theta\), not an infinite-time concentration or diffusion-limit claim."),
+        "SpectralGapBernstein/BlockMGF.lean": ("eLpNorm_rnDeriv_comp_le", "Can a Markov update increase a density norm?",
+            r"Let the Markov kernel \(Q\) preserve a probability \(\pi\), and let the finite input measure \(\nu\ll\pi\). Then \(Q\nu\ll\pi\) and, for \(1\le p\le\infty\), \(\|d(Q\nu)/d\pi\|_p\le\|d\nu/d\pi\|_p\) as extended seminorms. No reversibility or finite initial norm is required.",
+            r"For \(p=1\), both integrals equal the input mass. For \(p=\infty\), a density bound \(\nu\le M\pi\) passes through the positive kernel. At intermediate exponents, test with a truncated power of the output density; Jensen on each row, invariance and Hölder control the pairing, then monotone convergence removes the truncation. This is not strict contraction and does not provide a sampling cost or mixing time."),
         "FosterLyapunovDrift.lean": ("prob_ge_le", "How far can the chain be from its low-energy region at time n?",
             r"Start a homogeneous Markov chain at \(x\). Let \(V\ge0\) be measurable and integrable against every transition row. Suppose \(0\le\lambda<1\), \(b\ge0\), and the one-step mean of \(V\) is at most \(\lambda V(z)\) off a set \(C\), and at most \(b\) on \(C\). For \(r>0\), the actual path law satisfies \(\Pr_x(V(X_n)\ge r)\le[\lambda^n V(x)+b/(1-\lambda)]/r\).",
             r"Both one-step inequalities imply \(KV\le\lambda V+b\). Iterate and integrate the geometric sum, retaining integrability at each step. The time-\(n\) marginal is the \(n\)-step transition from \(x\), so Markov's inequality gives the bound. This controls one observation time, not the chance of ever leaving a set, a return time, or mixing."),
@@ -105,7 +117,9 @@ def render():
         line = original.count("\n", 0, start.start()) + 1
         card_id = {'SpectralGapBernstein/MarkovL2.lean': ' id="spectral"',
                    'FosterLyapunovDrift.lean': ' id="drift-tail"',
-                   'SmallStep/Defs.lean': ' id="step-moments"'}.get(file, '')
+                   'SmallStep/Defs.lean': ' id="step-moments"', 'SmallStep/UniformReachability.lean': ' id="return-visits"',
+                   'StochasticBarrier.lean': ' id="path-safety"', 'SmallStep/NormanVariance.lean': ' id="step-variance"',
+                   'SpectralGapBernstein/BlockMGF.lean': ' id="density-contraction"'}.get(file, '')
         example = ""
         if file == "SpectralGapBernstein/MarkovL2.lean":
             demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
@@ -122,6 +136,18 @@ def render():
             example = (r'<p><strong>Check it on a chain.</strong> For \(X_{n+1}=X_n/2\), take \(V(z)=|z|\), \(C=\varnothing\), \(\lambda=1/2\) and \(b=0\). Each row is a point mass, so its mean energy is exactly \(|z|/2\). The theorem gives \(\Pr_x(|X_n|\ge r)\le 2^{-n}|x|/r\).</p>'
                        + '<details><summary>Lean: check the drift hypotheses and apply the tail bound</summary><pre><code class="language-lean">'
                        + escape(demo[begin:end].strip()) + '</code></pre></details>')
+        elif file in ("StochasticBarrier.lean", "SpectralGapBernstein/BlockMGF.lean"):
+            demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
+            if file == "StochasticBarrier.lean":
+                start_tag, end_tag = "-- A path event", "-- End of the safety example."
+                explanation = r"For the halving chain, \(B(x)=|x|\) dominates failure outside \([-1,1]\). Starting at zero, both initial charge and drift error vanish: the whole path stays safe through any prescribed horizon."
+            else:
+                start_tag, end_tag = "-- A real sampler", "-- End of the density example."
+                explanation = r"Samplinglib proves that the random-site heat bath preserves its target, even with null atoms. Substituting that invariant kernel gives the bound for an actual sampler. This does not transfer unbounded costs from a nearby proxy."
+            example = ('<p>' + explanation + '</p><details><summary>Lean: apply this to the actual kernel</summary><pre><code class="language-lean">'
+                       + escape(demo[demo.index(start_tag):demo.index(end_tag)].strip()) + '</code></pre></details>')
+            if file == "SpectralGapBernstein/BlockMGF.lean":
+                example += '<p><a href="../lean-foundations.html?view=functor&amp;focus=transport:proxy-warm-handoff">Compare the proxy warm-start handoff</a>: this is a related mechanism, not a proof of that composition.</p>'
         native_rows += (f'<details{card_id}><summary>{question} · {file[:-5]}</summary><p>{statement}</p><p>{proof}</p>'
                         + anchor(f"{file}#L{line}", "Original theorem and proof · The PaperLib contributors")
                         + f' · {status(file)}<details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name, local)}</code></pre></details>' + example + '</details>')

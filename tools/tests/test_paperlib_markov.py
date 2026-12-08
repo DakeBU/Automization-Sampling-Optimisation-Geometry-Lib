@@ -68,12 +68,16 @@ class PaperLibIntake(unittest.TestCase):
         self.assertEqual(flat(intake.closed_layers(data, {intake.POWER})) - plain, spectral)
         process = {"SmallStep/Defs.lean", "FosterLyapunovDrift.lean"}
         self.assertEqual(flat(intake.closed_layers(data, {intake.PROCESS})) - plain, process)
-        self.assertEqual(set(intake.validate_vendor(data)), extended | spectral | process)
+        fixed = {"SmallStep/UniformReachability.lean", "StochasticBarrier.lean"}
+        property_name = "TauCeti.Probability.MarkovChain.MarkovProperty"
+        self.assertEqual(flat(intake.closed_layers(data, {property_name})) - plain, fixed)
+        consumers = {"SmallStep/NormanVariance.lean", "SpectralGapBernstein/BlockMGF.lean"}
+        self.assertEqual(set(intake.validate_vendor(data)), extended | spectral | process | fixed | consumers)
         with tempfile.TemporaryDirectory() as tmp:
             support = Path(tmp) / "support"
             shutil.copytree(intake.SOURCE_ZIP.parent / "support", support)
             self.assertEqual(intake.support_modules(support), intake.support_modules())
-            self.assertEqual(len(intake.support_modules(support)), 7)
+            self.assertEqual(len(intake.support_modules(support)), 11)
             (support / "LICENSE").write_text("wrong license", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Wrong source or license"):
                 intake.support_modules(support)
@@ -108,6 +112,15 @@ class PaperLibIntake(unittest.TestCase):
         self.assertIn('id="drift-tail"', html)
         self.assertIn('drift.prob_ge_le', html)
         self.assertIn('not the chance of ever leaving a set', html)
+
+    def test_fixed_time_property_consumers_have_distinct_reader_anchors(self):
+        html = reader.render()
+        for anchor in ("return-visits", "path-safety", "step-variance", "density-contraction"):
+            self.assertEqual(html.count(f'id="{anchor}"'), 1)
+        self.assertIn("finiteHorizonSafetyProb_const_ge_of_barrier", html)
+        self.assertIn("eLpNorm_rnDeriv_comp_le (randomScan π)", html)
+        self.assertIn("No independent trials, stationary law, or limiting visit frequency", html)
+        self.assertIn("does not transfer unbounded costs", html)
 
 
 if __name__ == "__main__":

@@ -31,7 +31,10 @@ def check_spectral_example(page):
 
 
 def check_path_law_examples(page):
-    for id_, theorem in [('drift-tail', 'prob_ge_le'), ('step-moments', 'smallStepMoments_symmetric_step')]:
+    for id_, theorem in [('drift-tail', 'prob_ge_le'), ('step-moments', 'smallStepMoments_symmetric_step'),
+                         ('return-visits', 'markovChain_ae_frequently_mem_of_uniform_reach'),
+                         ('path-safety', 'finiteHorizonSafetyProb_const_ge_of_barrier'),
+                         ('step-variance', 'norman_variance_bound'), ('density-contraction', 'eLpNorm_rnDeriv_comp_le')]:
         card = page.locator('#' + id_)
         card.locator(':scope > summary').click()
         assert card.locator('mjx-container').count() and not card.locator('mjx-merror, [data-mjx-error]').count()
@@ -43,6 +46,10 @@ def check_path_law_examples(page):
         if id_ == 'drift-tail':
             card.get_by_text('Lean: check the drift hypotheses and apply the tail bound', exact=True).click()
             assert 'K.HasGeometricDrift' in card.locator('pre:visible').inner_text()
+        elif id_ in ('path-safety', 'density-contraction'):
+            card.get_by_text('Lean: apply this to the actual kernel', exact=True).click()
+            expected = 'Kernel.deterministic' if id_ == 'path-safety' else 'randomScan_isReversible'
+            assert expected in card.locator('pre:visible').inner_text()
         assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
         card.locator(':scope > summary').click()
 

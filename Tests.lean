@@ -398,6 +398,8 @@ import Tests.SlcLsiReferenceLocationLaw
 import Tests.StdGaussianQuadraticMGF
 import Tests.SlcLsiBaselineShell
 import Tests.SlcLsiReferenceShell
+import Tests.SlcLsiReferenceCoefficientSlice
+import Tests.SlcLsiReferenceJointShift
 import Tests.LowerBoundsGradientSpanDistance
 import Tests.OrderedHeatBath
 

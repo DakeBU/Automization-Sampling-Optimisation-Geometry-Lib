@@ -1,0 +1,73 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift.referenceJoint_eq_map_shift_and_map_center",
+      "title": "The coefficient–position reference law is an exact shifted product",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E65",
+          "label": "Zhou–Suzuki, Eq. (65)",
+          "scope": "Independent standard coefficients before the shift; the position is kept unchanged."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E71",
+          "label": "Zhou–Suzuki, §7.3 Eq. (71)",
+          "scope": "The actual normalized linear reference density and its position marginal."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiReferenceJointShift"
+      ],
+      "boundary": "Only the coefficient–position marginal of the Eq. (65) reference experiment. No joint extension with the hidden unit direction or algorithm seed, no algorithm run or transcript, no Eq. (66) comparison, and no warm-start lower bound.",
+      "assumptions": [
+        "The coefficient space is the finite Euclidean space of all ordered source tensor coordinates, with original centered identity-covariance Gaussian μ. The baseline position law γ has independent centered Gaussian blocks of covariance (2/3)I.",
+        "At position x, each level uses the literal radial cutoff, zero extension and ordered tensor features. With deterministic weights βᵢ, the shift block is sᵢ,ₚ(x)=−βᵢΦᵢ,ₚ(x) and the weight is the linear exponential Lξ(x) of Eq. (70), not the nonlinear potential.",
+        "For positive block dimension and finite depth, the local identities hold for arbitrary deterministic real weights. The theorem assumes neither positive normalizers nor a conditional law: both the mass and the actual position marginal are determined by the same reference density."
+      ],
+      "statement": "Draw the position from the actual position marginal of the linear reference law, and independently draw the original standard Gaussian coefficient vector. Add the literal negative weighted feature shift at the drawn position. The resulting coefficient–position pair has exactly the joint reference law in Eq. (71). Conversely, subtracting that shift from the coefficients of the reference experiment recovers the independent product law.",
+      "formula": "\\begin{gathered}\nT(\\xi,x)=(\\xi+s(x),x),\\quad C(\\xi,x)=(\\xi-s(x),x),\\quad \\rho=(\\operatorname{pr}_2)_\\#Q,\\\\\nQ=T_\\#(\\mu\\otimes\\rho),\\qquad C_\\#Q=\\mu\\otimes\\rho.\n\\end{gathered}",
+      "reader_note": "The coefficient after the shift need not be independent of the position. Independence holds for the centered coefficient vector. Both equalities are of measures, so they identify the law on all measurable events.",
+      "steps": [
+        {
+          "title": "Separate the position density from the coefficient density",
+          "text": "Write m(x) for the coefficient integral of Lξ(x) and M for the γ-integral of m. The existing square-completion lemma identifies m(x) with an exponential of a squared norm and the spatial estimate gives M ≥ 1. The positive denominators therefore give a pointwise factorization of the density, including positions with vanishing feature blocks. The previously proved position marginal is precisely the first factor against γ.",
+          "formula": "\\begin{gathered}\nm(x)=\\int L_\\xi(x)\\,\\mu(d\\xi)=e^{\\|s(x)\\|^2/2},\\qquad\nM=\\int m(x)\\,\\gamma(dx)\\ge 1,\\\\\n\\frac{L_\\xi(x)}{M}=\\frac{m(x)}{M}\\,\\frac{L_\\xi(x)}{m(x)},\\qquad\n\\rho(dx)=\\frac{m(x)}{M}\\,\\gamma(dx).\n\\end{gathered}",
+          "lean": "Use the fixed-position slice, spatial envelope and actual Eq. (71) position marginal. Rewrite the exponent as the inner product with the measurable shift to prove measurability. The real factorization also holds after passing to nonnegative extended-real densities."
+        },
+        {
+          "title": "Evaluate both measures on the same event",
+          "text": "For any measurable event A of coefficient–position pairs, let Aₓ be its section at x. Tonelli first integrates the normalized slice over Aₓ. The fixed-position shift identity replaces that mass by the probability that ξ+s(x) lands in Aₓ. Tonelli for the product μ⊗ρ then identifies the resulting integral with the mass of the inverse image T⁻¹(A). This uses measurable sections and maps, and nonnegative integrands; it does not assume a conditional distribution exists.",
+          "formula": "\\begin{aligned}\nQ(A)\n&=\\int\\!\\left(\\int_{A_x}\\frac{L_\\xi(x)}{m(x)}\\,\\mu(d\\xi)\\right)\\rho(dx)\\\\\n&=\\int\\mu\\{\\xi:(\\xi+s(x),x)\\in A\\}\\,\\rho(dx)\\\\\n&=(\\mu\\otimes\\rho)(T^{-1}(A)).\n\\end{aligned}",
+          "lean": "The private section calculation uses Mathlib’s Tonelli, measure-of-sections measurability, withDensity and pushforward lemmas. Measure extensionality converts agreement on every measurable event into equality of laws."
+        },
+        {
+          "title": "Center the coefficients to recover independence",
+          "text": "Subtract the same shift at the unchanged position. The two maps compose to the identity, so composing their pushforwards gives the original product measure. This proves independence from the position for the whole centered coefficient vector, not merely zero covariance or independent one-dimensional marginals.",
+          "formula": "C(T(\\xi,x))=(\\xi+s(x)-s(x),x)=(\\xi,x),\\qquad C_\\#Q=(C\\circ T)_\\#(\\mu\\otimes\\rho)=\\mu\\otimes\\rho.",
+          "lean": "Both maps are measurable by the existing measurable shift. Apply Measure.map_map, pointwise addition–subtraction cancellation, and Measure.map_id."
+        }
+      ],
+      "lean_statement": "The literal finite tensor carriers, cutoffs, coefficient Gaussian, baseline position Gaussian, normalizers and shift maps are local definitions. The position law is the pushforward of the actual reference measure, not an input hypothesis.",
+      "lean_proof": "A private measure-level calculation joins the normalized fixed-position slices, and composition of the two measurable maps recovers the product law.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree.angularDegreeComponent",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice.referenceCoefficientSlice_eq_map_add_shift",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.lintegral_prod_symm'",
+        "MeasureTheory.measurable_measure_prodMk_right",
+        "MeasureTheory.Measure.prod_apply_symm",
+        "MeasureTheory.lintegral_withDensity_eq_lintegral_mul",
+        "MeasureTheory.Measure.map_apply",
+        "MeasureTheory.Measure.map_map",
+        "MeasureTheory.Measure.map_id"
+      ],
+      "dependency_notes": "The angular tensor declaration occurs in the literal statement; the three proof inputs supply the exact slice, exact position law and positive global normalizer. The section lemma is private and is not a new independent library leaf."
+    }
+  ]
+}

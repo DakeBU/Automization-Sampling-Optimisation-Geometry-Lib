@@ -1,0 +1,124 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S7.E65",
+  "source_title": "Towards the Query Complexity of Sampling under Strong Log-Concavity and Log-Sobolev Inequalities",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "Eq. (65) coefficient/position component of Lemma 7.2, identified with the Eq. (71) linear reference joint probability by §7.3 square completion and marginal computation.",
+  "namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift",
+  "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceJointShift.lean",
+  "signature": "theorem referenceJoint_eq_map_shift_and_map_center (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let sCoord := fun (x : X) (k : Σ b : B, C b) ↦\n      let i := k.1.1\n      let p := k.1.2\n      if ∃ j, tail x i j = 0 then 0 else\n        -(β i) * c x i * (Real.sqrt n.val * a i p) *\n          ∏ r, (NormedSpace.normalize (tail x i r.2.1)) (k.2 r)\n    let shift := fun x : X ↦ (WithLp.toLp 2 (sCoord x) : Ω)\n    let w := fun (x : X) (ξ : Ω) ↦ Real.exp (-(∑ i : L, β i * H x ξ i))\n    let m := fun x : X ↦ ∫ ξ, w x ξ ∂μ\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let M := ∫ x, m x ∂γ\n    let Q := (μ.prod γ).withDensity (fun z ↦ ENNReal.ofReal (w z.2 z.1 / M))\n    let posLaw := Q.map Prod.snd\n    let translate := fun z : Ω × X ↦ (z.1 + shift z.2, z.2)\n    let center := fun z : Ω × X ↦ (z.1 - shift z.2, z.2)\n    Q = (μ.prod posLaw).map translate ∧ Q.map center = μ.prod posLaw",
+  "binder_audit": {
+    "SOURCE": [
+      "Same original coefficient standard Gaussian, variance-2/3 baseline position law, ordered feature slots, radial multipliers, zero extension and actual negative shift of Eq. (65). The joint measure is precisely the normalized linear weight in Eq. (71)."
+    ],
+    "TYPING": [
+      "Positive block dimension, natural depth, finite Euclidean coefficient and position carriers with canonical Borel structures."
+    ],
+    "SOURCE_SCOPE_DIFFERENCE": [
+      "Arbitrary finite depth and deterministic real weights are permitted by this exact joint identity; no extension of source asymptotic parameter schedule or oracle assumptions."
+    ],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Positive global and slice normalizers, actual position marginal, measurable maps, fixed-location shift equality, equality on measurable events and inverse centered product."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "body": "No global helper definition. Local sCoord and shift are exactly the already verified fixed-position formula; Q and posLaw use the actual Eq. (71) law and its projection, not a hypothesis that a conditional kernel exists. Local w is the linear L of Eq. (70). Center is the inverse translation keeping x fixed.",
+    "imported_definition_expansions": [
+      "angularDegreeComponent is √n aᵢ,p times the finite sum of each ordered coefficient coordinate times the product of the normalized direction entries in its tensor slots; same audited use as in slc-lsi-reference-coefficient-slice.json.",
+      "Mathlib expNegInvGlue(t)=exp(−1/t) for t>0 and zero otherwise; totalized normalization is division by the norm when nonzero and zero at zero."
+    ]
+  },
+  "source_regions": [
+    {
+      "id": "actual-linear-reference",
+      "locator": "§7.3 Eq. (70) linear L and 𝔐, then Eq. (71)",
+      "status": "NODE",
+      "meaning": "Use the actual normalized linear joint law under the independent coefficient and baseline position Gaussians. Nonnegative Tonelli identifies the source order ∫ξ∫x L with the position-first outer integral ∫x∫ξ L in the literal Lean normalizer."
+    },
+    {
+      "id": "source-mass-normalization",
+      "locator": "§7.3 after Eq. (70), immediately before Eq. (71)",
+      "status": "NODE",
+      "meaning": "The actual coefficient expectation is m(x)=exp(||s(x)||²/2)∈[1,m_*]; integrating gives 0<𝔐≤m_*. The normalized product density has total mass one. This is a proved producer of Eq. (71), not an assumption."
+    },
+    {
+      "id": "actual-position-marginal",
+      "locator": "§7.3 reference initial-point law immediately after square completion",
+      "status": "NODE",
+      "meaning": "Integrate coefficients in Eq. (71) to obtain the same position marginal m(x)γ(dx)/𝔐."
+    },
+    {
+      "id": "literal-shift-slice",
+      "locator": "§4.2 Eq. (27) and §7.3 conditional Gaussian coefficients square completion",
+      "status": "NODE",
+      "meaning": "At fixed x, the normalized coefficient law is the original standard Gaussian translated by the literal −βᵢΦᵢ,p(x)."
+    },
+    {
+      "id": "joint-integration",
+      "locator": "§7.3 inference that centered coefficients are independent of x°, proving Eq. (65)",
+      "status": "SOURCE_GAP",
+      "meaning": "Show equality of the whole measures: factor the density into slice and position factors, use nonnegative Tonelli on the same measurable event, integrate its translated sections under the same marginal, then remove the translation. This supplies the measure-theoretic justification instead of assuming a conditional law."
+    },
+    {
+      "id": "source-experiment",
+      "locator": "Lemma 7.2 experiment step 2, Eq. (65)",
+      "status": "NODE",
+      "meaning": "Independent centered coefficients and actual positions, then position-dependent translation; equivalently the centered pair under the original reference law has the product law."
+    },
+    {
+      "id": "out-of-scope",
+      "locator": "Lemma 7.2 steps 1 and 3 beyond the location law, Eq. (66), §7.3 nonlinear and asymptotic comparisons",
+      "status": "EXCLUDED",
+      "reason": "No v or seed attachment, oracle execution, target comparison, warmness, tail asymptotics, or query lower bound."
+    }
+  ],
+  "source_edges": [
+    {
+      "parents": [
+        "source-mass-normalization"
+      ],
+      "consumer": "actual-linear-reference",
+      "use_site": "The positive total mass and normalization make the density in Eq. (71) a probability."
+    },
+    {
+      "parents": [
+        "actual-linear-reference"
+      ],
+      "consumer": "actual-position-marginal",
+      "use_site": "Integrate the linear coefficient weight to get the reference initial-point law."
+    },
+    {
+      "parents": [
+        "actual-linear-reference"
+      ],
+      "consumer": "literal-shift-slice",
+      "use_site": "The conditional square completion uses the linear tilt in Eq. (71), not the feature identity alone."
+    },
+    {
+      "parents": [
+        "actual-linear-reference",
+        "actual-position-marginal",
+        "literal-shift-slice"
+      ],
+      "consumer": "joint-integration",
+      "use_site": "Integrate the actual translated coefficient slice under the actual position marginal."
+    },
+    {
+      "parents": [
+        "joint-integration"
+      ],
+      "consumer": "source-experiment",
+      "use_site": "The Eq. (65) coefficient/position law, and the centered product before translation."
+    }
+  ],
+  "reuse_search": [
+    "Samplinglib exact Eq. (71) reference probability/marginal, verified fixed-position normalized coefficient slice, and spatial positive normalizer; no duplicate Eq. (65) joint pushforward.",
+    "Pinned Mathlib measurable product sections, withDensity_apply, measurable-set Tonelli and measure map composition. No new disintegration theorem.",
+    "Current main and open PRs checked: #403 predecessor integration, #404/#405 Bench, #385 collaborator Gaussian affinity; no competing coefficient/location joint law."
+  ],
+  "truth_boundary": "Exact coefficient–position joint law for the linear reference experiment only. The forward map and inverse centered product recover the coefficient/position independence in Eq. (65). No independent v or seed, algorithm run, conditional law given its transcript, actual warm-input law, Eq. (66) comparison, or main lower bound."
+}

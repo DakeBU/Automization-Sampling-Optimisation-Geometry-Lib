@@ -1,0 +1,84 @@
+{
+  "review": "Independent source-to-proof review of Pinsker’s inequality in density form",
+  "date": "2026-12-13",
+  "verdict": "ACCEPT",
+  "accepted": true,
+  "scope": "All three sealed propositions, the complete Lean proofs of the two private lemmas and the public theorem, and two anonymous consumers of the public theorem.",
+  "basis": "The mathematical specification is source-only.json. The statement seal and preproof review provide the signatures and normalization. This review compares the implementation directly with that specification. It does not independently verify the linked lecture notes.",
+  "source_sha256": "370361ac94cc2f9c26bb4c235821d7e94bdfbb2144ba21f2d887ec85d82b856a",
+  "statement_sha256": "e8d832fc4f7401571d096be4c74ffb20a32ccce895a8c8f105af218f3fdd2c1c",
+  "module_sha256": "3a6527e14171a3b61ee090420b36137751ce30ef0187b1a655588f01cb454420",
+  "test_sha256": "85947a1ee36e74f67b6b8e5d35c4b1c433b5e63957ed1b5a2d7e5657f9a8634c",
+  "probe_sha256": "0188be46a9ddc32dbbc2968a142105e3cb60fce9cb26036ee9bd89897f5fb63a",
+  "namespace": "AutoSamplingTheory.TechnicalLemmas.Probability.DensityPinsker",
+  "notation": "Write r = (dμ/dν).toReal, A = ∫ |r − 1| dν and K = (klDiv μ ν).toReal. The scalar function h(x) = klFun x = x log x − x + 1 uses the natural logarithm. For probabilities, the specified density convention is TV = A/2.",
+  "declarations": [
+    {
+      "obligation": "K1",
+      "name": "klFun_rational_lower",
+      "visibility": "private",
+      "line": 21,
+      "statement": "For every real x ≥ 0, 3(x − 1)² ≤ 2(x + 2)h(x).",
+      "proof": "For f(y) = h(y) − 3(y − 1)²/(2(y + 2)) and y > 0, the proof derives f′(y) = log y − 3/2 + 27/(2(y + 2)²) and f″(y) = (y − 1)²(y + 8)/(y(y + 2)³) ≥ 0. Thus f′ is monotone, with f′(1) = f(1) = 0. Applying the mean value theorem on either side of 1 gives f(x) ≥ 0. At x = 0 only continuity is needed because the intermediate point is positive. In particular h(0) = 1 and f(0) = 1/4. Multiplication by the positive denominator gives K1.",
+      "verdict": "ACCEPT"
+    },
+    {
+      "obligation": "K2",
+      "name": "klFun_abs_dual",
+      "visibility": "private",
+      "line": 75,
+      "statement": "For every real x ≥ 0 and every real t, 2t|x − 1| ≤ 2h(x) + t²(x + 2)/3.",
+      "proof": "Set a = |x − 1| and d = x + 2 > 0. After multiplying the desired inequality by d, its right side minus its left side is (2dh(x) − 3a²) + (td − 3a)²/3. The first term is nonnegative by K1 and the second by the square inequality. This works for both signs of t.",
+      "verdict": "ACCEPT"
+    },
+    {
+      "obligation": "K3",
+      "name": "rnL1_sq_le_two_klDiv",
+      "visibility": "public",
+      "line": 84,
+      "statement": "On any measurable space, for probability measures μ and ν with μ ≪ ν and Integrable (llr μ ν) μ, A² ≤ 2K.",
+      "proof": "Measure.integrable_toReal_rnDeriv gives integrability of r under ν. Absolute continuity and Measure.integral_toReal_rnDeriv give ∫ r dν = μ(Ω) = 1. Finiteness of ν gives integrability of |r − 1| and r + 2. By integrable_klFun_rnDeriv_iff, the log-likelihood hypothesis gives integrability of h(r) under ν. The proof fixes t = A before applying integral_mono to K2 at the nonnegative density r. Since ν(Ω) = 1, ∫ (r + 2) dν = 3. The identity toReal_klDiv_eq_integral_klFun yields K = ∫ h(r) dν. The result follows from 2A² ≤ 2K + A².",
+      "verdict": "ACCEPT"
+    }
+  ],
+  "finite_kl": "InformationTheory.klDiv_ne_top_iff identifies μ ≪ ν together with Integrable (llr μ ν) μ exactly with klDiv μ ν ≠ ∞. The likelihood ratio is logged under μ and the L¹ distance is integrated under ν. The integral identity for real KL alone would also hold in a nonintegrable case through Lean’s default values. The proof uses integrability explicitly at the inequality step, ruling out this issue. No reverse domination, positive lower bound on r or square integrability of r is assumed.",
+  "consumers": [
+    {
+      "line": 11,
+      "kind": "anonymous example",
+      "statement": "Given a real b with K ≤ b, conclude A ≤ √(2b).",
+      "proof": "The consumer retains both finite-KL hypotheses, composes K3 with 2K ≤ 2b, then applies Real.le_sqrt_of_sq_le. The resulting inequality A² ≤ 2b already implies 2b ≥ 0.",
+      "verdict": "ACCEPT"
+    },
+    {
+      "line": 16,
+      "kind": "anonymous example",
+      "statement": "Under the same finite-KL hypotheses, (A/2)² ≤ K/2.",
+      "proof": "The only input to the arithmetic step is K3. Dividing the squared bound by four gives precisely the stated TV normalization.",
+      "verdict": "ACCEPT"
+    }
+  ],
+  "integrity": "The proof bodies contain no placeholders, added axioms or appeals to a pre-existing Pinsker inequality. The displayed public axiom dependencies are propext, Classical.choice and Quot.sound.",
+  "compilation": {
+    "basis": "The recorded consumer build imports the reviewed module and checks both examples. Its module, consumer and log digests match the reviewed bytes. The diagnostic probe is supplementary. No new build was run in this review.",
+    "target": "Tests.Shared.DensityPinsker",
+    "exit_code": 0,
+    "log_sha256": "650641295165cc0134515485726286c5e81bbd7378d89d456f3dfe1c6899f84d",
+    "Lean": "4.33.0",
+    "Mathlib": "db584cd6d46c92f209a44c0f1c829460d327499d"
+  },
+  "mathlib_files_consulted_sha256": {
+    "Mathlib.InformationTheory.KullbackLeibler.Basic": "8914c3f15dc5736a968bbf079a802a9f32e6b5bb2b7b2af40042bba16b8830af",
+    "Mathlib.InformationTheory.KullbackLeibler.KLFun": "797366b0a4bc6f582b63c0bea67e52b16b56455692458b47c345786fa8bc9226",
+    "Mathlib.MeasureTheory.Measure.Decomposition.IntegralRNDeriv": "7cb727ed4feaf3e0215fb3ea9b0edbfe98fb092372884ff29b1fe8c7e1f1b92f",
+    "Mathlib.MeasureTheory.Measure.Decomposition.RadonNikodym": "2dbaa16c65a7eeb4ecdcbacd1132d6c6ffc041cdd5d00ce40810a2af35a05534",
+    "Mathlib.MeasureTheory.Measure.LogLikelihoodRatio": "995d2e9ed3bd3a8f1ee946d5d5aa01bb3c54a9fa8336afa7e5e236823027fe6f"
+  },
+  "exclusions": [
+    "Infinite divergence and singular measures",
+    "Equivalence with a supremum over events",
+    "The alternative exponential bound",
+    "A separate theorem establishing sharpness of the constant"
+  ],
+  "blocking_issues": []
+}

@@ -6312,6 +6312,16 @@ def stochasticProcessMemory : List LemmaMemoryEntry := [
 
 def probabilityMemory : List LemmaMemoryEntry := [
   {
+    key := "shared.density-pinsker",
+    localDecl := "AutoSamplingTheory.TechnicalLemmas.Probability.DensityPinsker.rnL1_sq_le_two_klDiv",
+    upstreamDecl := "InformationTheory.toReal_klDiv_eq_integral_klFun / MeasureTheory.Measure.integral_toReal_rnDeriv",
+    upstreamFile := "Mathlib.InformationTheory.KullbackLeibler.Basic",
+    status := LemmaMemoryStatus.formalizedLocal,
+    tags := ["probability", "relative-entropy", "total-variation", "shared"],
+    saldUse := "Control the L1 distance of a probability density from one by relative entropy",
+    note := "Assumes absolute continuity and an integrable log-likelihood. The square of the L1 distance is at most twice the natural-log KL divergence."
+  },
+  {
     key := "shared.subgaussian-even-moments",
     localDecl := "AutoSamplingTheory.TechnicalLemmas.Probability.SubgaussianEvenMoments.integrable_even_moment_le_of_hasSubgaussianMGF",
     upstreamDecl := "HasSubgaussianMGF.memLp / HasSubgaussianMGF.mgf_le / Real.hasSum_cosh",

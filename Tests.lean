@@ -1,3 +1,4 @@
+import Tests.Shared.DensityPinsker
 import Tests.GaussianPolynomialPotentialSmooth
 import Tests.SphereAntipodalGenerator
 import Tests.Shared.SubgaussianEvenMoments

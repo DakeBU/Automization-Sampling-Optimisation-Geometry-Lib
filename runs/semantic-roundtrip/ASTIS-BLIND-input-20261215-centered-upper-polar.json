@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-c8bf13949c3c7cc4",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let ops := operatorPair hα hαβ hV hH hη hsmall ρ hρ hρ'\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P\n    let D := Q ∘L ops.1 ∘L Q\n    let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)\n    let mY := MeasurableSpace.comap (Prod.snd : E × E → E) (inferInstance : MeasurableSpace E)\n    letI : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    letI : Fact (mY ≤ (inferInstance : MeasurableSpace (E × E))) := ⟨measurable_snd.comap_le⟩\n    let HP := lpMeas ℝ ℝ mY 2 J\n    ∃ (e : Lp ℝ 2 ν ≃ₗᵢ[ℝ] HP) (T Γ K : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν),\n      (∀ u : Lp ℝ 2 ν, (e u : Lp ℝ 2 J) = M u) ∧\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) ∧\n      Γ.IsPositive ∧ Γ * Γ = 1 - T * T ∧\n      let A := T - (1 / 2 : ℝ) • (1 : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n      K.IsPositive ∧ K * K = A * A ∧\n      ∃ qP : HP, (∀ f : HP, inner ℝ qP f = ∫ y, (e.symm f) y ∂ν) ∧\n        let HP0 := (innerSL ℝ qP).ker\n        let ΓP := e.conjStarAlgEquiv Γ\n        ∃ (R Inv : HP0 →L[ℝ] HP0),\n          (∀ v : HP0, (R v : HP) = ΓP (v : HP)) ∧ Inv * R = 1 ∧ R * Inv = 1 ∧\n          let Z := fun v : HP0 => Q (ops.2 ((Inv v : HP) : Lp ℝ 2 J))\n          (∀ v : HP0, ‖Z v‖ = ‖v‖) ∧\n          ∀ v : HP0, e.symm (v : HP) ∈ (K - A).ker →\n            e.symm (Inv v : HP) ∈ (K - A).ker ∧\n            ‖Z v + D (Z v)‖ ^ (2 : ℕ) ≤ (64 : ℝ) * ‖v‖ * ‖R (R v)‖",
+    "statement_sha256": "c8bf13949c3c7cc46fea8ff11a73fd638c74abedf23192a1dabae8c16c582d79",
+    "compiled": true,
+    "approved_definition_context": [
+      "Measure.tilted normalizes an exponential tilt. stdGaussian is centered with identity covariance. Product, map and snd denote independent product, pushforward and second marginal. Lp is modulo equality almost everywhere.",
+      "operatorPair selects a bounded operator that averages the conditional trajectory at time π with unchanged observation, and a linear isometry that composes a function with (x,y) ↦ (x,2x−y).",
+      "lpMeas denotes the subspace of functions measurable with respect to the displayed sigma algebra. condExpL2 maps into that subspace; subtypeL is the inclusion. innerSL is the continuous map given by inner product with its fixed vector.",
+      "conjStarAlgEquiv transports an operator by an isometric equivalence and its inverse. Multiplication of operators means composition. A positive operator is symmetric with nonnegative quadratic form."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "c7cc91e6363cfe93c8fbfcebec2f2ff65519e9d8354bca948885575e8b63976a"
+}

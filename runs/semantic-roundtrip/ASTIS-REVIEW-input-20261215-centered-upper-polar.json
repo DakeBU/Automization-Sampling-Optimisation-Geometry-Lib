@@ -1,0 +1,324 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-dbfca198c37773fd",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "zhouhj1214",
+    "blind_decoder": "independent-mathematical-decoder-d8a1",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "anchor": "Appendix C.3, proof of Proposition B.2, first inequality after the spectral split (A3.Ex50).",
+    "original_text": "In the proof of Proposition B.2 the authors split the centered macroscopic space into the upper and lower spectral ranges. For an upper-range vector they write the polar factor as the off-diagonal reflection composed with the inverse defect root. Proposition C.5 on its inverse image yields the squared half-turn residual bounded by a universal constant times the norm of v and the norm of the squared defect root on v.",
+    "text_sha256": "8e2f12dafb1587ea56e5259e0ac99c73437b9a7a95b8abda2b2f013488859d06"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.CenteredUpperPolar.actual_centered_upper_polar_estimate",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredUpperPolar.lean",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let ops := operatorPair hα hαβ hV hH hη hsmall ρ hρ hρ'\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P\n    let D := Q ∘L ops.1 ∘L Q\n    let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)\n    let mY := MeasurableSpace.comap (Prod.snd : E × E → E) (inferInstance : MeasurableSpace E)\n    letI : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    letI : Fact (mY ≤ (inferInstance : MeasurableSpace (E × E))) := ⟨measurable_snd.comap_le⟩\n    let HP := lpMeas ℝ ℝ mY 2 J\n    ∃ (e : Lp ℝ 2 ν ≃ₗᵢ[ℝ] HP) (T Γ K : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν),\n      (∀ u : Lp ℝ 2 ν, (e u : Lp ℝ 2 J) = M u) ∧\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) ∧\n      Γ.IsPositive ∧ Γ * Γ = 1 - T * T ∧\n      let A := T - (1 / 2 : ℝ) • (1 : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n      K.IsPositive ∧ K * K = A * A ∧\n      ∃ qP : HP, (∀ f : HP, inner ℝ qP f = ∫ y, (e.symm f) y ∂ν) ∧\n        let HP0 := (innerSL ℝ qP).ker\n        let ΓP := e.conjStarAlgEquiv Γ\n        ∃ (R Inv : HP0 →L[ℝ] HP0),\n          (∀ v : HP0, (R v : HP) = ΓP (v : HP)) ∧ Inv * R = 1 ∧ R * Inv = 1 ∧\n          let Z := fun v : HP0 => Q (ops.2 ((Inv v : HP) : Lp ℝ 2 J))\n          (∀ v : HP0, ‖Z v‖ = ‖v‖) ∧\n          ∀ v : HP0, e.symm (v : HP) ∈ (K - A).ker →\n            e.symm (Inv v : HP) ∈ (K - A).ker ∧\n            ‖Z v + D (Z v)‖ ^ (2 : ℕ) ≤ (64 : ℝ) * ‖v‖ * ‖R (R v)‖",
+    "statement_sha256": "c8bf13949c3c7cc46fea8ff11a73fd638c74abedf23192a1dabae8c16c582d79",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "Let E be a finite-dimensional real inner product space with its Borel σ-algebra. Suppose V:E→ℝ is C², 0<α≤β, and α‖v‖²≤D²V(x)[v,v]≤β‖v‖² for every x,v∈E. Take η>0 with βη≤1/64 and 0<ρ<1. Let μ have density proportional to exp(−V) with respect to volume. Let J be the law of (X,Y), where X has law μ and Y=X+√η G with G an independent standard Gaussian, and write ν for the law of Y. For each y define the probability measure S_y(dx) with density proportional in x to exp(−V((y+x)/2)−‖y−x‖²/(8η)). On the real space L²(J), take the operators B,C specified by the operator pair for these data: B averages the conditional trajectory at time π holding the observation fixed, and C composes with (x,y)↦(x,2x−y). Let H be the subspace measurable with respect to Y, let P be conditional expectation given Y viewed as an operator on L²(J), put Q=I−P, and set D=QBQ.\n\nThere exist a surjective linear isometry e:L²(ν)→H and bounded real linear operators T,Γ,K on L²(ν) such that eu is the pullback (x,y)↦u(y) in L²(J), and (Tu)(y)=∫u(x) S_y(dx) for ν-almost every y, for each u. The operator Γ is positive and Γ²=I−T². With A=T−I/2, the operator K is positive and K²=A². There is q∈H with ⟨q,f⟩=∫(e⁻¹f)(y) ν(dy) for every f∈H. On H₀=q⊥ within H there are bounded real linear operators R and L such that Rv=eΓe⁻¹v as vectors in H for all v∈H₀ and LR=RL=I on H₀. Define Zv=QC(Lv) using the inclusion H₀⊂H⊂L²(J). Then ‖Zv‖=‖v‖ for every v∈H₀. Whenever v∈H₀ also satisfies e⁻¹v∈ker(K−A), we have e⁻¹(Lv)∈ker(K−A) and ‖Zv+D(Zv)‖²≤64‖v‖‖R²v‖.",
+    "text_sha256": "1e35e72003da30dc6b902117697ee9c0ad5612004a9a89947c8a2ea049d6ccc1",
+    "decoder": "independent-mathematical-decoder-d8a1",
+    "decoder_packet_sha256": "c7cc91e6363cfe93c8fbfcebec2f2ff65519e9d8354bca948885575e8b63976a",
+    "decoder_run_sha256": "aa0ea33ab0cb9e9f99d09541e6c428cc59e73a2a3847ac2145ef0abb8a5e5cc8",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "7db08ea1d609b32fa0ea2780628d514746028b4f35cbc85b9e186e455647a090",
+  "candidate_publication_context": {
+    "file": "0da8390e590ddd0b771c51b91dfc9cc1a127fd7da46527d78a00bc5b9204b7cf",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation\nimport AutoSamplingTheory.ExampleCases.ProximalBPS.PolarIsometry\n\n/-! # The centered polar substitution in the proof of PBPS Proposition B.2 -/\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.CenteredUpperPolar\nopen MeasureTheory ProbabilityTheory InnerProductSpace\nopen scoped NNReal RealInnerProductSpace ContDiff\nopen private halfTurnAndReflection from AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound\nopen private commute_of_shift from AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients\nnoncomputable section\n\n/-- Coercivity on a closed invariant subspace makes the restriction onto.\nThe preimage there agrees with the inverse on the ambient Hilbert space. -/\nprivate theorem inverse_mem_of_coercive {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    (H : Submodule ℝ F) [CompleteSpace H] (R I : F →L[ℝ] F) (hleft : I * R = 1)\n    (preserves : ∀ x ∈ H, R x ∈ H) {c : ℝ} (hc : 0 < c)\n    (order : (R - c • (1 : F →L[ℝ] F)).IsPositive) (v : F) (hv : v ∈ H) : I v ∈ H := by\n  let L := R.restrict preserves\n  have unit : IsUnit L := by\n    apply ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map L (c := ⟨c, hc.le⟩) hc\n    intro z\n    rw [Real.norm_eq_abs]\n    apply le_trans _ (le_abs_self _)\n    change ‖(z : F)‖ ^ 2 * c ≤ inner ℝ (R z) (z : F)\n    have hz := order.inner_nonneg_left (z : F)\n    simp only [sub_apply, smul_apply,\n      one_apply_eq_self, inner_sub_left, real_inner_smul_left,\n      real_inner_self_eq_norm_sq] at hz\n    linarith\n  obtain ⟨z, hz⟩ := (ContinuousLinearMap.isUnit_iff_bijective.mp unit).surjective ⟨v, hv⟩\n  have hRz : R (z : F) = v := congrArg Subtype.val hz\n  have hIz : I v = (z : F) := by\n    rw [← hRz]\n    exact DFunLike.congr_fun hleft (z : F)\n  exact hIz ▸ z.property\n\n/-- Pull the interpolated residual through the inverse on the centered space. The\nkernel of the spectral cutoff after lifting is closed; coercivity supplies its inverse. -/\nprivate theorem substitute_on_upper_range\n    {X Y F : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X] [CompleteSpace X]\n    [NormedAddCommGroup Y] [NormedSpace ℝ Y] [NormedAddCommGroup F]\n    (j : X →L[ℝ] Y) (R I : X →L[ℝ] X) (Γ C : Y →L[ℝ] Y)\n    (b : Y → F) (Z : X → F) (D : F → F) {γ : ℝ} (hγ : 0 < γ)\n    (order : (R - γ • (1 : X →L[ℝ] X)).IsPositive)\n    (leftInv : I * R = 1) (rightInv : R * I = 1) (comm : Commute C Γ)\n    (normLift : ∀ x, ‖j x‖ = ‖x‖) (pull : ∀ x, j (R x) = Γ (j x))\n    (polar : ∀ x, b (j (I x)) = Z x)\n    (residual : ∀ w ∈ C.ker, ‖b w + D (b w)‖ ^ 2 ≤ 64 * ‖Γ w‖ * ‖Γ (Γ (Γ w))‖)\n    (v : X) (hv : j v ∈ C.ker) : j (I v) ∈ C.ker ∧\n      ‖Z v + D (Z v)‖ ^ 2 ≤ 64 * ‖v‖ * ‖R (R v)‖ := by\n  let L := C ∘L j\n  let : CompleteSpace L.ker := L.isClosed_ker.completeSpace_coe\n  have invariant (u : X) (hu : u ∈ L.ker) : R u ∈ L.ker := by\n    change C (j (R u)) = 0\n    rw [pull]\n    exact (DFunLike.congr_fun comm.eq (j u)).trans\n      ((congrArg Γ (show C (j u) = 0 from hu)).trans (map_zero Γ))\n  have kept := inverse_mem_of_coercive L.ker R I leftInv invariant hγ order v hv\n  refine ⟨kept, ?_⟩\n  have cancel : R (I v) = v := DFunLike.congr_fun rightInv v\n  have first : Γ (j (I v)) = j v := (pull (I v)).symm.trans (congrArg j cancel)\n  have third : Γ (Γ (Γ (j (I v)))) = j (R (R v)) :=\n    (congrArg (fun y => Γ (Γ y)) first).trans\n      ((congrArg Γ (pull v).symm).trans (pull (R v)).symm)\n  have estimate := residual (j (I v)) kept\n  rw [third, first, normLift, normLift, polar] at estimate\n  exact estimate\n\nset_option maxHeartbeats 5000000 in\nset_option maxRecDepth 12000 in\n/-- The chosen microscopic construction reflects every joint function by the same\nposition-preserving coordinate involution. -/\nprivate theorem reflection_action\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ops := halfTurnAndReflection hα hαβ hV hH hη hsmall ρ hρ hρ'\n    ∀ g : Lp ℝ 2 J, (ops.2 g : E × E → ℝ) =ᵐ[J] g ∘\n      (fun z : E × E => (z.1, (2 : ℝ) • z.1 - z.2)) := by\n  intro μ J ops\n  dsimp only [ops, halfTurnAndReflection, Prod.snd]\n  let micro := ActualMicroscopicBlock.actual_microscopic_block hα hαβ hV hH hη\n    (hsmall.trans (by norm_num)) ρ hρ hρ'\n  let ret := micro.2.choose_spec.choose_spec.2.2.2.2.choose_spec.2.2.choose_spec\n  let half := ret.2.2.2.2.2.2.choose_spec.2.2.2.choose_spec\n  have action := half.2.2.2.choose_spec.2.2.2.2.2.choose_spec.1\n  exact action\n\nset_option maxHeartbeats 3300000 in\nset_option maxRecDepth 12000 in\n/-- The polar factor on centered inputs is the microscopic reflection applied after the\ncentered inverse root. Substitution in (C.14) gives the first upper-range bound in B.2. -/\ntheorem actual_centered_upper_polar_estimate\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let ops := halfTurnAndReflection hα hαβ hV hH hη hsmall ρ hρ hρ'\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P\n    let D := Q ∘L ops.1 ∘L Q\n    let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)\n    let mY := MeasurableSpace.comap (Prod.snd : E × E → E) (inferInstance : MeasurableSpace E)\n    letI : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    letI : Fact (mY ≤ (inferInstance : MeasurableSpace (E × E))) := ⟨measurable_snd.comap_le⟩\n    let HP := lpMeas ℝ ℝ mY 2 J\n    ∃ (e : Lp ℝ 2 ν ≃ₗᵢ[ℝ] HP) (T Γ K : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν),\n      (∀ u : Lp ℝ 2 ν, (e u : Lp ℝ 2 J) = M u) ∧\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) ∧\n      Γ.IsPositive ∧ Γ * Γ = 1 - T * T ∧\n      let A := T - (1 / 2 : ℝ) • (1 : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n      K.IsPositive ∧ K * K = A * A ∧\n      ∃ qP : HP, (∀ f : HP, inner ℝ qP f = ∫ y, (e.symm f) y ∂ν) ∧\n        let HP0 := (innerSL ℝ qP).ker\n        let ΓP := e.conjStarAlgEquiv Γ\n        ∃ (R Inv : HP0 →L[ℝ] HP0),\n          (∀ v : HP0, (R v : HP) = ΓP (v : HP)) ∧ Inv * R = 1 ∧ R * Inv = 1 ∧\n          let Z := fun v : HP0 => Q (ops.2 ((Inv v : HP) : Lp ℝ 2 J))\n          (∀ v : HP0, ‖Z v‖ = ‖v‖) ∧\n          ∀ v : HP0, e.symm (v : HP) ∈ (K - A).ker →\n            e.symm (Inv v : HP) ∈ (K - A).ker ∧\n            ‖Z v + D (Z v)‖ ^ (2 : ℕ) ≤ (64 : ℝ) * ‖v‖ * ‖R (R v)‖\n := by\n  classical\n  intro μ J ν S ops P Q D M mY HP\n  let : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n  have : Fact (mY ≤ (inferInstance : MeasurableSpace (E × E))) := ⟨measurable_snd.comap_le⟩\n  letI : NormedAddCommGroup HP := HP.normedAddCommGroup\n  letI : InnerProductSpace ℝ HP := HP.innerProductSpace\n  have polar := PolarIsometry.actual_centered_polar_isometry hα hαβ hV hH hη\n    (hsmall.trans (by norm_num))\n  obtain ⟨-, -, -, -, hPf, kernel, -, hk, -, -, -, e, he, U, hU, -, -, T, hsa, hT,\n    -, -, -, -, Γ, hΓ, hs, -, -, -, q, -, -, hq, -, -, hγ, R, hR, -, horder,\n    -, Inv, hleft, hright, -, B0, hB, V0, hV0, -, -, hnorm⟩ := polar\n  have act (u : Lp ℝ 2 ν) : (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y := by\n    apply (hT u).2.1.trans\n    filter_upwards with y\n    change (∫ x, u x ∂kernel y) = ∫ x, u x ∂S y\n    rw [hk y]\n  obtain ⟨K, hK, hsq, -, -, bound⟩ := UpperSpectralInterpolation.actual_upper_spectral_interpolation\n    hα hαβ hV hH hη hsmall ρ hρ hρ' T act Γ hΓ hs\n  refine ⟨e, T, Γ, K, he, act, hΓ, hs, ?_⟩\n  intro A\n  refine ⟨hK, hsq, e q, ?_, ?_⟩\n  · intro f\n    simpa only [e.inner_map_map, e.apply_symm_apply] using\n      (e.inner_map_map q (e.symm f)).trans (hq (e.symm f))\n  intro HP0 ΓP\n  letI : NormedAddCommGroup HP0 := HP0.normedAddCommGroup\n  letI : InnerProductSpace ℝ HP0 := HP0.innerProductSpace\n  let : CompleteSpace HP0 := (innerSL ℝ (e q)).isClosed_ker.completeSpace_coe\n  change HP0 →L[ℝ] HP0 at R Inv\n  change HP0 →L[ℝ] P.ker at B0 V0\n  change ∀ v : HP0, (R v : HP) = ΓP (v : HP) at hR\n  change Inv * R = (1 : HP0 →L[ℝ] HP0) at hleft\n  change R * Inv = (1 : HP0 →L[ℝ] HP0) at hright\n  refine ⟨R, Inv, hR, hleft, hright, ?_⟩\n  intro Z\n  have sameU (g : Lp ℝ 2 J) : U g = ops.2 g := by\n    exact Lp.ext ((hU g).trans ((reflection_action hα hαβ hV hH hη hsmall ρ hρ hρ') g).symm)\n  constructor\n  · intro v\n    have hb := hB (Inv v)\n    change (B0 (Inv v) : Lp ℝ 2 J) = Q (U (P ((Inv v : HP) : Lp ℝ 2 J))) at hb\n    have projection := hPf (Inv v : HP)\n    have hz : (V0 v : Lp ℝ 2 J) = Z v :=\n      (congrArg (fun u : P.ker => (u : Lp ℝ 2 J)) (DFunLike.congr_fun hV0 v)).trans\n        (hb.trans (congrArg Q ((congrArg U projection).trans (sameU _))))\n    exact (congrArg norm hz.symm).trans (hnorm v)\n  have hcomm : Commute Γ T := by\n    apply commute_of_shift ν Γ T hΓ hsa (fun u => (hT u).1)\n    rw [hs]\n    show (1 - T * T) * T = T * (1 - T * T)\n    noncomm_ring\n  have hΓA : Commute Γ A := hcomm.sub_right ((Commute.one_right Γ).smul_right _)\n  have hKΓ : Commute K Γ := TechnicalLemmas.Measure.L2RealSquareCommute.positive_square_commutation\n    ν K Γ hK hΓ (hsq ▸ hΓA.symm.mul_left hΓA.symm)\n  let Y : HP0 →L[ℝ] Lp ℝ 2 ν := e.symm.toLinearIsometry.toContinuousLinearMap ∘L HP0.subtypeL\n  let b (w : Lp ℝ 2 ν) := Q (ops.2 (M w))\n  have pull (u : HP0) : Y (R u) = Γ (Y u) :=\n    (congrArg e.symm (hR u)).trans (e.symm_apply_apply _)\n  have z_eq (u : HP0) : b (Y (Inv u)) = Z u :=\n    congrArg (fun f : Lp ℝ 2 J => Q (ops.2 f))\n      ((he (Y (Inv u))).symm.trans (congrArg Subtype.val (e.apply_symm_apply _)))\n  intro v hv\n  let γ : ℝ := 2 * Real.sqrt ((α : ℝ) * η) / (1 + (α : ℝ) * η)\n  let shifted : HP0 →L[ℝ] HP0 := R - γ • (1 : HP0 →L[ℝ] HP0)\n  have order : ContinuousLinearMap.IsPositive (𝕜 := ℝ) (E := HP0) shifted := horder\n  have jnorm (x : HP0) : ‖Y x‖ = ‖x‖ := e.symm.norm_map (x : HP)\n  have comm : Commute (K - A) Γ := hKΓ.sub_left hΓA.symm\n  have interpolate (w : Lp ℝ 2 ν) (hw : w ∈ (K - A).ker) :\n      ‖b w + D (b w)‖ ^ (2 : ℕ) ≤ (64 : ℝ) * ‖Γ w‖ * ‖Γ (Γ (Γ w))‖ := bound w hw\n  have hmem : Y v ∈ (K - A).ker := hv\n  have completed := substitute_on_upper_range (X := HP0) (Y := Lp ℝ 2 ν) (F := Lp ℝ 2 J)\n    Y R Inv Γ (K - A) b Z (fun f : Lp ℝ 2 J => D f) (γ := γ) hγ order\n    hleft hright comm jnorm pull z_eq interpolate v hmem\n  exact completed\n\nend\nend AutoSamplingTheory.ExampleCases.ProximalBPS.CenteredUpperPolar\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A3.Ex50",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Appendix C.3, proof of Proposition B.2, first inequality after the spectral split (A3.Ex50)."
+    },
+    "statement": "The centered inverse defect root preserves the upper spectral range. On this range the squared physical half-turn residual after the polar isometry is bounded by the product of the input norm and the norm of its second defect-root power.",
+    "formulae": [
+      {
+        "label": "Centered polar substitution",
+        "tex": "Z=QU R^{-1},\\qquad \\|(I+D)Zv\\|^2\\le 64\\,\\|v\\|\\,\\|R^2v\\|."
+      }
+    ],
+    "assumptions": [
+      "Let \\(V\\in C^2\\) on a finite-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\), and fix \\(\\eta>0\\), \\(\\beta\\eta\\le1/64\\), and the chain parameter \\(0<\\rho<1\\).",
+      "Let \\(X\\sim\\mu\\propto e^{-V}\\), \\(G\\) an independent standard Gaussian, \\(Y_\\pm=X\\pm\\sqrt\\eta G\\), and \\(Tg(y)=\\mathbb E[g(Y_-)\\mid Y_+=y]\\). The map \\(e\\) identifies \\(L^2(Y_+)\\) with the joint subspace of functions of \\(Y_+\\). Write \\(\\Gamma=(I-T^2)^{1/2}\\) and let \\(R\\) be the restriction of \\(e\\Gamma e^{-1}\\) to mean-zero macroscopic functions.",
+      "On the joint space let \\(P\\) condition on \\(Y_+\\), \\(Q=I-P\\), and \\(U\\) reflect the observation about \\(X\\). Write \\(D=Q LQ\\), where \\(L\\) averages the conditional trajectory at time \\(\\pi\\). Take a centered \\(v\\) with \\(e^{-1}v\\) in the closed spectral range \\([1/2,1]\\) of \\(T\\)."
+    ],
+    "obligations": [
+      {
+        "id": "upper-polar",
+        "label": "Prove the interpolation bound for every centered upper-range vector after substitution by the actual inverse."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "The centered polar substitution in Proposition B.2",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.CenteredUpperPolar.actual_centered_upper_polar_estimate",
+      "sources": [
+        {
+          "label": "Proposition B.2, upper spectral estimate after the polar substitution",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Ex50",
+          "scope": "The first upper-range bound after splitting the centered space."
+        },
+        {
+          "label": "Proposition C.5, equation (C.14)",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.E14",
+          "scope": "The estimate applied to the inverse image."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSCenteredUpperPolar"
+      ],
+      "statement": "The centered inverse defect root preserves the upper spectral range. On this range the squared physical half-turn residual after the polar isometry is bounded by the product of the input norm and the norm of its second defect-root power.",
+      "formula": "Z=QU R^{-1},\\qquad \\|(I+D)Zv\\|^2\\le 64\\,\\|v\\|\\,\\|R^2v\\|.",
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a finite-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\), and fix \\(\\eta>0\\), \\(\\beta\\eta\\le1/64\\), and the chain parameter \\(0<\\rho<1\\).",
+        "Let \\(X\\sim\\mu\\propto e^{-V}\\), \\(G\\) an independent standard Gaussian, \\(Y_\\pm=X\\pm\\sqrt\\eta G\\), and \\(Tg(y)=\\mathbb E[g(Y_-)\\mid Y_+=y]\\). The map \\(e\\) identifies \\(L^2(Y_+)\\) with the joint subspace of functions of \\(Y_+\\). Write \\(\\Gamma=(I-T^2)^{1/2}\\) and let \\(R\\) be the restriction of \\(e\\Gamma e^{-1}\\) to mean-zero macroscopic functions.",
+        "On the joint space let \\(P\\) condition on \\(Y_+\\), \\(Q=I-P\\), and \\(U\\) reflect the observation about \\(X\\). Write \\(D=Q LQ\\), where \\(L\\) averages the conditional trajectory at time \\(\\pi\\). Take a centered \\(v\\) with \\(e^{-1}v\\) in the closed spectral range \\([1/2,1]\\) of \\(T\\)."
+      ],
+      "lean_statement": "Lean obtains the conditional mean, its positive root and the two-sided centered inverse from the physical hypotheses. Its upper-range conclusion includes the membership of the inverse image.",
+      "steps": [
+        {
+          "title": "Construct the joint and marginal operators",
+          "text": "Obtain the centered inverse, its polar isometry, and the mean-zero macroscopic space from the physical Gaussian law. The conditional mean acts by integrating the reflected observation against its conditional distribution. Apply Proposition C.5 to this same mean and its positive defect root.",
+          "formula": "Tg(y)=\\mathbb E[g(Y_-)\\mid Y_+=y],\\qquad\\Gamma^2=I-T^2.",
+          "detail": "The action is checked almost everywhere against each actual conditional measure. The statement also identifies the mean-zero subspace using the integral functional.",
+          "lean": "  have polar := PolarIsometry.actual_centered_polar_isometry hα hαβ hV hH hη\n    (hsmall.trans (by norm_num))\n  obtain ⟨-, -, -, -, hPf, kernel, -, hk, -, -, -, e, he, U, hU, -, -, T, hsa, hT,\n    -, -, -, -, Γ, hΓ, hs, -, -, -, q, -, -, hq, -, -, hγ, R, hR, -, horder,\n    -, Inv, hleft, hright, -, B0, hB, V0, hV0, -, -, hnorm⟩ := polar\n  have act (u : Lp ℝ 2 ν) : (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y := by\n    apply (hT u).2.1.trans\n    filter_upwards with y\n    change (∫ x, u x ∂kernel y) = ∫ x, u x ∂S y\n    rw [hk y]\n  obtain ⟨K, hK, hsq, -, -, bound⟩ := UpperSpectralInterpolation.actual_upper_spectral_interpolation\n    hα hαβ hV hH hη hsmall ρ hρ hρ' T act Γ hΓ hs\n  refine ⟨e, T, Γ, K, he, act, hΓ, hs, ?_⟩\n  intro A\n  refine ⟨hK, hsq, e q, ?_, ?_⟩\n  · intro f\n    simpa only [e.inner_map_map, e.apply_symm_apply] using\n      (e.inner_map_map q (e.symm f)).trans (hq (e.symm f))\n  intro HP0 ΓP\n  letI : NormedAddCommGroup HP0 := HP0.normedAddCommGroup\n  letI : InnerProductSpace ℝ HP0 := HP0.innerProductSpace\n  let : CompleteSpace HP0 := (innerSL ℝ (e q)).isClosed_ker.completeSpace_coe\n  change HP0 →L[ℝ] HP0 at R Inv\n  change HP0 →L[ℝ] P.ker at B0 V0\n  change ∀ v : HP0, (R v : HP) = ΓP (v : HP) at hR\n  change Inv * R = (1 : HP0 →L[ℝ] HP0) at hleft\n  change R * Inv = (1 : HP0 →L[ℝ] HP0) at hright\n  refine ⟨R, Inv, hR, hleft, hright, ?_⟩\n  intro Z\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredUpperPolar.lean",
+            "source_raw_sha256": "0da8390e590ddd0b771c51b91dfc9cc1a127fd7da46527d78a00bc5b9204b7cf",
+            "exact_code_raw_sha256": "19a581c36800004fb6a864ef0479ea627d4b3d32d38e53b35213fa3884d9bace",
+            "start_line": 148,
+            "end_line": 176
+          }
+        },
+        {
+          "title": "Identify the centered polar map",
+          "text": "Let \\(e\\) lift an observation function to the joint macroscopic subspace, and let \\(R\\) be the restriction of its transported defect root to mean-zero functions. The centered polar factor is \\(Z=QU R^{-1}\\). The two constructions of the reflection act by the same pullback on joint functions, and conditional expectation fixes the macroscopic inverse image. Thus the existing polar isometry gives this concrete map its norm identity.",
+          "formula": "Zv=QU R^{-1}v,\\qquad \\|Zv\\|=\\|v\\|.",
+          "detail": "The equality compares the reflection on every joint function. Both the centered inverse and the physical half-turn come from the stated Gaussian augmentation.",
+          "lean": "  have sameU (g : Lp ℝ 2 J) : U g = ops.2 g := by\n    exact Lp.ext ((hU g).trans ((reflection_action hα hαβ hV hH hη hsmall ρ hρ hρ') g).symm)\n  constructor\n  · intro v\n    have hb := hB (Inv v)\n    change (B0 (Inv v) : Lp ℝ 2 J) = Q (U (P ((Inv v : HP) : Lp ℝ 2 J))) at hb\n    have projection := hPf (Inv v : HP)\n    have hz : (V0 v : Lp ℝ 2 J) = Z v :=\n      (congrArg (fun u : P.ker => (u : Lp ℝ 2 J)) (DFunLike.congr_fun hV0 v)).trans\n        (hb.trans (congrArg Q ((congrArg U projection).trans (sameU _))))\n    exact (congrArg norm hz.symm).trans (hnorm v)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredUpperPolar.lean",
+            "source_raw_sha256": "0da8390e590ddd0b771c51b91dfc9cc1a127fd7da46527d78a00bc5b9204b7cf",
+            "exact_code_raw_sha256": "66d8997d570ae72893e80848c7986fe24516fef817e8d758408a0aa168fad325",
+            "start_line": 177,
+            "end_line": 187
+          }
+        },
+        {
+          "title": "Invert the restriction to a closed invariant subspace",
+          "text": "Let a bounded operator on a Hilbert space preserve a closed subspace. If its quadratic form dominates a positive multiple of the squared norm, this bound also holds for the restriction. Its numerical coercivity gives a bounded inverse on the closed subspace. Given an upper-range vector, choose its preimage there and apply the left inverse on the ambient space to identify it.",
+          "formula": "Rz=v,\\ z\\in L\\quad\\Longrightarrow\\quad R^{-1}v=(R^{-1}R)z=z\\in L.",
+          "detail": "The Lean helper constructs the restricted endomorphism and invokes the Hilbert-space surjectivity theorem on that specific complete subspace.",
+          "lean": "private theorem inverse_mem_of_coercive {F : Type*} [NormedAddCommGroup F] [InnerProductSpace ℝ F]\n    (H : Submodule ℝ F) [CompleteSpace H] (R I : F →L[ℝ] F) (hleft : I * R = 1)\n    (preserves : ∀ x ∈ H, R x ∈ H) {c : ℝ} (hc : 0 < c)\n    (order : (R - c • (1 : F →L[ℝ] F)).IsPositive) (v : F) (hv : v ∈ H) : I v ∈ H := by\n  let L := R.restrict preserves\n  have unit : IsUnit L := by\n    apply ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map L (c := ⟨c, hc.le⟩) hc\n    intro z\n    rw [Real.norm_eq_abs]\n    apply le_trans _ (le_abs_self _)\n    change ‖(z : F)‖ ^ 2 * c ≤ inner ℝ (R z) (z : F)\n    have hz := order.inner_nonneg_left (z : F)\n    simp only [sub_apply, smul_apply,\n      one_apply_eq_self, inner_sub_left, real_inner_smul_left,\n      real_inner_self_eq_norm_sq] at hz\n    linarith\n  obtain ⟨z, hz⟩ := (ContinuousLinearMap.isUnit_iff_bijective.mp unit).surjective ⟨v, hv⟩\n  have hRz : R (z : F) = v := congrArg Subtype.val hz\n  have hIz : I v = (z : F) := by\n    rw [← hRz]\n    exact DFunLike.congr_fun hleft (z : F)\n  exact hIz ▸ z.property\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredUpperPolar.lean",
+            "source_raw_sha256": "0da8390e590ddd0b771c51b91dfc9cc1a127fd7da46527d78a00bc5b9204b7cf",
+            "exact_code_raw_sha256": "bbb5eb561d61aa06779e7d67dd5a17b73c3d27cd3a8d6dbf03e982c832779183",
+            "start_line": 14,
+            "end_line": 36
+          }
+        },
+        {
+          "title": "Keep the inverse in the upper spectral subspace",
+          "text": "Write \\(A=T-I/2\\), \\(K=|A|\\), and \\(Yv=e^{-1}v\\). Both \\(A\\) and \\(K\\) commute with \\(\\Gamma\\), and \\(YR=\\Gamma Y\\). Hence \\(R\\) leaves the closed subspace \\(L=\\ker((K-A)Y)\\) invariant. The positive lower bound for \\(R\\) restricts to \\(L\\). Its restriction is onto by coercivity. The ambient inverse therefore agrees with its inverse on \\(L\\).",
+          "formula": "R(L)\\subseteq L,\\quad R|_L\\succeq\\gamma I,\\quad R^{-1}(L)\\subseteq L.",
+          "detail": "The coercivity argument constructs a preimage inside the closed subspace. Applying the existing left inverse identifies that preimage with the centered inverse.",
+          "lean": "  have hcomm : Commute Γ T := by\n    apply commute_of_shift ν Γ T hΓ hsa (fun u => (hT u).1)\n    rw [hs]\n    show (1 - T * T) * T = T * (1 - T * T)\n    noncomm_ring\n  have hΓA : Commute Γ A := hcomm.sub_right ((Commute.one_right Γ).smul_right _)\n  have hKΓ : Commute K Γ := TechnicalLemmas.Measure.L2RealSquareCommute.positive_square_commutation\n    ν K Γ hK hΓ (hsq ▸ hΓA.symm.mul_left hΓA.symm)\n  let Y : HP0 →L[ℝ] Lp ℝ 2 ν := e.symm.toLinearIsometry.toContinuousLinearMap ∘L HP0.subtypeL\n  let b (w : Lp ℝ 2 ν) := Q (ops.2 (M w))\n  have pull (u : HP0) : Y (R u) = Γ (Y u) :=\n    (congrArg e.symm (hR u)).trans (e.symm_apply_apply _)\n  have z_eq (u : HP0) : b (Y (Inv u)) = Z u :=\n    congrArg (fun f : Lp ℝ 2 J => Q (ops.2 f))\n      ((he (Y (Inv u))).symm.trans (congrArg Subtype.val (e.apply_symm_apply _)))\n  intro v hv\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredUpperPolar.lean",
+            "source_raw_sha256": "0da8390e590ddd0b771c51b91dfc9cc1a127fd7da46527d78a00bc5b9204b7cf",
+            "exact_code_raw_sha256": "e60b03cef7f1b21ea237f4b324a5de8865dbb6ca2c07d26e6d2ffa6221c0a5fd",
+            "start_line": 188,
+            "end_line": 203
+          }
+        },
+        {
+          "title": "Apply C.5 to the inverse image",
+          "text": "For a centered upper-range input \\(v\\), apply (C.14) to \\(w=YR^{-1}v\\). Its microscopic component is \\(Zv\\). The root intertwining and \\(RR^{-1}v=v\\) give \\(\\Gamma w=Yv\\) and \\(\\Gamma^3 w=YR^2v\\). Taking norms through the isometry yields the claimed estimate.",
+          "formula": "\\|Zv+D Zv\\|^2\\le64\\,\\|\\Gamma w\\|\\,\\|\\Gamma^3 w\\|=64\\,\\|v\\|\\,\\|R^2v\\|.",
+          "detail": "The norm on the left is that of the actual joint space. The two factors on the right use the centered macroscopic space.",
+          "lean": "  have cancel : R (I v) = v := DFunLike.congr_fun rightInv v\n  have first : Γ (j (I v)) = j v := (pull (I v)).symm.trans (congrArg j cancel)\n  have third : Γ (Γ (Γ (j (I v)))) = j (R (R v)) :=\n    (congrArg (fun y => Γ (Γ y)) first).trans\n      ((congrArg Γ (pull v).symm).trans (pull (R v)).symm)\n  have estimate := residual (j (I v)) kept\n  rw [third, first, normLift, normLift, polar] at estimate\n  exact estimate\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredUpperPolar.lean",
+            "source_raw_sha256": "0da8390e590ddd0b771c51b91dfc9cc1a127fd7da46527d78a00bc5b9204b7cf",
+            "exact_code_raw_sha256": "045d3dbedcb78834e76b9ca2adf4b15d81234fcae21e8bd277b1633e9709eb59",
+            "start_line": 60,
+            "end_line": 68
+          }
+        },
+        {
+          "title": "Recover the estimate on the physical input",
+          "text": "The centered operator has lower bound \\(\\gamma=2\\sqrt{\\alpha\\eta}/(1+\\alpha\\eta)>0\\). Its lift preserves the norm. Use the conditional half-turn and reflection identified above in the upper-range estimate, then apply the inverse substitution on this space.",
+          "formula": "\\|(I+D)Zv\\|^2\\le64\\,\\|v\\|\\,\\|R^2v\\|.",
+          "detail": "The Lean proof supplies the coercivity bound, norm identity, commuting cutoff and physical estimate to the substitution lemma at the given vector.",
+          "lean": "  let γ : ℝ := 2 * Real.sqrt ((α : ℝ) * η) / (1 + (α : ℝ) * η)\n  let shifted : HP0 →L[ℝ] HP0 := R - γ • (1 : HP0 →L[ℝ] HP0)\n  have order : ContinuousLinearMap.IsPositive (𝕜 := ℝ) (E := HP0) shifted := horder\n  have jnorm (x : HP0) : ‖Y x‖ = ‖x‖ := e.symm.norm_map (x : HP)\n  have comm : Commute (K - A) Γ := hKΓ.sub_left hΓA.symm\n  have interpolate (w : Lp ℝ 2 ν) (hw : w ∈ (K - A).ker) :\n      ‖b w + D (b w)‖ ^ (2 : ℕ) ≤ (64 : ℝ) * ‖Γ w‖ * ‖Γ (Γ (Γ w))‖ := bound w hw\n  have hmem : Y v ∈ (K - A).ker := hv\n  have completed := substitute_on_upper_range (X := HP0) (Y := Lp ℝ 2 ν) (F := Lp ℝ 2 J)\n    Y R Inv Γ (K - A) b Z (fun f : Lp ℝ 2 J => D f) (γ := γ) hγ order\n    hleft hright comm jnorm pull z_eq interpolate v hmem\n  exact completed\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredUpperPolar.lean",
+            "source_raw_sha256": "0da8390e590ddd0b771c51b91dfc9cc1a127fd7da46527d78a00bc5b9204b7cf",
+            "exact_code_raw_sha256": "a14258e766aaf62db64ff6a67675be21dfb2ea6a5e6487a3e7a5e1ad11d25d34",
+            "start_line": 204,
+            "end_line": 216
+          }
+        }
+      ],
+      "lean_proof": "Use coercivity on the invariant closed upper subspace to identify the inverse there, then substitute in (C.14).",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation.actual_upper_spectral_interpolation",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.PolarIsometry.actual_centered_polar_isometry",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.L2RealSquareCommute.positive_square_commutation"
+      ],
+      "mathlib_dependencies": [
+        "ContinuousLinearMap.isUnit_of_forall_le_norm_inner_map",
+        "ContinuousLinearMap.isUnit_iff_bijective"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.CenteredUpperPolar.actual_centered_upper_polar_estimate",
+      "role": "proof-edge",
+      "supports": [
+        "upper-polar"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Euclidean state space and uniform two-sided Hessian bounds.",
+        "lean": "Finite-dimensional real inner-product Borel space, with the Hessian bounded as a quadratic form."
+      },
+      {
+        "source": "The source uses an unnamed universal smallness threshold and unspecified universal constants.",
+        "lean": "βη ≤ 1/64 and the universal multiplier is 64."
+      },
+      {
+        "source": "The paper splits the centered macroscopic space into the upper range and its complement.",
+        "lean": "The kernel of integration defines the centered space. Pullback by e identifies the upper range with the kernel of |T−I/2|−(T−I/2)."
+      },
+      {
+        "source": "The half-turn, macroscopic reflection and defect root are those of the PBPS step.",
+        "lean": "Z is the actual off-diagonal reflection applied after the inverse of the transported root. The joint half-turn is the conditional π-time operator."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "875cc7b705c8a77d2df373364a327ddb2f835f754e72abb782b82b8592580ed7"
+}

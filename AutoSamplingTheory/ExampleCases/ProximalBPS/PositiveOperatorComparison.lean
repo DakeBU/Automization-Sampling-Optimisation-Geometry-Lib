@@ -55,7 +55,6 @@ theorem positive_operator_comparison {H : Type*} [NormedAddCommGroup H]
     (hdom : ∀ v : H, ‖A v‖ ^ 2 ≤ ‖v‖ * ‖B v‖) :
     A ^ 2 ≤ (1 + Real.log (M / m) / Real.pi) • B := by
   have hm' : 0 ≤ m⁻¹ := (inv_pos.mpr hm).le
-  have hs : Real.sqrt m⁻¹ * Real.sqrt m⁻¹ = m⁻¹ := Real.mul_self_sqrt hm'
   have hK : 1 ≤ M / m := (one_le_div hm).mpr hmM
   have hL : 0 < 1 + Real.log (M / m) / Real.pi :=
     add_pos_of_pos_of_nonneg one_pos (div_nonneg (Real.log_nonneg hK) Real.pi_pos.le)

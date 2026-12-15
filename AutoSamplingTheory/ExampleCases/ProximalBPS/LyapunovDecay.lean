@@ -9,8 +9,8 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.SharpCorrectorEnergy
 Chen, Chewi, Lu and Zhang, arXiv:2609.06905v1, Appendix B.3, (B.25)–(B.31).
 
 The proof combines four earlier results for the same operators: the energy loss (B.18), the exact
-change (B.28) of the corrector formalized by Andi Han, the half-turn bound (B.17) of Proposition B.2
-and the size (B.23) of the corrector.
+change (B.28) of the corrector, the half-turn bound (B.17) of Proposition B.2 and the size (B.23) of
+the corrector. Andi Han formalized (B.28), building on work of Ji Cheng, who also formalized (B.23).
 -/
 
 namespace AutoSamplingTheory.ExampleCases.ProximalBPS.LyapunovDecay

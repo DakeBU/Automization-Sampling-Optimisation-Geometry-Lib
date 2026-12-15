@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-a1653fcb29f39df0",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64) :\n    let ℓ : ℝ := Real.log (Real.exp 1 / ((α : ℝ) * η))\n    let ρ : ℝ := 1 / 2 * Real.sqrt ((α : ℝ) * η * ℓ)\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ : Measure E := stdGaussian E\n    let M : E → Measure ((E × E) × (ℕ → ℝ)) := fun y => ((q y).prod γ).prod P\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let π : Measure (E × E) := Measure.map\n      (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    let chiSq : Measure (E × E) → Measure (E × E) → ℝ≥0∞ := fun ν ν' =>\n      if ν ≪ ν' then (∫⁻ z, ν.rnDeriv ν' z ^ 2 ∂ν') - 1 else ∞\n    (0 < ρ ∧ ρ ≤ 1 / 2) ∧ IsProbabilityMeasure μ ∧ IsProbabilityMeasure π ∧\n    ∃ Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → (E × E),\n      Measurable (fun a : ((E × E) × (E × E)) × ℝ≥0 × (ℕ → ℝ) =>\n        Z a.1.1.1 a.1.1.2 a.1.2 a.2.1 a.2.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        ∀ n : ℕ, ∀ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) →\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) →\n          record y xRef z₀ (ε sample) n = Sum.inl a →\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        (¬ ∃ n : ℕ, eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)) →\n          Z y xRef z₀ t sample = z₀) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ᵐ sample ∂P,\n        (∀ t : ℝ≥0, ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) ∧\n          record y xRef z₀ (ε sample) n = Sum.inl a ∧ a.1 ≤ t ∧\n          ((t - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y xRef a.2 (ε sample n) ∧\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n        Z y xRef z₀ 0 sample = z₀) ∧\n      ∃ H : Kernel (E × E) E, IsMarkovKernel H ∧\n      (∀ y x : E, H (y, x) = Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => (Z y w.1.1 (x, w.1.2) tπ w.2).1) (M y)) ∧\n      ∃ K : Kernel (E × E) (E × E), IsMarkovKernel K ∧\n        (∀ z : E × E, K z =\n          (ENNReal.ofReal ρ • q ((2 : ℝ) • z.1 - z.2) +\n            ENNReal.ofReal (1 - ρ) • H ((2 : ℝ) • z.1 - z.2, z.1)).prod\n          (Measure.dirac ((2 : ℝ) • z.1 - z.2))) ∧\n        ∀ N : ℕ, 5100 / Real.sqrt ((α : ℝ) * η) * Real.sqrt ℓ ≤ N →\n          ∀ ν₀ : Measure (E × E), IsProbabilityMeasure ν₀ → chiSq ν₀ π < ∞ → ∀ j : ℕ,\n            chiSq ((K ^ (j * N) : Kernel (E × E) (E × E)) ∘ₘ ν₀) π ≤\n              ENNReal.ofReal (Real.exp (-(j : ℝ))) * chiSq ν₀ π ∧\n            ∀ s : Set E, MeasurableSet s →\n              |((K ^ (j * N) : Kernel (E × E) (E × E)) ∘ₘ ν₀).fst.real s - μ.real s| ≤\n                1 / 2 * Real.sqrt (chiSq ν₀ π).toReal * Real.exp (-(j : ℝ) / 2)",
+    "statement_sha256": "a1653fcb29f39df0e91ddc029e1291e72a98c69ef75e08587ffe4e9ab8cdf161",
+    "compiled": true,
+    "approved_definition_context": [
+      "E is a finite-dimensional real inner-product space with its Borel sets and its canonical volume; dimension zero is allowed. gradient is the gradient for the inner product, and fderiv is the Fréchet derivative, which is zero where a function is not differentiable. The assumptions on V are literal hypotheses of the statement.",
+      "Real division by zero is zero. Real.toNNReal is the positive part, and subtraction of nonnegative reals is truncated at zero. WithTop adds a largest element ⊤; untopD 0 returns a finite value unchanged and 0 for ⊤. Sum.inl is a live record of a time and a state, and Sum.inr the stopped record.",
+      "Measure.tilted m h is the measure with density proportional to exp(h) with respect to m, divided by the integral of exp(h). The definition itself does not assert that this integral is positive and finite.",
+      "hittingAfter f D 0 a is the infimum of the times t ≥ 0 at which f t a lies in D, and ⊤ if there is no such time.",
+      "Measure.infinitePi is the product law on sequences, expMeasure 1 the exponential law with rate one on the real line, and stdGaussian E the centred Gaussian law with identity covariance.",
+      "Kernel A B is a measurable family of measures on B indexed by A, and IsMarkovKernel says that every member is a probability measure. Measure.map is the pushforward, Measure.dirac a the unit mass at a, and prod the product measure. Multiples and sums of measures use weights in [0,∞].",
+      "K ∘ₘ ν is the measure that gives a set s the integral of K(z,s) over ν(dz). For a kernel K from a space to itself, K ^ n is the n-fold composition, and K ^ 0 is the kernel z ↦ unit mass at z. Measure.fst is the first marginal, and m.real s is the measure of s as a real number.",
+      "ν ≪ ν′ is absolute continuity, ν.rnDeriv ν′ the Radon–Nikodym derivative with values in [0,∞], and ∫⁻ the integral of a function with values in [0,∞]. Subtraction in [0,∞] is truncated at zero, and ∞ − 1 = ∞. An expression if … then … else … is decided by classical logic.",
+      "ENNReal.ofReal is the positive part of a real number as an element of [0,∞]. The real value .toReal of a finite element is that element, and it is 0 for ∞. Real.log is the natural logarithm, Real.sqrt the nonnegative square root, Real.exp 1 the base of the natural logarithm and Real.pi the circle constant. A natural number in an inequality between real numbers is read as a real number.",
+      "Every almost-everywhere assertion has exactly the displayed scope. The let bindings define objects; a name does not prove the property that it suggests."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "06def2b3db3a2d960c0290ce8a3d52fbe4a35719605336e4c321b01a096ed283"
+}

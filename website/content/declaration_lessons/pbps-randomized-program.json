@@ -40,7 +40,7 @@
           "title": "Separate the first input",
           "text": "The state after \\(k+1\\) steps is the state after \\(k\\) steps of a program that starts at \\(F(s,W_0)\\) and uses the inputs \\(W_1,W_2,\\dots\\). These inputs are independent of \\(W_0\\) and have the same joint law as the whole sequence. Write \\(P_kg(s)\\) for the mean of \\(g\\) after \\(k\\) steps from the state \\(s\\).",
           "formula": "P_{k+1}g(s)=\\mathbb E\\,P_kg\\bigl(F(s,W)\\bigr).",
-          "detail": "run F s ω k is the state after k steps for the input sequence ω. The splitting of the sequence is a lemma of the entry on Poisson thinning.",
+          "detail": "run F s ω k is the state after k steps for the input sequence ω. The splitting of the sequence is the lemma peel_first of the entry on Poisson thinning.",
           "lean": "omit [MeasurableSpace S] [MeasurableSpace Ω] in\nprivate theorem run_succ' (F : S → Ω → S) (s : S) (ω : ℕ → Ω) (k : ℕ) :\n    run F s ω (k + 1) = run F (F s (ω 0)) (fun i => ω (i + 1)) k := by\n  induction k with\n  | zero => rfl\n  | succ k ih =>\n    change F (run F s ω (k + 1)) (ω (k + 1)) = F (run F (F s (ω 0)) (fun i => ω (i + 1)) k) (ω (k + 1))\n    rw [ih]\n\nprivate theorem measurable_run {F : S → Ω → S} (hF : Measurable fun a : S × Ω => F a.1 a.2) (k : ℕ) :\n    Measurable fun a : S × (ℕ → Ω) => run F a.1 a.2 k := by\n  induction k with\n  | zero => exact measurable_fst\n  | succ k ih => exact hF.comp (ih.prodMk ((measurable_pi_apply k).comp measurable_snd))\n\n/-- Averaging over the first input separately. -/\nprivate theorem average_succ (Q : Measure Ω) [IsProbabilityMeasure Q] {F : S → Ω → S}\n    (hF : Measurable fun a : S × Ω => F a.1 a.2) {g : S → ℝ≥0∞} (hg : Measurable g) (k : ℕ) (s : S) :\n    ∫⁻ ω, g (run F s ω (k + 1)) ∂Measure.infinitePi (fun _ : ℕ => Q) =\n      ∫⁻ w, ∫⁻ ω, g (run F (F s w) ω k) ∂Measure.infinitePi (fun _ : ℕ => Q) ∂Q := by\n  simp only [run_succ']\n  exact peel_first Q (F := fun w ω => g (run F (F s w) ω k))\n    (hg.comp ((measurable_run hF k).comp\n      ((hF.comp (measurable_const.prodMk measurable_fst)).prodMk measurable_snd)))\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/TechnicalLemmas/Probability/RandomizedProgram.lean",
@@ -101,7 +101,9 @@
         "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.average_succ",
         "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.average_cost"
       ],
-      "astis_dependencies": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.PoissonThinning.peel_first"
+      ],
       "mathlib_dependencies": [
         "MeasureTheory.Measure.infinitePi",
         "MeasureTheory.lintegral_finsetSum",

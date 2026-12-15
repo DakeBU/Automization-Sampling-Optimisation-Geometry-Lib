@@ -485,7 +485,7 @@ theorem capped_half_turn
       ENNReal.ofReal (rate s.1.2 (Z s.1.1.2 s.1.2 (s.1.1.1, s.2) t.toNNReal w) - L)) ∂P
     have hG : Measurable G := hexc'.lintegral_prod_right'
     have hdiff (s : ((E × E) × E) × E) : Γ s {w | f₁ (s, w.1) ≠ f₂ (s, w.2)} ≤ G s := by
-      rw [hΓ₃ s]
+      rw [(hΓ₃ s).1]
       refine iSup₂_le fun A hA => tsub_le_iff_left.2 ?_
       simp only [Kernel.const_apply]
       let f : E × E → ℝ≥0∞ := (Prod.fst ⁻¹' A).indicator 1

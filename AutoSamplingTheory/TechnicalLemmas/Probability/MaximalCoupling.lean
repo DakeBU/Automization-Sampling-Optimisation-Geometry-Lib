@@ -143,14 +143,17 @@ private theorem condition_on_output {Ω : Type*} [MeasurableSpace Ω] [StandardB
 /-- A maximal coupling of two simulations. For a fixed parameter `s`, the first simulation turns a
 random input `ω₁` with law `P₁ s` into the output `f₁ (s, ω₁)`, and the second one turns `ω₂` with
 law `P₂ s` into `f₂ (s, ω₂)`. The two inputs can be drawn together, measurably in `s`, so that the
-outputs differ with the smallest possible probability, the total variation distance of their laws. -/
+outputs differ with probability equal to the total variation distance of their laws. No other coupling of
+the inputs makes the outputs differ with a smaller probability. -/
 theorem exists_maximal_coupling {S X Ω₁ Ω₂ : Type*} [MeasurableSpace S] [MeasurableSpace X]
     [MeasurableSpace Ω₁] [MeasurableSpace Ω₂] [StandardBorelSpace X] [StandardBorelSpace Ω₁]
     [StandardBorelSpace Ω₂] (P₁ : Kernel S Ω₁) [IsMarkovKernel P₁] (P₂ : Kernel S Ω₂) [IsMarkovKernel P₂]
     {f₁ : S × Ω₁ → X} {f₂ : S × Ω₂ → X} (hf₁ : Measurable f₁) (hf₂ : Measurable f₂) :
-    ∃ Γ : Kernel S (Ω₁ × Ω₂), IsMarkovKernel Γ ∧ Γ.fst = P₁ ∧ Γ.snd = P₂ ∧
-      ∀ s, Γ s {ω | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} =
-        ⨆ (A : Set X) (_ : MeasurableSet A), P₁ s {ω | f₁ (s, ω) ∈ A} - P₂ s {ω | f₂ (s, ω) ∈ A} := by
+    ∃ Γ : Kernel S (Ω₁ × Ω₂), IsMarkovKernel Γ ∧ Γ.fst = P₁ ∧ Γ.snd = P₂ ∧ ∀ s,
+      (Γ s {ω | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} =
+        ⨆ (A : Set X) (_ : MeasurableSet A), P₁ s {ω | f₁ (s, ω) ∈ A} - P₂ s {ω | f₂ (s, ω) ∈ A}) ∧
+      ∀ ρ : Measure (Ω₁ × Ω₂), ρ.fst = P₁ s → ρ.snd = P₂ s →
+        Γ s {ω | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} ≤ ρ {ω | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} := by
   rcases isEmpty_or_nonempty S with hS | ⟨⟨s₀⟩⟩
   · refine ⟨0, ⟨fun s => (hS.false s).elim⟩, ?_, ?_, fun s => (hS.false s).elim⟩ <;>
       exact Kernel.ext fun s => (hS.false s).elim
@@ -228,8 +231,25 @@ theorem exists_maximal_coupling {S X Ω₁ Ω₂ : Type*} [MeasurableSpace S] [M
     rw [e2, Measure.prod_prod, measure_univ, one_mul]
   have hne (s : S) : MeasurableSet {ω : Ω₁ × Ω₂ | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} :=
     (measurableSet_eq_fun ((hs₁ s).comp measurable_fst) ((hs₂ s).comp measurable_snd)).compl
-  refine ⟨Γ, inferInstance, hfst, hsnd, fun s => le_antisymm ?_ ?_⟩
-  · -- The outputs of the drawn inputs are the coupled outputs, up to a null set.
+  -- Every coupling of the inputs separates the outputs at least as often as the two laws differ.
+  have lower (s : S) (ρ : Measure (Ω₁ × Ω₂)) (h₁ : ρ.fst = P₁ s) (h₂ : ρ.snd = P₂ s) :
+      ⨆ (A : Set X) (_ : MeasurableSet A), P₁ s {ω | f₁ (s, ω) ∈ A} - P₂ s {ω | f₂ (s, ω) ∈ A} ≤
+        ρ {ω | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} := by
+    refine iSup₂_le fun A hA => tsub_le_iff_left.2 ?_
+    have e₁ : P₁ s {ω | f₁ (s, ω) ∈ A} = ρ {ω | f₁ (s, ω.1) ∈ A} := by
+      rw [← h₁]
+      exact Measure.fst_apply (hs₁ s hA)
+    have e₂ : P₂ s {ω | f₂ (s, ω) ∈ A} = ρ {ω | f₂ (s, ω.2) ∈ A} := by
+      rw [← h₂]
+      exact Measure.snd_apply (hs₂ s hA)
+    rw [e₁, e₂]
+    refine (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
+    by_cases h : f₁ (s, ω.1) = f₂ (s, ω.2)
+    · exact Or.inl (show f₂ (s, ω.2) ∈ A from h ▸ hω)
+    · exact Or.inr h
+  have upper (s : S) : Γ s {ω | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} ≤
+      ⨆ (A : Set X) (_ : MeasurableSet A), P₁ s {ω | f₁ (s, ω) ∈ A} - P₂ s {ω | f₂ (s, ω) ∈ A} := by
+    -- The outputs of the drawn inputs are the coupled outputs, up to a null set.
     have b₁ : MeasurableSet {a : X × Ω₁ | f₁ (s, a.2) ≠ a.1} :=
       (measurableSet_eq_fun ((hs₁ s).comp measurable_snd) measurable_fst).compl
     have b₂ : MeasurableSet {a : X × Ω₂ | f₂ (s, a.2) ≠ a.1} :=
@@ -273,18 +293,12 @@ theorem exists_maximal_coupling {S X Ω₁ Ω₂ : Type*} [MeasurableSpace S] [M
           rw [hκ₁, hκ₂, Measure.map_apply (hs₁ s) hA, Measure.map_apply (hs₂ s) hA]
           rfl
       _ ≤ _ := le_iSup₂_of_le A hA le_rfl
-  · refine iSup₂_le fun A hA => tsub_le_iff_left.2 ?_
-    have e₁ : P₁ s {ω | f₁ (s, ω) ∈ A} = Γ s {ω | f₁ (s, ω.1) ∈ A} := by
-      rw [← hfst]
-      exact Kernel.fst_apply' _ _ (hs₁ s hA)
-    have e₂ : P₂ s {ω | f₂ (s, ω) ∈ A} = Γ s {ω | f₂ (s, ω.2) ∈ A} := by
-      rw [← hsnd]
-      exact Kernel.snd_apply' _ _ (hs₂ s hA)
-    rw [e₁, e₂]
-    refine (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)
-    by_cases h : f₁ (s, ω.1) = f₂ (s, ω.2)
-    · exact Or.inl (show f₂ (s, ω.2) ∈ A from h ▸ hω)
-    · exact Or.inr h
+  refine ⟨Γ, inferInstance, hfst, hsnd, fun s => ⟨le_antisymm (upper s) (lower s (Γ s) ?_ ?_),
+    fun ρ h₁ h₂ => (upper s).trans (lower s ρ h₁ h₂)⟩⟩
+  · rw [← hfst, Kernel.fst_apply]
+    rfl
+  · rw [← hsnd, Kernel.snd_apply]
+    rfl
 
 end
 end AutoSamplingTheory.TechnicalLemmas.Probability.MaximalCoupling

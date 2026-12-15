@@ -1,0 +1,124 @@
+{
+  "semantic_slots": {
+    "objects": {
+      "original": "The target μ ∝ e^{−V} on ℝ^d. The augmented law π_η on ℝ^d × ℝ^d with density proportional to exp(−V(x) − ‖x−y‖²/(2η)) (2.6), which is the law of (X, X + √η Z) with X ~ μ and Z an independent standard Gaussian (2.7), and its conditional laws π_η^{X|Y=y} (2.8). The ideal half-turn process of Algorithm 1, with the motion (3.8), the bounce rate (3.9), the reflection R_h (2.4) and the running time π, and the law ℋ_y(x,·) of the position it returns. The kernel 𝒦 of (3.11). The numbers ℓ_η and ρ of (3.12). The χ² divergence (2.16) and TV(P,Q) = sup_A |P(A) − Q(A)|.",
+      "reconstructed": "The same objects, written out inside the statement. μ and the laws q_y are given by normalized densities, and the joint law is the law of (X, X + √η G). A trajectory is built from a recursive list of events: explicit arcs, a jump of the momentum, a rate, waiting times at which the accumulated rate reaches a level, and independent standard exponential levels. H((y,x),·) is the law of the position at time 3.14159…. K((x,y),·) is [ρ q_{y′} + (1−ρ) H((y′,x),·)] ⊗ δ_{y′} with y′ = 2x − y.",
+      "relation": "explicit-elaboration",
+      "evidence": "Kernel, lines 456–459: first y′ = 2x − y, then the new position has law q(y′) with weight ρ and H(y′, x) with weight 1 − ρ. So both branches use the reflected y′, and the second one starts at the old position x. The product with the point mass at y′ gives the state in the order (x′, y′). This is (3.11). Process: the arc Φ (lines 390–393) solves (3.8) around the centre y − η∇V(x̃) of (3.4). S (lines 394–396) is R_h of (2.4); division by zero gives 0 in Lean, which gives R_0 = I. The rate (lines 397–398) is (3.9). The waiting time, the next event and the list of events (lines 401–416) are (A.1) and (A.2). Lines 422–424 and 453–454 draw x̃ from q_y, the momentum from N(0,I) and the exponential variables independently, start at x and stop at time π, as Algorithm 1 does. Laws: lines 426–427 are (2.7), and the library proves in normalized_augmentation_density (GibbsAugmentation.lean) that this law has the density (2.6). Line 421 is (2.8). χ²: lines 428–429. I also wrote these objects directly from the paper in a separate Lean file and proved that they agree with the objects of the statement."
+    },
+    "domains": {
+      "original": "Points x, y, p in ℝ^d, a function V ∈ C²(ℝ^d), real numbers 0 < α ≤ β and η > 0. ν₀ is a probability measure on ℝ^d × ℝ^d. N and J are integers with J ≥ 0. χ² takes values in [0,∞].",
+      "reconstructed": "E is a finite-dimensional real inner-product space with its Borel sets and Lebesgue measure; dimension 0 is allowed. α and β are nonnegative reals with 0 < α ≤ β, and η is a positive real. ν₀ is a probability measure on E × E. N and j are natural numbers. χ² takes values in [0,∞].",
+      "relation": "equivalent",
+      "evidence": "Lines 378–384 and 460–461. The space ℝ^d is a special case of E, and an orthonormal basis identifies any E with some ℝ^d. The right-hand side of (3.13) is positive, so every integer N with (3.13) is a positive natural number and nothing is lost. The state is ordered (x,y) in both texts. Only the argument of H is ordered (y,x), and line 458 uses it in that order."
+    },
+    "quantifiers": {
+      "original": "There exist universal constants c₀, ρ⋆ ∈ (0,1) and C ≥ 1 such that, for every V, α, β with (1.1) and every 0 < η ≤ c₀/β: for all integers N with (3.13), all probability measures ν₀ with χ²(ν₀‖π_η) < ∞ and all integers J ≥ 0, the bounds (3.14) and (3.15) hold.",
+      "reconstructed": "The constants are the numbers 1/64, 1/2 and 5100, fixed before everything else. For all E, V, α, β, η under the assumptions there exist Z, then H, then K. For these, for all N above the threshold, all ν₀ with finite χ² and all j, the χ² bound holds, and the bound on the position holds for every Borel set.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 431, 452 and 455 introduce Z, H and K. Lines 460–466 quantify N, then ν₀, then j, then the event s, in the order of the source. The existential quantifiers hide no choice: lines 434–443 fix every value of Z, lines 453–454 every row of H and lines 456–459 every row of K. My separate Lean file proves the bounds for every kernel ℋ whose rows are laws of the position returned by Algorithm 1 and every kernel 𝒦 with (3.11), and it proves that such kernels exist. So the result does not depend on how the library builds the process."
+    },
+    "assumptions": {
+      "original": "(1.1): V ∈ C² and αI ≼ ∇²V(x) ≼ βI for all x, with 0 < α ≤ β. The step size satisfies 0 < η ≤ c₀/β.",
+      "reconstructed": "0 < α ≤ β; V is twice continuously differentiable; α‖v‖² ≤ D²V(x)[v,v] ≤ β‖v‖² for all x and v; η > 0 and βη ≤ 1/64. For the final bounds also (5100/√(αη))√ℓ ≤ N, and ν₀ is a probability measure with finite χ² relative to the joint law.",
+      "relation": "equivalent",
+      "evidence": "Lines 381–384. The bounds on the quadratic form are the matrix inequalities of (1.1), and βη ≤ 1/64 is η ≤ (1/64)/β because β > 0. Lines 460–461 are (3.13) and χ²(ν₀‖π_η) < ∞. No hypothesis is stronger than in the source, and none is added: that e^{−V} is integrable and that bounces do not accumulate is proved, not assumed. I checked in Lean that V(x) = ‖x‖²/2 on ℝ³ with α = β = 1 and η = 1/64 satisfies all hypotheses, so the theorem is not empty."
+    },
+    "conclusion": {
+      "original": "(3.14): χ²(ν₀𝒦^{JN}‖π_η) ≤ e^{−J} χ²(ν₀‖π_η). (3.15): TV((ν₀𝒦^{JN})^X, μ) ≤ ½ √(χ²(ν₀‖π_η)) exp(−J/2). By (3.12), ρ lies in (0,1/2].",
+      "reconstructed": "χ²(ν₀K^{jN}‖Π) ≤ e^{−j} χ²(ν₀‖Π), and |(ν₀K^{jN})(s×E) − μ(s)| ≤ ½ √(χ²(ν₀‖Π)) e^{−j/2} for every Borel set s, where Π is the joint law. Also 0 < ρ ≤ 1/2, and μ and Π are probability measures.",
+      "relation": "equivalent",
+      "evidence": "Lines 430 and 462–466. K ^ (j * N) is the kernel of jN steps, K ^ (j * N) ∘ₘ ν₀ is the law after jN steps from ν₀, and fst is its first marginal. A bound for every measurable set is a bound for the supremum in the total variation distance. chiSq is e^{D₂} − 1 of (2.16): it is ∫(dP/dQ)² dQ − 1 if P ≪ Q, and +∞ otherwise. The subtraction in [0,∞] never cuts anything off, because ∫(dP/dQ)² dQ ≥ 1 for probability laws. The conversion to a real number in line 466 loses nothing, because χ²(ν₀‖Π) < ∞ is assumed. My separate Lean file writes χ² as e^{D₂} − 1 in the extended reals and TV as a supremum, and it derives (3.14) and (3.15) in that form from this theorem."
+    },
+    "scopes": {
+      "original": "The theorem is about the ideal chain 𝒦 of (3.11), built with the ρ of (3.12), and about numbers of steps that are multiples JN of an admissible block length N. (3.15) concerns only the X-marginal. That the half-turn process is well defined is a separate result, Proposition 3.1 with its proof in Appendix A.1.",
+      "reconstructed": "The abbreviations are in force in the whole conclusion. K is built with the ρ of the statement and is given before N, ν₀, j and s. The conclusion itself asserts that the process, H and K exist. The only almost-sure clause says that, for each starting point, with probability one every time lies between two events. The formulas for H and K hold at every point.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 385–429 are definitions, lines 431–459 give the process and the two kernels, and lines 460–466 lie inside their scope. Lines 444–451 contain the part of Proposition 3.1 that Theorem 3.5 needs: the process does not explode, so the returned position is well defined almost surely. The default value in lines 440–443 is used only when infinitely many events happen up to time t. This has probability zero by lines 444–451, so it does not change H. Like Theorem 3.5, the statement says nothing about the capped-rate process of Section 4 or about cost."
+    },
+    "constant_dependencies": {
+      "original": "c₀, ρ⋆ ∈ (0,1) and C ≥ 1 are universal, and the paper does not give their values. ℓ_η, ρ and the lower bound on N depend only on αη. The factors e^{−J}, ½ and e^{−J/2} are explicit.",
+      "reconstructed": "c₀ = 1/64, ρ⋆ = 1/2 and C = 5100. ℓ = log(e/(αη)), ρ = ½√(αηℓ) and the threshold 5100√ℓ/√(αη) depend only on αη. No other constant appears in the bounds.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 384, 386 and 460. 1/64 and 1/2 lie in (0,1) and 5100 ≥ 1. They are plain numbers, so they cannot depend on the dimension, V, α, β, η, ν₀, N or J, and the source's existence claim follows. I checked the block length by hand. Put x = αη ≤ 1/64 and γ = 2√x/(1+x), so that γ ≥ √x and γ ≤ 1/4. Then Λ = log(1/γ) + (ρ/γ)² satisfies Λ ≤ ½ℓ + ¼ℓ = ¾ℓ and Λ ≥ log 4 > 1, and Nρ ≥ 2550ℓ ≥ 3400Λ. Hence 3(1 − ρ/(1600Λ))^N ≤ 3e^{−17/8} ≤ e^{−1}, because 3 ≤ e^{9/8}. A numerical check at 200,001 values of αη between 1.6·10^{−16} and 1/64 agrees."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "constant_dependencies",
+      "severity": "informational",
+      "description": "The source says that universal constants c₀, ρ⋆ and C exist. Lean proves the theorem for c₀ = 1/64, ρ⋆ = 1/2 and C = 5100.",
+      "evidence": "Lines 384, 386 and 460, compared with Theorem 3.5, (3.12) and (3.13). The explicit version implies the source's version. The three values are the library's, not the paper's, and the reader text says so."
+    },
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "Lean works in any finite-dimensional real inner-product space, including dimension 0, where the source works in ℝ^d.",
+      "evidence": "Lines 378–379. The source's case is the special case E = ℝ^d."
+    },
+    {
+      "slot": "scopes",
+      "severity": "informational",
+      "description": "Lean asserts inside the conclusion that the half-turn process, its kernel H and the chain K exist. The source defines them before the theorem and proves separately that the process is well defined.",
+      "evidence": "Lines 431–459, compared with Algorithm 1, (3.11), Proposition 3.1 and Appendix A.1. All three objects are determined by their formulas, so the extra clauses only add that they are well defined."
+    },
+    {
+      "slot": "objects",
+      "severity": "informational",
+      "description": "Algorithm 1 generates bounces at the rate λ. Lean generates them from independent standard exponential variables: a bounce happens when the rate accumulated along the arc reaches the next variable.",
+      "evidence": "Lines 387–388 and 399–416. This is the construction (A.1)–(A.2) that the source itself uses in Appendix A.1."
+    },
+    {
+      "slot": "objects",
+      "severity": "informational",
+      "description": "Lean defines π_η as the law of (X, X + √η G), the description (2.7), and not by the density (2.6).",
+      "evidence": "Lines 426–427. The library theorem normalized_augmentation_density in GibbsAugmentation.lean proves that this law has the density (2.6)."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "Lean writes χ² as ∫(dP/dQ)² dQ − 1 with values in [0,∞], and it states (3.15) for every measurable set. The source writes e^{D₂} − 1 and a supremum over events.",
+      "evidence": "Lines 428–429 and 464–466, compared with (2.16) and the convention for TV in Section 2.3. For probability laws the two forms agree."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "repairs": [],
+  "reviewer": "independent-source-lean-verifier-t35-6fd2",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "verified_commit": "67421ab79cc64c5d71964391c4d81c622b42f061",
+  "review_evidence": "I reviewed commit 67421ab79cc64c5d71964391c4d81c622b42f061. This is my third review of Theorem 3.5. After the first one, at commit 9ef935bf377bae38995a6ad6b4271e5d1d4a36ed, and the second one, at commit 8518a85cb4b59652f4be1c726812ce91af2fe7e7, the author changed the reader text in response to my remarks. Difference: I compared the last two commits myself. Three passages of the lesson changed, and the publication file did not. None of the 189 repository modules that the test needs changed, and the packet's Lean statement, source text and blind reconstruction are identical to the ones I reviewed before. So my comparison of the statement with the paper still applies, with the same line numbers. The other entries added since the second review are not part of this packet, and this review does not cover them. Source: for that comparison I had read, in the given HTML copy of arXiv:2609.06905v1, the assumption (1.1), Section 2 with (2.4), (2.6)–(2.8), (2.16) and (2.17), Section 3 with Algorithm 1, Propositions 3.1–3.4, (3.11) and Theorem 3.5, Appendix A.1 with (A.1) and (A.2), Appendix B.3 with Lemmas B.3 and B.4 and the proof of Theorem 3.5, and Appendix D.1. The packet's source text is an accurate paraphrase. Digests: the packet, the statement, the source text, the reconstruction and the decoder run all match when recomputed, and the project's own tool builds the same packet from the audit record. Reader text: the three new passages follow my own remarks, so I checked them against the paper again, and they are correct. Lemma B.3 contains the bounds (B.22), and (B.19) defines 𝓛_ω earlier in the same section. The chain preserves π_η by Proposition 3.4, so 𝖪f has mean zero again. The second step gives log(1/γ) ≥ 1, so Λ ≥ 1 + (ρ/γ)² ≥ 2ρ/γ and ω = ρ/(800Λ) ≤ γ/1600. Hence the condition 0 < ω ≤ γ of Lemma B.3 holds; I also checked this in Lean. The fourth name in the Lean explanation, P, is the law of the clocks in the code. I found no error in the statement, the assumptions, the 11 steps, the twelve source links or the boundary, and all 11 displayed Lean excerpts are byte-identical to the lines they cite, with matching hashes. Compilation: with the working tree equal to the commit for all 189 modules, `lake env lean` accepted the module and the test with exit code 0 and no warning or error. The printed axioms are propext, Classical.choice and Quot.sound. The kernel checker leanchecker accepted the module, the test and the two modules it imports directly. It had accepted all 189 modules during my first review, and the only three rebuilt since then are among the four checked again now. Independent check: my separate Lean file (SHA-256 f84cb40462853c02dd9e866531203151c0999a7a8c771e61b54e2d5e0633f118, not part of the repository) transcribes Algorithm 1 with (A.1) and (A.2), the laws (2.6) and (2.8), the kernel (3.11), χ² as e^{D₂} − 1 and TV as a supremum directly from the paper, and derives Theorem 3.5 in the paper's form from the reviewed theorem. It compiles at this commit with the same three axioms. Blind reconstruction: it is unchanged. It is complete and correct, it follows from the Lean statement alone, and I saw no sign that the source steered it. Disclosure: my session showed me one-line summaries of notes kept by the project owner. Some of them mention this library and this paper, and one says that the paper fixes η ≤ 1/β in Section 2.2. I opened none of these notes. They did not influence the review, because the step-size condition of this theorem is stated in the source and in the Lean code, and I read it in both. I also saw the author's own table of differences in the publication file, which is part of the reader text, and the audit record, whose verdict was still pending.",
+  "focused_gate": {
+    "toolchain": "leanprover/lean4:v4.33.0",
+    "commands": [
+      {
+        "command": "lake env lean AutoSamplingTheory/ExampleCases/ProximalBPS/ChiSquareConvergence.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env lean Tests/ProximalBPSChiSquareConvergence.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env leanchecker AutoSamplingTheory.ExampleCases.ProximalBPS.ChiSquareConvergence Tests.ProximalBPSChiSquareConvergence AutoSamplingTheory.ExampleCases.ProximalBPS.LyapunovDecay AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env lean SourceForm.lean (the reviewer's own file, outside the repository, SHA-256 f84cb40462853c02dd9e866531203151c0999a7a8c771e61b54e2d5e0633f118)",
+        "exit_code": 0
+      }
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "fake_closure_scan": {
+    "method": "I ran forbidden_pattern_hits() of tools/astis.py on an exact copy of the commit. It removes comments and strings and looks for sorry, admit, axiom, constant, postulate and trivial propositions. On the module, its test and the other modules they need (189 in total) I also searched for sorryAx, native_decide, implemented_by, extern, opaque, unsafe, csimp, reduceBool, ofReduceBool, trustCompiler and skipKernelTC. Neither search found anything.",
+    "files": 1300,
+    "hits": []
+  },
+  "reviewer_packet_sha256": "378b232c9bffca09f0a70fe1e3daa36dba1e8712fee9d711312933e592ff16b7",
+  "review_run_sha256": "8ae0bc2d1351e1dcf2727b46d529616d43197bb287be67c0fe65b111c5d391d4"
+}

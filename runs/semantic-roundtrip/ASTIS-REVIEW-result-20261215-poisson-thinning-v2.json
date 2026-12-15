@@ -1,0 +1,106 @@
+{
+  "semantic_slots": {
+    "objects": {
+      "original": "Section 2.1, third paragraph: an event clock with rate λ(t) along a deterministic segment. Candidate times come from a homogeneous Poisson process of rate λ̄, a candidate at time t is accepted with probability min{1, λ(t)/λ̄}, and a rejected candidate causes no jump. Section 4.2, “Capped-rate simulation of the conditional half-turn process”: a loop with a waiting time u ~ Exp(λ̄) and, for each candidate before π, one gradient query and one U ~ Unif[0,1].",
+      "reconstructed": "A sequence of independent pairs (an exponential time with rate L and an independent uniform variable); one step on triples (clock, position, counter); the iterates of the step; the state after the first step whose clock reaches T; and, for a test function f, the mean w(t,z) of f at the final position when the loop starts at time t in z.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 840-853 follow the algorithm of Section 4.2 line by line. `s.1 < T` is the test of the while loop, `u := min a.1 (T - s.1)` is ū = min{u, π−t}, `Φ θ u` is the propagation, and `s.1 + u < T` is the second time test. Only under this test does the counter grow by one (the query of ∇V(x_t)), and the jump is applied exactly when `a.2 ≤ min 1 (rate θ z / L)`. Independent exponential waiting times describe the homogeneous Poisson process; the algorithm uses them as well. One harmless difference: Lean attaches a uniform variable to every pass, also to the last one, where it is not used."
+    },
+    "domains": {
+      "original": "Phase points (x,p) in ℝ^d × ℝ^d, data (y, x̃) that stay fixed, start time 0, final time π, and a cap λ̄ > 0 that need not dominate the rate. Section 2.1 does not name a state space.",
+      "reconstructed": "Arbitrary measurable spaces Θ (fixed data) and X (states), an arbitrary real final time T, every start time up to T, every start value of the counter, and L > 0.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 832-833. The case of Section 4.2 is Θ = ℝ^d × ℝ^d, X = ℝ^d × ℝ^d, T = π and the start (0, (x,p₀), 0). The proof of Proposition 4.2 uses the theorem in exactly this case (CappedHalfTurn.lean, lines 349-353). The wider setting only adds further cases."
+    },
+    "quantifiers": {
+      "original": "The loop is claimed to be exact for every input (x,y), every reference point and every cap λ̄ > 0. The mean number of queries (4.7) is claimed for every initial state and every reference point.",
+      "reconstructed": "For all data θ and all start states with clock at most T: almost sure termination and the mean count. For all θ, all measurable f with values in [0,1], all s ≤ t ≤ T and all z: the backward equation.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 855, 857, 859 and 862. Nothing is averaged over the start. The null set in line 855 may depend on θ and on the start state, which is all that the source needs. Since f ranges over all measurable functions with values in [0,1], the claim concerns the whole law of the final state."
+    },
+    "assumptions": {
+      "original": "A nonnegative rate along a deterministic trajectory, a constant λ̄ > 0 and independent draws. The bound λ ≤ λ̄ is needed only for the version without truncation. Measurability is not mentioned.",
+      "reconstructed": "L > 0; a nonnegative rate; joint measurability of the flow, the jump map and the rate; Φ_0 = id and Φ_{s+t} = Φ_t∘Φ_s for s, t ≥ 0. The rate is not assumed to be at most L.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 833-839. The two flow laws are the meaning of “the deterministic trajectory continues”. The harmonic flow (4.5), the reflection (2.4) and the rate (3.9) satisfy all hypotheses (CappedHalfTurn.lean, lines 332-353). Section 4.2 says that the cap is not required to dominate the rate, and Lean has no such hypothesis. If r ≤ L, then min{r,L} = r, so the first version in Section 2.1 is included."
+    },
+    "conclusion": {
+      "original": "The accepted times have the truncated rate min{λ(t), λ̄}, and the loop exactly simulates the half-turn process with this rate (Sections 2.1 and 4.2). The potential gradient is queried only at the candidate times.",
+      "reconstructed": "The law of the random input is a probability law. The clock reaches T almost surely after finitely many passes. The final state is jointly measurable in all data. The counter has the mean k + L(T−t), where k is its start value. For s ≤ t ≤ T and z_v = Φ_{v−s}z, the mean w satisfies w(T,·) = f and w(s,z) + ∫_s^t min{r,L}(z_v)·w(v,z_v)dv = w(t,z_t) + ∫_s^t min{r,L}(z_v)·w(v,S z_v)dv.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 854-866. The source does not define “exactly simulates”. Lean expresses it by the terminal value and the integrated backward equation of the process that follows Φ and jumps by S at the rate min{r,L}. I checked in two ways that this has the intended content. By hand: the truncated rate is at most L, so for each f the equation has only one bounded solution, and the solutions for all f fix the law of the final state. In Lean: from the compiled statement alone, for every flow and rate that satisfy the hypotheses, and with a flag added to the state, I proved that the probability of no accepted candidate on [s,T] is exp(−∫_s^T min{r(Φ_{v−s}z), L}dv). This is the clock (2.3) with the truncated rate. The test in the repository proves the same for a constant rate, both for r ≤ L and for r > L."
+    },
+    "scopes": {
+      "original": "“Exactly” refers to the law of the simulated process. The number of queries is an expectation from a fixed start.",
+      "reconstructed": "“Almost surely” occurs only in the claim that the loop ends. The mean count and the backward equation hold for every start state and every start time up to T, without exceptional sets. The statement speaks about the state at time T and about the count, not about a separately defined target process.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 855-866. `final` (lines 852-853) takes the least n with clock at least T and returns the start state if there is no such n. By line 855 this default value is used only on a null set. The accepted events before T are covered as well, because X, Φ and S are arbitrary and the state can record them; the clock law above is obtained in this way."
+    },
+    "constant_dependencies": {
+      "original": "The mean number of queries is πλ̄ (4.7). It depends only on the cap and on the length of the time interval.",
+      "reconstructed": "The mean count is k + L(T−t). It depends on L, T, the start time t and the start value k of the counter, and not on θ, z, Φ, S or r. No unspecified constant occurs.",
+      "relation": "same",
+      "evidence": "Lines 857-858. With L = λ̄, T = π, t = 0 and k = 0 this is (4.7). Check by hand: for an exponential time u and a remaining time D, P{u < D} = 1 − e^{−LD} = L·E min{u,D}. So the mean of N_n + L(T − t_n) does not change from pass to pass, and the remaining time tends to zero."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "The Lean statement does not define the target process and does not state that two laws are equal. It expresses “exactly simulates the truncated rate” by the backward equation with the rate min{r,L}. That this equation has only one bounded solution is standard, but it is not part of the Lean statement. The boundary text says this openly, and the assumption table explains the reading of “exactly simulates”.",
+      "evidence": "Lines 859-866; third sentence of the boundary; second row of the assumption table. I derived the law of the first accepted time from the statement, see the conclusion slot."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "Lean states only the mean of the number of candidates. The proof of Proposition 4.2(ii) in Appendix A.3 says more, namely that the number is Poisson with mean πλ̄. The proposition itself claims only the mean, and the boundary text now names the difference. The Poisson law is not lost: it follows from the Lean statement, because the clock and the counter depend only on the waiting times.",
+      "evidence": "Lines 857-858; (4.7); last paragraph of Appendix A.3; fourth and fifth sentence of the boundary. In a scratch file I applied the compiled theorem to a loop whose state counts the candidates. This gives, for every flow, jump map and rate, every start time t ≤ T and 0 ≤ x ≤ 1, that the mean of x^N is exp(−L(1−x)(T−t)), where N is the number of candidates. This is the generating function of the Poisson law with mean L(T−t)."
+    },
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "The theorem holds for every measurable flow, jump map and nonnegative rate, for every final time and for every start time before it. The loop of Section 4.2 is one case of it.",
+      "evidence": "Lines 832-839; the case is used in CappedHalfTurn.lean, lines 349-353."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "repairs": [],
+  "reviewer": "independent-source-lean-verifier-p42-5e1d",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "verified_commit": "2f05b436ebd8ce4ab3453c378b2878534aa33e52",
+  "review_evidence": "Commit 2f05b436ebd8ce4ab3453c378b2878534aa33e52. This is my second review of this entry. I knew my own first result, for commit 82a66ce0daadb804b92686ad3c638fda1d48c134, and judged the whole entry again. Between the two commits the production file, the test, the paraphrase of the source, the Lean statement in the packet and the reconstruction did not change; only the reader texts did. All my earlier remarks are taken up. The statement now says that the loop ends with probability one, and that the backward equation holds for the mean of a test function of the final state. The formula gives the ranges of the times. Step 4 defines p(v) explicitly. The third row of the assumption table compares the two means, and the boundary says that Lean states only the mean of the count. For the first review I had read the whole production file (878 lines) and the test; both are byte-identical now, and I read the theorem statement again. I read the new lesson and the new publication record completely, and the paraphrase of the source and the reconstruction once more. From the paper I used Section 2.1, Section 4.2 with the algorithm “Capped-rate simulation of the conditional half-turn process”, Proposition 4.2 and its proof in Appendix A.3. I recomputed the digests of the paper file, the packet, the source text, the Lean statement, the reconstruction, the decoder packet and the publication binding; all agree. Apart from the name, the statement in the packet is the statement in the file. The paraphrase of the source in the packet is accurate. `lake env lean` ends with exit code 0 for the file and for the test, without errors or warnings. The test prints only propext, Classical.choice and Quot.sound for poisson_thinning_loop and for no_event_probability. As a second check I rebuilt the two tests of my review and the 71 project modules that they import. I did this from the reviewed commit, outside the repository, with the pinned compiler and the pinned packages. All exit codes are 0, and leanchecker accepts all 73 modules. In scratch files outside the repository I derived two consequences from the compiled statement: the clock law (2.3) with the truncated rate, and the generating function of the number of evaluations. Both use the same three axioms. Reader text: the six displayed Lean excerpts are byte-identical with the cited lines, and their digests are correct. I checked every sentence and every displayed formula against the Lean statement and the paper, and I found nothing to correct. Decoder: the result file is complete and usable although the decoder session was cut off after writing it. After the run the formalizer shortened one paragraph of it, context_disclosure, and marked this there. Nothing else in the file changed. The run digest belongs to the original file, and I recomputed it from that file. The reconstruction follows from the Lean statement and the definition context. The terms thinning and backward Kolmogorov equation occur only in the part that is marked as interpretation, and I see no sign that the decoder knew the source. Disclosure: my session had automatically loaded an index of notes from earlier sessions and the contributor instructions of the repository. I opened none of the notes, and they did not influence the review. To use the labels and the file format as the project does, I had looked at the label counts in the registry, at audits of another source and at the field names of four earlier result files. Apart from my own first results I did not read the verdict or the arguments of any review of this paper.",
+  "focused_gate": {
+    "toolchain": "leanprover/lean4:v4.33.0 (commit d8b18978322de05a8f3dba51ef03cf5461676c17)",
+    "commands": [
+      {
+        "command": "lake env lean AutoSamplingTheory/TechnicalLemmas/Probability/PoissonThinning.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env lean Tests/PoissonThinning.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "leanchecker AutoSamplingTheory.TechnicalLemmas.Probability.PoissonThinning",
+        "exit_code": 0
+      },
+      {
+        "command": "leanchecker Tests.PoissonThinning",
+        "exit_code": 0
+      }
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "fake_closure_scan": {
+    "method": "forbidden_pattern_hits() of tools/astis.py, run on an export of the reviewed commit. It removes comments and strings and looks for sorry, admit, declarations with axiom, constant or postulate, Prop := True and := trivial. I also searched the two tests of my review and the 71 project modules that they import for native_decide, ofReduceBool, implemented_by, extern, csimp, unsafe, opaque, kernel-skipping options and local syntax, macro or elaborator declarations. The only finding there is set_option lines for time limits, recursion depth, automatic implicit variables, linters and unification, which do not affect soundness.",
+    "files": 1317,
+    "hits": []
+  },
+  "reviewer_packet_sha256": "553485c949a2df97b288bc456711f9340cc3b14a4c07f17bdefc4a6d0b4d172d",
+  "review_run_sha256": "dfb70be1bbe5bdd0ca9beadbd08661d93b85022c5edb3920ca44200ab789787c"
+}

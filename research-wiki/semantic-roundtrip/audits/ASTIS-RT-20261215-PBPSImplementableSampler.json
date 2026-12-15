@@ -1,6 +1,6 @@
 {
   "id": "ASTIS-RT-20261215-PBPSImplementableSampler",
-  "state": "blind-reconstructed",
+  "state": "accepted",
   "source": {
     "source_id": "arXiv:2609.06905v1",
     "url": "https://arxiv.org/html/2609.06905v1#S4.Thmtheorem3",
@@ -41,11 +41,86 @@
       "approved-definition-context"
     ]
   },
-  "semantic_slots": {},
-  "deltas": [],
-  "verdict": "pending",
+  "semantic_slots": {
+    "objects": {
+      "original": "The Gibbs law of V, the initial law, its Gaussian augmentation, Algorithm 2 using the residual-certified prox, Theorem 4.1 rejection draw, and Algorithm 1 capped motion, and the output and count of this run.",
+      "reconstructed": "The normalized tilt, μ₀ and γ, gradient descent with a first passing iterate, Poisson-factor rejection, Bernoulli branch from an independent uniform, explicit harmonic flow/reflection with marked exponential candidate times, and two functions on one input space.",
+      "relation": "explicit-elaboration",
+      "evidence": "Definitions at ImplementableSampler.lean:1487–1603 give y=2x−y_old and reuse one draw as the new position or the half-turn reference. Section 4.1 specifies the solver example and invokes the first-order rejection routine. Section 4.2 gives exactly the capped event test and the flow to π."
+    },
+    "domains": {
+      "original": "A potential on ℝᵈ, positive dimension, probability laws on its Borel sets and 0<η≤1/β.",
+      "reconstructed": "Nontrivial finite-dimensional real inner-product Borel space with its inner-product volume and standard Gaussian. Nonnegative α,β carry the inequalities 0<α≤β.",
+      "relation": "equivalent",
+      "evidence": "Orthonormal coordinates identify the domains and their laws. The positive dimension implicit in log d and √(dη) is made explicit. Positive β gives equivalence of βη≤1 with η≤1/β."
+    },
+    "quantifiers": {
+      "original": "There are universal choices of the tuning constants for every admissible potential, warm probability law, Δ, ε and step size. Apply Algorithm 2 with the prescribed block length.",
+      "reconstructed": "For every such input, fixed numerical witnesses work. For all measurable events a single program meets the bound. For each fixed input to each random loop it terminates almost surely.",
+      "relation": "explicit-elaboration",
+      "evidence": "Theorem 4.3 refers to the chosen routine, and §4.1 names gradient descent. The compiled instantiation does not quantify over arbitrary replacement solvers. R and Q termination are respectively pointwise in the routine inputs; the exceptional sets can depend on those inputs."
+    },
+    "assumptions": {
+      "original": "(1.1), Δ≥1, 0<ε<1/4, 0<η≤1/β, D₂(μ₀‖μ)≤Δ, βη(√(dℓ)+ℓ)≤c.",
+      "reconstructed": "C² and two bounds on the Hessian quadratic form, a probability measure μ₀, the same scalar restrictions, D₂ as extended log second density moment with +∞ for singularity, and the displayed smallness restriction.",
+      "relation": "equivalent",
+      "evidence": "The public assumptions end before any subroutine estimate. The proof derives the density second moment, the initialization and its reflected ideal-chain warmness at 1641–1682, as well as the local RGO and cap tolerances from parameters."
+    },
+    "conclusion": {
+      "original": "TV of the returned position from μ is at most ε. Its expected total gradient calls obey (4.12) with the same K used to generate this run.",
+      "reconstructed": "For every measurable A, |P(output∈A)−μ(A)|≤ε. The nonnegative integral of the natural-valued sum of actual charges over this P has the stated bound. Measures are probability measures, output and count measurable, and both loops terminate almost surely on fixed inputs.",
+      "relation": "explicit-elaboration",
+      "evidence": "The event form gives TV by supremum. Failure costs Qprox, returns the current position, and later steps cost zero. Success costs τ+1 solver calls, a fresh centre gradient and every Poisson factor through acceptance, plus a reference call and one call per candidate strictly before π only on the motion branch. This is the gradient count of the described implementation with cached gradients. The final proof combines program_run and cost_cast at 1767–1777. No sample-path query cap or high-probability bound follows."
+    },
+    "scopes": {
+      "original": "X₀∼μ₀, Y₀=X₀+√η Z₀ with independent Z₀, fresh randomness at every live step, and expected cost including runs ending through failure. The RGO accuracy parameter is a=ε/(6T).",
+      "reconstructed": "P=(μ₀⊗γ)⊗noise^ℕ; each step and charge read (state ω k,ω₂(k)). Failure is absorbing. The fixed RGO code has no accuracy branch. Its certified tolerance can be tightened in the proof to a².",
+      "relation": "explicit-elaboration",
+      "evidence": "The same w supplies the draw, branch, momentum, clocks and marks for the transition and its cost. The product factors also encode unused randomness after return. Bounds for ideal-chain comparison are internal, while the final two bounds concern only P. Thm 4.1 is instantiated with a² at line 1722 and the capped comparison is specialized at line 1626."
+    },
+    "constant_dependencies": {
+      "original": "Universal c,K are fixed within Theorem 4.3 across (4.8), (4.9), (4.10) and (4.12). Theorem 3.5 supplies ρ⋆ and C in (3.12) and (3.13).",
+      "reconstructed": "c=10⁻⁶, K=10⁵ in every indicated location, ρ⋆=1/2 and C=5100. T=ceil(K(Δ+log(4/ε))) ceil(CG), G=√log(e/(αη))/√(αη), and Qprox=ceil(K log(κℓ)).",
+      "relation": "explicit-elaboration",
+      "evidence": "The constants are independent of dimension, potential and input law. steps_bound gives 5100 KSG≤T≤5102 KSG, S=Δ+log(4/ε). On the usual residual event the solver charge is ≤2+log(κℓ). The exceptional contribution per step is ≤Qprox a²(1+3T)≤1. Together the sharper mean bound gives 4T log(κℓ)≤20408 KSG log(κℓ)≤KSG Qprox (176–203, 313–355 and 1258–1281)."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "scopes",
+      "severity": "informational",
+      "description": "The program fixes one of the source-approved solver implementations, uses a fixed first-order rejection routine, and turns immediate return into an absorbing flag.",
+      "evidence": "Source §4.1–4.3; FirstOrderProx.first_order_prox, RestrictedGaussianOracle.restricted_gaussian_oracle and the state and cost definitions of the target. These choices give a concrete implementation of Algorithm 2. The theorem supplies no guarantee for arbitrary replacement code."
+    },
+    {
+      "slot": "constant_dependencies",
+      "severity": "informational",
+      "description": "The last comparison in the paper’s proof does not track the fixed K through the crude per-step Qprox estimate: T itself contains a factor K as well as the block-length prefactor. Lean proves the advertised same-K assertion with a sharper mean solver bound.",
+      "evidence": "Compare (4.13) and (4.18) with steps_bound, solver_budget, parameters and cost_arithmetic; rare large residuals cost at most one extra query on average per step. This distinction concerns the proof, not a change to (4.12)."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "The proof uses bounded-test comparisons and 3Ta² total implementation error, while the source uses a trajectory coupling with error 3Ta.",
+      "evidence": "program_bounds and program_run transfer the comparison to the actual output and cost. Their hypotheses are discharged in the public theorem. Proposition 4.2 supplies the capped coupling for exact conditional reference draws."
+    },
+    {
+      "slot": "objects",
+      "severity": "informational",
+      "description": "The blind decoder’s optional unclipped rejection calculation describes a formal density proportionality. Dropping clipping in the implemented random-factor acceptance test need not give valid probabilities.",
+      "evidence": "The factor in the actual statement is always in [0,1]; without clipping the inner product may be arbitrarily large in either sign. Only the clipped program enters the theorem or either final bound."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
   "source_review": {
-    "state": "pending"
+    "state": "accepted",
+    "evidence": "Reviewed against the pinned original arXiv:2609.06905v1 HTML, https://arxiv.org/html/2609.06905v1#S4.Thmtheorem3 (snapshot SHA-256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e). Compared §3 Theorem 3.5, §§4.1–4.3, Algorithms 1 and 2, (4.8)–(4.18), and the convention for K. At commit 090cc6227d9623bf2dfbe8caf72df46588a6252e the module SHA-256 is 2fd835b34558cc2eaa0fb6305bd23d18b75cb9ca9d8f3699e08f9d4892d03426. The packet contains that full module and its actual theorem after anonymizing the name. All eleven lesson code blocks, start and end lines, and code digests were verified against immutable file bytes: 48–90, 92–145, 1641–1668, 385–473, 1669–1682, 1683–1713, 1714–1758, 493–640, 1759–1766, 1312–1445 and 176–203. Compared their formulas with the originating lemmas, their premises and final specializations, including the strengthened proof tolerance, the coupling under an exact reference, transfer to the actual run, and rare-event solver cost. Lean 4.33.0 (d8b18978322de05a8f3dba51ef03cf5461676c17) passed lake build AutoSamplingTheory.ExampleCases.ProximalBPS.ImplementableSampler Tests.ProximalBPSImplementableSampler and direct lake env lean on both files. #print axioms of the target returned propext, Classical.choice and Quot.sound. The test exercises a Gaussian start at stationarity in every dimension n+1 via Corollary 4.4; general warm-start and path-count coverage comes from the Theorem 4.3 proof itself. Focused source scan found no placeholder closures. The worktree target, tests, Lean dependencies, pinned toolchain and manifest agree with the requested commit. This verdict covers Theorem 4.3 for the displayed algorithm and constants.",
+    "run_artifact": "runs/semantic-roundtrip/ASTIS-REVIEW-result-20261215-implementable-sampler-v3.json",
+    "reviewer": "independent-source-reviewer-pbps-43-v3-774e",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "reviewer_packet_sha256": "afa6f2bc2fd5896c2a4b93f0eb4eba61d3dac58fe8613d829af04bbddf029cd8",
+    "review_run_sha256": "d77881d8d12198c5f50518e655bb3b7a0a285477dc59b6bffa26b59fd9ba18a6"
   },
   "repairs": [],
   "publication_binding_sha256": "c0ecafed153b7dc70691862c9fe356cdb49bfaacf50faf08509a6a0ccce1306e",

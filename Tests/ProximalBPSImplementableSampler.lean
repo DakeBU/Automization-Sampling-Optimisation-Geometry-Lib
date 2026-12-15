@@ -21,7 +21,7 @@ noncomputable section
 open Classical in
 /-- For the standard Gaussian law in dimension `n + 1`, `Δ = 1` and `ε = 1 / 8` there is a randomized
 program whose output is `1 / 8`-close to the target on every event. Its expected number of gradient queries
-is `(n + 1) ^ (1 / 4)` up to powers of logarithms and a constant that does not depend on `n`. -/
+is at most `(n + 1) ^ (1 / 4)` times powers of logarithms and a constant that does not depend on `n`. -/
 theorem gaussian_target (n : ℕ) :
     let E := EuclideanSpace ℝ (Fin (n + 1))
     let μ : Measure E := (volume : Measure E).tilted (fun x => -(‖x‖ ^ 2 / 2))

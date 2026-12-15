@@ -7,8 +7,8 @@ import Mathlib.Analysis.SpecialFunctions.Pow.Real
 
 Theorem 4.3 holds for every step size `η ≤ 1/β` with `β η (√(d ℓ) + ℓ) ≤ c`. The level `ℓ` depends on `η`
 only through a logarithm. So the step size (4.19), which is proportional to `1 / (β (√(d L) + L))`, satisfies
-this condition, and the bound (4.12) becomes (4.20). For `Δ = O(1)` the expected number of gradient queries is
-`√κ d^(1/4)` up to logarithmic factors in `d`, `κ` and `1/ε`.
+this condition, and the bound (4.12) becomes (4.20). For `Δ = O(1)` the expected number of gradient queries is at
+most `√κ d^(1/4)`, up to a constant and logarithmic factors in `d`, `κ` and `1/ε`.
 
 The file contains the arithmetic of (4.21)-(4.23). Everything about the algorithm comes from Theorem 4.3.
 -/
@@ -272,7 +272,7 @@ set_option maxRecDepth 12000 in
 open Classical in
 /-- **Corollary 4.4 of arXiv:2609.06905v1**, with `c_opt = 10⁻¹²` and `K_opt = 10²⁰`. The numbers `L` and `η` are
 (4.19). The program is the one of Theorem 4.3 with this step size and with `K = 10⁵`. `bound` is the right-hand
-side of (4.20). The last conclusion writes it as `√κ d^(1/4)` times powers of logarithms. -/
+side of (4.20). The last conclusion bounds it by a constant times `√κ d^(1/4)` and three logarithmic factors. -/
 theorem optimized_gradient_complexity
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]

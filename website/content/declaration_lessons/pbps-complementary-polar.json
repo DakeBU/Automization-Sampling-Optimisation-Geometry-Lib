@@ -28,11 +28,11 @@
       "statement": "For every centered macroscopic input in the complementary spectral range, the defect root retains at least three quarters of its squared norm. The norm of the half-turn residual after the polar isometry is bounded by twice the input norm and hence by four times the defect-root norm.",
       "formula": "\\tfrac34\\|v\\|^2\\le\\|Rv\\|^2,\\qquad \\|(I+D)Zv\\|\\le 2\\|v\\|\\le4\\|Rv\\|.",
       "assumptions": [
-        "Let \\(V\\in C^2\\) on a finite-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Take \\(\\eta>0\\), \\(\\beta\\eta\\le1/64\\) and \\(0<\\rho<1\\). With \\(X\\sim\\mu\\propto e^{-V}\\) and an independent standard Gaussian \\(G\\), set \\(Y_\\pm=X\\pm\\sqrt\\eta G\\). Write \\(J\\) for the law of \\((X,Y_+)\\) and \\(\\nu\\) for the law of \\(Y_+\\).",
+        "Let \\(V\\in C^2\\) on a finite-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Take \\(\\eta>0\\), \\(\\beta\\eta\\le1/64\\) and \\(0<\\rho<1\\). Here \\(\\rho\\) is the resampling probability of (3.11). It is only an argument of the Lean construction: the half turn and the reflection below do not depend on it. With \\(X\\sim\\mu\\propto e^{-V}\\) and an independent standard Gaussian \\(G\\), set \\(Y_\\pm=X\\pm\\sqrt\\eta G\\). Write \\(J\\) for the law of \\((X,Y_+)\\) and \\(\\nu\\) for the law of \\(Y_+\\).",
         "The macroscopic space consists of functions of \\(Y_+\\) in \\(L^2(J)\\), and \\(e:L^2(\\nu)\\to\\mathfrak H_{\\mathsf P}\\) is their isometric identification. The centered space \\(\\mathfrak H_{\\mathsf P,0}\\) consists of the mean-zero functions in this space. Let \\(Tg(y)=\\mathbb E[g(Y_-)\\mid Y_+=y]\\), \\(\\Gamma=(I-T^2)^{1/2}\\) and \\(R=(e\\Gamma e^{-1})|_{\\mathfrak H_{\\mathsf P,0}}\\).",
-        "Let \\(P\\) condition on \\(Y_+\\), \\(Q=I-P\\), \\(Uf(x,y)=f(x,2x-y)\\), and let \\(L\\) average the conditional position at time \\(\\pi\\) with \\(y\\) held fixed. The microscopic half-turn is \\(D=QLQ\\) and the polar isometry is \\(Zv=QUR^{-1}v\\). Take any \\(v\\in\\mathfrak H_{\\mathsf P,0}\\) whose observation function \\(w=e^{-1}v\\) belongs to the spectral range \\([-1/2,1/2)\\) of \\(T\\)."
+        "Let \\(P\\) condition on \\(Y_+\\), \\(Q=I-P\\), \\(Uf(x,y)=f(x,2x-y)\\) and \\(Lf(x,y)=\\mathbb E[f(X_\\pi,y)\\mid X_0=x]\\). Here \\(X_\\pi\\) is the position that Algorithm 1 returns at time \\(\\pi\\) for the observation \\(y\\), with a fresh reference point from the law of \\(X\\) given \\(Y_+=y\\) and a fresh Gaussian momentum. The microscopic half-turn is \\(D=QLQ\\) and the polar isometry is \\(Zv=QUR^{-1}v\\). Take any \\(v\\in\\mathfrak H_{\\mathsf P,0}\\) whose observation function \\(w=e^{-1}v\\) belongs to the spectral range \\([-1/2,1/2)\\) of \\(T\\)."
       ],
-      "lean_statement": "Lean obtains the centered space as the kernel of integration and tests the spectral condition on its pullback by e. It returns the positive defect-root estimate and both residual inequalities for every vector satisfying these two conditions.",
+      "lean_statement": "Lean obtains the centered space as the kernel of integration. The spectral condition on v says that w = e⁻¹v is orthogonal to ker(|T − I/2| − (T − I/2)) in L²(ν). By the spectral theorem and the lower bound on T, this is the range [−1/2, 1/2). The Lean file works with two quadratic form bounds and does not construct the spectral projection.",
       "steps": [
         {
           "title": "Identify the conditional reflection and its defect root",
@@ -65,7 +65,7 @@
         {
           "title": "Bound the norm of the restricted reflection",
           "text": "The upper spectral space is invariant under \\(T\\). By symmetry, \\(T\\) also maps its orthogonal complement to itself. For each nonzero vector in the complement, divide the two quadratic form bounds by its squared norm. The operator norm of the symmetric restriction is the supremum of the absolute Rayleigh quotients.",
-          "formula": "\\left|\\frac{\\langle Tw,w\\rangle}{\\|w\\|^2}\\right|\\le\\tfrac12\\quad(w\\ne0),\\qquad\\|Tw\\|\\le\\tfrac12\\|w\\|\\quad(w\\in H_+^\\perp).",
+          "formula": "\\left|\\frac{\\langle Tw,w\\rangle}{\\|w\\|^2}\\right|\\le\\tfrac12\\quad(0\\ne w\\in H_+^\\perp),\\qquad\\|Tw\\|\\le\\tfrac12\\|w\\|\\quad(w\\in H_+^\\perp).",
           "detail": "The proof handles zero before dividing and bounds every vector of the restricted space. It also applies when the entire complementary space is zero.",
           "lean": "  have preserves (x : F) (hx : x ∈ Hᗮ) : T x ∈ Hᗮ := by\n    intro y hy\n    exact (symm y x).symm.trans (hx (T y) (inv y hy))\n  let L := T.restrict preserves\n  have hL : L.IsSymmetric := fun x y => symm (x : F) (y : F)\n  have op : ‖L‖ ≤ (1 / 2 : ℝ) := by\n    rw [L.norm_eq_iSup_rayleighQuotient hL]\n    apply ciSup_le\n    intro x\n    change |inner ℝ (T (x : F)) (x : F) / ‖(x : F)‖ ^ 2| ≤ (1 / 2 : ℝ)\n    by_cases hx : (x : F) = 0\n    · simp [hx]\n    rw [abs_div, abs_pow, abs_norm]\n    apply (div_le_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr hx))).mpr\n    apply abs_le.mpr\n    have lower := low (x : F)\n    rw [real_inner_comm] at lower\n    exact ⟨by linarith, high x x.property⟩\n  exact (L.le_opNorm ⟨u, hu⟩).trans (mul_le_mul_of_nonneg_right op (norm_nonneg _))\n",
           "lean_source_region": {
@@ -108,7 +108,7 @@
           "title": "Return to the centered input",
           "text": "For \\(w=e^{-1}v\\), the isometry gives \\(\\|w\\|=\\|v\\|\\) and \\(\\|\\Gamma w\\|=\\|Rv\\|\\). Apply the triangle inequality to \\(Zv+DZv\\), use the contraction of \\(D\\) and the isometry of \\(Z\\). Finally, the defect estimate gives \\(\\|Rv\\|\\ge(\\sqrt{3}/2)\\|v\\|\\), which implies the displayed factor four.",
           "formula": "\\tfrac34\\|v\\|^2\\le\\|Rv\\|^2,\\qquad \\|(I+D)Zv\\|\\le 2\\|v\\|\\le4\\|Rv\\|.",
-          "detail": "The named regression also divides through by the defect-root norm for an arbitrary nonzero complementary input, after proving that the denominator is positive.",
+          "detail": "The test relative_residual also divides by the defect-root norm for an arbitrary nonzero complementary input, after proving that the denominator is positive.",
           "lean": "  intro v hv\n  let w := e.symm (v : HP)\n  have nw : ‖w‖ = ‖v‖ := e.symm.norm_map (v : HP)\n  have pull : e.symm (R v : HP) = Γ w :=\n    (congrArg e.symm (hr v)).trans (e.symm_apply_apply _)\n  have nr : ‖Γ w‖ = ‖R v‖ := (congrArg norm pull.symm).trans (e.symm.norm_map _)\n  have gap := complementary_energy ν T Γ K hsa (fun u => (action u).1) lower energy hk hks w hv\n  rw [nw, nr] at gap\n  have triangle := (norm_add_le (Z v) (D (Z v))).trans (add_le_add le_rfl (contraction (Z v)))\n  rw [hiso v] at triangle\n  refine ⟨gap, by linarith, ?_⟩\n  nlinarith [sq_nonneg ‖v‖, norm_nonneg v, norm_nonneg (R v)]\n",
           "lean_source_region": {
             "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ComplementaryPolar.lean",
@@ -119,7 +119,7 @@
           }
         }
       ],
-      "boundary": "This proves the complementary summand in Proposition B.2. Inequality (B.17) still requires the logarithmic estimate on the upper spectral range and the recombination of both components.",
+      "boundary": "This proves the complementary summand in Proposition B.2. The logarithmic estimate on the upper spectral range and the recombination of both components into (B.17) are separate entries.",
       "lean_proof": "Identify the conditional reflection and its positive roots, apply the Rayleigh quotient formula on the complementary space, then combine the defect energy identity with joint contraction and polar isometry.",
       "helpers": [
         "AutoSamplingTheory.ExampleCases.ProximalBPS.ComplementaryPolar.complementary_norm",
@@ -130,7 +130,9 @@
         "AutoSamplingTheory.ExampleCases.ProximalBPS.RealDefectRootUnique.actual_unique_positive_real_defect_root",
         "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound.actual_macroscopic_lower_bound",
         "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block",
-        "AutoSamplingTheory.TechnicalLemmas.Measure.L2RealSquareRootUnique.positive_square_roots_unique"
+        "AutoSamplingTheory.TechnicalLemmas.Measure.L2RealSquareRootUnique.positive_square_roots_unique",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.upper_split",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound.halfTurnAndReflection"
       ],
       "mathlib_dependencies": [
         "ContinuousLinearMap.norm_eq_iSup_rayleighQuotient",

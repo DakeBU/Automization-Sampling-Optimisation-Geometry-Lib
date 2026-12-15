@@ -34,8 +34,8 @@ theorem norm_decay_of_one_step {F : Type*} [NormedAddCommGroup F] [NormedSpace �
 
 set_option maxHeartbeats 2400000 in
 set_option maxRecDepth 12000 in
-/-- The form used in the proof of Theorem 3.5: `n` steps of the chain contract every mean-zero
-function in `L²` by the factor `3 (1 - ρ / (1600 Λ)) ^ n`. -/
+/-- The form used in the proof of Theorem 3.5: `n` steps of the chain multiply the squared `L²`
+norm of every mean-zero function by at most `3 (1 - ρ / (1600 Λ)) ^ n`. -/
 theorem iterated_l2_decay
     {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]
     [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]

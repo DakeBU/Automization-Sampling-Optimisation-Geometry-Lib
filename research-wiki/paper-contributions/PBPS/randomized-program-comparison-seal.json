@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "base_commit": "a2e7a65d21c2570dd0ff047b4ec4fc5764ab8206",
+  "source": "https://arxiv.org/html/2609.06905v1#S4.SS3.SSS0.Px1.p5",
+  "source_anchor": "Section 4.3, proof of Theorem 4.3: the union bound (4.17) along the ideal trajectory and the query count (4.18).",
+  "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.randomized_program_comparison",
+  "exact_public_header": "theorem randomized_program_comparison {X S Ω : Type*} [MeasurableSpace X] [MeasurableSpace S]\n    [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] {F : S → Ω → S}\n    (hF : Measurable fun a : S × Ω => F a.1 a.2) {cost : S → Ω → ℝ≥0∞}\n    (hcost : Measurable fun a : S × Ω => cost a.1 a.2) {e : X → S} (he : Measurable e)\n    (ν : ℕ → Measure X) [IsProbabilityMeasure (ν 0)] (δ : ℝ≥0∞) (T : ℕ)\n    (hstep : ∀ k < T, ∀ g : S → ℝ≥0∞, Measurable g → (∀ s, g s ≤ 1) →\n      ∫⁻ x, ∫⁻ w, g (F (e x) w) ∂Q ∂ν k ≤ (∫⁻ x, g (e x) ∂ν (k + 1)) + δ) :\n    let P : Measure (ℕ → Ω) := Measure.infinitePi (fun _ : ℕ => Q)\n    let state : S → (ℕ → Ω) → ℕ → S := fun s ω k => Nat.rec s (fun i z => F z (ω i)) k\n    (∀ k : ℕ, Measurable fun a : S × (ℕ → Ω) => state a.1 a.2 k) ∧\n    (∀ k ≤ T, ∀ g : S → ℝ≥0∞, Measurable g → (∀ s, g s ≤ 1) →\n      ∫⁻ x, ∫⁻ ω, g (state (e x) ω k) ∂P ∂ν 0 ≤ (∫⁻ x, g (e x) ∂ν k) + k * δ) ∧\n    ∀ (a M : ℝ≥0∞) (h : S → ℝ≥0∞), Measurable h → (∀ s, h s ≤ 1) →\n      (∀ s, ∫⁻ w, cost s w ∂Q ≤ a + M * h s) →\n      ∫⁻ x, ∫⁻ ω, ∑ k ∈ Finset.range T, cost (state (e x) ω k) (ω k) ∂P ∂ν 0 ≤\n        ∑ k ∈ Finset.range T, (a + M * ((∫⁻ x, h (e x) ∂ν k) + k * δ))",
+  "header_sha256": "2dbf30f9cdfcce1e3d51647f6ed835c514d5378e981b9e6b20e300ab782ffcdf",
+  "digest_convention": "Exact UTF-8 header without trailing newline.",
+  "binder_audit": [
+    "TYPING: X, S and the input space are measurable spaces; F, the cost and e are measurable.",
+    "SOURCE: Q is the law of the independent inputs of one step.",
+    "SOURCE: ν₀ is a probability law.",
+    "ESTIMATE: hstep is the one-step error. In Theorem 4.3 it is proved from the solver, the sampler and the capped rate."
+  ],
+  "definition_audit": [
+    "P is the law of an independent sequence of inputs.",
+    "state is the recursion S_{k+1} = F(S_k, W_k)."
+  ],
+  "source_proof_graph": [
+    "One-step couplings along the ideal trajectory.",
+    "Union bound (4.17).",
+    "Sum of the expected costs (4.18)."
+  ],
+  "freeze_record": "The header was fixed before the blind reconstruction.",
+  "reuse_search": [
+    "Samplinglib: KernelHybridTelescope compares powers of two kernels in total variation. It has no costs, and it would need the program as a kernel on the same space.",
+    "Pinned Mathlib: infinite product measures. It has no comparison theorem for programs.",
+    "SLT and ATLAS: searched for hybrid arguments; nothing was ported."
+  ],
+  "real_consumers": [
+    "samplewiki-route: PBPS Theorem 4.3, (4.17), for the law of the output",
+    "samplewiki-route: PBPS Theorem 4.3, (4.18), for the expected number of gradient queries"
+  ],
+  "consumer": "samplewiki-route: PBPS Theorem 4.3, (4.17), for the law of the output",
+  "truth_boundary": "Accumulation of one-step errors and costs for a program with independent inputs. The one-step estimate is a hypothesis."
+}

@@ -1,0 +1,89 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "pbps-restricted-gaussian-oracle",
+      "library": "pbps",
+      "chapter": "pbps-01",
+      "chapter_path": "example-cases/samplewiki/companions/proximal-bouncy-particle.html",
+      "title": "Theorem 4.1. A sampler for the conditional law that uses gradients",
+      "source": {
+        "wording_status": "faithful paraphrase",
+        "url": "https://arxiv.org/html/2609.06905v1#S4.Thmtheorem1",
+        "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+        "edition": "arXiv:2609.06905v1",
+        "anchor": "Section 4.1, Theorem 4.1 (Restricted Gaussian oracle guarantee), (4.1), (4.2) and (4.3)."
+      },
+      "statement": "Let \\(\\hat x\\) be an approximate proximal point in the sense of (4.1), and let \\(\\delta\\in(0,1/2)\\). If the step size satisfies (4.3), the rejection sampler returns a point whose law \\(\\hat\\pi\\) is close to the conditional law \\(\\pi_\\eta^{X\\mid Y=y}\\) in both \\(\\chi^2\\) divergences. The expected number of gradient queries is at most \\(1+2e^2<16\\). The source does not specify its constant; here \\(K_{\\rm RGO}=256\\).",
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a \\(d\\)-dimensional real Euclidean space with \\(d\\ge1\\) and \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Let \\(\\eta>0\\). The law \\(\\pi_\\eta^{X\\mid Y=y}\\) has density proportional to \\(e^{-V(x)-\\|x-y\\|^2/(2\\eta)}\\).",
+        "The sampler takes \\(y\\) and \\(\\hat x\\). Put \\(g=\\nabla V(\\hat x)\\) and \\(h=y-\\eta g\\). One attempt draws \\(z\\sim\\mathcal N(0,I)\\), \\(N\\sim\\operatorname{Poisson}(2)\\), a uniform \\(U\\in[0,1]\\), and pairs \\((s_i,\\zeta_i)\\) with \\(s_i\\) uniform on \\([0,1]\\) and \\(\\zeta_i\\sim\\mathcal N(0,I)\\), all independent.",
+        "With \\(\\theta_i=\\pi s_i/2\\) put \\(x_i=h+\\sqrt\\eta\\,(\\sin\\theta_i\\,z+\\cos\\theta_i\\,\\zeta_i)\\) and \\(v_i=\\tfrac{\\pi\\sqrt\\eta}2(\\cos\\theta_i\\,z-\\sin\\theta_i\\,\\zeta_i)\\). Let \\(W_i\\) be \\(\\langle v_i,g-\\nabla V(x_i)\\rangle\\), clipped to \\([-1,1]\\).",
+        "The attempt is accepted if \\(U\\le\\prod_{i\\le N}\\tfrac{1+W_i}2\\). The sampler returns \\(h+\\sqrt\\eta\\,z\\) for the first accepted attempt. It queries \\(\\nabla V\\) once at \\(\\hat x\\) and once for every factor of every attempt.",
+        "For the accuracy assume (4.1), \\(\\|y-\\eta\\nabla V(\\hat x)-\\hat x\\|\\le\\sqrt{d\\eta}\\), and (4.3), \\(\\eta^{-1}\\ge256\\,\\beta\\,\\bigl(\\sqrt{d\\log(1/\\delta)}+\\log(1/\\delta)\\bigr)\\)."
+      ],
+      "formulae": [
+        {
+          "label": "Accuracy (4.2) and expected number of gradient queries",
+          "tex": "\\begin{aligned}\\chi^2\\bigl(\\pi_\\eta^{X\\mid Y=y}\\,\\|\\,\\hat\\pi\\bigr)&\\le\\delta^2,\\qquad \\chi^2\\bigl(\\hat\\pi\\,\\|\\,\\pi_\\eta^{X\\mid Y=y}\\bigr)\\le\\delta^2,\\\\ \\mathbb E\\,N_{\\nabla V}&\\le1+2e^2.\\end{aligned}"
+        }
+      ],
+      "obligations": [
+        {
+          "id": "restricted-gaussian-oracle",
+          "label": "Give a sampler for the conditional law with the accuracy (4.2) and a bounded expected number of gradient queries."
+        }
+      ],
+      "bindings": [
+        {
+          "role": "proof-edge",
+          "audit_id": "ASTIS-RT-20261215-PBPSRestrictedGaussianOracle",
+          "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.RestrictedGaussianOracle.restricted_gaussian_oracle",
+          "cell": "ASTIS-SW-PBPS-restricted-gaussian-oracle",
+          "boundary": "This is Theorem 4.1 with K_RGO = 256, for an explicit sampler. The sampler does not depend on the accuracy δ. The bound on the expected number of queries holds for every η > 0 and for all points y and x̂; the conditions (4.1) and (4.3) are needed only for the accuracy. The construction of x̂ is not part of this theorem; it is the entry on the proximal solver. Draws from Gaussian, Poisson and uniform laws are taken as given.",
+          "supports": [
+            "restricted-gaussian-oracle"
+          ],
+          "assumption_deltas": [
+            {
+              "source": "The state space is ℝ^d, and the potential satisfies (1.1), αI ≼ ∇²V ≼ βI with 0 < α ≤ β.",
+              "lean": "A finite-dimensional real inner-product Borel space, V twice continuously differentiable, and pointwise bounds on the quadratic form of the second derivative.",
+              "classification": "generalization",
+              "reason": "An orthonormal basis gives the Euclidean model."
+            },
+            {
+              "source": "The state space is ℝ^d.",
+              "lean": "The space has positive dimension (Nontrivial E).",
+              "classification": "source-implicit",
+              "reason": "The paper takes d ≥ 1; the proof of Corollary 4.4 says “Since d ≥ 1”."
+            },
+            {
+              "source": "There is a universal constant K_RGO ≥ 1. It occurs in the step size condition (4.3) and bounds the expected number of queries.",
+              "lean": "(4.3) with the factor 256, and at most 1 + 2e² ≤ 256 expected queries.",
+              "classification": "same",
+              "reason": "K_RGO = 256 is an admissible value in both places."
+            },
+            {
+              "source": "The first-order rejection sampler can be instantiated so that its output law satisfies (4.2).",
+              "lean": "One explicit sampler: the output is a jointly measurable function of y, x̂ and a sequence of independent attempts, whose law does not depend on y and x̂.",
+              "classification": "same",
+              "reason": "This is the sampler that the source refers to. Theorem 4.3 runs it inside a loop."
+            },
+            {
+              "source": "The expected number of queries excludes the construction of x̂₊.",
+              "lean": "The count is one query at x̂ plus one query for every factor of every attempt up to the first accepted one.",
+              "classification": "same",
+              "reason": "These are all queries of the sampler. Its bound needs neither (4.1) nor (4.3)."
+            },
+            {
+              "source": "χ²(P‖Q) as in (2.16).",
+              "lean": "The integral of (dP/dQ)² minus one if P ≪ Q, and ∞ otherwise.",
+              "classification": "same",
+              "reason": "This is the convention of Section 2.3."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

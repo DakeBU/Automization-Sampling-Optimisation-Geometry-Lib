@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "pbps-first-order-prox",
+      "library": "pbps",
+      "chapter": "pbps-01",
+      "chapter_path": "example-cases/samplewiki/companions/proximal-bouncy-particle.html",
+      "title": "The proximal solver and its query bound (4.4)",
+      "source": {
+        "wording_status": "faithful paraphrase",
+        "url": "https://arxiv.org/html/2609.06905v1#S4.E4",
+        "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+        "edition": "arXiv:2609.06905v1",
+        "anchor": "Section 4.1, second paragraph: gradient descent for the regularized potential and the query bound (4.4)."
+      },
+      "statement": "The sampler of Theorem 4.1 needs a point \\(\\hat x\\) that satisfies (4.1). Gradient descent on the regularized potential \\(V_y\\), started at \\(x\\), finds one. In every step the residual of (4.1) decreases at least by the factor three. The method stops at the first iterate with a residual of at most \\(\\sqrt{d\\eta}\\). It uses at most \\(2[1+\\log(1+r(x)/\\sqrt{d\\eta})]\\) gradient queries, where \\(r(x)\\) is the residual at the start. The source does not specify its constant; here \\(K_{\\rm prox}=2\\).",
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a \\(d\\)-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Let \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\).",
+        "For a point \\(y\\) put \\(V_y(x)=V(x)+\\|x-y\\|^2/(2\\eta)\\) and \\(r_y(x)=\\|y-\\eta\\nabla V(x)-x\\|\\).",
+        "The iteration starts at \\(x_0=x\\) and sets \\(x_{n+1}=x_n-h\\,\\nabla V_y(x_n)\\) with \\(h=2/(\\alpha+\\beta+2\\eta^{-1})\\). Let \\(n_\\star\\) be the first \\(n\\) with \\(r_y(x_n)\\le\\sqrt{d\\eta}\\). One gradient query at \\(x_n\\) gives both the residual and the next step, so the method uses \\(n_\\star+1\\) queries."
+      ],
+      "formulae": [
+        {
+          "label": "Geometric decrease of the residual and the query bound (4.4)",
+          "tex": "r_y(x_n)\\le3^{-n}\\,r_y(x_0),\\qquad n_\\star+1\\le2\\Bigl[1+\\log\\Bigl(1+\\frac{r_y(x_0)}{\\sqrt{d\\eta}}\\Bigr)\\Bigr]."
+        }
+      ],
+      "obligations": [
+        {
+          "id": "proximal-solver",
+          "label": "Find a point with the residual bound (4.1) by gradient queries and bound their number by (4.4)."
+        }
+      ],
+      "bindings": [
+        {
+          "role": "proof-edge",
+          "audit_id": "ASTIS-RT-20261215-PBPSFirstOrderProx",
+          "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx.first_order_prox",
+          "cell": "ASTIS-SW-PBPS-first-order-prox",
+          "boundary": "This is (4.4) with K_prox = 2, for the method that the source names as an example. The theorem contains no query budget. The budget Q_prox and the reported failure belong to Theorem 4.3. The iteration uses the numbers α, β and η, exact real arithmetic, and no function values.",
+          "supports": [
+            "proximal-solver"
+          ],
+          "assumption_deltas": [
+            {
+              "source": "The state space is ℝ^d, and the potential satisfies (1.1), αI ≼ ∇²V ≼ βI with 0 < α ≤ β.",
+              "lean": "A finite-dimensional real inner-product Borel space, V twice continuously differentiable, and pointwise bounds on the quadratic form of the second derivative.",
+              "classification": "generalization",
+              "reason": "An orthonormal basis gives the Euclidean model."
+            },
+            {
+              "source": "η ≤ 1/β, as in the application.",
+              "lean": "0 < η and βη ≤ 1.",
+              "classification": "same",
+              "reason": "The paragraph states this range."
+            },
+            {
+              "source": "There is a universal constant K_prox ≥ 1.",
+              "lean": "The bound (4.4) with the factor 2.",
+              "classification": "same",
+              "reason": "This is an explicit value of the constant."
+            },
+            {
+              "source": "For example, gradient descent with step size 2/(α+β+2η⁻¹).",
+              "lean": "The same method. It stops at the first iterate whose residual satisfies (4.1).",
+              "classification": "same",
+              "reason": "A gradient query certifies the stopping condition. The count is one query for each iterate, including the start and the last one."
+            },
+            {
+              "source": "The distance to the minimizer contracts by a universal factor, and the residual decreases geometrically up to a factor of two.",
+              "lean": "The residual itself decreases at least by the factor 3 in every step.",
+              "classification": "same",
+              "reason": "The contraction is applied to two consecutive iterates. The paper states only the resulting query bound."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

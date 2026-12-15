@@ -1,3 +1,4 @@
+import AutoSamplingTheory.TechnicalLemmas.Analysis.HessianStrongConvexity
 import AutoSamplingTheory.TechnicalLemmas.Probability.StrongLogConcaveNormTail
 import AutoSamplingTheory.TechnicalLemmas.Measure.IsotropicGaussianDensity
 
@@ -60,6 +61,21 @@ theorem gaussian_norm_tail {u : ℝ} (hu : 0 ≤ u) :
   have h := (Probability.StrongLogConcaveNormTail.distance_to_critical_point one_pos
     (fun x => (hg x).differentiableAt) hsc (hg 0).gradient).2.2 u hu
   simpa only [← stdGaussian_eq_tilted, div_one, sub_zero] using h
+
+/-- The last inequality of (4.16), for a potential with `∇²V ≽ α I` and its minimizer `x⋆`. -/
+theorem two_norm_tails {V : E → ℝ} {α : ℝ} (hα : 0 < α) (hV : ContDiff ℝ 2 V)
+    (hH : ∀ x v : E, α * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v) {xs : E}
+    (hxs : IsMinOn V Set.univ xs) {u : ℝ} (hu : 0 ≤ u) :
+    ((volume : Measure E).tilted (fun x => -V x)).real
+        {x | Real.sqrt (finrank ℝ E / α) + Real.sqrt (2 * u / α) < ‖x - xs‖} +
+      (stdGaussian E).real {z | Real.sqrt (finrank ℝ E) + Real.sqrt (2 * u) < ‖z‖} ≤
+        2 * Real.exp (-u) := by
+  have hg : gradient V xs = 0 := by
+    rw [gradient, (hxs.isLocalMin Filter.univ_mem).fderiv_eq_zero, map_zero]
+  have h₁ := (Probability.StrongLogConcaveNormTail.distance_to_critical_point hα
+    (hV.differentiable (by norm_num))
+    (Analysis.HessianStrongConvexity.strongConvexOn_univ_of_fderiv2_lower hV hH) hg).2.2 u hu
+  linarith [h₁, gaussian_norm_tail (E := E) hu]
 
 end
 end StrongLogConcaveNormTailTest

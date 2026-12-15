@@ -11,8 +11,9 @@ product space, and let `p` be its critical point. The exponential moments of `�
 most those of a centred Gaussian vector with covariance `m⁻¹ I`. The proof dilates space around
 `p`; it needs no integration by parts. Chernoff's inequality then bounds the tail of `‖X - p‖`.
 
-arXiv:2609.06905v1 takes norm bounds of this kind from the concentration inequality (D.7), in
-Lemma A.3 and in (4.16). Here the centre is the mode, not the mean.
+arXiv:2609.06905v1 uses two such tails in (4.16). For the distance to the minimizer it combines a
+second-moment bound with the concentration inequality (D.7), and for a Gaussian vector it uses the
+Gaussian norm tail. Here one argument gives both.
 -/
 
 namespace AutoSamplingTheory.TechnicalLemmas.Probability.StrongLogConcaveNormTail

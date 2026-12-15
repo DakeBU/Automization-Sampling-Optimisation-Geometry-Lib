@@ -1,0 +1,218 @@
+{
+  "id": "ASTIS-RT-20261215-PBPSPositiveOperatorComparison",
+  "state": "draft",
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem4",
+    "anchor": "Appendix D.3, Lemma D.4 (Comparison of positive operators), with its proof.",
+    "original_text": "\\(H\\) is a real Hilbert space. For bounded self-adjoint operators, \\(S\\preceq S'\\) means \\(\\langle v,Sv\\rangle\\le\\langle v,S'v\\rangle\\) for every \\(v\\in H\\). \\(A\\) and \\(B\\) are bounded, self-adjoint and positive semidefinite, and \\(mI\\preceq B\\preceq MI\\) with \\(0<m\\le M\\). The operators satisfy \\(\\|Av\\|^2\\le\\|v\\|\\,\\|Bv\\|\\) for every \\(v\\in H\\). Let \\(A\\) and \\(B\\) be bounded positive semidefinite self-adjoint operators on a real Hilbert space \\(H\\), and let \\(0<m\\le M\\) with \\(mI\\preceq B\\preceq MI\\). Suppose that \\(\\|Av\\|^2\\le\\|v\\|\\,\\|Bv\\|\\) for every \\(v\\in H\\). Then \\(A^2\\) is at most a constant times \\(B\\), and the constant depends only on the logarithm of \\(K=M/m\\). \\(A^2\\preceq\\Bigl(1+\\frac{\\log K}{\\pi}\\Bigr)B,\\qquad K=\\frac Mm.\\)",
+    "text_sha256": "2d7139998975adb6b5dc17cb64142fe34e3b8a8881bbe4c2b3d45d534059d22a"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.PositiveOperatorComparison.positive_operator_comparison",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/PositiveOperatorComparison.lean",
+    "statement": "theorem anonymous_target {H : Type*} [NormedAddCommGroup H]\n    [InnerProductSpace ℝ H] [CompleteSpace H]\n    (A B : H →L[ℝ] H) {m M : ℝ} (hm : 0 < m) (hmM : m ≤ M)\n    (hA : A.IsPositive)\n    (hBm : m • (1 : H →L[ℝ] H) ≤ B) (hBM : B ≤ M • (1 : H →L[ℝ] H))\n    (hdom : ∀ v : H, ‖A v‖ ^ 2 ≤ ‖v‖ * ‖B v‖) :\n    A ^ 2 ≤ (1 + Real.log (M / m) / Real.pi) • B",
+    "statement_sha256": "d3359246160d26f56beb4938431f01dd2bca1ad486aee2c45bd1042b423f587f",
+    "compiled": true,
+    "formalizer": "zhouhj1214",
+    "decoder_context": [
+      "H →L[ℝ] H is the space of bounded real-linear maps from H to itself. The numeral 1 in it is the identity map, c • B is the multiple of B by the real number c, and A ^ 2 is the composition of A with itself. CompleteSpace H says that H is complete; no assumption on its dimension is made.",
+      "A.IsPositive means that A is symmetric, that is, the inner product of A x with y equals that of x with A y for all x and y, and that the inner product of A x with x is nonnegative for every x.",
+      "For two elements S and S' of H →L[ℝ] H the relation S ≤ S' means that the difference S' − S is positive in this sense.",
+      "Real.log is the natural logarithm and Real.pi is the number π. Division is division of real numbers, with the convention that a quotient by zero is zero."
+    ]
+  },
+  "reconstruction": {},
+  "semantic_slots": {},
+  "deltas": [],
+  "verdict": "pending",
+  "source_review": {
+    "state": "pending"
+  },
+  "repairs": [],
+  "publication_binding_sha256": "e36b72449cc03cb6a6da7e364a0d4f18cdbcb6f95a66d9e271caf16b77988f0e",
+  "publication_context": {
+    "file": "b44db1d5f6ab8fd3c7df4b880cd8c5fe29a95f93d4484a6222f77c7a2b9de462",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.SandwichedInverseLogBound\n\n/-!\n# PBPS Lemma D.4: comparison of positive operators\n\nChen, Chewi, Lu and Zhang, arXiv:2609.06905v1, Appendix D.3.\n-/\n\nopen ContinuousLinearMap\nopen scoped Ring RealInnerProductSpace\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.PositiveOperatorComparison\n\n/-- A norm bound on `A B⁻¹ A` bounds the form of `A²` by the form of `B`. Evaluating the form of\n`B` at `L v - B⁻¹ A² v` takes the place of the square root `B^{1/2}`. -/\nprivate theorem sq_le_of_norm_sandwich_le {H : Type*} [NormedAddCommGroup H]\n    [InnerProductSpace ℝ H] [CompleteSpace H]\n    (A B : H →L[ℝ] H) {L : ℝ} (hL : 0 < L) (hA : A.IsPositive) (hB : B.IsPositive)\n    (hunit : IsUnit B) (hnorm : ‖A * B⁻¹ʳ * A‖ ≤ L) (v : H) :\n    ‖A v‖ ^ 2 ≤ L * ⟪B v, v⟫ := by\n  set w := B⁻¹ʳ (A (A v)) with hw\n  have hBw : B w = A (A v) := DFunLike.congr_fun (Ring.mul_inverse_cancel B hunit) (A (A v))\n  have hcross : ⟪B v, w⟫ = ‖A v‖ ^ 2 := by\n    rw [hB.inner_left_eq_inner_right, hBw, ← hA.inner_left_eq_inner_right,\n      real_inner_self_eq_norm_sq]\n  have hself : ⟪B w, w⟫ ≤ L * ‖A v‖ ^ 2 := by\n    have hform : ⟪B w, w⟫ = ⟪A v, (A * B⁻¹ʳ * A) (A v)⟫ := by\n      rw [hBw, hA.inner_left_eq_inner_right]; rfl\n    calc\n      ⟪B w, w⟫ ≤ ‖A v‖ * ‖(A * B⁻¹ʳ * A) (A v)‖ := hform ▸ real_inner_le_norm _ _\n      _ ≤ ‖A v‖ * (L * ‖A v‖) := by\n        gcongr\n        exact (ContinuousLinearMap.le_opNorm _ _).trans (by gcongr)\n      _ = L * ‖A v‖ ^ 2 := by ring\n  have hpos := hB.re_inner_nonneg_left (L • v - w)\n  change 0 ≤ ⟪B (L • v - w), L • v - w⟫ at hpos\n  have hexpand : ⟪B (L • v - w), L • v - w⟫ =\n      L ^ 2 * ⟪B v, v⟫ - 2 * L * ‖A v‖ ^ 2 + ⟪B w, w⟫ := by\n    have hsymm : ⟪B w, v⟫ = ‖A v‖ ^ 2 := by\n      rw [hB.inner_left_eq_inner_right, real_inner_comm, hcross]\n    simp only [map_sub, map_smul, inner_sub_left, inner_sub_right, real_inner_smul_left,\n      real_inner_smul_right, hcross, hsymm]\n    ring\n  rw [hexpand] at hpos\n  have hfinal : 0 ≤ L * (L * ⟪B v, v⟫ - ‖A v‖ ^ 2) := by nlinarith only [hpos, hself]\n  exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hfinal hL)\n\n/-- Comparison of positive operators, PBPS Lemma D.4. The interpolation inequality\n`‖A v‖² ≤ ‖v‖ ‖B v‖` and `m I ≤ B ≤ M I` give `A² ≤ (1 + log (M / m) / π) B`. -/\ntheorem positive_operator_comparison {H : Type*} [NormedAddCommGroup H]\n    [InnerProductSpace ℝ H] [CompleteSpace H]\n    (A B : H →L[ℝ] H) {m M : ℝ} (hm : 0 < m) (hmM : m ≤ M)\n    (hA : A.IsPositive)\n    (hBm : m • (1 : H →L[ℝ] H) ≤ B) (hBM : B ≤ M • (1 : H →L[ℝ] H))\n    (hdom : ∀ v : H, ‖A v‖ ^ 2 ≤ ‖v‖ * ‖B v‖) :\n    A ^ 2 ≤ (1 + Real.log (M / m) / Real.pi) • B := by\n  have hm' : 0 ≤ m⁻¹ := (inv_pos.mpr hm).le\n  have hs : Real.sqrt m⁻¹ * Real.sqrt m⁻¹ = m⁻¹ := Real.mul_self_sqrt hm'\n  have hK : 1 ≤ M / m := (one_le_div hm).mpr hmM\n  have hL : 0 < 1 + Real.log (M / m) / Real.pi :=\n    add_pos_of_pos_of_nonneg one_pos (div_nonneg (Real.log_nonneg hK) Real.pi_pos.le)\n  -- Normalize the lower bound of `B` to one, as in the first line of the source proof.\n  let A' : H →L[ℝ] H := Real.sqrt m⁻¹ • A\n  let B' : H →L[ℝ] H := m⁻¹ • B\n  have hA' : A'.IsPositive := hA.smul_of_nonneg (Real.sqrt_nonneg _)\n  have hB'₁ : 1 ≤ B' := by\n    have h := hBm.smul_of_nonneg hm'\n    rw [smul_sub, smul_smul, inv_mul_cancel₀ hm.ne', one_smul] at h\n    exact h\n  have hB'K : B' ≤ (M / m) • (1 : H →L[ℝ] H) := by\n    have h := hBM.smul_of_nonneg hm'\n    rw [smul_sub, smul_smul, inv_mul_eq_div] at h\n    exact h\n  have hB' : B'.IsPositive := by\n    have h := hB'₁.add isPositive_one\n    rwa [sub_add_cancel] at h\n  have hdom' (v : H) : ‖A' v‖ ^ 2 ≤ ‖v‖ * ‖B' v‖ := by\n    change ‖Real.sqrt m⁻¹ • A v‖ ^ 2 ≤ ‖v‖ * ‖m⁻¹ • B v‖\n    rw [norm_smul, norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _),\n      Real.norm_of_nonneg hm', mul_pow, Real.sq_sqrt hm']\n    calc\n      m⁻¹ * ‖A v‖ ^ 2 ≤ m⁻¹ * (‖v‖ * ‖B v‖) := mul_le_mul_of_nonneg_left (hdom v) hm'\n      _ = ‖v‖ * (m⁻¹ * ‖B v‖) := by ring\n  have hunit := (OperatorResolventIntegral.inverse_eq_resolvent_integral B' hB'₁).1\n  have hnorm := SandwichedInverseLogBound.norm_sandwiched_inverse_le_log_bound\n    A' B' (M / m) hK hA' hB'₁ hB'K hdom'\n  have hself : IsSelfAdjoint ((1 + Real.log (M / m) / Real.pi) • B - A ^ 2) := by\n    have hBself : IsSelfAdjoint B := by\n      have h := (IsSelfAdjoint.all m).smul hB'.isSelfAdjoint\n      rwa [show m • B' = B by rw [smul_smul, mul_inv_cancel₀ hm.ne', one_smul]] at h\n    exact ((IsSelfAdjoint.all _).smul hBself).sub (hA.isSelfAdjoint.pow 2)\n  refine isPositive_def'.mpr ⟨hself, fun v => ?_⟩\n  have hbound := sq_le_of_norm_sandwich_le A' B' hL hA' hB' hunit hnorm v\n  change ‖Real.sqrt m⁻¹ • A v‖ ^ 2 ≤ _ * ⟪m⁻¹ • B v, v⟫ at hbound\n  rw [norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt hm',\n    real_inner_smul_left] at hbound\n  have hscaled : ‖A v‖ ^ 2 ≤ (1 + Real.log (M / m) / Real.pi) * ⟪B v, v⟫ :=\n    le_of_mul_le_mul_left (hbound.trans_eq (by ring)) (inv_pos.mpr hm)\n  have hsquare : ⟪(A ^ 2) v, v⟫ = ‖A v‖ ^ 2 := by\n    rw [pow_two]\n    change ⟪A (A v), v⟫ = _\n    rw [hA.inner_left_eq_inner_right, real_inner_self_eq_norm_sq]\n  change 0 ≤ ⟪(1 + Real.log (M / m) / Real.pi) • B v - (A ^ 2) v, v⟫\n  rw [inner_sub_left, real_inner_smul_left, hsquare]\n  exact sub_nonneg.mpr hscaled\n\nend AutoSamplingTheory.ExampleCases.ProximalBPS.PositiveOperatorComparison\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem4",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Appendix D.3, Lemma D.4 (Comparison of positive operators), with its proof."
+    },
+    "statement": "Let \\(A\\) and \\(B\\) be bounded positive semidefinite self-adjoint operators on a real Hilbert space \\(H\\), and let \\(0<m\\le M\\) with \\(mI\\preceq B\\preceq MI\\). Suppose that \\(\\|Av\\|^2\\le\\|v\\|\\,\\|Bv\\|\\) for every \\(v\\in H\\). Then \\(A^2\\) is at most a constant times \\(B\\), and the constant depends only on the logarithm of \\(K=M/m\\).",
+    "formulae": [
+      {
+        "label": "Lemma D.4",
+        "tex": "A^2\\preceq\\Bigl(1+\\frac{\\log K}{\\pi}\\Bigr)B,\\qquad K=\\frac Mm."
+      }
+    ],
+    "assumptions": [
+      "\\(H\\) is a real Hilbert space. For bounded self-adjoint operators, \\(S\\preceq S'\\) means \\(\\langle v,Sv\\rangle\\le\\langle v,S'v\\rangle\\) for every \\(v\\in H\\).",
+      "\\(A\\) and \\(B\\) are bounded, self-adjoint and positive semidefinite, and \\(mI\\preceq B\\preceq MI\\) with \\(0<m\\le M\\).",
+      "The operators satisfy \\(\\|Av\\|^2\\le\\|v\\|\\,\\|Bv\\|\\) for every \\(v\\in H\\)."
+    ],
+    "obligations": [
+      {
+        "id": "positive-operator-comparison",
+        "label": "Prove the operator inequality of Lemma D.4 with the constant 1+log(M/m)/π."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "Lemma D.4. Comparison of positive operators",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.PositiveOperatorComparison.positive_operator_comparison",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem4",
+          "label": "Lemma D.4 (Comparison of positive operators)",
+          "scope": "The statement: the hypotheses on A and B, the interpolation inequality and the constant."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Ex3",
+          "label": "Proof of Lemma D.4, normalization",
+          "scope": "The replacement of A and B by m^{-1/2}A and m^{-1}B."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Ex4",
+          "label": "Proof of Lemma D.4, first display",
+          "scope": "The reduction of the operator inequality to the norm of AB⁻¹A."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Ex10",
+          "label": "Proof of Lemma D.4, final display",
+          "scope": "The bound 1+log(K)/π on the norm of AB⁻¹A."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.SS1",
+          "label": "Appendix D.1, Hilbert space conventions",
+          "scope": "Real Hilbert spaces, bounded operators, adjoints and the order between self-adjoint operators."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSPositiveOperatorComparison"
+      ],
+      "assumptions": [
+        "\\(H\\) is a real Hilbert space. For bounded self-adjoint operators, \\(S\\preceq S'\\) means \\(\\langle v,Sv\\rangle\\le\\langle v,S'v\\rangle\\) for every \\(v\\in H\\).",
+        "\\(A\\) and \\(B\\) are bounded, self-adjoint and positive semidefinite, and \\(mI\\preceq B\\preceq MI\\) with \\(0<m\\le M\\).",
+        "The operators satisfy \\(\\|Av\\|^2\\le\\|v\\|\\,\\|Bv\\|\\) for every \\(v\\in H\\)."
+      ],
+      "statement": "Let \\(A\\) and \\(B\\) be bounded positive semidefinite self-adjoint operators on a real Hilbert space \\(H\\), and let \\(0<m\\le M\\) with \\(mI\\preceq B\\preceq MI\\). Suppose that \\(\\|Av\\|^2\\le\\|v\\|\\,\\|Bv\\|\\) for every \\(v\\in H\\). Then \\(A^2\\) is at most a constant times \\(B\\), and the constant depends only on the logarithm of \\(K=M/m\\).",
+      "lean_statement": "The operators act on an arbitrary complete real inner-product space. Positivity of a bounded operator means that it is symmetric with a nonnegative quadratic form, and S ≤ S' means that S' − S is positive. Positivity of B is not a separate hypothesis, because it follows from m·1 ≤ B with m > 0. The power A ^ 2 is the composition of A with itself.",
+      "formula": "A^2\\preceq\\Bigl(1+\\frac{\\log K}{\\pi}\\Bigr)B,\\qquad K=\\frac Mm.",
+      "steps": [
+        {
+          "title": "Normalize the lower bound of B to one",
+          "text": "Put \\(A'=m^{-1/2}A\\) and \\(B'=m^{-1}B\\). These operators are again positive, and \\(I\\preceq B'\\preceq KI\\) with \\(K=M/m\\). The interpolation hypothesis is homogeneous: multiply it by \\(m^{-1}\\) to see that it passes to \\(A'\\) and \\(B'\\).",
+          "formula": "I\\preceq B'\\preceq KI,\\qquad \\|A'v\\|^2=\\frac{\\|Av\\|^2}{m}\\le\\frac{\\|v\\|\\,\\|Bv\\|}{m}=\\|v\\|\\,\\|B'v\\|.",
+          "detail": "The theorem assumes positivity of A only. Positivity and self-adjointness of B follow from the lower bound m·1 ≤ B with m > 0.",
+          "lean": "  have hm' : 0 ≤ m⁻¹ := (inv_pos.mpr hm).le\n  have hs : Real.sqrt m⁻¹ * Real.sqrt m⁻¹ = m⁻¹ := Real.mul_self_sqrt hm'\n  have hK : 1 ≤ M / m := (one_le_div hm).mpr hmM\n  have hL : 0 < 1 + Real.log (M / m) / Real.pi :=\n    add_pos_of_pos_of_nonneg one_pos (div_nonneg (Real.log_nonneg hK) Real.pi_pos.le)\n  -- Normalize the lower bound of `B` to one, as in the first line of the source proof.\n  let A' : H →L[ℝ] H := Real.sqrt m⁻¹ • A\n  let B' : H →L[ℝ] H := m⁻¹ • B\n  have hA' : A'.IsPositive := hA.smul_of_nonneg (Real.sqrt_nonneg _)\n  have hB'₁ : 1 ≤ B' := by\n    have h := hBm.smul_of_nonneg hm'\n    rw [smul_sub, smul_smul, inv_mul_cancel₀ hm.ne', one_smul] at h\n    exact h\n  have hB'K : B' ≤ (M / m) • (1 : H →L[ℝ] H) := by\n    have h := hBM.smul_of_nonneg hm'\n    rw [smul_sub, smul_smul, inv_mul_eq_div] at h\n    exact h\n  have hB' : B'.IsPositive := by\n    have h := hB'₁.add isPositive_one\n    rwa [sub_add_cancel] at h\n  have hdom' (v : H) : ‖A' v‖ ^ 2 ≤ ‖v‖ * ‖B' v‖ := by\n    change ‖Real.sqrt m⁻¹ • A v‖ ^ 2 ≤ ‖v‖ * ‖m⁻¹ • B v‖\n    rw [norm_smul, norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _),\n      Real.norm_of_nonneg hm', mul_pow, Real.sq_sqrt hm']\n    calc\n      m⁻¹ * ‖A v‖ ^ 2 ≤ m⁻¹ * (‖v‖ * ‖B v‖) := mul_le_mul_of_nonneg_left (hdom v) hm'\n      _ = ‖v‖ * (m⁻¹ * ‖B v‖) := by ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/PositiveOperatorComparison.lean",
+            "source_raw_sha256": "b44db1d5f6ab8fd3c7df4b880cd8c5fe29a95f93d4484a6222f77c7a2b9de462",
+            "exact_code_raw_sha256": "42e4f7f9c3ef1b60182b18e06505730170566b86fbc812178e7210ac0413ab15",
+            "start_line": 57,
+            "end_line": 83
+          }
+        },
+        {
+          "title": "Bound the norm of the sandwiched inverse",
+          "text": "Since \\(B'\\succeq I\\), the inverse \\((B')^{-1}\\) is a bounded operator. The preceding entry of this library writes \\((B')^{-1}\\) as the integral of \\((t^2I+B'^2)^{-1}\\) over \\(t>0\\), bounds the integrand with the interpolation inequality, and integrates the bound.",
+          "formula": "\\|A'(B')^{-1}A'\\|\\le\\frac2\\pi\\int_0^\\infty\\sup_{1\\le r\\le K}\\frac{r}{t^2+r^2}\\,dt=1+\\frac{\\log K}{\\pi}=:L.",
+          "detail": "The resolvent integral, the bound on its integrand and the value of the scalar integral are the separately verified parts of the proof of Lemma D.4 by Andi Han.",
+          "lean": "  have hunit := (OperatorResolventIntegral.inverse_eq_resolvent_integral B' hB'₁).1\n  have hnorm := SandwichedInverseLogBound.norm_sandwiched_inverse_le_log_bound\n    A' B' (M / m) hK hA' hB'₁ hB'K hdom'\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/PositiveOperatorComparison.lean",
+            "source_raw_sha256": "b44db1d5f6ab8fd3c7df4b880cd8c5fe29a95f93d4484a6222f77c7a2b9de462",
+            "exact_code_raw_sha256": "d7398442c404eafe5483e2a9a4e194c5d7b37d745c9689fc89bd6dd6511335cc",
+            "start_line": 84,
+            "end_line": 86
+          }
+        },
+        {
+          "title": "Two inner products with the inverse image",
+          "text": "Fix \\(v\\) and let \\(w=(B')^{-1}A'^2v\\), so that \\(B'w=A'^2v\\). Symmetry of \\(A'\\) and \\(B'\\) gives the first identity below. The second inner product is the form of \\(A'(B')^{-1}A'\\) at \\(A'v\\), and the norm bound of the previous step applies to it.",
+          "formula": "\\langle B'v,w\\rangle=\\|A'v\\|^2,\\qquad \\langle B'w,w\\rangle=\\langle A'v,A'(B')^{-1}A'\\,A'v\\rangle\\le L\\,\\|A'v\\|^2.",
+          "detail": "The private lemma states this for any positive A and any positive invertible B with a bound L on the norm of the sandwiched inverse.",
+          "lean": "  set w := B⁻¹ʳ (A (A v)) with hw\n  have hBw : B w = A (A v) := DFunLike.congr_fun (Ring.mul_inverse_cancel B hunit) (A (A v))\n  have hcross : ⟪B v, w⟫ = ‖A v‖ ^ 2 := by\n    rw [hB.inner_left_eq_inner_right, hBw, ← hA.inner_left_eq_inner_right,\n      real_inner_self_eq_norm_sq]\n  have hself : ⟪B w, w⟫ ≤ L * ‖A v‖ ^ 2 := by\n    have hform : ⟪B w, w⟫ = ⟪A v, (A * B⁻¹ʳ * A) (A v)⟫ := by\n      rw [hBw, hA.inner_left_eq_inner_right]; rfl\n    calc\n      ⟪B w, w⟫ ≤ ‖A v‖ * ‖(A * B⁻¹ʳ * A) (A v)‖ := hform ▸ real_inner_le_norm _ _\n      _ ≤ ‖A v‖ * (L * ‖A v‖) := by\n        gcongr\n        exact (ContinuousLinearMap.le_opNorm _ _).trans (by gcongr)\n      _ = L * ‖A v‖ ^ 2 := by ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/PositiveOperatorComparison.lean",
+            "source_raw_sha256": "b44db1d5f6ab8fd3c7df4b880cd8c5fe29a95f93d4484a6222f77c7a2b9de462",
+            "exact_code_raw_sha256": "2fe5ed5ca80f7a47bf1d9a7e1b13b20b0e7926e14ae2659d62041cc9b63f2e9b",
+            "start_line": 21,
+            "end_line": 34
+          }
+        },
+        {
+          "title": "Evaluate the positive form of B at one vector",
+          "text": "The form of \\(B'\\) is nonnegative at \\(Lv-w\\). Expand it and insert the two relations of the previous step. Dividing by \\(L>0\\) gives \\(\\|A'v\\|^2\\le L\\,\\langle B'v,v\\rangle\\).",
+          "formula": "0\\le\\langle B'(Lv-w),Lv-w\\rangle\\le L^2\\langle B'v,v\\rangle-2L\\|A'v\\|^2+L\\|A'v\\|^2=L\\bigl(L\\langle B'v,v\\rangle-\\|A'v\\|^2\\bigr).",
+          "detail": "The source reaches the same inequality by writing v as B^{-1/2}B^{1/2}v. Completing the square in this way needs the inverse of B but no square root of it, and it gives the same constant.",
+          "lean": "  have hpos := hB.re_inner_nonneg_left (L • v - w)\n  change 0 ≤ ⟪B (L • v - w), L • v - w⟫ at hpos\n  have hexpand : ⟪B (L • v - w), L • v - w⟫ =\n      L ^ 2 * ⟪B v, v⟫ - 2 * L * ‖A v‖ ^ 2 + ⟪B w, w⟫ := by\n    have hsymm : ⟪B w, v⟫ = ‖A v‖ ^ 2 := by\n      rw [hB.inner_left_eq_inner_right, real_inner_comm, hcross]\n    simp only [map_sub, map_smul, inner_sub_left, inner_sub_right, real_inner_smul_left,\n      real_inner_smul_right, hcross, hsymm]\n    ring\n  rw [hexpand] at hpos\n  have hfinal : 0 ≤ L * (L * ⟪B v, v⟫ - ‖A v‖ ^ 2) := by nlinarith only [hpos, hself]\n  exact sub_nonneg.mp (nonneg_of_mul_nonneg_right hfinal hL)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/PositiveOperatorComparison.lean",
+            "source_raw_sha256": "b44db1d5f6ab8fd3c7df4b880cd8c5fe29a95f93d4484a6222f77c7a2b9de462",
+            "exact_code_raw_sha256": "1064bd2daacb666ad9dec843b9c620277cd258f595acdc781ff0b3db56b8b84d",
+            "start_line": 35,
+            "end_line": 46
+          }
+        },
+        {
+          "title": "Undo the normalization",
+          "text": "Multiply by \\(m\\). The factors \\(m^{-1}\\) on the two sides cancel, and \\(\\langle A^2v,v\\rangle=\\|Av\\|^2\\). Since \\(v\\) was arbitrary and both operators are self-adjoint, this is the stated operator inequality.",
+          "formula": "\\langle A^2v,v\\rangle=\\|Av\\|^2=m\\,\\|A'v\\|^2\\le mL\\,\\langle B'v,v\\rangle=\\Bigl(1+\\frac{\\log K}{\\pi}\\Bigr)\\langle Bv,v\\rangle.",
+          "detail": "In Lean the operator order S ≤ S' says that S' − S is positive, which includes self-adjointness. Both are proved here.",
+          "lean": "  have hself : IsSelfAdjoint ((1 + Real.log (M / m) / Real.pi) • B - A ^ 2) := by\n    have hBself : IsSelfAdjoint B := by\n      have h := (IsSelfAdjoint.all m).smul hB'.isSelfAdjoint\n      rwa [show m • B' = B by rw [smul_smul, mul_inv_cancel₀ hm.ne', one_smul]] at h\n    exact ((IsSelfAdjoint.all _).smul hBself).sub (hA.isSelfAdjoint.pow 2)\n  refine isPositive_def'.mpr ⟨hself, fun v => ?_⟩\n  have hbound := sq_le_of_norm_sandwich_le A' B' hL hA' hB' hunit hnorm v\n  change ‖Real.sqrt m⁻¹ • A v‖ ^ 2 ≤ _ * ⟪m⁻¹ • B v, v⟫ at hbound\n  rw [norm_smul, Real.norm_of_nonneg (Real.sqrt_nonneg _), mul_pow, Real.sq_sqrt hm',\n    real_inner_smul_left] at hbound\n  have hscaled : ‖A v‖ ^ 2 ≤ (1 + Real.log (M / m) / Real.pi) * ⟪B v, v⟫ :=\n    le_of_mul_le_mul_left (hbound.trans_eq (by ring)) (inv_pos.mpr hm)\n  have hsquare : ⟪(A ^ 2) v, v⟫ = ‖A v‖ ^ 2 := by\n    rw [pow_two]\n    change ⟪A (A v), v⟫ = _\n    rw [hA.inner_left_eq_inner_right, real_inner_self_eq_norm_sq]\n  change 0 ≤ ⟪(1 + Real.log (M / m) / Real.pi) • B v - (A ^ 2) v, v⟫\n  rw [inner_sub_left, real_inner_smul_left, hsquare]\n  exact sub_nonneg.mpr hscaled\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/PositiveOperatorComparison.lean",
+            "source_raw_sha256": "b44db1d5f6ab8fd3c7df4b880cd8c5fe29a95f93d4484a6222f77c7a2b9de462",
+            "exact_code_raw_sha256": "f374663c0a058f98129803ae5f377b4a6efd8615d9c22693de99fc384226d273",
+            "start_line": 87,
+            "end_line": 105
+          }
+        }
+      ],
+      "lean_proof": "Rescale by m, take the norm bound for the sandwiched inverse from the library, turn it into an inequality of quadratic forms by evaluating the form of B at Lv − B⁻¹A²v, and scale back.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.PositiveOperatorComparison.sq_le_of_norm_sandwich_le"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.OperatorResolventIntegral.inverse_eq_resolvent_integral",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.SandwichedInverseLogBound.norm_sandwiched_inverse_le_log_bound"
+      ],
+      "mathlib_dependencies": [
+        "ContinuousLinearMap.IsPositive.inner_left_eq_inner_right",
+        "ContinuousLinearMap.isPositive_def'",
+        "Ring.mul_inverse_cancel",
+        "ContinuousLinearMap.le_opNorm",
+        "real_inner_le_norm",
+        "Real.sq_sqrt",
+        "Real.log_nonneg"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.PositiveOperatorComparison.positive_operator_comparison",
+      "role": "proof-edge",
+      "supports": [
+        "positive-operator-comparison"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "A and B are bounded positive semidefinite self-adjoint operators on a Hilbert space H.",
+        "lean": "H is a complete real inner-product space of any dimension, including zero. A is a bounded operator that is symmetric with nonnegative quadratic form."
+      },
+      {
+        "source": "B is positive semidefinite and self-adjoint, and 0 < mI ≼ B ≼ MI with M ≥ m > 0.",
+        "lean": "The differences B − m·1 and M·1 − B are positive, with 0 < m ≤ M. Positivity of B itself is not listed as a hypothesis."
+      },
+      {
+        "source": "‖Av‖² ≤ ‖v‖ ‖Bv‖ for every v in H, and the conclusion A² ≼ (1 + log(K)/π) B with K = M/m.",
+        "lean": "The same inequality for every v, and A ^ 2 ≤ (1 + Real.log (M / m) / Real.pi) • B in the order of bounded operators."
+      }
+    ]
+  }
+}

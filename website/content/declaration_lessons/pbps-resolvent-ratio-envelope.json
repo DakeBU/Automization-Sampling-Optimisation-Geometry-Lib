@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Where the scalar resolvent ratio reaches its maximum",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ResolventRatioEnvelope.resolvent_ratio_csSup",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Ex9",
+          "label": "Appendix D.3, proof of Lemma D.4, three-case supremum after normalizing the norm ratio",
+          "scope": "The three-case scalar supremum used before integration."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSResolventRatioEnvelope"
+      ],
+      "assumptions": [
+        "The resolvent variable $t$ is nonnegative and the normalized condition number $K$ is at least one.",
+        "The interval $[1,K]$ is closed, with positive denominator throughout. It can be a singleton, and the formulas agree at the breakpoints."
+      ],
+      "statement": "For real $t\\ge0$ and $K\\ge1$, maximize $q_t(r)=r/(t^2+r^2)$ over $1\\le r\\le K$. The supremum is attained at $1$ for $t<1$, at $t$ for $1\\le t\\le K$, and at $K$ for $K<t$.",
+      "formula": "\\sup_{1\\le r\\le K}\\frac{r}{t^2+r^2}=\\begin{cases}\\dfrac{1}{t^2+1}&t<1,\\\\[2pt]\\dfrac{1}{2t}&1\\le t\\le K,\\\\[2pt]\\dfrac{K}{t^2+K^2}&K<t.\\end{cases}",
+      "boundary": "The equality closes the scalar maximum in the proof of Lemma D.4. The operator resolvent identity, scalar integrals, and final logarithmic operator comparison are separate obligations.",
+      "steps": [
+        {
+          "title": "Maximize at the left endpoint",
+          "text": "For $t<1$, choose $r=1$. For any admissible $r$, cross multiplication reduces the comparison to the product of $r-1$ and $r-t^2$. Both factors are nonnegative.",
+          "formula": "(t^2+r^2)-r(t^2+1)=(r-1)(r-t^2)\\ge0.",
+          "detail": "The denominator is strictly positive for each admissible r.",
+          "lean": "  · -- For t < 1, the left endpoint attains the maximum.\n    refine ⟨⟨1, ⟨le_rfl, hK⟩, by norm_num⟩, ?_⟩\n    rintro _ ⟨r, hr, rfl⟩\n    have hr_pos : 0 < r := zero_lt_one.trans_le hr.1\n    have ht_sq : t ^ 2 ≤ 1 := by\n      simpa using pow_le_pow_left₀ ht ht1.le 2\n    apply (div_le_div_iff₀ (by positivity) (by positivity)).2\n    have hfactor : 0 ≤ (r - 1) * (r - t ^ 2) :=\n      mul_nonneg (sub_nonneg.mpr hr.1) (sub_nonneg.mpr (ht_sq.trans hr.1))\n    nlinarith only [hfactor]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ResolventRatioEnvelope.lean",
+            "source_raw_sha256": "ac463ba3fac482800cb7f8dac2735c3107a354fc29f73c796c75f5909125429f",
+            "exact_code_raw_sha256": "3c8a3ddc256886ffbc3e42475c4adb80eac842567c035ec102fbe103c9353869",
+            "start_line": 18,
+            "end_line": 27
+          }
+        },
+        {
+          "title": "Maximize at the resolvent parameter",
+          "text": "For $1\\le t\\le K$, the parameter itself is in the interval and is positive. The comparison after clearing denominators is the square of $r-t$.",
+          "formula": "t^2+r^2-2tr=(r-t)^2\\ge0.",
+          "detail": "The denominator is strictly positive for each admissible r.",
+          "lean": "  · -- In the interior regime, the loss from t is a square.\n    have ht_pos : 0 < t := zero_lt_one.trans_le (le_of_not_gt ht1)\n    refine ⟨⟨t, ⟨le_of_not_gt ht1, htK⟩, ?_⟩, ?_⟩\n    · apply (div_eq_div_iff (by positivity) (by positivity)).2\n      ring\n    · rintro _ ⟨r, hr, rfl⟩\n      apply (div_le_div_iff₀ (by positivity) (by positivity)).2\n      nlinarith only [sq_nonneg (r - t)]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ResolventRatioEnvelope.lean",
+            "source_raw_sha256": "ac463ba3fac482800cb7f8dac2735c3107a354fc29f73c796c75f5909125429f",
+            "exact_code_raw_sha256": "7051a47997ab6d67172cefd4e7f77215a8fe75cef201c7b4ab83355087609b82",
+            "start_line": 28,
+            "end_line": 35
+          }
+        },
+        {
+          "title": "Maximize at the right endpoint",
+          "text": "For $K<t$, choose $r=K$. The product $Kr$ is at most $K^2$, hence at most $t^2$. The two factors obtained by clearing denominators are nonnegative.",
+          "formula": "K(t^2+r^2)-r(t^2+K^2)=(K-r)(t^2-Kr)\\ge0.",
+          "detail": "The denominator is strictly positive for each admissible r.",
+          "lean": "  · -- For K < t, the right endpoint attains the maximum.\n    refine ⟨⟨K, ⟨hK, le_rfl⟩, rfl⟩, ?_⟩\n    rintro _ ⟨r, hr, rfl⟩\n    have hr_pos : 0 < r := zero_lt_one.trans_le hr.1\n    have hK_pos : 0 < K := zero_lt_one.trans_le hK\n    have hKr : K * r ≤ t ^ 2 := calc\n      K * r ≤ K * K := mul_le_mul_of_nonneg_left hr.2 hK_pos.le\n      _ = K ^ 2 := (pow_two K).symm\n      _ ≤ t ^ 2 := pow_le_pow_left₀ hK_pos.le (le_of_lt (lt_of_not_ge htK)) 2\n    apply (div_le_div_iff₀ (by positivity) (by positivity)).2\n    have hfactor : 0 ≤ (K - r) * (t ^ 2 - K * r) :=\n      mul_nonneg (sub_nonneg.mpr hr.2) (sub_nonneg.mpr hKr)\n    nlinarith only [hfactor]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ResolventRatioEnvelope.lean",
+            "source_raw_sha256": "ac463ba3fac482800cb7f8dac2735c3107a354fc29f73c796c75f5909125429f",
+            "exact_code_raw_sha256": "9df03cf751559f89f8ef73664842af8ef1da216940d00019e6d196453cf9655e",
+            "start_line": 36,
+            "end_line": 48
+          }
+        }
+      ],
+      "lean_statement": "The exact real supremum on the normalized scalar interval.",
+      "lean_proof": "Give an attaining point and certify its upper-bound property in each of the three cases.",
+      "astis_dependencies": [],
+      "mathlib_dependencies": [
+        "IsGreatest.csSup_eq",
+        "div_le_div_iff₀",
+        "div_eq_div_iff",
+        "pow_le_pow_left₀",
+        "sq_nonneg"
+      ]
+    }
+  ]
+}

@@ -1,6 +1,6 @@
 {
   "id": "ASTIS-RT-20261215-RandomizedProgramComparison",
-  "state": "blind-reconstructed",
+  "state": "accepted",
   "source": {
     "source_id": "arXiv:2609.06905v1",
     "url": "https://arxiv.org/html/2609.06905v1#S4.SS3.SSS0.Px1.p5",
@@ -38,11 +38,80 @@
       "approved-definition-context"
     ]
   },
-  "semantic_slots": {},
-  "deltas": [],
-  "verdict": "pending",
+  "semantic_slots": {
+    "objects": {
+      "original": "Section 4.3 compares the implemented sampler driven by fresh random choices with the ideal PBPS chain. The argument adds the one-step law errors and the mean query counts.",
+      "reconstructed": "A measurable update F and nonnegative measurable cost c act on a state and one random coordinate. The law of the tape is the countable product of Q. A measurable map e supplies the program start from the comparison space. After k steps the state depends on the first k coordinates.",
+      "relation": "explicit-elaboration",
+      "evidence": "PBPS Algorithm 2 and (4.17)–(4.18). RandomizedProgram.run, run_succ' and average_succ match the fresh-input recursion. In ImplementableSampler.lean:1156 the concrete map embeds the live bit with value true. The abstract lemma only requires e measurable, including noninjective maps."
+    },
+    "domains": {
+      "original": "The application uses Euclidean positions and auxiliaries, the program with an active flag, comparison probability laws and nonnegative integer query counts.",
+      "reconstructed": "Arbitrary measurable X, S and Ω, with product sigma algebras. Q and ν₀ are probability measures, while later ν_k may have arbitrary mass. Tests take extended nonnegative values bounded by 1. Costs, error δ and envelope constants may take +∞, without imposing integrability.",
+      "relation": "explicit-elaboration",
+      "evidence": "These domains implement the published proof-edge generalization. ImplementableSampler.lean:1150–1166 constructs joint measurability of the natural-valued count, casts it measurably to ℝ≥0∞ and obtains probability for K^k ∘ ν at every k."
+    },
+    "quantifiers": {
+      "original": "The source controls each of the first T steps under its ideal law before aggregating at the final horizon. A uniform cost estimate is available for each step.",
+      "reconstructed": "For each k<T, hstep holds for every measurable g with g≤1 everywhere. The conclusions provide joint state measurability for all natural k and test comparison for every k≤T. For every a, M and measurable h≤1, a mean cost bound at every s∈S yields the bound for the sum of steps k<T. Only Q and ν₀ must have total mass one.",
+      "relation": "explicit-elaboration",
+      "evidence": "RandomizedProgram.lean:85–105 and the induction over every j with j+k≤T. The cost bound concerns step k evaluated at S_k and W_k. It includes no term involving a new input at S_T. For T=0, comparison at time zero is equality and both cost sums are zero."
+    },
+    "assumptions": {
+      "original": "In the proof of Theorem 4.3, proximal solver failure, restricted Gaussian approximation and capped half-turn contribute a per-step discrepancy. The paper separately bounds the queries in a step.",
+      "reconstructed": "The only discrepancy assumption compares one-step test expectations from ν_k and e_*ν_{k+1}. F and c must be jointly measurable in state and current input. A pointwise bound on the conditional mean cost by a+Mh(s) is required only to invoke the cost conclusion. Freshness comes from the product measure.",
+      "relation": "explicit-elaboration",
+      "evidence": "The bounded-test hypothesis follows from the corresponding step coupling. ImplementableSampler.lean:1146–1183 proves hstep, hcostE, hone and begins hmeanbound. In the generic lemma average_cost uses hcost.lintegral_prod_right' and the prefix/tail splitting to integrate c(S_k,W_k) over the fresh W_k. The argument uses joint measurability, without independence of the cost and the next state."
+    },
+    "conclusion": {
+      "original": "The union bound yields the terminal law comparison implied by (4.17). Summing conditional expected queries yields (4.18).",
+      "reconstructed": "A measurable test g with 0≤g≤1 has implemented expectation at time k≤T at most its comparison expectation plus kδ. The expected sum of c(S_k,W_k) is at most Σ_{k<T}[a + M(∫ h(e(x)) dν_k + kδ)]. State measurability holds even past the comparison horizon.",
+      "relation": "explicit-elaboration",
+      "evidence": "RandomizedProgram.lean:107–160 proves the first estimate by induction using admissibility of the conditional continuation test. After time-k averaging it applies the first estimate to h and sums measurable nonnegative terms. Probability masses in PBPS allow a second inequality from complements (ImplementableSampler.lean:1281–1300)."
+    },
+    "scopes": {
+      "original": "The target proof obligation is the accumulated law-error and expected-cost argument within Theorem 4.3. The paper also constructs couplings along ideal trajectories and computes the specific constants.",
+      "reconstructed": "The theorem compares marginal laws, conditional on supplied one-step estimates; it constructs no joint coupling of the full paths. It yields the terminal TV consequence when both endpoint laws are probabilities. Expected cost has a separate envelope premise.",
+      "relation": "equivalent",
+      "evidence": "The publication binding names only program-comparison. ImplementableSampler.lean:1259–1279 invokes the theorem with three error contributions and h equal to the exceptional-state indicator. The consumer uses the cost estimate directly. Neither generic one-sided domination for arbitrary measures nor a terminal TV estimate alone ensures an expected query bound."
+    },
+    "constant_dependencies": {
+      "original": "PBPS allocates an error to each of three mechanisms so the horizon multiplies their sum. The source bounds the expected query count by T times the stated per-step allowance.",
+      "reconstructed": "T∈ℕ, δ,a,M∈[0,∞] are independent inputs to the appropriate parts of the lemma. Coefficient one gives kδ for test comparisons. Each envelope penalty is M kδ, weighted inside the sum, alongside the comparison expectation. A uniform mean bound with M=0 and h≡0 recovers T times that bound.",
+      "relation": "explicit-elaboration",
+      "evidence": "In ImplementableSampler.lean:1261–1278 the test error is δ₀+δ₁+ξ and the envelope constants are q₀+cR+(1+cC) and Qp. The consumer bounds the exceptional-region probability on the ideal trajectory. The lemma supplies no sampler-specific constants on its own."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "scopes",
+      "severity": "informational",
+      "description": "Equation (4.17) states a pathwise mismatch estimate under a coupling. The published proof edge formalizes its marginal test-function consequence, used by Theorem 4.3.",
+      "evidence": "The publication records this restriction explicitly. The consumer proves its one-step estimates and recovers the two-sided event bound for probability laws."
+    },
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "The lesson describes e as embedding the points. The assumption on the abstract map is measurability alone. The concrete PBPS instance is injective.",
+      "evidence": "The premise he is Measurable e. The concrete map sends (x,y) to (x,y,true). The proof never uses injectivity."
+    },
+    {
+      "slot": "constant_dependencies",
+      "severity": "informational",
+      "description": "For a uniform per-state mean cost bound choose M=0. With h≡0 but M fixed and positive, the displayed upper bound can retain M kδ. A zero envelope term permits the choice M=0.",
+      "evidence": "The generic cost conclusion quantifies over all a, M and h. This supplies the uniform case mentioned by the publication; the PBPS consumer instead chooses M=Qp and a bad-state indicator."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
   "source_review": {
-    "state": "pending"
+    "state": "accepted",
+    "reviewer": "/root/compare_7cf9",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_run_sha256": "02e8816b36394e9a34e6dfb38c1be74bd530ebcda56e442c40ef7173596d5c64",
+    "reviewer_packet_sha256": "ea40aed95e9731a04e7f68a4f0e55134bc8c63357dbbb64e11d21bd6554579d8",
+    "evidence": "Reviewed the proof edge at 4cf74379841a0f8e92e2c40434ec30b68be7e96b against arXiv:2609.06905v1 §4.3, especially Algorithm 2 and the paragraphs and displays (4.17)–(4.18). The independently inspected source HTML has SHA-256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e. The v3 packet equals the canonical packet regenerated from the live audit. Its binding digest matches the current publication and lesson. Checked the anonymous statement, complete Lean module, decoder quantifiers and each of the four reader excerpts (31–54, 107–124, 56–79, 125–160) against the exact source lines and hashes. Rechecked state measurability at every time, product splitting, measurable mean cost, adapted use of the fresh kth input, the j+k≤T induction, and both changes of order in the finite expected sum. Read the actual theorem 4.3 call and its hcostE, hone and hmeanbound constructions. The named broken_by_time regression uses an absorbing Boolean state and zero cost to obtain T Q(A); the nonzero-cost path is exercised by the PBPS consumer. Direct Lean runs of the lemma and its named test passed. lake build Tests.RandomizedProgram Tests.ProximalBPSImplementableSampler passed 4103 jobs. The theorem prints only propext, Classical.choice and Quot.sound. The project scan covered 1328 Lean sources with zero forbidden patterns. This verdict covers the program-comparison proof edge.",
+    "run_artifact": "runs/semantic-roundtrip/ASTIS-REVIEW-result-20261215-randomized-program-comparison-v3.json"
   },
   "repairs": [],
   "publication_binding_sha256": "7c465be3e84856a85bfbfff1968bc95121b35315e9cc6c930231651768fc6157",

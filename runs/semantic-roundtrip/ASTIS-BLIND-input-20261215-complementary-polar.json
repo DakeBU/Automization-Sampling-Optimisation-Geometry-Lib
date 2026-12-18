@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-c6639c76f27007a1",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let ops := operatorPair hα hαβ hV hH hη hsmall ρ hρ hρ'\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P\n    let D := Q ∘L ops.1 ∘L Q\n    let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)\n    let mY := MeasurableSpace.comap (Prod.snd : E × E → E) (inferInstance : MeasurableSpace E)\n    letI : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    letI : Fact (mY ≤ (inferInstance : MeasurableSpace (E × E))) := ⟨measurable_snd.comap_le⟩\n    let HP := lpMeas ℝ ℝ mY 2 J\n    ∃ (e : Lp ℝ 2 ν ≃ₗᵢ[ℝ] HP) (T Γ K : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν),\n      (∀ u : Lp ℝ 2 ν, (e u : Lp ℝ 2 J) = M u) ∧\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) ∧\n      Γ.IsPositive ∧ Γ * Γ = 1 - T * T ∧\n      let A := T - (1 / 2 : ℝ) • (1 : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n      K.IsPositive ∧ K * K = A * A ∧\n      ∃ qP : HP, (∀ f : HP, inner ℝ qP f = ∫ y, (e.symm f) y ∂ν) ∧\n        let HP0 := (innerSL ℝ qP).ker\n        let ΓP := e.conjStarAlgEquiv Γ\n        ∃ (R Inv : HP0 →L[ℝ] HP0),\n          (∀ v : HP0, (R v : HP) = ΓP (v : HP)) ∧ Inv * R = 1 ∧ R * Inv = 1 ∧\n          let Z := fun v : HP0 => Q (ops.2 ((Inv v : HP) : Lp ℝ 2 J))\n          (∀ v : HP0, ‖Z v‖ = ‖v‖) ∧\n          ∀ v : HP0, e.symm (v : HP) ∈ (K - A).kerᗮ →\n            (3 / 4 : ℝ) * ‖v‖ ^ (2 : ℕ) ≤ ‖R v‖ ^ (2 : ℕ) ∧\n            ‖Z v + D (Z v)‖ ≤ (2 : ℝ) * ‖v‖ ∧\n            (2 : ℝ) * ‖v‖ ≤ (4 : ℝ) * ‖R v‖",
+    "statement_sha256": "c6639c76f27007a1c7baf61c2f93d109f4d2c803882e5c6eed2ea2f6b6d3c04c",
+    "compiled": true,
+    "approved_definition_context": [
+      "Measure.tilted normalizes an exponential tilt. stdGaussian is centered with identity covariance. Product, map and snd denote independent product, pushforward and second marginal. Lp is modulo equality almost everywhere.",
+      "operatorPair selects a bounded operator that averages the conditional trajectory at time π with unchanged observation, and a linear isometry that composes a function with (x,y) ↦ (x,2x−y).",
+      "lpMeas denotes the subspace of functions measurable with respect to the displayed sigma algebra. condExpL2 maps into that subspace; subtypeL is the inclusion. innerSL is the continuous map given by inner product with its fixed vector.",
+      "conjStarAlgEquiv transports an operator by an isometric equivalence and its inverse. Multiplication of operators means composition. A positive operator is symmetric with nonnegative quadratic form.",
+      "ker is the kernel of a linear map. The superscript orthogonal denotes orthogonal complement in the ambient inner-product space."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "0e18f9a2002b409a512fffc852eb930c420311bd3b3289f5f4fb06e940d4f24e"
+}

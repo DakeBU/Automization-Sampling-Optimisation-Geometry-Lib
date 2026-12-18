@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Proposition 3.3. The stationary number of bounces",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.StationaryBounceCount.stationary_bounce_count",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S3.Thmtheorem3",
+          "label": "Proposition 3.3 (Stationary bounce count)",
+          "scope": "The statement with an unspecified universal constant K_id."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#alg1",
+          "label": "Algorithm 1 (ideal conditional half-turn process)",
+          "scope": "The process and its bounces."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.SS3",
+          "label": "Appendix A.3, first paragraph",
+          "scope": "The law of the state does not change in time, so the proposition follows from Lemma A.3."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.Thmtheorem1",
+          "label": "Proposition A.1",
+          "scope": "The phase space law is stationary."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.E11",
+          "label": "Mean excess (A.11)",
+          "scope": "The case ℓ = 0 bounds the mean rate."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSStationaryBounceCount"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a \\(d\\)-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Let \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\), the standing range of Section 2.2.",
+        "Let \\(\\mu\\propto e^{-V}\\), and let \\(\\pi_\\eta\\) be the law of \\((X,X+\\sqrt\\eta\\,G)\\) for \\(X\\sim\\mu\\) and an independent standard Gaussian vector \\(G\\). The pair \\((x_0,Y)\\) has this law.",
+        "Given \\(Y=y\\), draw the reference point \\(\\widetilde X\\) from \\(\\pi_\\eta^{X\\mid Y=y}\\), independently of \\(x_0\\), and the momentum \\(p_0\\sim\\mathcal N(0,I)\\), independently of all positions. The position and the momentum follow harmonic arcs between bounces. The bounces occur at the rate (3.9), and their clocks are independent of \\(x_0\\), \\(Y\\), \\(\\widetilde X\\) and \\(p_0\\). A bounce at the position \\(x\\) reflects the momentum in the direction \\(\\nabla V(x)-\\nabla V(\\widetilde X)\\).",
+        "The number \\(N_{\\rm b}^{\\rm id}\\) counts the bounces at times in \\([0,\\pi]\\)."
+      ],
+      "statement": "Start the ideal half-turn process of Algorithm 1 at equilibrium: the pair \\((x_0,Y)\\) has the law \\(\\pi_\\eta\\). The expected number of bounces up to time \\(\\pi\\) is at most \\(2\\pi\\beta\\eta\\sqrt d\\). The source does not specify its universal constant; here \\(K_{\\rm id}=2\\pi\\).",
+      "lean_statement": "The first definitions describe Algorithm 1 for a fixed y and a reference point xRef: Φ is the harmonic arc, S the bounce, rate the bounce rate, Λ the rate accumulated along an arc, τ the waiting time, record the list of events, and eventTime the bounce times, with ⊤ for infinity. q y is the conditional law of X given Y = y, γ the Gaussian law, and M y the joint law of the reference point, the momentum and the exponential clocks. π is the law π_η, while tπ is the time π and Real.pi the number. count is the number of bounces up to time π, possibly infinite. The theorem also says that the laws are probability laws and that the count is measurable. The last line is (3.10), with the outer integral over (x₀,y) and the inner one over the remaining randomness.",
+      "formula": "\\mathbb E\\,N_{\\rm b}^{\\rm id}\\le2\\pi\\,\\beta\\eta\\sqrt d.",
+      "boundary": "This is Proposition 3.3 with K_id = 2π, for the process of Algorithm 1 as constructed in the earlier entries. The constant is not claimed to be optimal. The bound concerns the ideal process. The number of gradient queries of the simulation with capped rates is Proposition 4.2 and is not included.",
+      "steps": [
+        {
+          "title": "Count the bounces",
+          "text": "Let \\(T_1\\le T_2\\le\\dots\\) be the bounce times, with \\(T_j=\\infty\\) if there are fewer than \\(j\\) bounces. The number of bounces up to time \\(\\pi\\) is a sum of indicators. Every \\(T_j\\) is a measurable function of \\(y\\), of the reference point, of the starting state and of the exponential clocks, and so is the count.",
+          "formula": "N_{\\rm b}^{\\rm id}=\\sum_{j\\ge1}\\mathbf 1\\{T_j\\le\\pi\\}.",
+          "detail": "In the code n = j − 1 counts from zero, and eventTime … (n+1) is the time of bounce j.",
+          "lean": "  let ind : ((E × E) × (E × E)) × (ℕ → ℝ) → ℕ → ℝ≥0∞ := fun a n =>\n    if eventTime a.1.1.1 a.1.1.2 a.1.2 (ε a.2) (n + 1) ≤ (tπ : WithTop ℝ≥0) then 1 else 0\n  have hind (n : ℕ) : Measurable fun a => ind a n := by\n    have h := (htime (n + 1)).comp (measurable_fst.fst.prodMk\n      (measurable_fst.snd.prodMk (hε.comp measurable_snd)) :\n        Measurable fun a : ((E × E) × (E × E)) × (ℕ → ℝ) => (a.1.1, a.1.2, ε a.2))\n    exact Measurable.ite (h measurableSet_Iic) measurable_const measurable_const\n  have hcount (a : ((E × E) × (E × E)) × (ℕ → ℝ)) :\n      (count a.1.1.1 a.1.1.2 a.1.2 a.2 : ℝ≥0∞) = ∑' n, ind a n := by\n    dsimp only [count]\n    rw [← ENNReal.tsum_set_one, tsum_subtype _ fun _ => (1 : ℝ≥0∞)]\n    exact tsum_congr fun n => by simp only [Set.indicator_apply, Set.mem_ofPred_eq, ind]\n  have hcountM : Measurable fun a : ((E × E) × (E × E)) × (ℕ → ℝ) =>\n      (count a.1.1.1 a.1.1.2 a.1.2 a.2 : ℝ≥0∞) := by\n    simp_rw [hcount]\n    exact Measurable.tsum hind\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/StationaryBounceCount.lean",
+            "source_raw_sha256": "e7a78346c9ee6650cc1ad5264ad8901a5abc073f9d033e1a4daaaffa504230b7",
+            "exact_code_raw_sha256": "3c7f79a045e6dacca1c1c1737b7df997573a426b4b2c194821e793efd334ea6e",
+            "start_line": 176,
+            "end_line": 191
+          }
+        },
+        {
+          "title": "The expected count is the expected integral of the rate",
+          "text": "Fix \\(y\\), the reference point \\(\\widetilde x\\) and the starting state \\(z_0\\), and let \\(Z_t\\) be the state at time \\(t\\). Bounces occur at the rate \\(\\lambda_{\\widetilde x}(Z_t)\\). Hence their expected number is the expected integral of the rate. This is the earlier entry on jump marks, with the mark equal to one.",
+          "formula": "\\mathbb E_{z_0}N_{\\rm b}^{\\rm id}=\\mathbb E_{z_0}\\int_0^\\pi\\lambda_{\\widetilde x}(Z_t)\\,dt.",
+          "detail": "The expectation runs over the exponential clocks only.",
+          "lean": "  -- The expected count from a fixed input is the expected integral of the rate.\n  have hmean (y r : E) (z₀ : E × E) : ∫⁻ w, (count y r z₀ w : ℝ≥0∞) ∂P =\n      ∫⁻ w, (∫⁻ t in Set.Ioc (0 : ℝ) tπ,\n        ENNReal.ofReal (rate r (Z y r z₀ t.toNNReal w))) ∂P := by\n    have h := (hcomp y r z₀ tπ (fun _ => 1) measurable_const).2.2\n    have hl : ∀ w : ℕ → ℝ, (count y r z₀ w : ℝ≥0∞) = ∑' n : ℕ,\n        if ((record y r z₀ (ε w) (n + 1)).elim (fun _ => true) (fun _ => false)) = true ∧\n          (record y r z₀ (ε w) (n + 1)).elim (fun a => (a.1 : ℝ)) (fun _ => 0) ≤ (tπ : ℝ)\n        then (1 : ℝ≥0∞) else 0 := fun w => by\n      rw [hcount (((y, r), z₀), w)]\n      exact tsum_congr fun n => if_congr (live_before_iff (record y r z₀ (ε w) (n + 1)) tπ) rfl rfl\n    simp_rw [hl]\n    simp only [one_mul] at h\n    exact h\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/StationaryBounceCount.lean",
+            "source_raw_sha256": "e7a78346c9ee6650cc1ad5264ad8901a5abc073f9d033e1a4daaaffa504230b7",
+            "exact_code_raw_sha256": "e721a92a600717e417e884c093fa99ba69551ec91a3d42fc82a85bf5ba701079",
+            "start_line": 203,
+            "end_line": 216
+          }
+        },
+        {
+          "title": "The state keeps its law",
+          "text": "Write \\(q=\\pi_\\eta^{X\\mid Y=y}\\) and \\(\\gamma=\\mathcal N(0,I)\\). For fixed \\(y\\) and \\(\\widetilde x\\), the law \\(q\\otimes\\gamma\\) of position and momentum is stationary. If the process starts from this law, then \\(Z_t\\) has the same law for every \\(t\\). Exchange the integrals over time and over the starting state, and average over the independent reference point.",
+          "formula": "\\mathbb E\\int_0^\\pi\\lambda_{\\widetilde X}(Z_t)\\,dt=\\int_0^\\pi\\mathbb E\\,\\lambda_{\\widetilde X}(X,P)\\,dt=\\pi\\;\\mathbb E\\,\\lambda_{\\widetilde X}(X,P).",
+          "detail": "The lemma is stated for any process with a stationary law. The rate is a nonnegative measurable function of the time, the starting state and the clocks, so Tonelli's theorem applies.",
+          "lean": "/-- The expected time integral of a function of the reference point and the state of a\nstationary process is the length of the time interval times its mean at equilibrium. The\nreference point is drawn first; the position is an independent draw from the same law. -/\nprivate theorem stationary_path_integral {X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω]\n    (q γ : Measure X) (P : Measure Ω) [IsProbabilityMeasure q] [IsProbabilityMeasure γ]\n    [IsProbabilityMeasure P] {Z : X → X × X → ℝ≥0 → Ω → X × X}\n    (hZ : Measurable fun a : (X × (X × X)) × ℝ≥0 × Ω => Z a.1.1 a.1.2 a.2.1 a.2.2)\n    (hinv : ∀ r : X, ∀ t : ℝ≥0,\n      MeasurePreserving (fun a : (X × X) × Ω => Z r a.1 t a.2) ((q.prod γ).prod P) (q.prod γ))\n    {g : X × (X × X) → ℝ≥0∞} (hg : Measurable g) (T : ℝ≥0) :\n    ∫⁻ x, ∫⁻ w : (X × X) × Ω, (∫⁻ t in Set.Ioc (0 : ℝ) T,\n        g (w.1.1, Z w.1.1 (x, w.1.2) t.toNNReal w.2)) ∂(q.prod γ).prod P ∂q =\n      T * ∫⁻ a : (X × X) × X, g (a.2, a.1) ∂(q.prod γ).prod q := by\n  let G : X × (X × X) × Ω → ℝ≥0∞ := fun a =>\n    ∫⁻ t in Set.Ioc (0 : ℝ) T, g (a.1, Z a.1 a.2.1 t.toNNReal a.2.2)\n  have hjoint : Measurable fun b : (X × (X × X) × Ω) × ℝ =>\n      g (b.1.1, Z b.1.1 b.1.2.1 b.2.toNNReal b.1.2.2) :=\n    hg.comp (measurable_fst.fst.prodMk (hZ.comp\n      ((measurable_fst.fst.prodMk measurable_fst.snd.fst).prodMk\n        (measurable_snd.real_toNNReal.prodMk measurable_fst.snd.snd))))\n  have hG : Measurable G := hjoint.lintegral_prod_right'\n  have hfix (r : X) : ∫⁻ a : (X × X) × Ω, G (r, a) ∂(q.prod γ).prod P =\n      T * ∫⁻ z, g (r, z) ∂q.prod γ := by\n    have hr : Measurable fun b : ((X × X) × Ω) × ℝ => g (r, Z r b.1.1 b.2.toNNReal b.1.2) :=\n      hjoint.comp ((measurable_const.prodMk measurable_fst).prodMk measurable_snd)\n    dsimp only [G]\n    rw [lintegral_lintegral_swap hr.aemeasurable]\n    have hslice (t : ℝ) : ∫⁻ a : (X × X) × Ω, g (r, Z r a.1 t.toNNReal a.2) ∂(q.prod γ).prod P =\n        ∫⁻ z, g (r, z) ∂q.prod γ :=\n      (hinv r t.toNNReal).lintegral_comp (hg.comp (measurable_const.prodMk measurable_id))\n    simp_rw [hslice]\n    rw [lintegral_const, Measure.restrict_apply MeasurableSet.univ, Set.univ_inter,\n      Real.volume_Ioc, sub_zero, ENNReal.ofReal_coe_nnreal, mul_comm]\n  have hsplit (x : X) : ∫⁻ w : (X × X) × Ω, G (w.1.1, (x, w.1.2), w.2) ∂(q.prod γ).prod P =\n      ∫⁻ r, ∫⁻ p, ∫⁻ s, G (r, (x, p), s) ∂P ∂γ ∂q := by\n    have h1 : Measurable fun w : (X × X) × Ω => G (w.1.1, (x, w.1.2), w.2) := by fun_prop\n    rw [lintegral_prod _ h1.aemeasurable]\n    exact lintegral_prod _ h1.lintegral_prod_right'.aemeasurable\n  have hmerge (r : X) : ∫⁻ x, ∫⁻ p, ∫⁻ s, G (r, (x, p), s) ∂P ∂γ ∂q =\n      ∫⁻ a : (X × X) × Ω, G (r, a) ∂(q.prod γ).prod P := by\n    have h1 : Measurable fun a : (X × X) × Ω => G (r, a) := by fun_prop\n    rw [lintegral_prod _ h1.aemeasurable]\n    exact (lintegral_prod _ h1.lintegral_prod_right'.aemeasurable).symm\n  have h3 : Measurable fun a : (X × X) × X × Ω => G (a.1.2, (a.1.1, a.2.1), a.2.2) := by fun_prop\n  have hswap : Measurable (Function.uncurry fun x r =>\n      ∫⁻ p, ∫⁻ s, G (r, (x, p), s) ∂P ∂γ) := by\n    have h4 : Measurable fun b : ((X × X) × X) × Ω => G (b.1.1.2, (b.1.1.1, b.1.2), b.2) := by\n      fun_prop\n    exact h4.lintegral_prod_right'.lintegral_prod_right'\n  calc _ = ∫⁻ x, ∫⁻ r, ∫⁻ p, ∫⁻ s, G (r, (x, p), s) ∂P ∂γ ∂q ∂q := lintegral_congr hsplit\n    _ = ∫⁻ r, ∫⁻ x, ∫⁻ p, ∫⁻ s, G (r, (x, p), s) ∂P ∂γ ∂q ∂q :=\n        lintegral_lintegral_swap hswap.aemeasurable\n    _ = ∫⁻ r, T * ∫⁻ z, g (r, z) ∂q.prod γ ∂q := lintegral_congr fun r => (hmerge r).trans (hfix r)\n    _ = _ := by\n        have h5 : Measurable fun a : (X × X) × X => g (a.2, a.1) := by fun_prop\n        rw [lintegral_prod_symm' _ h5, lintegral_const_mul _ h5.lintegral_prod_left']\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/StationaryBounceCount.lean",
+            "source_raw_sha256": "e7a78346c9ee6650cc1ad5264ad8901a5abc073f9d033e1a4daaaffa504230b7",
+            "exact_code_raw_sha256": "b84d86702e08571db763aab2500689df941c90bc73b5ab2e5d157b30aa3c4061",
+            "start_line": 19,
+            "end_line": 74
+          }
+        },
+        {
+          "title": "Insert Lemma A.3",
+          "text": "Given \\(Y=y\\), the starting position, the reference point and the momentum are independent with the laws of Lemma A.3. At \\(\\ell=0\\) the level \\(\\bar\\lambda_0\\) is zero, and (A.11) bounds the mean rate.",
+          "formula": "\\mathbb E[N_{\\rm b}^{\\rm id}\\mid Y=y]=\\pi\\,\\mathbb E\\,\\lambda\\le\\pi\\cdot2\\beta\\eta\\sqrt d.",
+          "detail": "The code shows this bound for every y. It combines the two preceding steps with the entry on Lemma A.3.",
+          "lean": "  -- For each `y`, average over the independent position, reference point and momentum.\n  have hy (y : E) : ∫⁻ x, ∫⁻ w, (count y w.1.1 (x, w.1.2) w.2 : ℝ≥0∞) ∂M y ∂q y ≤\n      ENNReal.ofReal (2 * Real.pi * β * η * Real.sqrt (finrank ℝ E)) := by\n    have hZy : Measurable fun a : (E × (E × E)) × ℝ≥0 × (ℕ → ℝ) => Z y a.1.1 a.1.2 a.2.1 a.2.2 :=\n      hZm.comp (((measurable_const.prodMk measurable_fst.fst).prodMk measurable_fst.snd).prodMk\n        measurable_snd)\n    have htail := (EventRateTail.event_rate_tail hα hαβ hV hH hη y).2.2 0 le_rfl\n    have hstat := stationary_path_integral (q y) γ P hZy (hinv y) hrate tπ\n    have hfib (x : E) : ∫⁻ w, (count y w.1.1 (x, w.1.2) w.2 : ℝ≥0∞) ∂M y =\n        ∫⁻ w : (E × E) × (ℕ → ℝ), (∫⁻ t in Set.Ioc (0 : ℝ) tπ, ENNReal.ofReal\n          (rate w.1.1 (Z y w.1.1 (x, w.1.2) t.toNNReal w.2))) ∂((q y).prod γ).prod P := by\n      have h₁ : Measurable fun w : (E × E) × (ℕ → ℝ) =>\n          (count y w.1.1 (x, w.1.2) w.2 : ℝ≥0∞) :=\n        hcountM.comp (((measurable_const.prodMk measurable_fst.fst).prodMk\n          (measurable_const.prodMk measurable_fst.snd)).prodMk measurable_snd)\n      have h₂ : Measurable fun w : (E × E) × (ℕ → ℝ) => ∫⁻ t in Set.Ioc (0 : ℝ) tπ, ENNReal.ofReal\n          (rate w.1.1 (Z y w.1.1 (x, w.1.2) t.toNNReal w.2)) := by\n        have h₃ : Measurable fun b : ((E × E) × (ℕ → ℝ)) × ℝ => ENNReal.ofReal\n            (rate b.1.1.1 (Z y b.1.1.1 (x, b.1.1.2) b.2.toNNReal b.1.2)) :=\n          hrate.comp (measurable_fst.fst.fst.prodMk (hZy.comp\n            ((measurable_fst.fst.fst.prodMk (measurable_const.prodMk measurable_fst.fst.snd)).prodMk\n              (measurable_snd.real_toNNReal.prodMk measurable_fst.snd))))\n        exact h₃.lintegral_prod_right'\n      change ∫⁻ w, _ ∂((q y).prod γ).prod P = _\n      rw [lintegral_prod _ h₁.aemeasurable, lintegral_prod _ h₂.aemeasurable]\n      exact lintegral_congr fun a => hmean y a.1 (x, a.2)\n    calc _ = _ := lintegral_congr hfib\n      _ = _ := hstat\n      _ ≤ (tπ : ℝ≥0∞) * ENNReal.ofReal (2 * β * η * Real.sqrt (finrank ℝ E)) := by\n          gcongr\n          simpa only [mul_zero, Real.sqrt_zero, add_zero, sub_zero, neg_zero, Real.exp_zero,\n            mul_one] using htail\n      _ = _ := by\n          rw [← ENNReal.ofReal_coe_nnreal, ← ENNReal.ofReal_mul tπ.coe_nonneg]\n          congr 1\n          change Real.pi * _ = _\n          ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/StationaryBounceCount.lean",
+            "source_raw_sha256": "e7a78346c9ee6650cc1ad5264ad8901a5abc073f9d033e1a4daaaffa504230b7",
+            "exact_code_raw_sha256": "b422b24e1d6f4340fe8c90783c9e3adfff93d296212bc2549ad1b732fc89da63",
+            "start_line": 234,
+            "end_line": 270
+          }
+        },
+        {
+          "title": "Average over Y",
+          "text": "The bound does not depend on \\(y\\). Split \\(\\pi_\\eta\\) into the law of \\(Y\\) and the conditional law of \\(x_0\\) given \\(Y\\), and integrate.",
+          "formula": "\\mathbb E\\,N_{\\rm b}^{\\rm id}=\\mathbb E\\bigl[\\mathbb E[N_{\\rm b}^{\\rm id}\\mid Y]\\bigr]\\le2\\pi\\,\\beta\\eta\\sqrt d.",
+          "detail": "The lemma holds for any joint law with a conditional kernel R. The main proof applies it to π_η.",
+          "lean": "/-- A bound for the average given `Y = y`, uniform in `y`, bounds the average over the joint law. -/\nprivate theorem lintegral_joint_le {X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω]\n    (π : Measure (X × X)) [IsProbabilityMeasure π] (R : Kernel X X) [IsMarkovKernel R]\n    (hR : (π.map Prod.swap).IsCondKernel R) (W : Kernel X Ω) [IsMarkovKernel W]\n    {f : (X × X) × Ω → ℝ≥0∞} (hf : Measurable f) {C : ℝ≥0∞}\n    (h : ∀ y, ∫⁻ x, ∫⁻ w, f ((x, y), w) ∂W y ∂R y ≤ C) :\n    ∫⁻ z, ∫⁻ w, f (z, w) ∂W z.2 ∂π ≤ C := by\n  have hF : Measurable fun z : X × X => ∫⁻ w, f (z, w) ∂W z.2 :=\n    hf.lintegral_kernel_prod_right' (κ := W.comap Prod.snd measurable_snd)\n  have hF' : Measurable fun z : X × X => ∫⁻ w, f (z.swap, w) ∂W z.1 := hF.comp measurable_swap\n  have : IsProbabilityMeasure (π.map Prod.swap) :=\n    Measure.isProbabilityMeasure_map measurable_swap.aemeasurable\n  calc ∫⁻ z, ∫⁻ w, f (z, w) ∂W z.2 ∂π\n      = ∫⁻ z, ∫⁻ w, f (z.swap, w) ∂W z.1 ∂π.map Prod.swap :=\n        (lintegral_map hF' measurable_swap).symm\n    _ = ∫⁻ y, ∫⁻ x, ∫⁻ w, f ((x, y), w) ∂W y ∂R y ∂(π.map Prod.swap).fst := by\n        conv_lhs => rw [← (π.map Prod.swap).disintegrate R]\n        exact Measure.lintegral_compProd hF'\n    _ ≤ ∫⁻ _, C ∂(π.map Prod.swap).fst := lintegral_mono h\n    _ = C := by simp\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/StationaryBounceCount.lean",
+            "source_raw_sha256": "e7a78346c9ee6650cc1ad5264ad8901a5abc073f9d033e1a4daaaffa504230b7",
+            "exact_code_raw_sha256": "e5d6c7ca7971f300e9dce1dfcfa3a6ece9e9e61fc2d347ce5b95f34cbf69808e",
+            "start_line": 87,
+            "end_line": 106
+          }
+        }
+      ],
+      "lean_proof": "Write the count as a sum of indicators, replace its mean by the integrated rate, use that the state keeps its law, and insert Lemma A.3.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.StationaryBounceCount.stationary_path_integral",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.StationaryBounceCount.live_before_iff",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.StationaryBounceCount.lintegral_joint_le"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator.actual_marked_bounce_compensator",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2StrongContinuity.actual_l2_strong_continuity",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualFiniteJumpRecursion.actual_fixed_reference_finite_jump_recursion",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity.actual_one_step_density",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.EventRateTail.event_rate_tail",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.UnitExponentialProduct.unit_exponential_product_laws",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one"
+      ],
+      "mathlib_dependencies": [
+        "ENNReal.tsum_set_one",
+        "MeasureTheory.lintegral_lintegral_swap",
+        "MeasureTheory.lintegral_prod",
+        "MeasureTheory.MeasurePreserving.lintegral_comp",
+        "MeasureTheory.Measure.lintegral_compProd"
+      ]
+    }
+  ]
+}

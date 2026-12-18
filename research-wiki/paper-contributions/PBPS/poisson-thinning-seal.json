@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "base_commit": "a5a111c57600314010f6319f9ee53c6812dc80ea",
+  "source": "https://arxiv.org/html/2609.06905v1#S2.SS1.p3",
+  "source_anchor": "Section 2.1, third paragraph (Poisson thinning), and the loop of the capped-rate simulation in Section 4.2.",
+  "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.PoissonThinning.poisson_thinning_loop",
+  "exact_public_header": "theorem poisson_thinning_loop {Θ X : Type*} [MeasurableSpace Θ] [MeasurableSpace X]\n    {Φ : Θ → ℝ → X → X} {S : Θ → X → X} {rate : Θ → X → ℝ} {L T : ℝ} (hL : 0 < L)\n    (hpos : ∀ θ z, 0 ≤ rate θ z)\n    (hΦ : Measurable fun a : Θ × ℝ × X => Φ a.1 a.2.1 a.2.2)\n    (hS : Measurable fun a : Θ × X => S a.1 a.2)\n    (hrate : Measurable fun a : Θ × X => rate a.1 a.2)\n    (hzero : ∀ θ z, Φ θ 0 z = z)\n    (hflow : ∀ θ s t z, 0 ≤ s → 0 ≤ t → Φ θ (s + t) z = Φ θ t (Φ θ s z)) :\n    let Q : Measure (ℕ → ℝ × ℝ) := Measure.infinitePi fun _ : ℕ =>\n      (expMeasure L).prod (volume.restrict (Set.Icc 0 1))\n    let pass : Θ → ℝ × ℝ → ℝ × X × ℕ → ℝ × X × ℕ := fun θ a s =>\n      if s.1 < T then\n        let u := min a.1 (T - s.1)\n        let z := Φ θ u s.2.1\n        if s.1 + u < T then\n          (s.1 + u, if a.2 ≤ min 1 (rate θ z / L) then S θ z else z, s.2.2 + 1)\n        else (s.1 + u, z, s.2.2)\n      else s\n    let loop : Θ → ℝ × X × ℕ → (ℕ → ℝ × ℝ) → ℕ → ℝ × X × ℕ := fun θ s ω n =>\n      Nat.rec s (fun k r => pass θ (ω k) r) n\n    let final : Θ → ℝ × X × ℕ → (ℕ → ℝ × ℝ) → ℝ × X × ℕ := fun θ s ω =>\n      loop θ s ω (sInf {n | T ≤ (loop θ s ω n).1})\n    IsProbabilityMeasure Q ∧\n    (∀ θ s, s.1 ≤ T → ∀ᵐ ω ∂Q, ∃ n, (loop θ s ω n).1 = T) ∧\n    (Measurable fun a : (Θ × ℝ × X × ℕ) × (ℕ → ℝ × ℝ) => final a.1.1 a.1.2 a.2) ∧\n    (∀ θ s, s.1 ≤ T →\n      ∫⁻ ω, ((final θ s ω).2.2 : ℝ≥0∞) ∂Q = s.2.2 + ENNReal.ofReal (L * (T - s.1))) ∧\n    ∀ θ, ∀ f : X → ℝ≥0∞, Measurable f → (∀ z, f z ≤ 1) →\n      let value : ℝ → X → ℝ≥0∞ := fun t z => ∫⁻ ω, f (final θ (t, z, 0) ω).2.1 ∂Q\n      (Measurable fun a : ℝ × X => value a.1 a.2) ∧ (∀ z, value T z = f z) ∧\n      ∀ s t z, s ≤ t → t ≤ T →\n        value s z + ∫⁻ v in Set.Ioc s t, ENNReal.ofReal (min (rate θ (Φ θ (v - s) z)) L) *\n            value v (Φ θ (v - s) z) =\n          value t (Φ θ (t - s) z) + ∫⁻ v in Set.Ioc s t,\n            ENNReal.ofReal (min (rate θ (Φ θ (v - s) z)) L) * value v (S θ (Φ θ (v - s) z))",
+  "header_sha256": "792c08680d534c053c9c6d4cb38573be9c35137a2f7afae6ab9bce1da3a67a8a",
+  "digest_convention": "Exact UTF-8 header without trailing newline.",
+  "binder_audit": [
+    "TYPING: Θ and X are measurable spaces; no topology is used.",
+    "SOURCE: L > 0 is the rate cap λ̄, and the rate is nonnegative.",
+    "TYPING: the flow, the jump map and the rate are jointly measurable.",
+    "SOURCE: Φ_0 is the identity and Φ_{s+t} = Φ_t ∘ Φ_s for s,t ≥ 0; the harmonic flow (4.5) has both properties.",
+    "No other hypothesis. The final time T is arbitrary; the conclusions concern starting times up to T."
+  ],
+  "definition_audit": [
+    "Q is the law of independent pairs of an Exp(L) waiting time and a uniform variable on [0,1].",
+    "pass is the body of the while-loop of the capped-rate simulation in Section 4.2. A state whose time has reached T is left unchanged.",
+    "final is the state after the first pass that reaches T. If no pass reached T, it would be the starting state; this has probability zero."
+  ],
+  "source_proof_graph": [
+    "Section 2.1 recalls the method and its truncated version with a reference, without a proof.",
+    "The proof of Proposition 4.2(ii) counts the arrivals of the proposal clock."
+  ],
+  "freeze_record": "The header was fixed before the blind reconstruction.",
+  "reuse_search": [
+    "Samplinglib: PoissonRejection and PoissonQueryTail treat a rejection step with a Poisson number of factors. No declaration simulates a jump process along a flow or identifies its jump rate.",
+    "Pinned Mathlib: exponential laws, infinite product measures and integration by parts for absolutely continuous functions. It has no Poisson process and no thinning theorem.",
+    "SLT and ATLAS: searched for Poisson thinning; nothing was ported."
+  ],
+  "real_consumers": [
+    "samplewiki-route: PBPS Proposition 4.2, for the capped simulation of the half-turn process",
+    "samplewiki-route: PBPS Theorem 4.3 and Corollary 4.4, for the expected number of gradient queries"
+  ],
+  "consumer": "samplewiki-route: PBPS Proposition 4.2, for the capped simulation of the half-turn process",
+  "truth_boundary": "The thinning loop with a cap for a general flow, jump map and rate: termination, mean number of evaluations, measurability and the backward equation with the truncated rate."
+}

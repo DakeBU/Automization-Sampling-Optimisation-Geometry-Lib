@@ -1,0 +1,301 @@
+{
+  "id": "ASTIS-RT-20261215-PBPSFirstOrderProx",
+  "state": "accepted",
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "url": "https://arxiv.org/html/2609.06905v1#S4.E4",
+    "anchor": "Section 4.1, second paragraph: gradient descent for the regularized potential and the query bound (4.4).",
+    "original_text": "Let V ∈ C²(ℝ^d) with αI ≼ ∇²V ≼ βI and 0 < α ≤ β, and let 0 < η ≤ 1/β. For V_y = V + ‖· − y‖²/(2η), the number ‖y − η∇V(x) − x‖ equals η‖∇V_y(x)‖. V_y is (α+η⁻¹)-strongly convex and (β+η⁻¹)-smooth, with condition number at most two. For example, gradient descent with the step size 2/(α+β+2η⁻¹) contracts the distance to the minimizer by a universal factor at every iteration, and η‖∇V_y‖ has the same geometric decrease up to a factor of two. Consequently there is a universal constant K_prox ≥ 1, which the paper does not specify, such that this method, started at x, finds a point x̂₊ with ‖y − η∇V(x̂₊) − x̂₊‖ ≤ √(dη) (4.1) with at most K_prox[1 + log(1 + ‖y − η∇V(x) − x‖/√(dη))] gradient queries (4.4). A gradient query certifies the stopping condition, so neither function values nor an exact proximal oracle are needed.",
+    "text_sha256": "fec847edddb4b27bea110822a48dbb943f84c499bba23d6f78a9983138d1f260"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx.first_order_prox",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let residual : E → E → ℝ := fun y x => ‖y - η • gradient V x - x‖\n    let step : E → E → E := fun y x =>\n      x - (2 / ((α : ℝ) + β + 2 / η)) • (gradient V x + η⁻¹ • (x - y))\n    let stop : E → E → ℕ := fun y x =>\n      sInf {n | residual y ((step y)^[n] x) ≤ Real.sqrt (finrank ℝ E * η)}\n    (∀ y x : E, gradient (fun z => V z + ‖z - y‖ ^ 2 / (2 * η)) x = gradient V x + η⁻¹ • (x - y) ∧\n      residual y x = η * ‖gradient (fun z => V z + ‖z - y‖ ^ 2 / (2 * η)) x‖) ∧\n    (∀ (y x : E) (n : ℕ), residual y ((step y)^[n] x) ≤ (1 / 3) ^ n * residual y x) ∧\n    (∀ y x : E, residual y ((step y)^[stop y x] x) ≤ Real.sqrt (finrank ℝ E * η) ∧\n      (stop y x : ℝ) + 1 ≤\n        2 * (1 + Real.log (1 + residual y x / Real.sqrt (finrank ℝ E * η)))) ∧\n    Measurable (fun a : E × E => stop a.1 a.2) ∧\n    Measurable (fun a : E × E => (step a.1)^[stop a.1 a.2] a.2)",
+    "statement_sha256": "5efc9d843231e419cdf7a9501e7cb4b032b4682f4a5fbc426b5ed9fab209e047",
+    "compiled": true,
+    "formalizer": "zhouhj1214",
+    "decoder_context": [
+      "E is a finite-dimensional real inner-product space with its Borel sets and its canonical volume; dimension zero is allowed, and finrank ℝ E is the dimension. gradient is the gradient for the inner product, and fderiv is the Fréchet derivative, which is zero where a function is not differentiable. The assumptions on V are literal hypotheses of the statement.",
+      "f^[n] is the n-fold iterate of a map f from a space to itself, and f^[0] is the identity. sInf of a set of natural numbers is its least element, and 0 for the empty set.",
+      "Real.log is the natural logarithm and Real.sqrt the nonnegative square root. Real division by zero is zero. α and β are nonnegative real numbers. A natural number in a real expression is read as a real number.",
+      "The let bindings define objects; a name does not prove the property that it suggests."
+    ]
+  },
+  "reconstruction": {
+    "text": "SETTING. Let E be a finite-dimensional real inner-product space with its norm ‖·‖ and its Borel σ-algebra, and let d := dim E. The case d = 0 is allowed. Let V : E → ℝ be twice continuously differentiable on all of E. Let α, β, η be real numbers with\n\n    0 < α ≤ β,    η > 0,    βη ≤ 1,\n\nand suppose that for all x, v ∈ E\n\n    α‖v‖² ≤ D²V(x)[v, v] ≤ β‖v‖².\n\nHere D²V(x)[v, v] is the second Fréchet derivative of V at x, applied twice to v. Below, ∇ is the gradient with respect to the inner product of E.\n\nDEFINITIONS. For y, x ∈ E define:\n\n    the residual    r(y, x) := ‖y − η∇V(x) − x‖;\n\n    one step    T_y(x) := x − h·(∇V(x) + η⁻¹(x − y)),    with the number h := 2/(α + β + 2/η);\n\n    the iterates    T_y^0(x) := x  and  T_y^{n+1}(x) := T_y(T_y^n(x)) for n = 0, 1, 2, …, where y stays fixed;\n\n    the stopping index    N(y, x) := the least n ∈ {0, 1, 2, …} with r(y, T_y^n(x)) ≤ √(dη), and N(y, x) := 0 if there is no such n.\n\nSTATEMENT. Under these assumptions, all five of the following assertions hold.\n\n(1) For all y, x ∈ E: the function F_y : E → ℝ, F_y(z) := V(z) + ‖z − y‖²/(2η), has at the point x the gradient\n\n    ∇F_y(x) = ∇V(x) + η⁻¹(x − y),    and    r(y, x) = η·‖∇F_y(x)‖.\n\n(2) For all y, x ∈ E and every integer n ≥ 0:\n\n    r(y, T_y^n(x)) ≤ (1/3)^n · r(y, x).\n\n(3) For all y, x ∈ E:\n\n    r(y, T_y^{N(y,x)}(x)) ≤ √(dη)    and    N(y, x) + 1 ≤ 2·(1 + log(1 + r(y, x)/√(dη))).\n\nHere log is the natural logarithm. The denominator √(dη) is 0 only when d = 0, and then the quotient is read as 0.\n\n(4) The map (y, x) ↦ N(y, x) from E × E to {0, 1, 2, …} is measurable.\n\n(5) The map (y, x) ↦ T_y^{N(y,x)}(x) from E × E to E is measurable.\n\nIn (4) and (5), E × E carries the product of the Borel σ-algebras, {0, 1, 2, …} carries the σ-algebra of all its subsets, and E carries its Borel σ-algebra. Everything is asserted for every y and every x, and in (2) for every n. There is no exceptional null set, and no probability occurs.\n\nINTERPRETATION (not part of the literal statement). By (1), one step is T_y(x) = x − h∇F_y(x). The iteration is therefore gradient descent for F_y, that is, for V plus a quadratic penalty centred at y, with the constant step size h and the starting point x. The Hessian of F_y lies between α + 1/η and β + 1/η, and h is 2 divided by the sum of these two numbers. The residual r(y, x) is η times the norm of ∇F_y(x), and it is 0 exactly when x + η∇V(x) = y. By (2), each step reduces the residual by a factor of at least 3. The iteration stops at the first iterate, the starting point included, whose residual is at most √(dη). The first half of (3) says that the iterate with index N(y, x) passes this test. Such an index therefore always exists, and the convention N(y, x) := 0 for the empty case is never needed. The second half of (3) bounds the number of steps plus one; N(y, x) + 1 is the number of points T_y^0(x), …, T_y^{N(y,x)}(x) that are tested. The statement itself does not mention the number of gradient evaluations. If d = 0, then every residual is 0, N(y, x) = 0, and the second half of (3) reads 1 ≤ 2.",
+    "text_sha256": "7fb6632fd8729b34788fba4688193454fd0bad3b3115babfc86f4b21ed389f74",
+    "lean_statement_sha256": "5efc9d843231e419cdf7a9501e7cb4b032b4682f4a5fbc426b5ed9fab209e047",
+    "run_artifact": "runs/semantic-roundtrip/ASTIS-BLIND-result-20261215-first-order-prox.json",
+    "decoder": "independent-mathematical-decoder-z3-c07d",
+    "decoder_run_sha256": "4abdd3d76baa906f45c1d999c8af55098264da3c679b98d5bf253cd41f395785",
+    "decoder_packet_sha256": "98e59d4e26ac4d75543459d22dd4df5a96b01dc2dc718b93300707a891345edb",
+    "source_text_visible": false,
+    "input_artifacts": [
+      "lean-statement",
+      "approved-definition-context"
+    ]
+  },
+  "semantic_slots": {
+    "objects": {
+      "original": "The regularized potential V_y = V + ‖·−y‖²/(2η). The quantity ‖y − η∇V(x) − x‖ = η‖∇V_y(x)‖ of (4.1). Gradient descent on V_y with the step size 2/(α+β+2η⁻¹), started at x. The number of gradient queries until (4.1) is certified.",
+      "reconstructed": "The function F_y(z) = V(z) + ‖z−y‖²/(2η), the residual r(y,x) = ‖y − η∇V(x) − x‖ = η‖∇F_y(x)‖, the step T_y(x) = x − h∇F_y(x) with h = 2/(α+β+2/η), its iterates from x, and the first index N(y,x) at which the residual is at most √(dη).",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 61 (residual), 62–63 (step), 64–65 (first index), 66–67 (gradient of V_y and the identity for the residual). One evaluation of ∇V at an iterate gives its residual and the next iterate. So N + 1 is the number of gradient queries. It includes the query at the start and the query that certifies the last iterate. In my scratch file LitB.lean I proved that the iterates and the tests up to index N depend on ∇V only through its values at these N + 1 points."
+    },
+    "domains": {
+      "original": "V ∈ C²(ℝ^d) with (1.1), 0 < η ≤ 1/β, and points y and x in ℝ^d. The paper takes d ≥ 1.",
+      "reconstructed": "V on a finite-dimensional real inner-product space, dimension zero included; η > 0 with βη ≤ 1; all y and x in the space.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 54–56, 60 and 66–73. An orthonormal basis identifies the space with ℝ^d. In dimension zero the residual is zero, the quotient by √(dη) = 0 is read as 0, and the bound says 1 ≤ 2 (Lean lines 134–136)."
+    },
+    "quantifiers": {
+      "original": "There is one constant K_prox ≥ 1. For all V, η and y and every start x the method finds a point with (4.1) within the stated number of queries.",
+      "reconstructed": "For all V, α, β and η, for all y and x, and for every n in the decay estimate. The constant is the number 2. There is no exceptional set.",
+      "relation": "equivalent",
+      "evidence": "Lean lines 66, 68 and 69. My theorem estimate_4_4 in LitB.lean has the paper's order: first one K, then d, V, α, β, η, y and x."
+    },
+    "assumptions": {
+      "original": "(1.1): αI ≼ ∇²V ≼ βI with 0 < α ≤ β and V ∈ C². The range η ≤ 1/β, “as in the application below”.",
+      "reconstructed": "0 < α ≤ β, V ∈ C², α‖v‖² ≤ D²V(x)[v,v] ≤ β‖v‖², η > 0 and βη ≤ 1.",
+      "relation": "equivalent",
+      "evidence": "Lean lines 57–60. The bounds on the quadratic form are the matrix inequality (1.1). Since β > 0, βη ≤ 1 is the same as η ≤ 1/β."
+    },
+    "conclusion": {
+      "original": "The method finds x̂₊ with ‖y − η∇V(x̂₊) − x̂₊‖ ≤ √(dη) (4.1), and it uses at most K_prox[1 + log(1 + ‖y − η∇V(x) − x‖/√(dη))] gradient queries (4.4). On the way: the distance to the minimizer contracts by a universal factor in every iteration, and η‖∇V_y‖ has the same geometric decrease up to a factor of two.",
+      "reconstructed": "The residual at the stopping index is at most √(dη), and N + 1 ≤ 2(1 + log(1 + r(y,x)/√(dη))). The residual after n steps is at most 3⁻ⁿ times the residual at the start. The stopping index and the returned point are measurable functions of (y,x).",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 69–71 are (4.1) and (4.4) with the constant 2. Line 68 is the geometric decrease of the residual, without the factor of two. Lines 72–73 are the measurability."
+    },
+    "scopes": {
+      "original": "The bound is for this routine alone, for every start, and without function values or an exact proximal oracle. The query budget Q_prox and the reported failure belong to Section 4.3.",
+      "reconstructed": "The statement is deterministic and holds for every y and x. It contains no budget and no failure.",
+      "relation": "same",
+      "evidence": "Lean lines 66–73. The step and the test use the points, ∇V and the numbers α, β, η and d, but no value of V (lines 61–65). The boundary of the lesson says that the budget and the failure belong to Theorem 4.3."
+    },
+    "constant_dependencies": {
+      "original": "K_prox is universal and not specified. The contraction factor is universal and not specified.",
+      "reconstructed": "The number 2 in the query bound and the factor 1/3 for the residual. Neither depends on the space, V, α, β, η, y or x.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 68 and 71. By hand: (β−α)/(α+β+2η⁻¹) ≤ 1/3, because β ≤ η⁻¹. With q = r(y,x)/√(dη) and n = ⌈log(1+q)⌉ one has 3⁻ⁿq ≤ 1 and n + 1 ≤ 2 + log(1+q) ≤ 2(1 + log(1+q))."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "constant_dependencies",
+      "severity": "informational",
+      "description": "The paper does not name K_prox. Lean proves (4.4) with the constant 2. The reader text says that the source does not specify its constant.",
+      "evidence": "Section 4.1, the sentence before (4.4); Lean line 71; statement of the lesson."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "The paper argues with the distance to the minimizer and loses a factor of two when it passes to the residual. Lean shows that the residual itself decreases at least by the factor three in every step. The distance to the minimizer does not occur in the Lean statement. Its contraction by the factor 1/3 follows from the theorem on gradient descent that the proof uses; I derived it in my scratch file LitB2.lean. The last row of the publication file describes this difference correctly and now calls it a generalization.",
+      "evidence": "Section 4.1, second paragraph; Lean lines 68 and 95–123; last row of the publication file; second step of the lesson."
+    },
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "Lean includes dimension zero, where √(dη) = 0. The quotient in (4.4) is then read as 0. The residual is zero, the method stops at the start after one query, and the bound is 2. The paper does not consider this case. The boundary of the lesson now describes it.",
+      "evidence": "Lean lines 54–55 (no condition on the dimension) and 134–136; (4.4); boundary of the lesson."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "The paper does not mention the measurability of the stopping index and of the returned point. The proof of Theorem 4.3 in Lean needs it, because the algorithm calls the solver at random points.",
+      "evidence": "Lean lines 72–73; the algorithm “Implementable Proximal BPS” of Section 4.3, line 6; ImplementableSampler.lean, line 1630."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "source_review": {
+    "state": "accepted",
+    "evidence": "This is my second review of this entry. I checked commit e00bb2603244accb8eaebbdc667d2edbf3245af0. Since my first review only the reader texts and the records of this entry changed. The Lean file, its test, all 216 project files that the four entries of this batch and their tests need, the Lean version and the list of packages are byte-identical to those that I compiled in the first review. So I did not build the 216 files again. In the first review all of them compiled, no log reported a use of sorry, and the kernel checker leanchecker accepted all 216 modules and rejected a false control theorem. I compiled the Lean file and its test again, with exit code 0 and without warnings; the axioms are propext, Classical.choice and Quot.sound. The new packet has the same source text, Lean statement and reconstruction as the packet of the first review. Only the reader texts and the digests that depend on them differ. I recomputed the digests of the packet, the source text, the statement, the reconstruction and the decoder's run, and the digest that binds the reader texts to the commit. All agree. The statement in the packet is Lean lines 53–73 with another name. The five Lean excerpts of the lesson equal the cited lines byte for byte, and their hashes are right. I judged the entry as a whole again. For this I read the Lean statement, the source text, the reconstruction, the complete lesson and the publication record, and I compared them with the cited passages of the paper (HTML version of arXiv:2609.06905v1, SHA-256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e). For the first review I had read (1.1), Sections 2.2, 2.3 and 4, and the proof of Proposition 4.2 in Appendix A.3. The source text in the packet is an accurate paraphrase. The reconstruction follows from the Lean statement and the definition context, and I found no sign that the source steered it. All remarks of my first review on the reader texts were taken up. The statement now uses the name r_y(x) of the assumptions. The boundary is right about dimension zero: the residual is zero there, the method makes one query, and the bound is 2. The new reason in the last row of the publication record is right: Lean applies the contraction to two consecutive iterates and obtains the geometric decrease without the factor of two. Every step of the lesson follows from the steps before it and from the results that it names. All formulas of the lesson and the publication record can be typeset without errors, and the repository's check of publication records reports no error for this entry. In the first review I derived (4.4) in the paper's form on ℝ^d from the reviewed theorem alone, with one constant K that is chosen before the dimension, V, η, y and x. I compiled this file (LitB.lean) again with exit code 0. My numerical experiments of the first review concern the same statement, and I did not repeat them. My session automatically loaded the contributor instructions of the repository and an index of notes that has a few lines about this project. I opened none of these notes. Neither the instructions nor the index influenced the review.",
+    "run_artifact": "runs/semantic-roundtrip/ASTIS-REVIEW-result-20261215-first-order-prox-v2.json",
+    "reviewer": "independent-source-lean-verifier-s41-7c2e",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "reviewer_packet_sha256": "679ec0c90693d89f3e89b5c6fb8b45172addaa0aa35ffa395b2eac819a938909",
+    "review_run_sha256": "ca8159cebc7968f4d1f79096d24d9f74b103bf0b67a7b05914af9170cd1883a4"
+  },
+  "repairs": [],
+  "publication_binding_sha256": "c1412a4fbe70a8840a6bf4cb0ce3c0074fd50779a8f9191dd56a5df56a2123f4",
+  "publication_context": {
+    "file": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.SmoothedPicardHMC.TerminalReferenceGradientDescent\nimport AutoSamplingTheory.TechnicalLemmas.Analysis.GradientDescentOptimalStep\nimport AutoSamplingTheory.TechnicalLemmas.Probability.PoissonThinning\nimport Mathlib.Analysis.Complex.ExponentialBounds\n\n/-!\n# The proximal solver of Proximal BPS\n\nThe estimate (4.4) of arXiv:2609.06905v1. The sampler of Theorem 4.1 needs an approximate proximal\npoint. Gradient descent on the regularized potential `V_y(x) = V(x) + ‖x - y‖² / (2η)` finds one. For\n`β η ≤ 1` the potential `V_y` has a condition number of at most two, and one step with the step size\n`2 / (α + β + 2 / η)` reduces the residual `‖y - η ∇V(x) - x‖` by the factor three. The number of\ngradient queries is therefore logarithmic in the initial residual.\n-/\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx\n\nopen Module\nopen scoped NNReal\nopen private regularized_data from\n  AutoSamplingTheory.ExampleCases.SmoothedPicardHMC.TerminalReferenceGradientDescent\nopen private measurable_at_first from\n  AutoSamplingTheory.TechnicalLemmas.Probability.PoissonThinning\nnoncomputable section\n\n/-- A quantity that starts at `r` and is divided by three in every step is at most `s` after\nlogarithmically many steps. -/\nprivate theorem first_small {r s : ℝ} (hr : 0 ≤ r) (hs : 0 < s) :\n    ∃ n : ℕ, (1 / 3 : ℝ) ^ n * r ≤ s ∧ (n : ℝ) + 1 ≤ 2 * (1 + Real.log (1 + r / s)) := by\n  have hq : 0 ≤ r / s := div_nonneg hr hs.le\n  have hl : 0 ≤ Real.log (1 + r / s) := Real.log_nonneg (by linarith)\n  refine ⟨⌈Real.log (1 + r / s)⌉₊, ?_, ?_⟩\n  · have h1 : (1 / 3 : ℝ) ^ ⌈Real.log (1 + r / s)⌉₊ ≤ (1 + r / s)⁻¹ := by\n      calc (1 / 3 : ℝ) ^ ⌈Real.log (1 + r / s)⌉₊ ≤ Real.exp (-1) ^ ⌈Real.log (1 + r / s)⌉₊ := by\n            refine pow_le_pow_left₀ (by norm_num) ?_ _\n            rw [Real.exp_neg, one_div]\n            exact inv_anti₀ (Real.exp_pos 1) (Real.exp_one_lt_d9.le.trans (by norm_num))\n        _ = Real.exp (-(⌈Real.log (1 + r / s)⌉₊ : ℝ)) := by\n            rw [← Real.exp_nat_mul]; congr 1; ring\n        _ ≤ Real.exp (-Real.log (1 + r / s)) :=\n            Real.exp_le_exp.2 (neg_le_neg (Nat.le_ceil _))\n        _ = (1 + r / s)⁻¹ := by rw [Real.exp_neg, Real.exp_log (by linarith)]\n    calc _ ≤ (1 + r / s)⁻¹ * r := mul_le_mul_of_nonneg_right h1 hr\n      _ ≤ s := by\n          rw [inv_mul_le_iff₀ (by linarith)]\n          have e : (1 + r / s) * s = s + r := by field_simp\n          linarith\n  · have := Nat.ceil_lt_add_one hl\n    linarith\n\n/-- **The estimate (4.4) of arXiv:2609.06905v1**, with `K_prox = 2`. The solver evaluates `∇V` at the\nstart and at every iterate, and it stops at the first point whose residual is small enough. -/\ntheorem first_order_prox\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let residual : E → E → ℝ := fun y x => ‖y - η • gradient V x - x‖\n    let step : E → E → E := fun y x =>\n      x - (2 / ((α : ℝ) + β + 2 / η)) • (gradient V x + η⁻¹ • (x - y))\n    let stop : E → E → ℕ := fun y x =>\n      sInf {n | residual y ((step y)^[n] x) ≤ Real.sqrt (finrank ℝ E * η)}\n    (∀ y x : E, gradient (fun z => V z + ‖z - y‖ ^ 2 / (2 * η)) x = gradient V x + η⁻¹ • (x - y) ∧\n      residual y x = η * ‖gradient (fun z => V z + ‖z - y‖ ^ 2 / (2 * η)) x‖) ∧\n    (∀ (y x : E) (n : ℕ), residual y ((step y)^[n] x) ≤ (1 / 3) ^ n * residual y x) ∧\n    (∀ y x : E, residual y ((step y)^[stop y x] x) ≤ Real.sqrt (finrank ℝ E * η) ∧\n      (stop y x : ℝ) + 1 ≤\n        2 * (1 + Real.log (1 + residual y x / Real.sqrt (finrank ℝ E * η)))) ∧\n    Measurable (fun a : E × E => stop a.1 a.2) ∧\n    Measurable (fun a : E × E => (step a.1)^[stop a.1 a.2] a.2) := by\n  intro residual step stop\n  have hβ : 0 < (β : ℝ) := hα.trans_le (by exact_mod_cast hαβ)\n  have hαβ' : (α : ℝ) ≤ β := by exact_mod_cast hαβ\n  have hgc : Continuous (gradient V) :=\n    AutoSamplingTheory.TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one\n      (hV.of_le (by norm_num))\n  let r : ℝ≥0 := ⟨η⁻¹, inv_nonneg.2 hη.le⟩\n  have hfun (y : E) : (fun z : E => V z + ‖z - y‖ ^ 2 / (2 * η)) =\n      fun z => V z + (r : ℝ) / 2 * ‖z - y‖ ^ 2 := by\n    funext z\n    change _ = V z + η⁻¹ / 2 * ‖z - y‖ ^ 2\n    field_simp\n  have hgrad (y x : E) : gradient (fun z => V z + ‖z - y‖ ^ 2 / (2 * η)) x =\n      gradient V x + η⁻¹ • (x - y) := by\n    rw [hfun]\n    exact (regularized_data hV hH y).2.2.2.1 x\n  have hres (y x : E) : residual y x = η * ‖gradient V x + η⁻¹ • (x - y)‖ := by\n    have e : y - η • gradient V x - x = -(η • (gradient V x + η⁻¹ • (x - y))) := by\n      rw [smul_add, smul_smul, mul_inv_cancel₀ hη.ne', one_smul]; abel\n    change ‖y - η • gradient V x - x‖ = _\n    rw [e, norm_neg, norm_smul, Real.norm_of_nonneg hη.le]\n  -- One step of gradient descent divides the residual by three.\n  have hone (y x : E) : residual y (step y x) ≤ 1 / 3 * residual y x := by\n    obtain ⟨hF, hsc, -, hg, hu⟩ := regularized_data (r := r) hV hH y\n    set F : E → ℝ := fun z => V z + (r : ℝ) / 2 * ‖z - y‖ ^ 2 with hFdef\n    have hr : (r : ℝ) = η⁻¹ := rfl\n    have hr0 : 0 < (r : ℝ) := inv_pos.2 hη\n    have hrβ : (β : ℝ) ≤ r := by rw [hr, le_inv_comm₀ hβ hη, ← one_div, le_div_iff₀ hβ]; linarith\n    let h : ℝ := 2 / ((α + r : ℝ) + (β + r))\n    have hh : 0 < h := by positivity\n    have hT (z : E) : step y z = z - h • gradient F z := by\n      have e : (2 : ℝ) / ((α : ℝ) + β + 2 / η) = h := by\n        change _ = 2 / ((α + r : ℝ) + (β + r))\n        rw [hr]; congr 1; ring\n      change z - (2 / ((α : ℝ) + β + 2 / η)) • (gradient V z + η⁻¹ • (z - y)) = _\n      rw [e, hg, hr]\n    have hcon := (AutoSamplingTheory.TechnicalLemmas.Analysis.GradientDescentOptimalStep.optimal_gradient_step\n      hF hsc (by positivity) (by positivity) (by linarith) hu x (step y x)).1\n    have hdisp (z : E) : step y z - z = -(h • gradient F z) := by rw [hT]; abel\n    change ‖step y x - h • gradient F (step y x) - (x - h • gradient F x)‖ ≤ _ at hcon\n    rw [← hT x, ← hT (step y x), hdisp (step y x), hdisp x, norm_neg, norm_neg, norm_smul, norm_smul,\n      Real.norm_of_nonneg hh.le] at hcon\n    have hθ : (β + r - (α + r)) / ((α + r : ℝ) + (β + r)) ≤ 1 / 3 := by\n      rw [div_le_iff₀ (by positivity)]; linarith\n    have hn := norm_nonneg (gradient F x)\n    have hcon' : h * ‖gradient F (step y x)‖ ≤ h * (1 / 3 * ‖gradient F x‖) :=\n      hcon.trans (by nlinarith [mul_nonneg hh.le hn])\n    have hstep := le_of_mul_le_mul_left hcon' hh\n    rw [hres y (step y x), hres y x, ← hr, ← hg, ← hg]\n    nlinarith\n  have hdecay (y x : E) (n : ℕ) : residual y ((step y)^[n] x) ≤ (1 / 3) ^ n * residual y x := by\n    induction n with\n    | zero => simp\n    | succ n ih =>\n      rw [Function.iterate_succ_apply']\n      calc residual y (step y ((step y)^[n] x)) ≤ 1 / 3 * residual y ((step y)^[n] x) := hone _ _\n        _ ≤ 1 / 3 * ((1 / 3) ^ n * residual y x) := mul_le_mul_of_nonneg_left ih (by norm_num)\n        _ = (1 / 3) ^ (n + 1) * residual y x := by ring\n  have hfind (y x : E) : ∃ n : ℕ, residual y ((step y)^[n] x) ≤ Real.sqrt (finrank ℝ E * η) ∧\n      (n : ℝ) + 1 ≤ 2 * (1 + Real.log (1 + residual y x / Real.sqrt (finrank ℝ E * η))) := by\n    rcases (norm_nonneg (y - η • gradient V x - x)).eq_or_lt with h0 | h0\n    · have h0' : residual y x = 0 := h0.symm\n      exact ⟨0, h0'.trans_le (Real.sqrt_nonneg _), by simp [h0']⟩\n    · have hd : 0 < finrank ℝ E := finrank_pos_iff_exists_ne_zero.2 ⟨_, norm_pos_iff.1 h0⟩\n      have hs : 0 < Real.sqrt (finrank ℝ E * η) := Real.sqrt_pos.2 (by positivity)\n      obtain ⟨n, hn, hn'⟩ := first_small h0.le hs\n      exact ⟨n, (hdecay y x n).trans hn, hn'⟩\n  have hstepc (n : ℕ) : Continuous fun a : E × E => (step a.1)^[n] a.2 := by\n    induction n with\n    | zero => exact continuous_snd\n    | succ n ih =>\n      simp only [Function.iterate_succ_apply']\n      dsimp only [step] at ih ⊢\n      fun_prop\n  have hD (n : ℕ) : MeasurableSet\n      {a : E × E | residual a.1 ((step a.1)^[n] a.2) ≤ Real.sqrt (finrank ℝ E * η)} := by\n    refine measurableSet_le (Continuous.measurable ?_) measurable_const\n    dsimp only [residual]\n    exact ((continuous_fst.sub ((hgc.comp (hstepc n)).const_smul η)).sub (hstepc n)).norm\n  refine ⟨fun y x => ⟨hgrad y x, by rw [hgrad]; exact hres y x⟩, hdecay, fun y x => ?_,\n    measurable_at_first hD (F := fun n _ => n) fun _ => measurable_const,\n    measurable_at_first hD (F := fun n a => (step a.1)^[n] a.2) fun n => (hstepc n).measurable⟩\n  obtain ⟨n, hn, hn'⟩ := hfind y x\n  refine ⟨Nat.sInf_mem (s := {n | residual y ((step y)^[n] x) ≤ Real.sqrt (finrank ℝ E * η)}) ⟨n, hn⟩,\n    le_trans ?_ hn'⟩\n  have : stop y x ≤ n := Nat.sInf_le hn\n  have : (stop y x : ℝ) ≤ n := by exact_mod_cast this\n  linarith\n\nend\nend AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#S4.E4",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Section 4.1, second paragraph: gradient descent for the regularized potential and the query bound (4.4)."
+    },
+    "statement": "The sampler of Theorem 4.1 needs a point \\(\\hat x\\) that satisfies (4.1). Gradient descent on the regularized potential \\(V_y\\), started at \\(x\\), finds one. In every step the residual of (4.1) decreases at least by the factor three. The method stops at the first iterate with a residual of at most \\(\\sqrt{d\\eta}\\). It uses at most \\(2[1+\\log(1+r_y(x)/\\sqrt{d\\eta})]\\) gradient queries, where \\(r_y(x)\\) is the residual at the start. The source does not specify its constant; here \\(K_{\\rm prox}=2\\).",
+    "formulae": [
+      {
+        "label": "Geometric decrease of the residual and the query bound (4.4)",
+        "tex": "r_y(x_n)\\le3^{-n}\\,r_y(x_0),\\qquad n_\\star+1\\le2\\Bigl[1+\\log\\Bigl(1+\\frac{r_y(x_0)}{\\sqrt{d\\eta}}\\Bigr)\\Bigr]."
+      }
+    ],
+    "assumptions": [
+      "Let \\(V\\in C^2\\) on a \\(d\\)-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Let \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\).",
+      "For a point \\(y\\) put \\(V_y(x)=V(x)+\\|x-y\\|^2/(2\\eta)\\) and \\(r_y(x)=\\|y-\\eta\\nabla V(x)-x\\|\\).",
+      "The iteration starts at \\(x_0=x\\) and sets \\(x_{n+1}=x_n-h\\,\\nabla V_y(x_n)\\) with \\(h=2/(\\alpha+\\beta+2\\eta^{-1})\\). Let \\(n_\\star\\) be the first \\(n\\) with \\(r_y(x_n)\\le\\sqrt{d\\eta}\\). One gradient query at \\(x_n\\) gives both the residual and the next step, so the method uses \\(n_\\star+1\\) queries."
+    ],
+    "obligations": [
+      {
+        "id": "proximal-solver",
+        "label": "Find a point with the residual bound (4.1) by gradient queries and bound their number by (4.4)."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "The proximal solver and its query bound (4.4)",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx.first_order_prox",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.SS1.p2",
+          "label": "Section 4.1, second paragraph",
+          "scope": "The regularized potential, the step size, the geometric decrease and the stopping test."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.E4",
+          "label": "(4.4)",
+          "scope": "The number of gradient queries with an unspecified constant K_prox."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S2.E10",
+          "label": "(2.10)",
+          "scope": "Strong convexity and smoothness of the regularized potential."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSFirstOrderProx"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a \\(d\\)-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Let \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\).",
+        "For a point \\(y\\) put \\(V_y(x)=V(x)+\\|x-y\\|^2/(2\\eta)\\) and \\(r_y(x)=\\|y-\\eta\\nabla V(x)-x\\|\\).",
+        "The iteration starts at \\(x_0=x\\) and sets \\(x_{n+1}=x_n-h\\,\\nabla V_y(x_n)\\) with \\(h=2/(\\alpha+\\beta+2\\eta^{-1})\\). Let \\(n_\\star\\) be the first \\(n\\) with \\(r_y(x_n)\\le\\sqrt{d\\eta}\\). One gradient query at \\(x_n\\) gives both the residual and the next step, so the method uses \\(n_\\star+1\\) queries."
+      ],
+      "statement": "The sampler of Theorem 4.1 needs a point \\(\\hat x\\) that satisfies (4.1). Gradient descent on the regularized potential \\(V_y\\), started at \\(x\\), finds one. In every step the residual of (4.1) decreases at least by the factor three. The method stops at the first iterate with a residual of at most \\(\\sqrt{d\\eta}\\). It uses at most \\(2[1+\\log(1+r_y(x)/\\sqrt{d\\eta})]\\) gradient queries, where \\(r_y(x)\\) is the residual at the start. The source does not specify its constant; here \\(K_{\\rm prox}=2\\).",
+      "lean_statement": "residual y x is r_y(x), step y one step of gradient descent on V_y, and stop y x the first index at which the residual is at most √(dη). (step y)^[n] x is the iterate x_n. The conclusions are: the gradient of V_y and the formula for the residual; the geometric decrease; the residual at the stopping index together with the bound on the number stop + 1 of queries; and the measurability of the stopping index and of the returned point.",
+      "formula": "r_y(x_n)\\le3^{-n}\\,r_y(x_0),\\qquad n_\\star+1\\le2\\Bigl[1+\\log\\Bigl(1+\\frac{r_y(x_0)}{\\sqrt{d\\eta}}\\Bigr)\\Bigr].",
+      "steps": [
+        {
+          "title": "The residual is a gradient",
+          "text": "The gradient of \\(V_y\\) at \\(x\\) is \\(\\nabla V(x)+\\eta^{-1}(x-y)\\). Multiply it by \\(\\eta\\).",
+          "formula": "r_y(x)=\\|y-\\eta\\nabla V(x)-x\\|=\\eta\\,\\|\\nabla V_y(x)\\|.",
+          "detail": "regularized_data is an earlier lemma on V plus a quadratic. It gives the gradient and the constants of V_y.",
+          "lean": "  let r : ℝ≥0 := ⟨η⁻¹, inv_nonneg.2 hη.le⟩\n  have hfun (y : E) : (fun z : E => V z + ‖z - y‖ ^ 2 / (2 * η)) =\n      fun z => V z + (r : ℝ) / 2 * ‖z - y‖ ^ 2 := by\n    funext z\n    change _ = V z + η⁻¹ / 2 * ‖z - y‖ ^ 2\n    field_simp\n  have hgrad (y x : E) : gradient (fun z => V z + ‖z - y‖ ^ 2 / (2 * η)) x =\n      gradient V x + η⁻¹ • (x - y) := by\n    rw [hfun]\n    exact (regularized_data hV hH y).2.2.2.1 x\n  have hres (y x : E) : residual y x = η * ‖gradient V x + η⁻¹ • (x - y)‖ := by\n    have e : y - η • gradient V x - x = -(η • (gradient V x + η⁻¹ • (x - y))) := by\n      rw [smul_add, smul_smul, mul_inv_cancel₀ hη.ne', one_smul]; abel\n    change ‖y - η • gradient V x - x‖ = _\n    rw [e, norm_neg, norm_smul, Real.norm_of_nonneg hη.le]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "4a679a638aa81ec44daa43307fe928bc7deabcf6d35f19d67fb9380bfdd6bf19",
+            "start_line": 80,
+            "end_line": 94
+          }
+        },
+        {
+          "title": "One step of gradient descent",
+          "text": "\\(V_y\\) is \\((\\alpha+\\eta^{-1})\\)-strongly convex and \\((\\beta+\\eta^{-1})\\)-smooth. So the map \\(S(x)=x-h\\nabla V_y(x)\\) is a contraction with the factor below, which is at most \\(1/3\\) because \\(\\beta\\le\\eta^{-1}\\). Since \\(S(x)-x=-h\\nabla V_y(x)\\), apply the contraction to the points \\(S(x)\\) and \\(x\\).",
+          "formula": "h\\|\\nabla V_y(Sx)\\|=\\|S(Sx)-Sx\\|\\le\\frac{\\beta-\\alpha}{\\alpha+\\beta+2\\eta^{-1}}\\,\\|Sx-x\\|\\le\\tfrac13\\,h\\,\\|\\nabla V_y(x)\\|.",
+          "detail": "The contraction is the shared theorem on gradient descent with the optimal step size. The gradient norm itself decreases, so the distance to the minimizer does not appear.",
+          "lean": "  -- One step of gradient descent divides the residual by three.\n  have hone (y x : E) : residual y (step y x) ≤ 1 / 3 * residual y x := by\n    obtain ⟨hF, hsc, -, hg, hu⟩ := regularized_data (r := r) hV hH y\n    set F : E → ℝ := fun z => V z + (r : ℝ) / 2 * ‖z - y‖ ^ 2 with hFdef\n    have hr : (r : ℝ) = η⁻¹ := rfl\n    have hr0 : 0 < (r : ℝ) := inv_pos.2 hη\n    have hrβ : (β : ℝ) ≤ r := by rw [hr, le_inv_comm₀ hβ hη, ← one_div, le_div_iff₀ hβ]; linarith\n    let h : ℝ := 2 / ((α + r : ℝ) + (β + r))\n    have hh : 0 < h := by positivity\n    have hT (z : E) : step y z = z - h • gradient F z := by\n      have e : (2 : ℝ) / ((α : ℝ) + β + 2 / η) = h := by\n        change _ = 2 / ((α + r : ℝ) + (β + r))\n        rw [hr]; congr 1; ring\n      change z - (2 / ((α : ℝ) + β + 2 / η)) • (gradient V z + η⁻¹ • (z - y)) = _\n      rw [e, hg, hr]\n    have hcon := (AutoSamplingTheory.TechnicalLemmas.Analysis.GradientDescentOptimalStep.optimal_gradient_step\n      hF hsc (by positivity) (by positivity) (by linarith) hu x (step y x)).1\n    have hdisp (z : E) : step y z - z = -(h • gradient F z) := by rw [hT]; abel\n    change ‖step y x - h • gradient F (step y x) - (x - h • gradient F x)‖ ≤ _ at hcon\n    rw [← hT x, ← hT (step y x), hdisp (step y x), hdisp x, norm_neg, norm_neg, norm_smul, norm_smul,\n      Real.norm_of_nonneg hh.le] at hcon\n    have hθ : (β + r - (α + r)) / ((α + r : ℝ) + (β + r)) ≤ 1 / 3 := by\n      rw [div_le_iff₀ (by positivity)]; linarith\n    have hn := norm_nonneg (gradient F x)\n    have hcon' : h * ‖gradient F (step y x)‖ ≤ h * (1 / 3 * ‖gradient F x‖) :=\n      hcon.trans (by nlinarith [mul_nonneg hh.le hn])\n    have hstep := le_of_mul_le_mul_left hcon' hh\n    rw [hres y (step y x), hres y x, ← hr, ← hg, ← hg]\n    nlinarith\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "065197d7ac525ae333d8e13368f3399aa856c9252eedfc6b08aaa40ed79f5d2b",
+            "start_line": 95,
+            "end_line": 123
+          }
+        },
+        {
+          "title": "Iterate",
+          "text": "Repeat the previous estimate \\(n\\) times.",
+          "formula": "r_y(x_n)\\le3^{-n}\\,r_y(x_0).",
+          "detail": "An induction on n.",
+          "lean": "  have hdecay (y x : E) (n : ℕ) : residual y ((step y)^[n] x) ≤ (1 / 3) ^ n * residual y x := by\n    induction n with\n    | zero => simp\n    | succ n ih =>\n      rw [Function.iterate_succ_apply']\n      calc residual y (step y ((step y)^[n] x)) ≤ 1 / 3 * residual y ((step y)^[n] x) := hone _ _\n        _ ≤ 1 / 3 * ((1 / 3) ^ n * residual y x) := mul_le_mul_of_nonneg_left ih (by norm_num)\n        _ = (1 / 3) ^ (n + 1) * residual y x := by ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "d802948a2e92ee9e4004c9f9360ac1309fee9cdba151135cd4d1693e6458be80",
+            "start_line": 124,
+            "end_line": 131
+          }
+        },
+        {
+          "title": "Count the steps",
+          "text": "Put \\(q=r_y(x_0)/\\sqrt{d\\eta}\\) and \\(n=\\lceil\\log(1+q)\\rceil\\). Then \\(3^{-n}\\le e^{-n}\\le1/(1+q)\\), so \\(3^{-n}q\\le1\\), and the residual is small enough.",
+          "formula": "n+1\\le\\log(1+q)+2\\le2\\,[1+\\log(1+q)].",
+          "detail": "In the lemma r is the residual at the start and s the tolerance √(dη).",
+          "lean": "/-- A quantity that starts at `r` and is divided by three in every step is at most `s` after\nlogarithmically many steps. -/\nprivate theorem first_small {r s : ℝ} (hr : 0 ≤ r) (hs : 0 < s) :\n    ∃ n : ℕ, (1 / 3 : ℝ) ^ n * r ≤ s ∧ (n : ℝ) + 1 ≤ 2 * (1 + Real.log (1 + r / s)) := by\n  have hq : 0 ≤ r / s := div_nonneg hr hs.le\n  have hl : 0 ≤ Real.log (1 + r / s) := Real.log_nonneg (by linarith)\n  refine ⟨⌈Real.log (1 + r / s)⌉₊, ?_, ?_⟩\n  · have h1 : (1 / 3 : ℝ) ^ ⌈Real.log (1 + r / s)⌉₊ ≤ (1 + r / s)⁻¹ := by\n      calc (1 / 3 : ℝ) ^ ⌈Real.log (1 + r / s)⌉₊ ≤ Real.exp (-1) ^ ⌈Real.log (1 + r / s)⌉₊ := by\n            refine pow_le_pow_left₀ (by norm_num) ?_ _\n            rw [Real.exp_neg, one_div]\n            exact inv_anti₀ (Real.exp_pos 1) (Real.exp_one_lt_d9.le.trans (by norm_num))\n        _ = Real.exp (-(⌈Real.log (1 + r / s)⌉₊ : ℝ)) := by\n            rw [← Real.exp_nat_mul]; congr 1; ring\n        _ ≤ Real.exp (-Real.log (1 + r / s)) :=\n            Real.exp_le_exp.2 (neg_le_neg (Nat.le_ceil _))\n        _ = (1 + r / s)⁻¹ := by rw [Real.exp_neg, Real.exp_log (by linarith)]\n    calc _ ≤ (1 + r / s)⁻¹ * r := mul_le_mul_of_nonneg_right h1 hr\n      _ ≤ s := by\n          rw [inv_mul_le_iff₀ (by linarith)]\n          have e : (1 + r / s) * s = s + r := by field_simp\n          linarith\n  · have := Nat.ceil_lt_add_one hl\n    linarith\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "17cd9675ce33cd7deb6d9e74ea5063ee8473c24ffe2fe42b0af3c135904d80d9",
+            "start_line": 26,
+            "end_line": 49
+          }
+        },
+        {
+          "title": "The stopping index",
+          "text": "The first index with a small residual is at most the index of the previous step. If the initial residual is zero, the method stops at once. The stopping index and the returned point are measurable functions of \\((y,x)\\), because all iterates are continuous.",
+          "formula": "n_\\star=\\min\\{n:\\ r_y(x_n)\\le\\sqrt{d\\eta}\\}\\le\\lceil\\log(1+q)\\rceil.",
+          "detail": "Theorem 4.3 calls the solver at random points and uses the measurability.",
+          "lean": "  have hfind (y x : E) : ∃ n : ℕ, residual y ((step y)^[n] x) ≤ Real.sqrt (finrank ℝ E * η) ∧\n      (n : ℝ) + 1 ≤ 2 * (1 + Real.log (1 + residual y x / Real.sqrt (finrank ℝ E * η))) := by\n    rcases (norm_nonneg (y - η • gradient V x - x)).eq_or_lt with h0 | h0\n    · have h0' : residual y x = 0 := h0.symm\n      exact ⟨0, h0'.trans_le (Real.sqrt_nonneg _), by simp [h0']⟩\n    · have hd : 0 < finrank ℝ E := finrank_pos_iff_exists_ne_zero.2 ⟨_, norm_pos_iff.1 h0⟩\n      have hs : 0 < Real.sqrt (finrank ℝ E * η) := Real.sqrt_pos.2 (by positivity)\n      obtain ⟨n, hn, hn'⟩ := first_small h0.le hs\n      exact ⟨n, (hdecay y x n).trans hn, hn'⟩\n  have hstepc (n : ℕ) : Continuous fun a : E × E => (step a.1)^[n] a.2 := by\n    induction n with\n    | zero => exact continuous_snd\n    | succ n ih =>\n      simp only [Function.iterate_succ_apply']\n      dsimp only [step] at ih ⊢\n      fun_prop\n  have hD (n : ℕ) : MeasurableSet\n      {a : E × E | residual a.1 ((step a.1)^[n] a.2) ≤ Real.sqrt (finrank ℝ E * η)} := by\n    refine measurableSet_le (Continuous.measurable ?_) measurable_const\n    dsimp only [residual]\n    exact ((continuous_fst.sub ((hgc.comp (hstepc n)).const_smul η)).sub (hstepc n)).norm\n  refine ⟨fun y x => ⟨hgrad y x, by rw [hgrad]; exact hres y x⟩, hdecay, fun y x => ?_,\n    measurable_at_first hD (F := fun n _ => n) fun _ => measurable_const,\n    measurable_at_first hD (F := fun n a => (step a.1)^[n] a.2) fun n => (hstepc n).measurable⟩\n  obtain ⟨n, hn, hn'⟩ := hfind y x\n  refine ⟨Nat.sInf_mem (s := {n | residual y ((step y)^[n] x) ≤ Real.sqrt (finrank ℝ E * η)}) ⟨n, hn⟩,\n    le_trans ?_ hn'⟩\n  have : stop y x ≤ n := Nat.sInf_le hn\n  have : (stop y x : ℝ) ≤ n := by exact_mod_cast this\n  linarith\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "9d35fb6e590e9211e50dbb3512ab48634a56e07c171631606cd7b2cc3fc9fb94",
+            "start_line": 132,
+            "end_line": 161
+          }
+        }
+      ],
+      "lean_proof": "Write the residual as a gradient norm, apply the contraction of gradient descent to two consecutive iterates, and count the steps.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx.first_small"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.GradientDescentOptimalStep.optimal_gradient_step",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one"
+      ],
+      "mathlib_dependencies": [
+        "Nat.sInf_mem",
+        "Nat.sInf_le",
+        "Function.iterate_succ_apply'",
+        "Real.exp_one_lt_d9"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx.first_order_prox",
+      "role": "proof-edge",
+      "supports": [
+        "proximal-solver"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "The state space is ℝ^d, and the potential satisfies (1.1), αI ≼ ∇²V ≼ βI with 0 < α ≤ β.",
+        "lean": "A finite-dimensional real inner-product Borel space, V twice continuously differentiable, and pointwise bounds on the quadratic form of the second derivative."
+      },
+      {
+        "source": "η ≤ 1/β, as in the application.",
+        "lean": "0 < η and βη ≤ 1."
+      },
+      {
+        "source": "There is a universal constant K_prox ≥ 1.",
+        "lean": "The bound (4.4) with the factor 2."
+      },
+      {
+        "source": "For example, gradient descent with step size 2/(α+β+2η⁻¹).",
+        "lean": "The same method. It stops at the first iterate whose residual satisfies (4.1)."
+      },
+      {
+        "source": "The distance to the minimizer contracts by a universal factor, and the residual decreases geometrically up to a factor of two.",
+        "lean": "The residual itself decreases at least by the factor 3 in every step."
+      }
+    ]
+  }
+}

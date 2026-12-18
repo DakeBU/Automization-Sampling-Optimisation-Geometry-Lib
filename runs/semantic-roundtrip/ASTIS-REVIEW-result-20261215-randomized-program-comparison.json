@@ -1,0 +1,107 @@
+{
+  "semantic_slots": {
+    "objects": {
+      "original": "Proof of Theorem 4.3. The implementable chain runs T transitions, uses fresh independent random choices in each of them, and may stop early. It is compared with the ideal chain, whose laws are ν_k = ν₀𝒦^k. The two quantities of interest are the probability that the outputs X̂ and X_T^id differ, (4.17), and the total number N of gradient queries, (4.18).",
+      "reconstructed": "A state space S, a measurable update F(s,w), a measurable cost(s,w) ≥ 0, independent inputs ω₀, ω₁, … with one law Q, the iterates state₀ = s and state_{k+1} = F(state_k, ω_k), a measurable map e from X to S, and measures ν₀, ν₁, … on X.",
+      "relation": "explicit-elaboration",
+      "evidence": "RandomizedProgram.lean, lines 86–94. One transition of the algorithm is a function of the current state and of fresh randomness, and the rule is the same in every transition, so it has the form F(s,w). An early stop fits into this form, because S may contain a flag. This is how the theorem is used for Theorem 4.3: in ImplementableSampler.lean the state is (x, y, running), e(x,y) = (x, y, true) (line 1156), ν_k = ν₀𝒦^k (lines 1260–1263), and the cost is the number of gradient queries of one transition (lines 1103–1108)."
+    },
+    "domains": {
+      "original": "Positions and auxiliary points in ℝ^d, a run that is active or has stopped, probability laws, integer query counts.",
+      "reconstructed": "Arbitrary measurable spaces X, S and Ω. Test functions with values in [0,1]; cost, δ, a and M with values in [0,∞]. Q and ν₀ are probability measures. Nothing is assumed about the total mass of ν_k for k ≥ 1. T is a natural number.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 86–91 and 96–98. The case of the paper is X = ℝ^d × ℝ^d, S = X × {true, false} and an integer cost. The theorem is more general than the passage, and nothing that the passage needs is excluded. In the paper every ν_k is a probability law, because 𝒦 is a Markov kernel."
+    },
+    "quantifiers": {
+      "original": "One comparison for every transition 0 ≤ k < T, started from the ideal law ν_k. The conclusion concerns the output after T transitions and the sum of the costs of the T transitions.",
+      "reconstructed": "The one-step inequality for every k < T and every measurable g with 0 ≤ g ≤ 1. The first conclusion for every k ≤ T and every such g. The second conclusion for all a and M and every measurable h with 0 ≤ h ≤ 1, under a condition on the mean cost at every state s.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 91–92, 96–97 and 98–101. The range k < T is the range in (4.17). The paper measures the distance of two laws by the supremum over events (Section 2.3). Lean uses all test functions with values in [0,1], which gives the same number for two probability laws. The output is the case k = T; the other values of k are needed for the cost of transition k."
+    },
+    "assumptions": {
+      "original": "At this point of the proof the following is known for every k < T, under the ideal law before the transition. The solver fails with probability at most a, and the approximate draw and the capped half-turn differ from the ideal ones with probability at most a each, where a = ε/(6T). For the cost the proof has the budget Q_prox of the solver, the mean K_RGO for the sampler and the mean 1 + πλ̄_impl for a half-turn.",
+      "reconstructed": "F, cost and e are measurable. For every k < T and every measurable g: S → [0,1], ∫∫ g(F(e(x),w)) dQ(w) dν_k(x) ≤ ∫ g(e(x)) dν_{k+1}(x) + δ. For the second conclusion: ∫ cost(s,w) dQ(w) ≤ a + M·h(s) for every state s, where a and M are free numbers.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 88–92 and 98–99. The first hypothesis follows from the couplings of the paper with δ = 3·ε/(6T): if one transition from ν_k differs from the ideal transition with probability at most δ, the two means of g differ by at most δ, and the ideal transition leads to ν_{k+1}. The error is measured under the ideal law ν_k, as in the words 'along the ideal trajectory', and not under the law of the program. For M = 0 the second hypothesis is the bound on the mean number of queries of one transition that (4.18) uses; a stopped run has cost 0 and satisfies it. Both are hypotheses of this theorem, and the reader text says so. For the sampler they are proved in ImplementableSampler.lean, lines 1166–1181 and 1182–1258."
+    },
+    "conclusion": {
+      "original": "P{X̂ ≠ X_T^id} ≤ Σ_{k<T} (three mismatch probabilities) ≤ 3T·ε/(6T) = ε/2, (4.17), so the laws of the two outputs differ in total variation by at most this number. E N ≤ T[Q_prox + K_RGO + (1−ρ)(1+πλ̄_impl)], the first inequality of (4.18).",
+      "reconstructed": "E g(state_k) ≤ ∫ g(e(x)) dν_k(x) + kδ for k ≤ T, and E Σ_{k<T} cost(state_k, ω_k) ≤ Σ_{k<T} (a + M(∫ h(e(x)) dν_k(x) + kδ)), where the start has the law ν₀. All iterates are measurable functions of the start and of the inputs.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 95–101, proof in lines 102–160. For k = T the first part is the consequence of (4.17) for the laws. For probability laws one applies it to g and to 1−g and obtains the bound on the total variation distance that the paper uses in the display after (4.17). By the remark on maximal couplings after (2.17), this is the same as a coupling of the two outputs that differ with at most this probability. For M = 0 the second part is T times the bound for one transition, that is (4.18). The term with M and h is not in the paper. It vanishes for h = 0."
+    },
+    "scopes": {
+      "original": "The couplings are constructed along the ideal trajectory. The expectation of N is over the start and all random choices. A run that stops early makes no further query.",
+      "reconstructed": "The start x has the law ν₀, and the inputs are independent of it. Transition k uses the input ω_k, which is independent of state_k. The sum has T terms; each one is evaluated at the state before the transition and at the input that this transition uses.",
+      "relation": "equivalent",
+      "evidence": "Lines 92–94 and 100–101. Q, F, cost, e, the measures ν_k, δ and T are fixed first; a, M and h come after them and occur only in the cost bound. One random sequence drives both the states and the costs, so the sum is the cost of the actual run. The statement says nothing about single runs and constructs no coupling of whole trajectories; the stated boundary says this."
+    },
+    "constant_dependencies": {
+      "original": "The total error is the sum of the T one-step errors. The expected total cost is at most T times the bound for one transition. No other constant appears in this step.",
+      "reconstructed": "The error after k transitions is exactly k·δ, and the same δ occurs in the cost bound. There is no hidden constant.",
+      "relation": "equivalent",
+      "evidence": "Lines 97 and 101. In the proof of Theorem 4.3 the theorem is applied with δ = 3a² for the paper's a = ε/(6T), which is smaller than the 3a of the paper (ImplementableSampler.lean, lines 1260–1267 and 1767–1771). The test contains an instance that is not trivial: a device that breaks in each step with probability Q(A) is broken after T steps with probability at most T·Q(A)."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "Lean compares the laws of the states and does not construct a coupling of the two trajectories. The bound is one-sided; for probability laws the test function 1−g gives the other side.",
+      "evidence": "(4.17) and the display after it; RandomizedProgram.lean, lines 96–97. The boundary in the lesson and the publication states both points."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "The cost bound has an additional term M(∫ h∘e dν_k + kδ), which (4.18) does not have. It allows a larger mean cost in rare states. The proof of Theorem 4.3 uses it to charge the budget Q_prox only in states with a large initial residual.",
+      "evidence": "RandomizedProgram.lean, lines 98–101; ImplementableSampler.lean, lines 1182–1184 and 1268–1280. The second assumption delta of the publication explains the term, and for h = 0 the bound is (4.18)."
+    },
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "The theorem is stated for arbitrary measurable spaces, for costs in [0,∞] and for measures ν_k that need not have mass one for k ≥ 1. The paper has ℝ^d × ℝ^d, integer counts and probability laws.",
+      "evidence": "RandomizedProgram.lean, lines 86–91. This is a generalization; the case of the paper is an instance."
+    },
+    {
+      "slot": "assumptions",
+      "severity": "informational",
+      "description": "The one-step comparison and the bound on the mean cost of one transition are hypotheses here. In the paper they are results of the preceding paragraphs of the proof.",
+      "evidence": "RandomizedProgram.lean, lines 91–92 and 98–99. The boundary says that they are assumptions and that they are proved for the sampler in the entry on Theorem 4.3; this is correct (ImplementableSampler.lean, lines 1166–1258)."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "repairs": [],
+  "reviewer": "independent-source-lean-verifier-s43-9b60",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "verified_commit": "2f05b436ebd8ce4ab3453c378b2878534aa33e52",
+  "review_evidence": "I checked commit 2f05b436ebd8ce4ab3453c378b2878534aa33e52. I read the HTML version of arXiv:2609.06905v1 (SHA-256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e), from the introduction to the end of Section 4, in particular (1.1), Sections 2.2, 2.3, 3.2 and 3.3 and all of Section 4 with the proofs of Theorem 4.3 and Corollary 4.4. The proofs in the appendices belong to other entries and were not part of this review. I read the complete module RandomizedProgram.lean and its test, the place where ImplementableSampler.lean applies the theorem, the lesson, the publication, the reviewer packet and the decoder's result. The source text in the packet is an accurate paraphrase of the passage around (4.17) and (4.18); its words 'fresh independent random choices in every step' come from the algorithm and not from this paragraph of the proof. I recomputed the SHA-256 digests of the packet, the source text, the statement, the reconstruction, the decoder's input packet and the decoder's run; all of them agree. Up to the anonymized name the statement in the packet is the compiled one. The four displayed Lean excerpts are equal to the cited line ranges, and the hashes of the excerpts and of the file agree. I elaborated the module and the test with lake env lean; both commands end with exit code 0 and without a warning, and the theorem depends only on propext, Classical.choice and Quot.sound. The type of the theorem uses only constants of Lean and Mathlib, so no definition of the project can change its meaning. For the two project modules involved, the source hash in the build trace equals the hash of the current file. The four steps of the formula proof are correct, each one follows from the previous ones, and they are the steps of the Lean proof. The reader text claims no more than the theorem. Two small points do not affect the verdict. The label of the formula says 'expected total cost after k steps', but the cost is the total over the T steps. The list of project dependencies in the lesson is empty, although the proof uses the private lemma peel_first of the module on Poisson thinning; only the detail of the first step mentions it. The reconstruction follows from the Lean statement and the definition context alone. It uses neutral names, names no source, treats the limiting cases T = 0 and δ = ∞, and notes that ν_k need not be a probability measure for k ≥ 1, which the source would not suggest. I see no sign that the source steered it. The decoder's disclosure mentions the name of the project, the title of one note and an outline of the parts of the Lean statement; none of this contains a claim of the source. My session showed automatically an index of project notes, and a few of its lines mention this project. I opened none of these notes, and they did not influence the review. From earlier review files I looked only at the names of the keys and the types of the values. [Edited by the formalizer on 2026-12-16: the commit identifiers were updated after the branch history had been rewritten to remove private text from seven decoder files. Nothing else was changed; review_run_sha256 is the digest of the file as the reviewer wrote it.]",
+  "focused_gate": {
+    "toolchain": "leanprover/lean4:v4.33.0 (Lean 4.33.0, arm64-apple-darwin24.6.0, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+    "commands": [
+      {
+        "command": "lake env lean AutoSamplingTheory/TechnicalLemmas/Probability/RandomizedProgram.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env lean Tests/RandomizedProgram.lean",
+        "exit_code": 0
+      }
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "fake_closure_scan": {
+    "method": "forbidden_pattern_hits() of tools/astis.py, run on an exported copy of the verified commit (1315 Lean files, 0 hits), and a second scan of the raw text of the files listed here, comments included, for sorry, admit, axiom, native_decide, ofReduceBool, unsafe, implemented_by, extern, opaque, postulate, macro, elab, notation and debug options. No option is set in these files.",
+    "files": [
+      "AutoSamplingTheory/TechnicalLemmas/Probability/RandomizedProgram.lean",
+      "Tests/RandomizedProgram.lean"
+    ],
+    "hits": []
+  },
+  "reviewer_packet_sha256": "f1e9225270de6695791c048692b686ea1dc472eb185f561eba6e94680dd68a40",
+  "review_run_sha256": "bc75710c04b31e55783418d6eb0df407812f64dbfcc898b0fc347fbe61043c52"
+}

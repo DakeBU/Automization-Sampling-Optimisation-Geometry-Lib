@@ -1,0 +1,126 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "pbps-implementable-sampler",
+      "library": "pbps",
+      "chapter": "pbps-01",
+      "chapter_path": "example-cases/samplewiki/companions/proximal-bouncy-particle.html",
+      "title": "Theorem 4.3. Accuracy and gradient queries of the implementable sampler",
+      "source": {
+        "wording_status": "faithful paraphrase",
+        "url": "https://arxiv.org/html/2609.06905v1#S4.Thmtheorem3",
+        "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+        "edition": "arXiv:2609.06905v1",
+        "anchor": "Section 4.3, Theorem 4.3 (Sampler from an order-2 Rényi warm start), (4.8)–(4.12), with its proof (4.13)–(4.18)."
+      },
+      "statement": "Let the initial law satisfy \\(D_2(\\mu_0\\|\\mu)\\le\\Delta\\), and let the step size \\(\\eta\\le1/\\beta\\) satisfy (4.10). Run the algorithm “Implementable Proximal BPS” from \\(X_0\\sim\\mu_0\\) with the parameters (4.8) and (4.9). It uses only gradients of \\(V\\). The law of its output \\(\\widehat X\\) is within \\(\\varepsilon\\) of \\(\\mu\\) in total variation, and the expected number of gradient queries satisfies (4.12). The source does not specify its universal constants; here \\(K=10^5\\) and \\(c=10^{-6}\\).",
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a \\(d\\)-dimensional real Euclidean space with \\(d\\ge1\\) and \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Put \\(\\kappa=\\beta/\\alpha\\), and let \\(\\mu\\) have density proportional to \\(e^{-V}\\). Let \\(\\Delta\\ge1\\), \\(0<\\varepsilon<1/4\\) and \\(0<\\eta\\le1/\\beta\\), and let \\(\\mu_0\\) be a probability law with \\(D_2(\\mu_0\\|\\mu)\\le\\Delta\\).",
+        "With \\(K=10^5\\) put \\(\\ell=K\\bigl[\\Delta+\\log\\frac{Kd\\kappa}{\\varepsilon\\alpha\\eta}\\bigr]\\) and \\(\\bar\\lambda=K\\beta\\eta(\\sqrt{d\\ell}+\\ell)\\), as in (4.8). Assume (4.10): \\(\\beta\\eta(\\sqrt{d\\ell}+\\ell)\\le10^{-6}\\).",
+        "As in Theorem 3.5, let \\(\\rho=\\tfrac12\\sqrt{\\alpha\\eta\\log(e/(\\alpha\\eta))}\\), and let \\(N\\) be the smallest integer with \\(N\\ge5100\\sqrt{\\log(e/(\\alpha\\eta))}/\\sqrt{\\alpha\\eta}\\). As in (4.9), let \\(T=\\lceil K(\\Delta+\\log\\frac4\\varepsilon)\\rceil N\\) and \\(Q_{\\rm prox}=\\lceil K\\log(\\kappa\\ell)\\rceil\\).",
+        "The algorithm starts with \\(X_0\\sim\\mu_0\\) and \\(Y_0=X_0+\\sqrt\\eta\\,Z_0\\), where \\(Z_0\\sim\\mathcal N(0,I)\\) is independent. The step \\(k\\) first sets \\(Y_{k+1}=2X_k-Y_k\\). Then it runs the proximal solver of (4.4), gradient descent with the step size \\(2/(\\alpha+\\beta+2/\\eta)\\), for \\(y=Y_{k+1}\\), started at \\(X_k\\), with at most \\(Q_{\\rm prox}\\) gradient queries. If none of the first \\(Q_{\\rm prox}\\) iterates satisfies (4.1), the run stops and returns \\(X_k\\).",
+        "Otherwise the solver returns \\(\\hat x\\), and the sampler of Theorem 4.1 draws \\(\\widetilde X\\) for the input \\((Y_{k+1},\\hat x)\\). With probability \\(\\rho\\) set \\(X_{k+1}=\\widetilde X\\). With probability \\(1-\\rho\\), \\(X_{k+1}\\) is the final position of the capped half-turn of Section 4.2, started at \\(X_k\\) with a fresh Gaussian momentum, the reference point \\(\\widetilde X\\) and the cap \\(\\bar\\lambda\\). After \\(T\\) steps the output is \\(\\widehat X=X_T\\).",
+        "\\(N_{\\nabla V}\\) counts every gradient query: one for each iterate of the solver, all queries of the sampler, and, for a half-turn, one at \\(\\widetilde X\\) and one at every candidate time."
+      ],
+      "formulae": [
+        {
+          "label": "Accuracy (4.11) and expected number of gradient queries (4.12)",
+          "tex": "\\begin{aligned}&\\operatorname{TV}\\bigl(\\mathcal L(\\widehat X),\\mu\\bigr)\\le\\varepsilon,\\\\ &\\mathbb E\\,N_{\\nabla V}\\le\\frac K{\\sqrt{\\alpha\\eta}}\\sqrt{\\log\\frac e{\\alpha\\eta}}\\,\\Bigl(\\Delta+\\log\\frac4\\varepsilon\\Bigr)\\\\ &\\qquad\\qquad\\times\\bigl[Q_{\\rm prox}+\\beta\\eta(\\sqrt{d\\ell}+\\ell)\\bigr].\\end{aligned}"
+        }
+      ],
+      "obligations": [
+        {
+          "id": "implementable-sampler",
+          "label": "Prove the accuracy (4.11) and the expected query bound (4.12) for the algorithm “Implementable Proximal BPS”."
+        }
+      ],
+      "bindings": [
+        {
+          "role": "proof-edge",
+          "audit_id": "ASTIS-RT-20261215-PBPSImplementableSampler",
+          "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ImplementableSampler.implementable_proximal_bps",
+          "cell": "ASTIS-SW-PBPS-implementable-sampler",
+          "boundary": "This is Theorem 4.3 in full with K = 10⁵ and c = 10⁻⁶, for the program itself. Output and query count are measurable functions of the start and of one sequence of independent random inputs. The constants are not optimized. The accuracy parameter a = ε/(6T) of the source does not occur in the program, because the sampler of Theorem 4.1 does not depend on it; a is used only in the proof. The program computes with real numbers, and exact draws from Gaussian, Poisson, exponential and uniform laws are taken as given. The choice of the step size is Corollary 4.4.",
+          "supports": [
+            "implementable-sampler"
+          ],
+          "assumption_deltas": [
+            {
+              "source": "The state space is ℝ^d, and the potential satisfies (1.1), αI ≼ ∇²V ≼ βI with 0 < α ≤ β.",
+              "lean": "A finite-dimensional real inner-product Borel space, V twice continuously differentiable, and pointwise bounds on the quadratic form of the second derivative.",
+              "classification": "generalization",
+              "reason": "An orthonormal basis gives the Euclidean model."
+            },
+            {
+              "source": "The state space is ℝ^d.",
+              "lean": "The space has positive dimension (Nontrivial E).",
+              "classification": "source-implicit",
+              "reason": "The paper takes d ≥ 1; the proof of Corollary 4.4 says “Since d ≥ 1”."
+            },
+            {
+              "source": "There exist universal constants c ∈ (0,1) and K ≥ 1. The constant K occurs in (4.8), (4.9) and (4.12).",
+              "lean": "c = 10⁻⁶ and K = 10⁵, with the same K in all three places.",
+              "classification": "same",
+              "reason": "These are explicit values. The paper fixes a constant K within a result. With one fixed K the last step of the source, (4.18) with (4.13), gives (4.12) only with a larger constant. The Lean proof keeps the same K, because it bounds the expected cost of the solver and not only its budget."
+            },
+            {
+              "source": "Section 4.1 describes the proximal solver by the example of gradient descent with the step size 2/(α+β+2/η). The proof uses it only through (4.4).",
+              "lean": "This solver, with its stopping test and the budget Q_prox. The theorem is proved for this solver and not for every solver with the property (4.4).",
+              "classification": "same",
+              "reason": "It is the method that the source names."
+            },
+            {
+              "source": "Choose 0 < η ≤ 1/β.",
+              "lean": "0 < η and βη ≤ 1.",
+              "classification": "same",
+              "reason": "The same range."
+            },
+            {
+              "source": "ρ is set as in (3.12), and N is the smallest integer satisfying (3.13).",
+              "lean": "ρ = ½√(αη log(e/(αη))) and N = ⌈5100 √(log(e/(αη)))/√(αη)⌉.",
+              "classification": "same",
+              "reason": "These are (3.12) and (3.13) with the constants ρ⋆ = 1/2 and C = 5100 of the entry on Theorem 3.5."
+            },
+            {
+              "source": "ApproximateRGO(y, x̂₊, a) with a = ε/(6T).",
+              "lean": "The sampler of Theorem 4.1. Its program does not contain an accuracy parameter.",
+              "classification": "same",
+              "reason": "The accuracy depends on the step size through (4.3). The parameters satisfy (4.3) for the accuracy a², and a² ≤ a."
+            },
+            {
+              "source": "If FirstOrderProx reports failure, return X_k.",
+              "lean": "The state contains a flag. After a failure the position stays fixed, and later steps cost nothing.",
+              "classification": "same",
+              "reason": "The position after T steps is then X_k."
+            },
+            {
+              "source": "N_∇V is the total number of gradient queries.",
+              "lean": "The sum over the steps of: the number of iterates that the solver evaluates, or Q_prox for a failed call; one plus the number of factors of the sampler; and, for a half-turn, one plus the number of candidate times before π.",
+              "classification": "same",
+              "reason": "These are the queries of the algorithm. The query at x̂ is counted for the solver and once more for the sampler."
+            },
+            {
+              "source": "TV(L(X̂), μ) ≤ ε.",
+              "lean": "|P{X̂ ∈ A} − μ(A)| ≤ ε for every measurable set A.",
+              "classification": "same",
+              "reason": "TV(P,Q) = sup_A |P(A) − Q(A)|, Section 2.3."
+            },
+            {
+              "source": "D₂(μ₀‖μ) ≤ Δ.",
+              "lean": "D₂ is the logarithm of ∫ (dμ₀/dμ)² dμ if μ₀ ≪ μ, and +∞ otherwise.",
+              "classification": "same",
+              "reason": "This is (2.16) at s = 2 with the convention stated after it."
+            },
+            {
+              "source": "All random choices of the algorithm are independent; B_k ~ Bernoulli(ρ).",
+              "lean": "The start and one sequence of independent copies of a fixed input law. The branch is decided by a uniform number that is at most ρ or larger.",
+              "classification": "same",
+              "reason": "This is one realization of the algorithm on a probability space."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

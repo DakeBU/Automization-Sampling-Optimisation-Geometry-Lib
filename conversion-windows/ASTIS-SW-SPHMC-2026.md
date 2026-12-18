@@ -4,6 +4,14 @@ Primary: [arXiv:2609.06906v1](https://arxiv.org/html/2609.06906v1).
 Reader: [existing companion page](../website/content/samplewiki_companion_frontiers.json).
 The public route is `example-cases/samplewiki/companions/smoothed-picard-hmc.html`.
 
+## The PBPS phase in §7.2
+
+Write \(a\) for the law of the actual initializer, \(p\) for its comparison law and \(K\) for the implemented PBPS continuation. Once the producer supplies \(\mathrm{TV}(a,p)\le\varepsilon/2\) and \(D_2(p\Vert\pi)\le1/4\), the two runs use the same kernel with fresh randomness. The checked half-budget specialization gives \(\mathrm{TV}(aK,\pi)\le\varepsilon\). [Physical output kernel and accuracy proof](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/07f89415603adb688b2eba0824fa06679dd1d9c9/AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean) · [Independent review](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/commit/6aac0d636c4eea41600b26481064006d9ce4dc8f)
+
+For the query count, average each transition's charge under its fresh randomness after fixing its starting state. This bounds the expected PBPS cost directly under \(a\), including a point-mass input. The original proof invokes (7.1) at the actual input. The separate arbitrary-input theorem supplies that justification with the dependence of PBPS (4.20) and explicit universal constants. [Query bound and point-mass test](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/commit/f83c9fdae618c4189acfb3bd087c21460b3e52a6) · [Independent review of the source gap and its resolution](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/commit/8c425cce22bc2a64d43fd296b1194dda7072cac1)
+
+The full Theorem 1.3 still requires the implemented SPHMC producer to deliver this pair, its own query budget, and the parameter substitution for the sum of the two costs.
+
 Current compiled packets: `ASTIS-SW-SPHMC-recursive-condition-contraction` and
 `ASTIS-SW-SPHMC-rgo-closure`.
 The Frontier Cell is authoritative for compilation/review status; no duplicate

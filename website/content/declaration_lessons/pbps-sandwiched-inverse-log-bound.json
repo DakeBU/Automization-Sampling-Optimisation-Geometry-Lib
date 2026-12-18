@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Integrating the sandwiched resolvent to obtain the logarithmic bound",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.SandwichedInverseLogBound.norm_sandwiched_inverse_le_log_bound",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Ex10",
+          "label": "Appendix D.3, proof of Lemma D.4, final display bounding the sandwiched inverse",
+          "scope": "Final normalized operator-norm estimate before the concluding Loewner comparison."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSSandwichedInverseLogBound"
+      ],
+      "assumptions": [
+        "The original proof sets $K=M/m\\ge1$ and normalizes the bounds on $B$ to $I\\preceq B\\preceq KI$.",
+        "Definition D.1 uses a real Hilbert space. Bounded operators are continuous real-linear endomorphisms and the operator order is the Loewner order.",
+        "Positivity includes self-adjointness. The lower bound supplies positivity of $B$ and genuine bounded invertibility through the inverse representation.",
+        "All integrations are Bochner integrals for Lebesgue measure on the positive ray. The null endpoint at zero leaves their values unchanged."
+      ],
+      "statement": "Let $A$ and $B$ be bounded positive operators on a real Hilbert space with $I\\preceq B\\preceq KI$ and $K\\ge1$. Suppose $\\|Av\\|^2\\le\\|v\\|\\,\\|Bv\\|$ for every $v$. Then the sandwiched inverse satisfies the operator-norm bound below.",
+      "formula": "\\|AB^{-1}A\\|_{\\mathrm{op}}\\le 1+\\frac{\\log K}{\\pi}.",
+      "boundary": "This proves the normalized logarithmic bound on the actual sandwiched inverse. The quadratic-form reduction and undoing the normalization are still needed for the source Loewner conclusion.",
+      "steps": [
+        {
+          "title": "Move both factors into the operator integral",
+          "text": "Use the established inverse formula with $R(t)=(t^2I+B^2)^{-1}$. Multiplication by the fixed operator $A$ on either side is continuous and linear on the operator algebra. It preserves Bochner integrability and commutes with the integral. Write $F(t)=AR(t)A$.",
+          "formula": "AB^{-1}A=\\frac{2}{\\pi}\\int_0^\\infty F(t)\\,dt.",
+          "detail": "In Lean the two multiplication maps also prove integrability of F explicitly.",
+          "lean": "  let R (t : ℝ) := (t ^ 2 • (1 : H →L[ℝ] H) + B ^ 2)⁻¹ʳ\n  let F (t : ℝ) := A * R t * A\n  let envelope (t : ℝ) := sSup ((fun r : ℝ => r / (t ^ 2 + r ^ 2)) '' Icc 1 K)\n  obtain ⟨_, hR, hInverse⟩ := OperatorResolventIntegral.inverse_eq_resolvent_integral B hB₁\n  change IntegrableOn R (Ioi 0) at hR\n  change B⁻¹ʳ = (2 / Real.pi) • (∫ t in Ioi (0 : ℝ), R t) at hInverse\n  have hLeft : IntegrableOn (fun t => A * R t) (Ioi 0) :=\n    (ContinuousLinearMap.mul ℝ (H →L[ℝ] H) A).integrable_comp hR\n  have hF : IntegrableOn F (Ioi 0) :=\n    ((ContinuousLinearMap.mul ℝ (H →L[ℝ] H)).flip A).integrable_comp hLeft\n  have hSandwich : A * B⁻¹ʳ * A = (2 / Real.pi) • (∫ t in Ioi (0 : ℝ), F t) := by\n    change _ = (2 / Real.pi) • (∫ t in Ioi (0 : ℝ), (A * R t) * A)\n    rw [integral_mul_const_of_integrable hLeft, integral_const_mul_of_integrable hR,\n      hInverse, mul_smul_comm, smul_mul_assoc]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/SandwichedInverseLogBound.lean",
+            "source_raw_sha256": "f03bad270c4b9d7ed38b121efb8e1a63aa51dcf0c85623a164b5bd130e8755cd",
+            "exact_code_raw_sha256": "a64325f1e9bac61c7343778ee7feed28614bd18cb832cf87e6f83c522f2171c2",
+            "start_line": 17,
+            "end_line": 30
+          }
+        },
+        {
+          "title": "Apply the scalar bound at each positive parameter",
+          "text": "The proved pointwise estimate bounds $\\|F(t)\\|$ for every $t>0$ by the scalar supremum $E_K(t)$. The inequality therefore holds almost everywhere for the restricted measure. The previous scalar calculation proves that this envelope is integrable and gives its value.",
+          "formula": "\\|F(t)\\|_{\\mathrm{op}}\\le E_K(t)=\\sup_{1\\le r\\le K}\\frac{r}{t^2+r^2}.",
+          "detail": "Each side of the pointwise bound is the actual operator norm or the literal scalar supremum from the two parent theorems.",
+          "lean": "  obtain ⟨hEnvelope, hValue⟩ := ResolventRatioIntegral.resolvent_ratio_integral K hK\n  change IntegrableOn envelope (Ioi 0) at hEnvelope\n  change (2 / Real.pi) * (∫ t in Ioi (0 : ℝ), envelope t) = 1 + Real.log K / Real.pi at hValue\n  have hPointwise : ∀ᵐ t ∂(volume : Measure ℝ).restrict (Ioi 0), ‖F t‖ ≤ envelope t :=\n    ae_restrict_of_forall_mem measurableSet_Ioi fun t ht =>\n      (PointwiseResolventBound.norm_sandwich_resolvent_le\n        A B K t hK (le_of_lt ht) hA hB₁ hBK hdom).2\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/SandwichedInverseLogBound.lean",
+            "source_raw_sha256": "f03bad270c4b9d7ed38b121efb8e1a63aa51dcf0c85623a164b5bd130e8755cd",
+            "exact_code_raw_sha256": "6f55f6c31c0c25db2182b0a2428eeea163b49296cf7adbf7624c2819750e4d85",
+            "start_line": 31,
+            "end_line": 37
+          }
+        },
+        {
+          "title": "Take norms, integrate the bound and evaluate",
+          "text": "Use the triangle inequality for the Bochner integral followed by integral monotonicity. The normalization factor $2/\\pi$ is positive. Evaluating the scalar integral gives the desired constant.",
+          "formula": "\\|AB^{-1}A\\|_{\\mathrm{op}}\\le\\frac{2}{\\pi}\\int_0^\\infty\\|F(t)\\|_{\\mathrm{op}}\\,dt\\le\\frac{2}{\\pi}\\int_0^\\infty E_K(t)\\,dt=1+\\frac{\\log K}{\\pi}.",
+          "detail": "The normalized scalar value agrees exactly with the supplied scalar integral lemma.",
+          "lean": "  have hScale : 0 ≤ 2 / Real.pi := by positivity\n  calc\n    _ = (2 / Real.pi) * ‖∫ t in Ioi (0 : ℝ), F t‖ := by\n      rw [hSandwich, norm_smul, Real.norm_eq_abs, abs_of_nonneg hScale]\n    _ ≤ (2 / Real.pi) * (∫ t in Ioi (0 : ℝ), ‖F t‖) :=\n      mul_le_mul_of_nonneg_left (norm_integral_le_integral_norm _) hScale\n    _ ≤ (2 / Real.pi) * (∫ t in Ioi (0 : ℝ), envelope t) :=\n      mul_le_mul_of_nonneg_left (integral_mono_ae hF.norm hEnvelope hPointwise) hScale\n    _ = _ := hValue\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/SandwichedInverseLogBound.lean",
+            "source_raw_sha256": "f03bad270c4b9d7ed38b121efb8e1a63aa51dcf0c85623a164b5bd130e8755cd",
+            "exact_code_raw_sha256": "00befc7aabbfefa0e729b92e93ab0731271f707b020811b86fd223bc2bae2f2e",
+            "start_line": 38,
+            "end_line": 46
+          }
+        }
+      ],
+      "lean_statement": "The operator norm of the actual sandwiched inverse is bounded by the source logarithmic constant.",
+      "lean_proof": "Move the two factors into the operator integral, apply the pointwise estimate, and evaluate the scalar majorant.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.OperatorResolventIntegral.inverse_eq_resolvent_integral",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.PointwiseResolventBound.norm_sandwich_resolvent_le",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ResolventRatioIntegral.resolvent_ratio_integral"
+      ],
+      "mathlib_dependencies": [
+        "ContinuousLinearMap.mul",
+        "ContinuousLinearMap.flip",
+        "ContinuousLinearMap.integrable_comp",
+        "MeasureTheory.integral_const_mul_of_integrable",
+        "MeasureTheory.integral_mul_const_of_integrable",
+        "MeasureTheory.ae_restrict_of_forall_mem",
+        "MeasureTheory.norm_integral_le_integral_norm",
+        "MeasureTheory.integral_mono_ae",
+        "norm_smul",
+        "Real.pi_pos"
+      ]
+    }
+  ]
+}

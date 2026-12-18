@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-8251f5dd310fb26b",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "zhouhj1214",
+    "blind_decoder": "Independent anonymous-packet mathematical reconstruction from the supplied Lean statement and approved definition context.",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "arXiv:2609.06906v1",
+    "anchor": "Smoothed Picard HMC §7.2, proof of Theorem 1.3 after Theorem 7.2; PBPS Corollary 4.4.",
+    "original_text": "In the proof of Theorem 1.3 the implementable output law and its comparison law pass through the same PBPS kernel with independent new randomness. The difference of the two output laws is bounded by their input total variation distance. Applying the warm theorem to the comparison law and adding the errors gives the final accuracy.",
+    "text_sha256": "c2eec04d15e18f0395f51039ca93ba95d7f17efc45989a9cd38cff1f2d655a39"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputAccuracy.actual_input_accuracy",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]\n    {V : E → ℝ} {α β : ℝ≥0} {Δ ε : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hΔ : 1 ≤ Δ) (hε : 0 < ε) (hε' : ε < 1 / 4) \n    (actual proxy : Measure E) [IsProbabilityMeasure actual] [IsProbabilityMeasure proxy] {δ : ℝ}\n    (near : ∀ A : Set E, MeasurableSet A → |actual.real A - proxy.real A| ≤ δ) :\n    -- Constants and the step size.\n    let K_opt : ℝ := 10 ^ 20\n    let c_opt : ℝ := 1 / 10 ^ 12\n    let d : ℝ := finrank ℝ E\n    let κ : ℝ := β / α\n    let L : ℝ := Δ + Real.log (K_opt * d * κ / ε)\n    let η : ℝ := c_opt / (β * (Real.sqrt (d * L) + L))\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let γ : Measure E := stdGaussian E\n    let D₂ : Measure E → Measure E → EReal := fun ν ν' =>\n      if ν ≪ ν' then ENNReal.log (∫⁻ x, ν.rnDeriv ν' x ^ 2 ∂ν') else ⊤\n    -- Parameters of the program.\n    let K : ℝ := 10 ^ 5\n    let ℓ : ℝ := K * (Δ + Real.log (K * d * κ / (ε * α * η)))\n    let cap : ℝ := K * β * η * (Real.sqrt (d * ℓ) + ℓ)\n    let ρ : ℝ := 1 / 2 * Real.sqrt (α * η * Real.log (Real.exp 1 / (α * η)))\n    let N : ℕ := ⌈5100 / Real.sqrt (α * η) * Real.sqrt (Real.log (Real.exp 1 / (α * η)))⌉₊\n    let T : ℕ := ⌈K * (Δ + Real.log (4 / ε))⌉₊ * N\n    let Qprox : ℕ := ⌈K * Real.log (κ * ℓ)⌉₊\n    -- A gradient iteration with a residual test and a budget of `Qprox` evaluations.\n    let centre : E → E → E := fun y r => y - η • gradient V r\n    let residual : E → E → ℝ := fun y x => ‖centre y x - x‖\n    let descent : E → E → E := fun y x =>\n      x - (2 / ((α : ℝ) + β + 2 / η)) • (gradient V x + η⁻¹ • (x - y))\n    let fails : E → E → Prop := fun y x =>\n      ∀ n < Qprox, Real.sqrt (d * η) < residual y ((descent y)^[n] x)\n    let stop : E → E → ℕ := fun y x => sInf {n | residual y ((descent y)^[n] x) ≤ Real.sqrt (d * η)}\n    let prox : E → E → E := fun y x => (descent y)^[stop y x] x\n    -- A rejection sampler. Each attempt has a random number of factors.\n    let attempt : Measure (E × ℕ × (ℕ → ℝ × E) × ℝ) :=\n      γ.prod ((poissonMeasure 2).prod\n        ((Measure.infinitePi (fun _ : ℕ => (volume.restrict (Set.Ioc (0 : ℝ) 1)).prod γ)).prod\n          (volume.restrict (Set.Icc (0 : ℝ) 1))))\n    let arc : E → E → E → ℝ × E → E := fun y xh z w =>\n      centre y xh + (Real.sqrt η * Real.sin (Real.pi / 2 * w.1)) • z +\n        (Real.sqrt η * Real.cos (Real.pi / 2 * w.1)) • w.2\n    let velocity : E → ℝ × E → E := fun z w => (Real.sqrt η * (Real.pi / 2)) •\n      (Real.cos (Real.pi / 2 * w.1) • z - Real.sin (Real.pi / 2 * w.1) • w.2)\n    let factor : E → E → E → ℝ × E → ℝ := fun y xh z w =>\n      (1 + min 1 (max (-1) (inner ℝ (velocity z w)\n        (gradient V xh - gradient V (arc y xh z w))))) / 2\n    let accept : E → E → E × ℕ × (ℕ → ℝ × E) × ℝ → Prop := fun y xh a =>\n      a.2.2.2 ≤ ∏ i ∈ Finset.range a.2.1, factor y xh a.1 (a.2.2.1 i)\n    let first : E → E → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) → ℕ := fun y xh ω =>\n      sInf {n | accept y xh (ω n)}\n    let draw : E → E → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) → E := fun y xh ω =>\n      centre y xh + Real.sqrt η • (ω (first y xh ω)).1\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y r t z =>\n      (centre y r + Real.cos t • (z.1 - centre y r) + (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - centre y r) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun r z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V r) /\n        ‖gradient V z.1 - gradient V r‖ ^ 2) • (gradient V z.1 - gradient V r))\n    let rate : E → (E × E) → ℝ := fun r z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V r))\n    let pass : E → E → ℝ × ℝ → ℝ × (E × E) × ℕ → ℝ × (E × E) × ℕ := fun y r a s =>\n      if s.1 < Real.pi then\n        let u := min a.1 (Real.pi - s.1)\n        let z := Φ y r u s.2.1\n        if s.1 + u < Real.pi then\n          (s.1 + u, if a.2 ≤ min 1 (rate r z / cap) then S r z else z, s.2.2 + 1)\n        else (s.1 + u, z, s.2.2)\n      else s\n    let loop : E → E → (E × E) → (ℕ → ℝ × ℝ) → ℕ → ℝ × (E × E) × ℕ := fun y r z₀ ω n =>\n      Nat.rec (0, z₀, 0) (fun k s => pass y r (ω k) s) n\n    let halfTurn : E → E → (E × E) → (ℕ → ℝ × ℝ) → (E × E) × ℕ := fun y r z₀ ω =>\n      (loop y r z₀ ω (sInf {n | Real.pi ≤ (loop y r z₀ ω n).1})).2\n    -- One transition, its number of gradient evaluations, and the law of its random input.\n    let step : E × E × Bool → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) × ℝ × E × (ℕ → ℝ × ℝ) →\n        E × E × Bool := fun s w =>\n      let y := (2 : ℝ) • s.1 - s.2.1\n      if s.2.2 = false ∨ fails y s.1 then (s.1, s.2.1, false) else\n        let xt := draw y (prox y s.1) w.1\n        if w.2.1 ≤ ρ then (xt, y, true) else ((halfTurn y xt (s.1, w.2.2.1) w.2.2.2).1.1, y, true)\n    let R : Measure (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) := Measure.infinitePi (fun _ : ℕ => attempt)\n    let Q : Measure (ℕ → ℝ × ℝ) :=\n      Measure.infinitePi fun _ : ℕ => (expMeasure cap).prod (volume.restrict (Set.Icc 0 1))\n    let noise : Measure ((ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) × ℝ × E × (ℕ → ℝ × ℝ)) :=\n      R.prod ((volume.restrict (Set.Icc (0 : ℝ) 1)).prod (γ.prod Q))\n    -- The whole run, its output and its total number of gradient evaluations.\n    let state : (E × E) × (ℕ → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) × ℝ × E × (ℕ → ℝ × ℝ)) → ℕ →\n        E × E × Bool := fun ω k =>\n      Nat.rec (ω.1.1, ω.1.1 + Real.sqrt η • ω.1.2, true) (fun i s => step s (ω.2 i)) k\n    let output : (E × E) × (ℕ → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) × ℝ × E × (ℕ → ℝ × ℝ)) → E :=\n      fun ω => (state ω T).1\n    let tape := Measure.infinitePi (fun _ : ℕ => noise)\n    D₂ proxy μ ≤ (Δ : EReal) →\n    ∃ engine : Kernel E E, IsMarkovKernel engine ∧\n      (∀ (startLaw : Measure E) [IsProbabilityMeasure startLaw],\n        engine ∘ₘ startLaw = ((startLaw.prod γ).prod tape).map output) ∧\n      ∀ A : Set E, MeasurableSet A →\n        |(engine ∘ₘ actual).real A - (engine ∘ₘ proxy).real A| ≤ δ ∧\n        |(engine ∘ₘ actual).real A - μ.real A| ≤ ε + δ",
+    "statement_sha256": "69526172f51548adba3c0d7d4ba90e1a95db2059983322275b623b1481c11547",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "Let E be a nontrivial finite-dimensional real inner product space with its Borel measurable structure, let d=dimℝ E, and write γ for its standard Gaussian law. Let V:E→ℝ be twice continuously differentiable. For 0<α≤β assume that for every x,v∈E, α‖v‖²≤D²V(x)[v,v]≤β‖v‖². Let Δ≥1 and 0<ε<1/4. Let a and b be probability measures on E and δ∈ℝ satisfy |a(A)−b(A)|≤δ for every measurable A⊆E. Write μ for volume tilted by −V, the normalized weighting by exp(−V). Define D₂(ν,ν′)=log ∫(dν/dν′)² dν′ when ν≪ν′, and +∞ otherwise, with extended-real values.\n\nPut κ=β/α, L=Δ+log(10²⁰ dκ/ε), η=10⁻¹²/[β(√(dL)+L)], K=10⁵, ℓ=K[Δ+log(Kdκ/(εαη))], cap=Kβη[√(dℓ)+ℓ], ρ=½√(αη log(e/(αη))), N=⌈(5100/√(αη))√log(e/(αη))⌉₊, T=⌈K(Δ+log(4/ε))⌉₊·N, and Qprox=⌈K log(κℓ)⌉₊. Here ceilings are natural-number ceilings.\n\nFor an arbitrary starting probability law λ, sample X₀∼λ and G₀∼γ independently, and initialize (X,H,B)=(X₀,X₀+√η G₀,true). Apply the following transition T times using fresh independent randomness. Set y=2X−H and c(y,r)=y−η∇V(r). Starting at x₀=X, define xₙ₊₁=xₙ−[2/(α+β+2/η)](∇V(xₙ)+(xₙ−y)/η). If B is false or every n<Qprox satisfies ‖c(y,xₙ)−xₙ‖>√(dη), return (X,H,false). Otherwise let h be xₙ at the first index satisfying ‖c(y,xₙ)−xₙ‖≤√(dη).\n\nFor each independent rejection attempt sample z∼γ, m∼Poisson(2), infinitely many pairs (uᵢ,gᵢ)∼Unif((0,1])×γ, and U∼Unif([0,1]), all independently. For i<m put tᵢ=πuᵢ/2, pᵢ=c(y,h)+√η(sin(tᵢ)z+cos(tᵢ)gᵢ), vᵢ=√η(π/2)(cos(tᵢ)z−sin(tᵢ)gᵢ), and fᵢ=(1+min(1,max(−1,⟨vᵢ,∇V(h)−∇V(pᵢ)⟩)))/2. Accept the attempt if U≤∏ᵢ₌₀ᵐ⁻¹ fᵢ (empty product 1). From the first accepted attempt take r=c(y,h)+√η z. With a fresh independent uniform [0,1] draw ≤ρ, return (r,y,true).\n\nIn the other branch initialize time s=0, position q=X, velocity v∼γ independently, and count j=0. Use independent pairs of exponential waiting times of rate cap and uniform [0,1] draws. When s<π and the next pair is (w,U′), set τ=min(w,π−s), c=c(y,r), q′=c+cos(τ)(q−c)+√η sin(τ)v and v′=−sin(τ)(q−c)/√η+cos(τ)v. Advance s by τ. If the new s<π, increase j by one, set g=∇V(q′)−∇V(r), and when U′≤min(1,√η max(0,⟨v′,g⟩)/cap) replace v′ by v′−[2⟨v′,g⟩/‖g‖²]g, using the real-field convention for division at zero. Take (q,v)=(q′,v′) and keep the state fixed once s≥π. At the first iteration with s≥π take the resulting position q and return (q,y,true). The first accepted attempt and the first half-turn completion are defined as natural infima of index sets, with value 0 for an empty set.\n\nLet F be the first coordinate of the state after T transitions as a function of the initial pair and the independent tape of T steps supplied by an infinite product. Suppose D₂(b,μ)≤Δ. There exists a Markov kernel P:E⇝E such that for every probability law λ on E, P∘λ is exactly the pushforward by F of (λ×γ) times the full product law of the tape. For every measurable A⊆E, |(P∘a)(A)−(P∘b)(A)|≤δ and |(P∘a)(A)−μ(A)|≤ε+δ.",
+    "text_sha256": "101ba86e87bb7b7193348b2b7ade8cf8c5eba97733794c280227a19fbe2991fe",
+    "decoder": "Independent anonymous-packet mathematical reconstruction from the supplied Lean statement and approved definition context.",
+    "decoder_packet_sha256": "8a0de9ea4b051b418bdff311cd37d607b4ab7492464daa57515f13eed1f14366",
+    "decoder_run_sha256": "7371ff1e088a5f5d7256760b860073e39c01962a0edfd3c394345f805bacfee6",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "fb3f2ece79b956ce2de0e387fc94e5f1cfa38437aafdf68dd8e0adf283fa7253",
+  "candidate_publication_context": {
+    "file": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.OptimizedComplexity\nimport AutoSamplingTheory.TechnicalLemmas.Probability.KernelTotalVariation\n\n/-! # Changing the input distribution of the implemented PBPS engine -/\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputAccuracy\nopen MeasureTheory ProbabilityTheory Module\nopen scoped ENNReal NNReal\nnoncomputable section\n\n/-- Appending a fresh signal is a Markov kernel on the starting state. -/\nprivate theorem append_independent {X W : Type*} [MeasurableSpace X] [MeasurableSpace W]\n    (ν : Measure X) [IsProbabilityMeasure ν] (tape : Measure W) [IsProbabilityMeasure tape] :\n    (Kernel.id ×ₖ Kernel.const X tape) ∘ₘ ν = ν.prod tape :=\n  (Measure.compProd_eq_comp_prod ν (Kernel.const X tape)).symm.trans Measure.compProd_const\n\n/-- A path law with independent initialization and transition noise gives one output kernel\nfor all input measures. Only the reference path law is initially known to have mass one. -/\nprivate theorem common_engine {X G W : Type*} [MeasurableSpace X] [MeasurableSpace G]\n    [MeasurableSpace W] (proxy : Measure X) [IsProbabilityMeasure proxy]\n    (γ : Measure G) [IsProbabilityMeasure γ] (noise : Measure W)\n    (valid : IsProbabilityMeasure ((proxy.prod γ).prod (Measure.infinitePi fun _ : ℕ => noise)))\n    (out : (X × G) × (ℕ → W) → X) (hm : Measurable out) :\n    ∃ K : Kernel X X, IsMarkovKernel K ∧ ∀ (ν : Measure X) [IsProbabilityMeasure ν],\n      K ∘ₘ ν = ((ν.prod γ).prod (Measure.infinitePi fun _ : ℕ => noise)).map out := by\n  classical\n  have prob : IsProbabilityMeasure noise := by\n    by_contra h\n    have hn : ¬ ∀ _ : ℕ, IsProbabilityMeasure noise := fun f => h (f 0)\n    have hz : (Measure.infinitePi fun _ : ℕ => noise) = 0 := by\n      rw [Measure.infinitePi, dif_neg hn]\n    have mass := valid.measure_univ\n    rw [hz, Measure.prod_zero, Measure.coe_zero, Pi.zero_apply] at mass\n    exact zero_ne_one mass\n  let tape := Measure.infinitePi fun _ : ℕ => noise\n  let : IsProbabilityMeasure tape := by dsimp only [tape]; infer_instance\n  let augment : Kernel X (X × G) := Kernel.id ×ₖ Kernel.const X γ\n  let randomize : Kernel (X × G) ((X × G) × (ℕ → W)) := Kernel.id ×ₖ Kernel.const _ tape\n  refine ⟨Kernel.deterministic out hm ∘ₖ (randomize ∘ₖ augment), inferInstance, ?_⟩\n  intro ν hν\n  rw [← Measure.comp_assoc, ← Measure.comp_assoc, Measure.deterministic_comp_eq_map]\n  rw [show augment ∘ₘ ν = ν.prod γ from append_independent ν γ,\n    show randomize ∘ₘ (ν.prod γ) = (ν.prod γ).prod tape from append_independent _ tape]\n\nset_option maxHeartbeats 1200000 in\nset_option maxRecDepth 12000 in\nopen Classical in\n/-- The accuracy step of the proof of SPHMC Theorem 1.3 for the optimized PBPS program.\nThe divergence controls the proxy input. The actual input is compared in eventwise TV. -/\ntheorem actual_input_accuracy\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]\n    {V : E → ℝ} {α β : ℝ≥0} {Δ ε : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hΔ : 1 ≤ Δ) (hε : 0 < ε) (hε' : ε < 1 / 4) \n    (actual proxy : Measure E) [IsProbabilityMeasure actual] [IsProbabilityMeasure proxy] {δ : ℝ}\n    (near : ∀ A : Set E, MeasurableSet A → |actual.real A - proxy.real A| ≤ δ) :\n    -- Constants and the step size.\n    let K_opt : ℝ := 10 ^ 20\n    let c_opt : ℝ := 1 / 10 ^ 12\n    let d : ℝ := finrank ℝ E\n    let κ : ℝ := β / α\n    let L : ℝ := Δ + Real.log (K_opt * d * κ / ε)\n    let η : ℝ := c_opt / (β * (Real.sqrt (d * L) + L))\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let γ : Measure E := stdGaussian E\n    let D₂ : Measure E → Measure E → EReal := fun ν ν' =>\n      if ν ≪ ν' then ENNReal.log (∫⁻ x, ν.rnDeriv ν' x ^ 2 ∂ν') else ⊤\n    -- Parameters of the program.\n    let K : ℝ := 10 ^ 5\n    let ℓ : ℝ := K * (Δ + Real.log (K * d * κ / (ε * α * η)))\n    let cap : ℝ := K * β * η * (Real.sqrt (d * ℓ) + ℓ)\n    let ρ : ℝ := 1 / 2 * Real.sqrt (α * η * Real.log (Real.exp 1 / (α * η)))\n    let N : ℕ := ⌈5100 / Real.sqrt (α * η) * Real.sqrt (Real.log (Real.exp 1 / (α * η)))⌉₊\n    let T : ℕ := ⌈K * (Δ + Real.log (4 / ε))⌉₊ * N\n    let Qprox : ℕ := ⌈K * Real.log (κ * ℓ)⌉₊\n    -- A gradient iteration with a residual test and a budget of `Qprox` evaluations.\n    let centre : E → E → E := fun y r => y - η • gradient V r\n    let residual : E → E → ℝ := fun y x => ‖centre y x - x‖\n    let descent : E → E → E := fun y x =>\n      x - (2 / ((α : ℝ) + β + 2 / η)) • (gradient V x + η⁻¹ • (x - y))\n    let fails : E → E → Prop := fun y x =>\n      ∀ n < Qprox, Real.sqrt (d * η) < residual y ((descent y)^[n] x)\n    let stop : E → E → ℕ := fun y x => sInf {n | residual y ((descent y)^[n] x) ≤ Real.sqrt (d * η)}\n    let prox : E → E → E := fun y x => (descent y)^[stop y x] x\n    -- A rejection sampler. Each attempt has a random number of factors.\n    let attempt : Measure (E × ℕ × (ℕ → ℝ × E) × ℝ) :=\n      γ.prod ((poissonMeasure 2).prod\n        ((Measure.infinitePi (fun _ : ℕ => (volume.restrict (Set.Ioc (0 : ℝ) 1)).prod γ)).prod\n          (volume.restrict (Set.Icc (0 : ℝ) 1))))\n    let arc : E → E → E → ℝ × E → E := fun y xh z w =>\n      centre y xh + (Real.sqrt η * Real.sin (Real.pi / 2 * w.1)) • z +\n        (Real.sqrt η * Real.cos (Real.pi / 2 * w.1)) • w.2\n    let velocity : E → ℝ × E → E := fun z w => (Real.sqrt η * (Real.pi / 2)) •\n      (Real.cos (Real.pi / 2 * w.1) • z - Real.sin (Real.pi / 2 * w.1) • w.2)\n    let factor : E → E → E → ℝ × E → ℝ := fun y xh z w =>\n      (1 + min 1 (max (-1) (inner ℝ (velocity z w)\n        (gradient V xh - gradient V (arc y xh z w))))) / 2\n    let accept : E → E → E × ℕ × (ℕ → ℝ × E) × ℝ → Prop := fun y xh a =>\n      a.2.2.2 ≤ ∏ i ∈ Finset.range a.2.1, factor y xh a.1 (a.2.2.1 i)\n    let first : E → E → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) → ℕ := fun y xh ω =>\n      sInf {n | accept y xh (ω n)}\n    let draw : E → E → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) → E := fun y xh ω =>\n      centre y xh + Real.sqrt η • (ω (first y xh ω)).1\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y r t z =>\n      (centre y r + Real.cos t • (z.1 - centre y r) + (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - centre y r) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun r z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V r) /\n        ‖gradient V z.1 - gradient V r‖ ^ 2) • (gradient V z.1 - gradient V r))\n    let rate : E → (E × E) → ℝ := fun r z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V r))\n    let pass : E → E → ℝ × ℝ → ℝ × (E × E) × ℕ → ℝ × (E × E) × ℕ := fun y r a s =>\n      if s.1 < Real.pi then\n        let u := min a.1 (Real.pi - s.1)\n        let z := Φ y r u s.2.1\n        if s.1 + u < Real.pi then\n          (s.1 + u, if a.2 ≤ min 1 (rate r z / cap) then S r z else z, s.2.2 + 1)\n        else (s.1 + u, z, s.2.2)\n      else s\n    let loop : E → E → (E × E) → (ℕ → ℝ × ℝ) → ℕ → ℝ × (E × E) × ℕ := fun y r z₀ ω n =>\n      Nat.rec (0, z₀, 0) (fun k s => pass y r (ω k) s) n\n    let halfTurn : E → E → (E × E) → (ℕ → ℝ × ℝ) → (E × E) × ℕ := fun y r z₀ ω =>\n      (loop y r z₀ ω (sInf {n | Real.pi ≤ (loop y r z₀ ω n).1})).2\n    -- One transition, its number of gradient evaluations, and the law of its random input.\n    let step : E × E × Bool → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) × ℝ × E × (ℕ → ℝ × ℝ) →\n        E × E × Bool := fun s w =>\n      let y := (2 : ℝ) • s.1 - s.2.1\n      if s.2.2 = false ∨ fails y s.1 then (s.1, s.2.1, false) else\n        let xt := draw y (prox y s.1) w.1\n        if w.2.1 ≤ ρ then (xt, y, true) else ((halfTurn y xt (s.1, w.2.2.1) w.2.2.2).1.1, y, true)\n    let R : Measure (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) := Measure.infinitePi (fun _ : ℕ => attempt)\n    let Q : Measure (ℕ → ℝ × ℝ) :=\n      Measure.infinitePi fun _ : ℕ => (expMeasure cap).prod (volume.restrict (Set.Icc 0 1))\n    let noise : Measure ((ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) × ℝ × E × (ℕ → ℝ × ℝ)) :=\n      R.prod ((volume.restrict (Set.Icc (0 : ℝ) 1)).prod (γ.prod Q))\n    -- The whole run, its output and its total number of gradient evaluations.\n    let state : (E × E) × (ℕ → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) × ℝ × E × (ℕ → ℝ × ℝ)) → ℕ →\n        E × E × Bool := fun ω k =>\n      Nat.rec (ω.1.1, ω.1.1 + Real.sqrt η • ω.1.2, true) (fun i s => step s (ω.2 i)) k\n    let output : (E × E) × (ℕ → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) × ℝ × E × (ℕ → ℝ × ℝ)) → E :=\n      fun ω => (state ω T).1\n    let tape := Measure.infinitePi (fun _ : ℕ => noise)\n    D₂ proxy μ ≤ (Δ : EReal) →\n    ∃ engine : Kernel E E, IsMarkovKernel engine ∧\n      (∀ (startLaw : Measure E) [IsProbabilityMeasure startLaw],\n        engine ∘ₘ startLaw = ((startLaw.prod γ).prod tape).map output) ∧\n      ∀ A : Set E, MeasurableSet A →\n        |(engine ∘ₘ actual).real A - (engine ∘ₘ proxy).real A| ≤ δ ∧\n        |(engine ∘ₘ actual).real A - μ.real A| ≤ ε + δ := by\n  intro K_opt c_opt d κ L η μ γ D₂ K ℓ cap ρ N T Qprox centre residual descent fails\n    stop prox attempt arc velocity factor accept first draw Φ S rate pass loop halfTurn step\n    R Q noise state output tape warm\n  have certified := OptimizedComplexity.optimized_gradient_complexity hα hαβ hV hH hΔ hε hε' proxy\n  extract_lets at certified\n  obtain ⟨-, -, hP, hout, -, -, -, htarget, -, -⟩ := certified warm\n  have γprob : IsProbabilityMeasure γ := by dsimp only [γ]; infer_instance\n  obtain ⟨engine, markov, law⟩ := common_engine proxy γ noise hP output hout\n  refine ⟨engine, markov, law, ?_⟩\n  intro A hA\n  have contraction := TechnicalLemmas.Probability.KernelTotalVariation.abs_real_comp_sub_le\n    actual proxy engine near A hA\n  have accuracy : |(engine ∘ₘ proxy).real A - μ.real A| ≤ ε := by\n    rw [law proxy, measureReal_def, Measure.map_apply hout hA]\n    exact htarget A hA\n  refine ⟨contraction, ?_⟩\n  calc\n    _ ≤ |(engine ∘ₘ actual).real A - (engine ∘ₘ proxy).real A| +\n        |(engine ∘ₘ proxy).real A - μ.real A| := abs_sub_le _ _ _\n    _ ≤ δ + ε := add_le_add contraction accuracy\n    _ = _ := add_comm _ _\n\nend\nend AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputAccuracy\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06906v1#S7.SS2",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06906v1",
+      "anchor": "Smoothed Picard HMC §7.2, proof of Theorem 1.3 after Theorem 7.2; PBPS Corollary 4.4."
+    },
+    "statement": "Appending the Gaussian initialization and the independent transition draws to a starting position defines a single Markov kernel for the implemented PBPS output. If the actual and proxy laws differ by at most δ on every event, and the proxy has order-two divergence at most Δ, then the actual output differs from the target by at most ε + δ on every event.",
+    "formulae": [
+      {
+        "label": "Actual output accuracy",
+        "tex": "\\mathrm{TV}(aK,pK)\\le\\delta,\\qquad \\mathrm{TV}(aK,\\mu)\\le\\varepsilon+\\delta."
+      }
+    ],
+    "assumptions": [
+      "On a nonzero finite-dimensional real Euclidean space, let \\(V\\in C^2\\) with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\) and \\(\\mu(dx)\\propto e^{-V(x)}dx\\).",
+      "Let \\(a,p\\) be probability laws with \\(\\mathrm{TV}(a,p)\\le\\delta\\) and \\(D_2(p\\Vert\\mu)\\le\\Delta\\), where \\(\\Delta\\ge1\\) and \\(0<\\varepsilon<1/4\\).",
+      "Use the optimized PBPS step size, horizon, cap and proximal budget of Corollary 4.4. The position is drawn from the chosen input and augmented with an independent standard Gaussian. Every transition uses fresh randomness."
+    ],
+    "obligations": [
+      {
+        "id": "actual-accuracy",
+        "label": "Identify the same implemented output kernel for both inputs and bound the actual output error."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "Accuracy of the implemented PBPS engine from a nearby input law",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputAccuracy.actual_input_accuracy",
+      "sources": [
+        {
+          "label": "Smoothed Picard HMC, proof of Theorem 1.3",
+          "url": "https://arxiv.org/html/2609.06906v1#S7.SS2",
+          "scope": "Data processing and final accuracy in §7.2."
+        },
+        {
+          "label": "Proximal BPS, Corollary 4.4",
+          "url": "https://arxiv.org/html/2609.06905v1#S4.Thmtheorem4",
+          "scope": "The optimized step size, actual randomized program and its guarantee from a warm start."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualInputAccuracy"
+      ],
+      "statement": "Appending the Gaussian initialization and the independent transition draws to a starting position defines a single Markov kernel for the implemented PBPS output. If the actual and proxy laws differ by at most δ on every event, and the proxy has order-two divergence at most Δ, then the actual output differs from the target by at most ε + δ on every event.",
+      "formula": "\\mathrm{TV}(aK,pK)\\le\\delta,\\qquad \\mathrm{TV}(aK,\\mu)\\le\\varepsilon+\\delta.",
+      "assumptions": [
+        "On a nonzero finite-dimensional real Euclidean space, let \\(V\\in C^2\\) with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\) and \\(\\mu(dx)\\propto e^{-V(x)}dx\\).",
+        "Let \\(a,p\\) be probability laws with \\(\\mathrm{TV}(a,p)\\le\\delta\\) and \\(D_2(p\\Vert\\mu)\\le\\Delta\\), where \\(\\Delta\\ge1\\) and \\(0<\\varepsilon<1/4\\).",
+        "Use the optimized PBPS step size, horizon, cap and proximal budget of Corollary 4.4. The position is drawn from the chosen input and augmented with an independent standard Gaussian. Every transition uses fresh randomness."
+      ],
+      "lean_statement": "The existential kernel represents the displayed output pushforward at every probability law. Only the proxy is tested for divergence.",
+      "steps": [
+        {
+          "title": "Represent the fresh random inputs",
+          "text": "Appending a draw from a fixed probability law is a Markov kernel on the input. Apply this once for the initial Gaussian and once for the sequence of random inputs used by all PBPS transitions.",
+          "formula": "\\nu\\mapsto\\nu\\otimes\\gamma\\mapsto(\\nu\\otimes\\gamma)\\otimes W.",
+          "detail": "The identity kernel retains the current input. A constant kernel supplies the independent draw. The measure composition equals the ordinary product.",
+          "lean": "private theorem append_independent {X W : Type*} [MeasurableSpace X] [MeasurableSpace W]\n    (ν : Measure X) [IsProbabilityMeasure ν] (tape : Measure W) [IsProbabilityMeasure tape] :\n    (Kernel.id ×ₖ Kernel.const X tape) ∘ₘ ν = ν.prod tape :=\n  (Measure.compProd_eq_comp_prod ν (Kernel.const X tape)).symm.trans Measure.compProd_const\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 11,
+            "end_line": 15,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "5bc067953e57f38a6bf30415beea8154fcf1fe3dc220199cf5ce59305ce03bfb"
+          }
+        },
+        {
+          "title": "Check that the transition tape has mass one",
+          "text": "Corollary 4.4 gives mass one to the full path law under the proxy. In the library, an infinite product with a nonprobability factor would be the zero measure, contradicting that path mass.",
+          "formula": "W=\\mathrm{noise}^{\\otimes\\mathbb N},\\qquad W(\\Omega)=1.",
+          "detail": "This justifies the Markov normalization even though the program selects its noise using the parameter-dependent cap.",
+          "lean": "  have prob : IsProbabilityMeasure noise := by\n    by_contra h\n    have hn : ¬ ∀ _ : ℕ, IsProbabilityMeasure noise := fun f => h (f 0)\n    have hz : (Measure.infinitePi fun _ : ℕ => noise) = 0 := by\n      rw [Measure.infinitePi, dif_neg hn]\n    have mass := valid.measure_univ\n    rw [hz, Measure.prod_zero, Measure.coe_zero, Pi.zero_apply] at mass\n    exact zero_ne_one mass\n  let tape := Measure.infinitePi fun _ : ℕ => noise\n  let : IsProbabilityMeasure tape := by dsimp only [tape]; infer_instance\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 26,
+            "end_line": 35,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "79e50cf8873970a780903979aafb82f554e7e3a9397639324023dcff5e1bc15d"
+          }
+        },
+        {
+          "title": "Read the same output for every start",
+          "text": "Compose the two randomizations with the measurable final-position function. This constructs one kernel, and changing the starting law changes only its leftmost measure factor.",
+          "formula": "\\nu K=\\mathrm{out}_{\\#}((\\nu\\otimes\\gamma)\\otimes W).",
+          "detail": "The identity is proved simultaneously for all starting probability measures by associativity of kernel composition.",
+          "lean": "  let augment : Kernel X (X × G) := Kernel.id ×ₖ Kernel.const X γ\n  let randomize : Kernel (X × G) ((X × G) × (ℕ → W)) := Kernel.id ×ₖ Kernel.const _ tape\n  refine ⟨Kernel.deterministic out hm ∘ₖ (randomize ∘ₖ augment), inferInstance, ?_⟩\n  intro ν hν\n  rw [← Measure.comp_assoc, ← Measure.comp_assoc, Measure.deterministic_comp_eq_map]\n  rw [show augment ∘ₘ ν = ν.prod γ from append_independent ν γ,\n    show randomize ∘ₘ (ν.prod γ) = (ν.prod γ).prod tape from append_independent _ tape]\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 36,
+            "end_line": 43,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "030e01bab382cb2c1ec1191d7afa2c397268a9d4bad507d653ba868d0b1f8c55"
+          }
+        },
+        {
+          "title": "Apply the implemented warm theorem to the proxy",
+          "text": "Use the step size and the exact output of Corollary 4.4 at the proxy law. This supplies the measurability of the output, the probability path law and its eventwise accuracy.",
+          "formula": "\\mathrm{TV}(pK,\\mu)\\le\\varepsilon.",
+          "detail": "Lean applies the warm condition at the proxy and obtains a kernel for this explicit output and its fresh tape.",
+          "lean": "  have certified := OptimizedComplexity.optimized_gradient_complexity hα hαβ hV hH hΔ hε hε' proxy\n  extract_lets at certified\n  obtain ⟨-, -, hP, hout, -, -, -, htarget, -, -⟩ := certified warm\n  have γprob : IsProbabilityMeasure γ := by dsimp only [γ]; infer_instance\n  obtain ⟨engine, markov, law⟩ := common_engine proxy γ noise hP output hout\n  refine ⟨engine, markov, law, ?_⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 155,
+            "end_line": 160,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "fba4d7a20734d84be1a607d2e732b62461715b10fe5f01e2301f671c3dabc9c6"
+          }
+        },
+        {
+          "title": "Transfer accuracy to the actual run",
+          "text": "For every measurable event, the kernel contraction bounds the difference between the two output probabilities by δ. Adding the error of the proxy run yields the final estimate.",
+          "formula": "|aK(A)-\\mu(A)|\\le |aK(A)-pK(A)|+|pK(A)-\\mu(A)|\\le\\delta+\\varepsilon.",
+          "detail": "The regression uses the paper’s divergence bound one quarter and PBPS warm parameter one. With equal error budgets the output has at most twice the single budget.",
+          "lean": "  intro A hA\n  have contraction := TechnicalLemmas.Probability.KernelTotalVariation.abs_real_comp_sub_le\n    actual proxy engine near A hA\n  have accuracy : |(engine ∘ₘ proxy).real A - μ.real A| ≤ ε := by\n    rw [law proxy, measureReal_def, Measure.map_apply hout hA]\n    exact htarget A hA\n  refine ⟨contraction, ?_⟩\n  calc\n    _ ≤ |(engine ∘ₘ actual).real A - (engine ∘ₘ proxy).real A| +\n        |(engine ∘ₘ proxy).real A - μ.real A| := abs_sub_le _ _ _\n    _ ≤ δ + ε := add_le_add contraction accuracy\n    _ = _ := add_comm _ _\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 161,
+            "end_line": 173,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "59fb38af2e38ee801510c6e0aa1ecf4ec4b1d14d983472a0474bee5c75e40b3a"
+          }
+        }
+      ],
+      "lean_proof": "Construct the physical output kernel, compare its two inputs, and add the warm output error.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.OptimizedComplexity.optimized_gradient_complexity",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.KernelTotalVariation.abs_real_comp_sub_le"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.compProd_eq_comp_prod",
+        "MeasureTheory.Measure.compProd_const",
+        "MeasureTheory.Measure.comp_assoc"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputAccuracy.actual_input_accuracy",
+      "role": "proof-edge",
+      "supports": [
+        "actual-accuracy"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "The producer supplies a TV-close pair and a proxy with divergence at most one quarter.",
+        "lean": "Any two probability laws satisfying the eventwise closeness and the stated proxy divergence bound."
+      },
+      {
+        "source": "Use the optimized PBPS kernel with fresh randomness.",
+        "lean": "The kernel sends every starting law to the pushforward under the program of Corollary 4.4."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "c2d247917451383f434c6cd9d2aca4b1ecf436d2aa5875cbad77f8e56edd02f0"
+}

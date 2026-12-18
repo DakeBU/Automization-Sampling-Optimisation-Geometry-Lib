@@ -1,0 +1,106 @@
+{
+  "semantic_slots": {
+    "objects": {
+      "original": "Section 2.3, first paragraph: two probability measures P and Q, their couplings (X,Y), the total variation distance TV(P,Q) = sup_A |P(A) − Q(A)|, and a maximal coupling.",
+      "reconstructed": "Two families of input laws P₁(s) and P₂(s), two output maps f₁ and f₂ into a common space, a coupling Γ(s) of the inputs, the event that the outputs differ, and the supremum over measurable sets A of the difference of the output probabilities, set to zero when it is negative.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 147-153. The two laws of the source are the laws of f₁(s,·) under P₁(s) and of f₂(s,·) under P₂(s). With a constant parameter and outputs that return the input they are arbitrary laws P and Q. The one-sided supremum is the total variation distance of the paper: if P(A) < Q(A), then the complement of A gives the opposite difference, because both laws have mass one. I also proved this equality in Lean, for arbitrary probability measures."
+    },
+    "domains": {
+      "original": "The sentence speaks of probability measures and does not name a space. Elsewhere in the paper the distance compares laws on ℝ^d.",
+      "reconstructed": "The inputs and the outputs lie in standard Borel spaces, which may be finite, countable or uncountable. The parameter space S is an arbitrary measurable space. Both sides of the equality lie in [0,1].",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 147-149. ℝ^d and the sequence spaces of the clocks in Proposition 4.2 are standard Borel. The condition on X makes the event f₁ ≠ f₂ measurable, and the condition on the input spaces provides conditional laws of the inputs."
+    },
+    "quantifiers": {
+      "original": "First half of the sentence: for every coupling. Second half: for every pair P, Q there is a coupling.",
+      "reconstructed": "For all data there is one kernel Γ such that the equality holds for every s.",
+      "relation": "stronger-in-lean",
+      "evidence": "This slot compares the existence claim. Γ is chosen in line 151, before s in line 152. So one measurable family of couplings serves all parameters, and it couples the inputs of the two simulations, not only their outputs. A maximal coupling chosen separately for each s need not depend measurably on s. The Lean proof of Proposition 4.2 needs the measurable dependence, because it averages over the start, the reference point and the momentum. The quantifier “for every coupling” in the first half has no counterpart in Lean; see the conclusion."
+    },
+    "assumptions": {
+      "original": "None, except that P and Q are probability measures.",
+      "reconstructed": "Standard Borel spaces, Markov kernels P₁ and P₂, and jointly measurable outputs f₁ and f₂. There is no hypothesis on S, no absolute continuity and no other relation between the two laws.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 147-150. For two laws on ℝ^d all hypotheses hold automatically. To confirm this, I derived the second half of the source sentence from the compiled theorem, for arbitrary probability measures on ℝ^d and with the total variation distance in the two-sided form of the paper."
+    },
+    "conclusion": {
+      "original": "“For any coupling (X,Y) of P and Q, TV(P,Q) ≤ P{X ≠ Y}, and a maximal coupling of X and Y attains equality.”",
+      "reconstructed": "There is a Markov kernel Γ with the marginals P₁ and P₂ such that, for every s, Γ(s){f₁ ≠ f₂} equals the supremum of the differences of the output probabilities.",
+      "relation": "weaker-in-lean",
+      "evidence": "Lines 151-153 state the second half of the sentence, in a more general form. They do not state the first half: no coupling other than Γ occurs in the Lean statement. The blind decoder notes the same: the statement “mentions neither total variation nor optimality”. The first half is true, and its proof is short. The last block of the Lean proof (lines 276-287) gives it for the constructed Γ. It uses only the two marginals, and I compiled the same argument for an arbitrary coupling. The obligation of this entry, to couple the inputs so that the outputs differ with probability equal to the total variation distance, is fully met."
+    },
+    "scopes": {
+      "original": "One pair of laws. The supremum runs over events.",
+      "reconstructed": "The equality holds at every parameter s, without exceptional set. The supremum is formed for each s over the measurable sets, with the same set A in both terms.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 152-153. The event f₁ ≠ f₂ is measurable (lines 229-230). The set that attains the supremum depends on s; the proof chooses it for a fixed s (line 251), which is enough for a supremum."
+    },
+    "constant_dependencies": {
+      "original": "No constants. A maximal coupling depends on P and Q.",
+      "reconstructed": "No constants and no error term. Γ depends on the spaces and on P₁, P₂, f₁ and f₂, but it is not chosen anew for each s.",
+      "relation": "same",
+      "evidence": "Lines 151-153 contain an exact equality. Check by hand: let Q₁ and Q₂ be the two output laws, and p and q their densities with respect to ρ = Q₁ + Q₂. The proof moves the common part min{p,q}ρ together and draws the two excess parts independently. Each excess part has the mass δ = 1 − ∫min{p,q}dρ = Q₁{q<p} − Q₂{q<p}, so the outputs differ with probability at most δ (lines 34-115)."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "The first half of the source sentence, TV(P,Q) ≤ P{X ≠ Y} for every coupling, is not part of the Lean statement. The reader statement contains it (“and no coupling does better”), and the boundary text does not say that Lean leaves it out. The Lean proof of Proposition 4.2 is not affected, because it uses only the existence of Γ with the equality. The paper needs the first half later, in the proof of Theorem 4.3, where it turns the probability that two outputs differ into a bound on the total variation distance. Two remedies: add the clause to the theorem, or say in the boundary that the Lean statement leaves this half out and that it follows from the marginals as in the last proof step.",
+      "evidence": "Lines 151-153 against the first paragraph of Section 2.3; reader statement, first sentence; proof step “No coupling does better”; the display after (4.17). In a scratch file I compiled the theorem with the additional clause that every coupling ρ of P₁(s) and P₂(s) satisfies Γ(s){f₁ ≠ f₂} ≤ ρ{f₁ ≠ f₂}. The additional proof takes about fifteen lines and uses the same three axioms."
+    },
+    {
+      "slot": "quantifiers",
+      "severity": "informational",
+      "description": "Lean gives a coupling that depends measurably on a parameter and couples the inputs of two simulations. The source sentence speaks of two fixed laws. This is more than the sentence says, and the Lean proof of Proposition 4.2 needs it.",
+      "evidence": "Lines 147-152; use in CappedHalfTurn.lean, lines 449-472 and 576-588."
+    },
+    {
+      "slot": "objects",
+      "severity": "informational",
+      "description": "The total variation distance appears as a one-sided supremum of differences that are set to zero when negative. This equals the two-sided supremum of the paper, because both laws have mass one. The boundary text says so.",
+      "evidence": "Line 153; second and third sentence of the boundary; compiled separately in a scratch file."
+    }
+  ],
+  "verdict": "lean-weakened-conclusion",
+  "repairs": [],
+  "reviewer": "independent-source-lean-verifier-p42-5e1d",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "verified_commit": "82a66ce0daadb804b92686ad3c638fda1d48c134",
+  "review_evidence": "Commit 82a66ce0daadb804b92686ad3c638fda1d48c134. I read the whole production file (290 lines), the test, the lesson, the publication record, the review packet and the decoder result. In the paper I read the first paragraph of Section 2.3, the setting of the comparison in Section 4.2, Proposition 4.2(i) with its proof, and the use of the coupling inequality in the proof of Theorem 4.3. I recomputed the digests of the paper file, the packet, the source text, the Lean statement, the reconstruction, the decoder packet, the decoder run and the publication binding; all agree. Apart from the name, the statement in the packet is the statement in the file. The paraphrase of the source in the packet is accurate and contains both halves of the sentence on couplings. `lake env lean` ends with exit code 0 for the file and for the test, without errors or warnings. The test prints only propext, Classical.choice and Quot.sound for exists_maximal_coupling, differ_le and coins. As a second check I rebuilt the three tests of this review group and the 71 project modules that they import. I did this from the frozen commit, outside the repository, with the pinned compiler and the pinned packages. All exit codes are 0, and leanchecker accepts all 74 modules. In a scratch file outside the repository I proved four statements: the one-sided supremum equals sup_A |P(A) − Q(A)|; the inequality for every coupling; the theorem with this inequality added; and the second half of the source sentence for arbitrary laws on ℝ^d as a consequence of the compiled theorem. The verdict follows from the second one: it needs its own proof and cannot be read off from the Lean statement. The verdict does not mean that the theorem is wrong or too weak for its use. The existence part is complete and more general than in the source. Reader text: the six displayed Lean excerpts are byte-identical with the cited lines, and I checked all displayed formulas by hand. The clause “and no coupling does better” in the reader statement goes beyond the Lean statement, see the first delta. Decoder: the reconstruction is complete and follows from the Lean statement and the definition context. Total variation and optimal coupling occur only in the part that is marked as interpretation, and I see no sign that the decoder knew the source. Disclosure: my session had automatically loaded an index of project notes and the contributor instructions of the repository. The index has one-line titles; some name this formalization project, and one is a reminder to look at a note before calling a hypothesis of a statement from this paper added. I opened none of the notes, no title states a verdict on this entry, and they did not influence the review. To use the labels as the project does, I looked at the label counts in the registry and at earlier audits of another source that have the label lean-weakened-conclusion. To match the file format, I listed the field names of four earlier result files. I did not read the verdict or the arguments of any earlier review of this paper. [Edited by the formalizer on 2026-12-16: the commit identifiers were updated after the branch history had been rewritten to remove private text from seven decoder files. Nothing else was changed; review_run_sha256 is the digest of the file as the reviewer wrote it.]",
+  "focused_gate": {
+    "toolchain": "leanprover/lean4:v4.33.0 (commit d8b18978322de05a8f3dba51ef03cf5461676c17)",
+    "commands": [
+      {
+        "command": "lake env lean AutoSamplingTheory/TechnicalLemmas/Probability/MaximalCoupling.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env lean Tests/MaximalCoupling.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "leanchecker AutoSamplingTheory.TechnicalLemmas.Probability.MaximalCoupling",
+        "exit_code": 0
+      },
+      {
+        "command": "leanchecker Tests.MaximalCoupling",
+        "exit_code": 0
+      }
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "fake_closure_scan": {
+    "method": "forbidden_pattern_hits() of tools/astis.py, run on an export of the frozen commit. It removes comments and strings and looks for sorry, admit, declarations with axiom, constant or postulate, Prop := True and := trivial. I also searched the three tests of this review group and the 71 project modules that they import for native_decide, ofReduceBool, implemented_by, extern, csimp, unsafe, opaque, kernel-skipping options and local syntax, macro or elaborator declarations. The only finding there is set_option lines for time limits, recursion depth, automatic implicit variables, linters and unification, which do not affect soundness.",
+    "files": 1306,
+    "hits": []
+  },
+  "reviewer_packet_sha256": "db7eccc76e88e910d3d12904e454071b5d5a81c6c949025a66f630aac2d745ac",
+  "review_run_sha256": "04ac351688701814c1030303122fc9bcbf4acf39c9bb2a60033a69d18c9ece6f"
+}

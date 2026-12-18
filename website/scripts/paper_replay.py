@@ -1,4 +1,4 @@
-"""Replay the verified subset of each supported paper from one Git revision."""
+"""Build a pinned replay archive of paper test targets and verified publication bindings."""
 from __future__ import annotations
 
 import hashlib
@@ -25,6 +25,7 @@ class ReplayPaper:
     name: str
     slug: str
     boundary: str
+    numbered_result_suite: str | None = None
 
     @property
     def case(self) -> str:
@@ -53,8 +54,10 @@ class ReplayPaper:
 
 PAPERS = {p.case: p for p in (
     ReplayPaper("PBPS", "proximal-bouncy-particle",
-                "The mixing rate in Theorem 3.5, the implemented sampler’s precision and expected gradients "
-                "in Theorem 4.3 and Corollary 4.4, and the end-to-end warm-start composition remain open."),
+                "The driver includes all 25 numbered propositions, theorems, lemmas and corollaries. "
+                "The numbered index records the scope and source-review status of each result. "
+                "The SPHMC-to-PBPS composition and the sharpness example in Remark D.5 are separate.",
+                numbered_result_suite="Tests.ProximalBPSNumberedResults"),
     ReplayPaper("SPHMC", "smoothed-picard-hmc",
                 "The terminal Wasserstein guarantee in Theorem 1.1, the full-run higher-moment bound "
                 "for the smoothed target in Theorem 5.1, and the recursive output and warm-proxy "
@@ -142,6 +145,8 @@ def write_archive(output: Path, paper: ReplayPaper) -> None:
     index = numbered_entries(paper, items, data, lessons)
     targets = {data["declarations"][row["declaration"]].module for row in index}
     targets.update(test for row in index for test in row["tests"])
+    if paper.numbered_result_suite:
+        targets.add(paper.numbered_result_suite)
     support = {}
     for theorem in workspace["theorems"]:
         for step in theorem["steps"]:
@@ -183,6 +188,10 @@ def write_archive(output: Path, paper: ReplayPaper) -> None:
         source_rows = paper_number_index.resolve(case, source, items, data, route_theorems=workspace["theorems"])
         rows.extend(paper_number_index.markdown(source_rows, index, SITE, paper.page))
         rows.extend(["## Verified Lean declarations", ""])
+    if paper.numbered_result_suite:
+        suite_path = by_module[paper.numbered_result_suite].source_file
+        rows.extend([f"[All numbered Lean results and their regression tests]({suite_path}).",
+                     "The module groups the axiom checks by the paper’s original numbering.", ""])
     numbers = {(r["item"], r["declaration"]): n for n, r in enumerate(index, 1)}
     for number, r in enumerate(index, 1):
         rows.extend([f"{number}. **{r['title']}** <a id=\"entry-{number}\"></a> · {r['role']}. [{r['anchor']}]({r['source']})",
@@ -206,7 +215,7 @@ def write_archive(output: Path, paper: ReplayPaper) -> None:
     entries["PAPER-INDEX.md"] = "\n".join(rows).encode()
     entries["MANIFEST.json"] = json_bytes(dict(schema_version="2.0", workspace_id=paper.case, revision=revision,
         source_metadata=MODEL, source=source, source_records=workspace["source_records"],
-        conversion_window=paper.window, entries=index,
+        conversion_window=paper.window, entries=index, numbered_result_suite=paper.numbered_result_suite,
         compiled_support_modules=[{"path": p, "sha256": h} for p, h in sorted(support.items())],
         build_target=paper.target, boundary=paper.boundary))
     entries["workspace.json"] = json_bytes(workspace)
@@ -279,6 +288,11 @@ def validate_archive(output: Path, archive: zipfile.ZipFile, paper: ReplayPaper)
             errors.append(f"{paper.name} replay has inconsistent support source for {path}")
     driver = archive.read(paper.driver).decode().splitlines()
     checks = [line.removeprefix("#print axioms ") for line in driver if line.startswith("#print axioms ")]
+    if paper.numbered_result_suite:
+        suite = paper.numbered_result_suite
+        if (manifest.get("numbered_result_suite") != suite or f"import {suite}" not in driver
+                or suite.replace(".", "/") + ".lean" not in paths):
+            errors.append(f"{paper.name} replay is missing its numbered theorem suite")
     if checks != sorted({row["declaration"] for row in index}):
         errors.append(f"{paper.name} replay must check the axioms of each indexed declaration once")
     markdown = archive.read("PAPER-INDEX.md").decode()

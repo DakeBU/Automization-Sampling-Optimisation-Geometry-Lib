@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "base_commit": "a2e7a65d21c2570dd0ff047b4ec4fc5764ab8206",
+  "source": "https://arxiv.org/html/2609.06905v1#S4.Thmtheorem1",
+  "source_anchor": "Section 4.1, Theorem 4.1 (Restricted Gaussian oracle guarantee), (4.1), (4.2) and (4.3).",
+  "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.RestrictedGaussianOracle.restricted_gaussian_oracle",
+  "exact_public_header": "theorem restricted_gaussian_oracle\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] [Nontrivial E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) :\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ : Measure E := stdGaussian E\n    let attempt : Measure (E × ℕ × (ℕ → ℝ × E) × ℝ) :=\n      γ.prod ((poissonMeasure 2).prod\n        ((Measure.infinitePi (fun _ : ℕ => (volume.restrict (Set.Ioc (0 : ℝ) 1)).prod γ)).prod\n          (volume.restrict (Set.Icc (0 : ℝ) 1))))\n    let R : Measure (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) := Measure.infinitePi (fun _ : ℕ => attempt)\n    let centre : E → E → E := fun y xh => y - η • gradient V xh\n    let arc : E → E → E → ℝ × E → E := fun y xh z w =>\n      centre y xh + (Real.sqrt η * Real.sin (Real.pi / 2 * w.1)) • z +\n        (Real.sqrt η * Real.cos (Real.pi / 2 * w.1)) • w.2\n    let velocity : E → ℝ × E → E := fun z w => (Real.sqrt η * (Real.pi / 2)) •\n      (Real.cos (Real.pi / 2 * w.1) • z - Real.sin (Real.pi / 2 * w.1) • w.2)\n    let factor : E → E → E → ℝ × E → ℝ := fun y xh z w =>\n      (1 + min 1 (max (-1) (inner ℝ (velocity z w)\n        (gradient V xh - gradient V (arc y xh z w))))) / 2\n    let accept : E → E → E × ℕ × (ℕ → ℝ × E) × ℝ → Prop := fun y xh a =>\n      a.2.2.2 ≤ ∏ i ∈ Finset.range a.2.1, factor y xh a.1 (a.2.2.1 i)\n    let first : E → E → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) → ℕ := fun y xh ω =>\n      sInf {n | accept y xh (ω n)}\n    let draw : E → E → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) → E := fun y xh ω =>\n      centre y xh + Real.sqrt η • (ω (first y xh ω)).1\n    let queries : E → E → (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) → ℕ := fun y xh ω =>\n      1 + ∑ n ∈ Finset.range (first y xh ω + 1), (ω n).2.1\n    let chiSq : Measure E → Measure E → ℝ≥0∞ := fun ν ν' =>\n      if ν ≪ ν' then (∫⁻ x, ν.rnDeriv ν' x ^ 2 ∂ν') - 1 else ∞\n    IsProbabilityMeasure R ∧\n    Measurable (fun a : (E × E) × (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) => draw a.1.1 a.1.2 a.2) ∧\n    Measurable (fun a : (E × E) × (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) => queries a.1.1 a.1.2 a.2) ∧\n    (∀ y xh : E, (∀ᵐ ω ∂R, ∃ n : ℕ, accept y xh (ω n)) ∧\n      ∫⁻ ω, (queries y xh ω : ℝ≥0∞) ∂R ≤ ENNReal.ofReal (1 + 2 * Real.exp 2)) ∧\n    ∀ δ : ℝ, 0 < δ → δ < 1 / 2 →\n      256 * (β : ℝ) * (Real.sqrt (finrank ℝ E * Real.log (1 / δ)) + Real.log (1 / δ)) ≤ η⁻¹ →\n      ∀ y xh : E, ‖y - η • gradient V xh - xh‖ ≤ Real.sqrt (finrank ℝ E * η) →\n        IsProbabilityMeasure (q y) ∧ IsProbabilityMeasure (R.map (draw y xh)) ∧\n        chiSq (q y) (R.map (draw y xh)) ≤ ENNReal.ofReal (δ ^ 2) ∧\n        chiSq (R.map (draw y xh)) (q y) ≤ ENNReal.ofReal (δ ^ 2)",
+  "header_sha256": "7f68cc2e63fdd5ec34862403045b8b53b4bcd288708d092f403abbf22b83b18c",
+  "digest_convention": "Exact UTF-8 header without trailing newline.",
+  "binder_audit": [
+    "TYPING: E is a finite-dimensional real inner-product space with its Borel sigma-algebra, of positive dimension.",
+    "STANDING: V is twice continuously differentiable with α‖v‖² ≤ D²V(x)(v,v) ≤ β‖v‖² and 0 < α ≤ β, (1.1).",
+    "SOURCE: 0 < η.",
+    "No other hypothesis. δ, y, x̂, (4.1) and (4.3) occur in the conclusion, at the accuracy statement only."
+  ],
+  "definition_audit": [
+    "q y is the conditional law (2.8).",
+    "attempt, R, accept, first and draw describe the first-order rejection sampler with the centre h = y − η∇V(x̂).",
+    "The time variable s is uniform on (0,1], which is the uniform law on [0,1].",
+    "first is the least index of an accepted attempt. If no attempt were accepted, it would be 0; this has probability zero.",
+    "queries counts the gradient at x̂ once and one gradient for each factor."
+  ],
+  "source_proof_graph": [
+    "The source imports the theorem from the theory of first-order rejection sampling and gives no proof."
+  ],
+  "freeze_record": "The header was fixed before the blind reconstruction.",
+  "reuse_search": [
+    "Samplinglib ExampleCases/SmoothedPicardHMC: PoissonRejection and TerminalSamplerAccuracyCost contain the sampler and its accuracy for a fixed input. They are reused. The conditional law of Proximal BPS, the χ² form of the accuracy and the joint measurability in (y, x̂) were missing.",
+    "Pinned Mathlib: tilted measures, infinite product measures and the Poisson law.",
+    "SLT and ATLAS: searched for rejection sampling and restricted Gaussian oracles; nothing was ported."
+  ],
+  "real_consumers": [
+    "Theorem 4.3: the error and the cost of the approximate conditional draw in every step.",
+    "Corollary 4.4, through Theorem 4.3."
+  ],
+  "consumer": "Theorem 4.3: the error and the cost of the approximate conditional draw in every step.",
+  "truth_boundary": "Theorem 4.1 in full with K_RGO = 256, for an explicit sampler that is a measurable function of one random input. The construction of the approximate proximal point is not included."
+}

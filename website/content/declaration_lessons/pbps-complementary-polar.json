@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "The complementary spectral interval in Proposition B.2",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ComplementaryPolar.actual_complementary_polar_estimate",
+      "sources": [
+        {
+          "label": "Proof of Proposition B.2, complementary interval",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Ex52",
+          "scope": "The defect lower bound and the chain of residual bounds."
+        },
+        {
+          "label": "Spectral split in the centered macroscopic space",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Ex49",
+          "scope": "The two spectral intervals and the location of the cutoff."
+        },
+        {
+          "label": "Lemma B.1, inequality (B.14)",
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E14",
+          "scope": "The lower bound on the macroscopic reflection."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSComplementaryPolar"
+      ],
+      "statement": "For every centered macroscopic input in the complementary spectral range, the defect root retains at least three quarters of its squared norm. The norm of the half-turn residual after the polar isometry is bounded by twice the input norm and hence by four times the defect-root norm.",
+      "formula": "\\tfrac34\\|v\\|^2\\le\\|Rv\\|^2,\\qquad \\|(I+D)Zv\\|\\le 2\\|v\\|\\le4\\|Rv\\|.",
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a finite-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Take \\(\\eta>0\\), \\(\\beta\\eta\\le1/64\\) and \\(0<\\rho<1\\). Here \\(\\rho\\) is the resampling probability of (3.11). It is only an argument of the Lean construction: the half turn and the reflection below do not depend on it. With \\(X\\sim\\mu\\propto e^{-V}\\) and an independent standard Gaussian \\(G\\), set \\(Y_\\pm=X\\pm\\sqrt\\eta G\\). Write \\(J\\) for the law of \\((X,Y_+)\\) and \\(\\nu\\) for the law of \\(Y_+\\).",
+        "The macroscopic space consists of functions of \\(Y_+\\) in \\(L^2(J)\\), and \\(e:L^2(\\nu)\\to\\mathfrak H_{\\mathsf P}\\) is their isometric identification. The centered space \\(\\mathfrak H_{\\mathsf P,0}\\) consists of the mean-zero functions in this space. Let \\(Tg(y)=\\mathbb E[g(Y_-)\\mid Y_+=y]\\), \\(\\Gamma=(I-T^2)^{1/2}\\) and \\(R=(e\\Gamma e^{-1})|_{\\mathfrak H_{\\mathsf P,0}}\\).",
+        "Let \\(P\\) condition on \\(Y_+\\), \\(Q=I-P\\), \\(Uf(x,y)=f(x,2x-y)\\) and \\(Lf(x,y)=\\mathbb E[f(X_\\pi,y)\\mid X_0=x]\\). Here \\(X_\\pi\\) is the position that the ideal half-turn process (Algorithm 1, Section 3.2) returns at time \\(\\pi\\) for the observation \\(y\\), with a fresh reference point from the law of \\(X\\) given \\(Y_+=y\\) and a fresh Gaussian momentum. The microscopic half-turn is \\(D=QLQ\\) and the polar isometry is \\(Zv=QUR^{-1}v\\). Take any \\(v\\in\\mathfrak H_{\\mathsf P,0}\\) whose observation function \\(w=e^{-1}v\\) belongs to the spectral range \\([-1/2,1/2)\\) of \\(T\\)."
+      ],
+      "lean_statement": "Lean obtains the centered space as the kernel of integration. The spectral condition on v says that w = e⁻¹v is orthogonal to ker(|T − I/2| − (T − I/2)) in L²(ν). By the spectral theorem and the lower bound on T, this is the range [−1/2, 1/2). The Lean file works with two quadratic form bounds and does not construct the spectral projection. For every such v it proves the defect-root estimate and both residual inequalities.",
+      "steps": [
+        {
+          "title": "Identify the conditional reflection and its defect root",
+          "text": "The joint polar construction gives \\(e,T,\\Gamma\\) and the centered inverse. The macroscopic lower bound and the defect energy identity use the same conditional density of \\(Y_-\\) given \\(Y_+\\). Equality of the conditional integrals for every input identifies the two operators on \\(L^2(\\nu)\\). Their positive defect roots then agree by uniqueness.",
+          "formula": "\\langle w,Tw\\rangle\\ge-\\tfrac12\\|w\\|^2,\\qquad \\|\\Gamma w\\|^2=\\|w\\|^2-\\|Tw\\|^2.",
+          "detail": "Equalities of functions hold almost everywhere for each input. This identifies the operator carrying the lower bound with the operator that defines \\(R\\).",
+          "lean": "  obtain ⟨e, T, Γ, K, he, ht, hg, hs, hk, hks, q, hq, R, Inv, hr, hl, hi, hiso, -⟩ :=\n    CenteredUpperPolar.actual_centered_upper_polar_estimate hα hαβ hV hH hη hsmall ρ hρ hρ'\n  have cap : (β : ℝ) * η ≤ 1 := hsmall.trans (by norm_num)\n  obtain ⟨-, -, -, kernel, -, hkern, -, -, -, T₀, hsa, action, -, root, -, -, energy, unique⟩ :=\n    RealDefectRootUnique.actual_unique_positive_real_defect_root hα hαβ hV hH hη cap\n  have same : T₀ = T := ContinuousLinearMap.ext fun w => Lp.ext <| by\n    apply (action w).2.1.trans\n    filter_upwards [ht w] with y hy\n    rw [hy, hkern y]\n  subst T₀\n  have sameRoot := unique Γ hg hs\n  subst root\n  have lower := (MacroscopicLowerBound.actual_macroscopic_lower_bound hα hαβ hV hH hη cap T ht).2\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ComplementaryPolar.lean",
+            "source_raw_sha256": "f8ff84063d969ff7bd8ca6f7341e25b14bbb461d61f86525ae83b7c60b15fe7c",
+            "exact_code_raw_sha256": "10d8b1ee1ac1c163a6704975be3fce89876fc7f7829298e4b2f5d50685aa9095",
+            "start_line": 121,
+            "end_line": 133
+          }
+        },
+        {
+          "title": "Locate the complementary interval",
+          "text": "Set \\(A=T-I/2\\), \\(K=|A|\\) and \\(H_+=\\ker(K-A)\\) in the observation space. The cutoff eigenspace at \\(+1/2\\) lies in \\(H_+\\). On \\(H_+^\\perp\\), the sign identity gives \\(A=-K\\). Together with the lower bound on \\(T\\), this identifies the complementary spectral interval \\([-1/2,1/2)\\), including its left endpoint. Taking the inner product with \\(w\\) gives the upper form bound.",
+          "formula": "\\langle Tw,w\\rangle=\\tfrac12\\|w\\|^2-\\langle Kw,w\\rangle\\le\\tfrac12\\|w\\|^2\\qquad(w\\in H_+^\\perp).",
+          "detail": "Uniqueness of the positive square root of \\(A^2\\) identifies the cutoff used in the sign decomposition with the one in the theorem. Centering is the separate requirement \\(v\\in\\mathfrak H_{\\mathsf P,0}\\).",
+          "lean": "  intro A hsq\n  obtain ⟨K', hp, hs, hminus, -, hinv, -, -⟩ :=\n    upper_split ν T 1 hsa hn ContinuousLinearMap.isPositive_one (Commute.one_left T)\n  have same := TechnicalLemmas.Measure.L2RealSquareRootUnique.positive_square_roots_unique\n    ν K K' hK hp (hsq.trans hs.symm)\n  subst K'\n  intro w hw\n  have high (u : Lp ℝ 2 ν) (hu : u ∈ (K - A).kerᗮ) :\n      inner ℝ (T u) u ≤ (1 / 2 : ℝ) * ‖u‖ ^ 2 := by\n    have sign := congrArg (fun y : Lp ℝ 2 ν => inner ℝ y u) (hminus u hu)\n    change inner ℝ (T u - (1 / 2 : ℝ) • u) u = inner ℝ (-(K u)) u at sign\n    rw [inner_sub_left, real_inner_smul_left, real_inner_self_eq_norm_sq, inner_neg_left] at sign\n    linarith [hK.inner_nonneg_left u]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ComplementaryPolar.lean",
+            "source_raw_sha256": "f8ff84063d969ff7bd8ca6f7341e25b14bbb461d61f86525ae83b7c60b15fe7c",
+            "exact_code_raw_sha256": "a6fcc0ba62f527cc637e712c476b1d9fb85cb2b11eae83aeb0bb4f5e34e65892",
+            "start_line": 50,
+            "end_line": 62
+          }
+        },
+        {
+          "title": "Bound the norm of the restricted reflection",
+          "text": "The upper spectral space is invariant under \\(T\\). By symmetry, \\(T\\) also maps its orthogonal complement to itself. For each nonzero vector in the complement, divide the two quadratic form bounds by its squared norm. The operator norm of the symmetric restriction is the supremum of the absolute Rayleigh quotients.",
+          "formula": "\\left|\\frac{\\langle Tw,w\\rangle}{\\|w\\|^2}\\right|\\le\\tfrac12\\quad(0\\ne w\\in H_+^\\perp),\\qquad\\|Tw\\|\\le\\tfrac12\\|w\\|\\quad(w\\in H_+^\\perp).",
+          "detail": "The proof handles zero before dividing and bounds every vector of the restricted space. It also applies when the entire complementary space is zero.",
+          "lean": "  have preserves (x : F) (hx : x ∈ Hᗮ) : T x ∈ Hᗮ := by\n    intro y hy\n    exact (symm y x).symm.trans (hx (T y) (inv y hy))\n  let L := T.restrict preserves\n  have hL : L.IsSymmetric := fun x y => symm (x : F) (y : F)\n  have op : ‖L‖ ≤ (1 / 2 : ℝ) := by\n    rw [L.norm_eq_iSup_rayleighQuotient hL]\n    apply ciSup_le\n    intro x\n    change |inner ℝ (T (x : F)) (x : F) / ‖(x : F)‖ ^ 2| ≤ (1 / 2 : ℝ)\n    by_cases hx : (x : F) = 0\n    · simp [hx]\n    rw [abs_div, abs_pow, abs_norm]\n    apply (div_le_iff₀ (sq_pos_of_pos (norm_pos_iff.mpr hx))).mpr\n    apply abs_le.mpr\n    have lower := low (x : F)\n    rw [real_inner_comm] at lower\n    exact ⟨by linarith, high x x.property⟩\n  exact (L.le_opNorm ⟨u, hu⟩).trans (mul_le_mul_of_nonneg_right op (norm_nonneg _))\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ComplementaryPolar.lean",
+            "source_raw_sha256": "f8ff84063d969ff7bd8ca6f7341e25b14bbb461d61f86525ae83b7c60b15fe7c",
+            "exact_code_raw_sha256": "761b0d5545c1616130a0da79f0e5d2e1a19775500b84e6cf12c353fa61bf0e21",
+            "start_line": 20,
+            "end_line": 38
+          }
+        },
+        {
+          "title": "Subtract the reflected energy",
+          "text": "On the complement at most a quarter of the input energy can appear in \\(Tw\\). Subtract this bound in the defect identity for the actual positive root.",
+          "formula": "\\|\\Gamma w\\|^2=\\|w\\|^2-\\|Tw\\|^2\\ge(1-\\tfrac14)\\|w\\|^2=\\tfrac34\\|w\\|^2.",
+          "detail": "Lean squares the norm estimate on the restricted operator. This argument uses the spectral range as a whole, so it also covers superpositions of spectral values.",
+          "lean": "  have bound := complementary_norm T hsa.isSymmetric (K - A).ker hinv hlo high w hw\n  rw [energy]\n  nlinarith [sq_le_sq' (by linarith [norm_nonneg (T w), norm_nonneg w] :\n    -(1 / 2 * ‖w‖) ≤ ‖T w‖) bound]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ComplementaryPolar.lean",
+            "source_raw_sha256": "f8ff84063d969ff7bd8ca6f7341e25b14bbb461d61f86525ae83b7c60b15fe7c",
+            "exact_code_raw_sha256": "f18bfe66d98ddcecee5963920f58b7f187d4c6d55cee9032aac1b5cd78b68b6f",
+            "start_line": 63,
+            "end_line": 66
+          }
+        },
+        {
+          "title": "Bound the microscopic half-turn",
+          "text": "Both projections in \\(D=QLQ\\) are the same orthogonal projection \\(Q\\), and the conditional half-turn \\(L\\) is a contraction on the joint space. Applying the three norm bounds in succession controls the change even when the input is an arbitrary joint function.",
+          "formula": "\\|Db\\|=\\|QLQb\\|\\le\\|LQb\\|\\le\\|Qb\\|\\le\\|b\\|.",
+          "detail": "The bound on L comes from the time-π position operator produced by the actual conditional process. The projection bound follows from orthogonality in the same joint space.",
+          "lean": "  have qnorm (x : Lp ℝ 2 J) : ‖Q x‖ ≤ ‖x‖ := by\n    change ‖((1 : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J) - HP.starProjection) x‖ ≤ ‖x‖\n    rw [← HP.starProjection_orthogonal']\n    exact HPᗮ.norm_starProjection_apply_le x\n  have halfNorm : ‖ops.1‖ ≤ 1 := by\n    dsimp only [ops, halfTurnAndReflection, Prod.fst]\n    let micro := ActualMicroscopicBlock.actual_microscopic_block hα hαβ hV hH hη\n      (hsmall.trans (by norm_num)) ρ hρ hρ'\n    let ret := micro.2.choose_spec.choose_spec.2.2.2.2.choose_spec.2.2.choose_spec\n    let half := ret.2.2.2.2.2.2.choose_spec.2.2.2.choose_spec\n    exact half.2.2.2.choose_spec.2.1\n  have contraction (x : Lp ℝ 2 J) : ‖D x‖ ≤ ‖x‖ :=\n    (qnorm _).trans <| (ops.1.le_opNorm _).trans <|\n      (mul_le_mul_of_nonneg_right halfNorm (norm_nonneg _)).trans (by simpa using qnorm x)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ComplementaryPolar.lean",
+            "source_raw_sha256": "f8ff84063d969ff7bd8ca6f7341e25b14bbb461d61f86525ae83b7c60b15fe7c",
+            "exact_code_raw_sha256": "7cfdac0386f4c16580d6cecd8752fb0e86c07a83da42fad336537fb40c342615",
+            "start_line": 134,
+            "end_line": 147
+          }
+        },
+        {
+          "title": "Return to the centered input",
+          "text": "For \\(w=e^{-1}v\\), the isometry gives \\(\\|w\\|=\\|v\\|\\) and \\(\\|\\Gamma w\\|=\\|Rv\\|\\). Apply the triangle inequality to \\(Zv+DZv\\), use the contraction of \\(D\\) and the isometry of \\(Z\\). Finally, the defect estimate gives \\(\\|Rv\\|\\ge(\\sqrt{3}/2)\\|v\\|\\), which implies the displayed factor four.",
+          "formula": "\\tfrac34\\|v\\|^2\\le\\|Rv\\|^2,\\qquad \\|(I+D)Zv\\|\\le 2\\|v\\|\\le4\\|Rv\\|.",
+          "detail": "The test relative_residual also divides by the defect-root norm for an arbitrary nonzero complementary input, after proving that the denominator is positive.",
+          "lean": "  intro v hv\n  let w := e.symm (v : HP)\n  have nw : ‖w‖ = ‖v‖ := e.symm.norm_map (v : HP)\n  have pull : e.symm (R v : HP) = Γ w :=\n    (congrArg e.symm (hr v)).trans (e.symm_apply_apply _)\n  have nr : ‖Γ w‖ = ‖R v‖ := (congrArg norm pull.symm).trans (e.symm.norm_map _)\n  have gap := complementary_energy ν T Γ K hsa (fun u => (action u).1) lower energy hk hks w hv\n  rw [nw, nr] at gap\n  have triangle := (norm_add_le (Z v) (D (Z v))).trans (add_le_add le_rfl (contraction (Z v)))\n  rw [hiso v] at triangle\n  refine ⟨gap, by linarith, ?_⟩\n  nlinarith [sq_nonneg ‖v‖, norm_nonneg v, norm_nonneg (R v)]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ComplementaryPolar.lean",
+            "source_raw_sha256": "f8ff84063d969ff7bd8ca6f7341e25b14bbb461d61f86525ae83b7c60b15fe7c",
+            "exact_code_raw_sha256": "292c4de97a189ef0d503ce9b7a83e07a5567c76348c21af7e32d65a99d430eef",
+            "start_line": 158,
+            "end_line": 169
+          }
+        }
+      ],
+      "boundary": "This proves the complementary summand in Proposition B.2. The logarithmic estimate on the upper spectral range and the recombination of both components into (B.17) are part of the separate entry on Proposition B.2.",
+      "lean_proof": "Identify the conditional reflection and its positive roots, apply the Rayleigh quotient formula on the complementary space, then combine the defect energy identity with joint contraction and polar isometry.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ComplementaryPolar.complementary_norm",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ComplementaryPolar.complementary_energy"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.CenteredUpperPolar.actual_centered_upper_polar_estimate",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RealDefectRootUnique.actual_unique_positive_real_defect_root",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound.actual_macroscopic_lower_bound",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.L2RealSquareRootUnique.positive_square_roots_unique",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.upper_split",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound.halfTurnAndReflection"
+      ],
+      "mathlib_dependencies": [
+        "ContinuousLinearMap.norm_eq_iSup_rayleighQuotient",
+        "Submodule.norm_starProjection_apply_le",
+        "ContinuousLinearMap.le_opNorm",
+        "norm_add_le"
+      ]
+    }
+  ]
+}

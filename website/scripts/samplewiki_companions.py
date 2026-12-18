@@ -525,7 +525,12 @@ def enrich_site(output):
                     f'<p>{escape(", ".join(source["authors"]))}</p>'
                     f'<p class="paper-subtitle"><strong>{escape(header["question"])}</strong></p>'
                     f'<p>{reader_prose(header["contribution"])}</p>'
-                    f'<p class="companion-status">{escape(header["lean_scope"])}</p></header>')
+                    f'<p class="companion-status">{escape(header["lean_scope"])}</p>')
+            if links := header.get("replay_links"):
+                body += '<p>' + ' · '.join(
+                    f'<a href="{escape(link["url"])}">{escape(link["label"])}</a>' for link in links
+                ) + '</p>'
+            body += '</header>'
         else:
             body = (f'<header class="paper-reader-header"><h1>{escape(row.get("reader_label", row["title"]))}</h1>'
                     f'<p class="paper-subtitle">{escape(row.get("reader_summary", row["role"]))}</p>'

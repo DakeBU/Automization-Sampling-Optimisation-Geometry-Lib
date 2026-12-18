@@ -1,0 +1,349 @@
+{
+  "id": "ASTIS-RT-20261218-PBPSHalfTurnSemigroup",
+  "state": "blind-reconstructed",
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "url": "https://arxiv.org/html/2609.06905v1#A1.Thmtheorem1",
+    "anchor": "Appendix A.1, Proposition A.1, (A.3) and parts (i)–(iii), with proof (A.4)–(A.8); for the fixed-reference process of Proposition 3.1.",
+    "original_text": "Fix y and a reference point r for the conditional phase process of Proposition 3.1 with the assumptions of (1.1) and the scale 0 < η ≤ 1/β from §2.2. Its phase law ν is the product of the conditional position law q_y(dx) ∝ exp(−V(x)−‖x−y‖²/(2η)) dx and the standard Gaussian momentum law. Let T_t be its Markov transition operator, Rf(x,p)=f(x,−p) the momentum flip, and M the integral over Gaussian momentum. For every t ≥ 0 the adjoint on real L²(ν) equals R T_t R. The probability ν is invariant. The phase transitions form a strongly continuous contraction semigroup on L²(ν). For each t, M T_t M* acts as a self-adjoint Markov contraction on L²(q_y).",
+    "text_sha256": "25ee58c713ac2d86cabeb1acb32d9ec2b3da9434610c9e4adc5aaa341bad8f53"
+  },
+  "lean": {
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnSemigroup.lean",
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnSemigroup.half_turn_semigroup",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → E × E := fun y xRef z₀ t sample =>\n      (record y xRef z₀ (ε sample)\n        (sInf {n | (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)})).elim\n        (fun a => Φ y xRef ((t : ℝ) - a.1) a.2) (fun _ => z₀)\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))\n    let ν : E → Measure (E × E) := fun y => (q y).prod (stdGaussian E)\n    ∀ y xRef : E, IsProbabilityMeasure (q y) ∧\n      (∀ t : ℝ≥0, MeasurePreserving (fun a : (E × E) × (ℕ → ℝ) => Z y xRef a.1 t a.2)\n        ((ν y).prod P) (ν y)) ∧\n      ∃ (A : ℝ≥0 → Lp ℝ 2 (ν y) →L[ℝ] Lp ℝ 2 (ν y)) (R : Lp ℝ 2 (ν y) →L[ℝ] Lp ℝ 2 (ν y))\n        (M : Lp ℝ 2 (ν y) →L[ℝ] Lp ℝ 2 (q y)),\n        (∀ (t : ℝ≥0) (f : Lp ℝ 2 (ν y)),\n          (∀ᵐ z ∂ν y, Integrable (fun sample => f (Z y xRef z t sample)) P) ∧\n          A t f =ᵐ[ν y] fun z => ∫ sample, f (Z y xRef z t sample) ∂P) ∧\n        (∀ f : Lp ℝ 2 (ν y), R f =ᵐ[ν y] fun z => f (z.1, -z.2)) ∧\n        (∀ f : Lp ℝ 2 (ν y), M f =ᵐ[q y] fun x => ∫ p, f (x, p) ∂stdGaussian E) ∧\n        (∀ t, (A t).adjoint = R.comp ((A t).comp R)) ∧\n        A 0 = ContinuousLinearMap.id ℝ (Lp ℝ 2 (ν y)) ∧ (∀ s t, A (s + t) = (A s).comp (A t)) ∧\n        (∀ t, ‖A t‖ ≤ 1) ∧ (∀ f : Lp ℝ 2 (ν y), Continuous fun t => A t f) ∧\n        ∀ t : ℝ≥0, let T : Lp ℝ 2 (q y) →L[ℝ] Lp ℝ 2 (q y) := M.comp ((A t).comp M.adjoint)\n          T.adjoint = T ∧ ‖T‖ ≤ 1 ∧\n          (∀ f : Lp ℝ 2 (q y), T f =ᵐ[q y] fun x =>\n            ∫ p, ∫ sample, f (Z y xRef (x, p) t sample).1 ∂P ∂stdGaussian E) ∧\n          (∀ f : Lp ℝ 2 (q y), (∀ᵐ x ∂q y, 0 ≤ f x) → ∀ᵐ x ∂q y, 0 ≤ T f x) ∧\n          ∀ f : Lp ℝ 2 (q y), f =ᵐ[q y] (fun _ => 1) → T f =ᵐ[q y] fun _ => 1",
+    "statement_sha256": "488e4542492412cac04cbd046dc7a2bfc3000de23f742db83bb4fef9dbddf0ad",
+    "compiled": true,
+    "formalizer": "zhouhj1214",
+    "decoder_context": [
+      "An Lp space at exponent two is a space of equivalence classes under equality almost everywhere. A continuous linear map has a Hilbert space adjoint. A tilted volume measure normalizes the indicated exponential weight. The product measure and infinite product are independent products."
+    ]
+  },
+  "reconstruction": {
+    "text": "Let E be a finite-dimensional real inner product space with its norm and Borel measurable structure. Let α and β be nonnegative reals with 0 < α ≤ β. Let V : E → ℝ be twice continuously differentiable and suppose that for every x,v ∈ E,\nα‖v‖² ≤ D²V(x)[v,v] ≤ β‖v‖².\nHere D²V(x)[v,v] is the real Fréchet derivative of the derivative, applied to v twice. Suppose η ∈ ℝ satisfies η > 0 and βη ≤ 1.\n\nOn Ω = ℝ^ℕ take the independent product probability P of rate-one exponential laws. For ω ∈ Ω set εₖ(ω) = max(ωₖ,0), viewed as a nonnegative real. For y,r ∈ E write c = y − η∇V(r). For z = (x,p) ∈ E × E and u ∈ ℝ define\nΦ(y,r,u,z) = (c + cos(u)(x−c) + √η sin(u) p, −(sin(u)/√η)(x−c) + cos(u) p).\nPut d = ∇V(x) − ∇V(r), S(r,z) = (x,p − (2⟨p,d⟩/‖d‖²)d), and λ(r,z) = √η max(0,⟨p,d⟩). The velocity is unchanged when d = 0. For nonnegative t define Λ(y,r,z,t) = ∫₀ᵗ λ(r,Φ(y,r,s,z)) ds. For e ≥ 0 let τ(y,r,z,e) be the hitting time, starting at time zero, of [0,∞) by t ↦ Λ(y,r,z,t) − e: it is the infimum of the nonnegative times at which Λ ≥ e, with value ∞ when there are none.\n\nFor each y,r, initial phase point z₀ and nonnegative sequence e = (eₖ)ₖ₌₀^∞, recursively form records indexed by the natural numbers. Record 0 is the pair (0,z₀). An exhausted record stays exhausted. From a pair (a,z) at index k, use h = τ(y,r,z,eₖ). If h = ∞ the next record is exhausted. If h is finite the next record is (a+h,S(r,Φ(y,r,h,z))). Let bₙ be the time in record n, or ∞ if that record is exhausted. For t ≥ 0 and sample ω take e = ε(ω) and use index n = inf{k ∈ ℕ : t < bₖ₊₁}, computed in ℕ (the least index when the set is nonempty, and 0 for the empty set). If record n is (a,z), set Z(y,r,z₀,t,ω) = Φ(y,r,t−a,z). If it is exhausted, set Z(y,r,z₀,t,ω) = z₀.\n\nFor each y let qᵧ be volume on E tilted by x ↦ −(V(x) + ‖x−y‖²/(2η)), i.e. the normalized exponential of that weight relative to volume. Write γ for the standard Gaussian on E and νᵧ = qᵧ ⊗ γ. Then for every y,r ∈ E, qᵧ is a probability measure and, for every nonnegative t, (z,ω) ↦ Z(y,r,z,t,ω) is measurable and sends νᵧ ⊗ P to νᵧ.\n\nFor each such y,r put H = L²(νᵧ;ℝ) and K = L²(qᵧ;ℝ). There exist bounded real-linear maps Aₜ : H → H for t ≥ 0, R : H → H, and M : H → K with all of the following properties. For every t ≥ 0 and f ∈ H, the function ω ↦ f(Z(y,r,z,t,ω)) is P-integrable for νᵧ-almost every z, and (Aₜf)(z) equals its P-integral for νᵧ-almost every z. For each f ∈ H, (Rf)(x,p) = f(x,−p) for νᵧ-almost every (x,p), and (Mf)(x) = ∫ f(x,p) γ(dp) for qᵧ-almost every x. For each t ≥ 0 the Hilbert adjoint satisfies Aₜ* = R ∘ Aₜ ∘ R. One has A₀ = id_H and Aₛ₊ₜ = Aₛ ∘ Aₜ for all s,t ≥ 0. Each Aₜ has operator norm at most 1 and t ↦ Aₜf is norm-continuous on the nonnegative reals for every f ∈ H.\n\nFor every t ≥ 0 define T = M ∘ Aₜ ∘ M* on K. Then T* = T and ‖T‖ ≤ 1. For every f ∈ K and qᵧ-almost every x,\n(Tf)(x) = ∫ γ(dp) ∫ P(dω) f(π₁ Z(y,r,(x,p),t,ω)),\nwhere π₁ takes the position coordinate. For every f ∈ K, nonnegativity qᵧ-almost everywhere implies nonnegativity of Tf qᵧ-almost everywhere. For every f ∈ K equal to 1 qᵧ-almost everywhere, Tf is equal to 1 qᵧ-almost everywhere. The L² formulas evaluated at points are equalities of representatives almost everywhere with the respective stated measures.",
+    "text_sha256": "bf85c7f96fad1b8b2dee34e27f85a544c8050e5c3d688ed2d163ef6180110536",
+    "lean_statement_sha256": "488e4542492412cac04cbd046dc7a2bfc3000de23f742db83bb4fef9dbddf0ad",
+    "run_artifact": "runs/semantic-roundtrip/ASTIS-BLIND-result-20261218-half-turn-semigroup.json",
+    "decoder": "/root/decoder_745c",
+    "decoder_run_sha256": "218cfb4b16114b8dfc29943baa5e1428372c4418515232b86363b0019ecb45b4",
+    "decoder_packet_sha256": "69b66361ee5ecbeb26b9daad0c35a018e408e2abdcd423157091dc88651aca1f",
+    "source_text_visible": false,
+    "input_artifacts": [
+      "lean-statement",
+      "approved-definition-context"
+    ]
+  },
+  "semantic_slots": {},
+  "deltas": [],
+  "verdict": "pending",
+  "source_review": {
+    "state": "pending"
+  },
+  "repairs": [],
+  "publication_binding_sha256": "83767ef7b082da2f7dea07afb0e3657f1ecceaf5484de3f23742453de5b582da",
+  "publication_context": {
+    "file": "3d9465a1801954e4dd323d97f40a92ba02e81cea078bc45589dac09c8efe8e84",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnMarkov\nimport AutoSamplingTheory.ExampleCases.ProximalBPS.JointLawGeometry\n\n/-!\n# The half-turn semigroup on square-integrable functions\n\nProposition A.1 of arXiv:2609.06905v1. The transition operators of the conditional half-turn process\nact on `L²(ν)`. Their adjoints are obtained by reversing the momentum before and after the transition.\nThe operators form a strongly continuous contraction semigroup, and after averaging over the momentum\nthey give self-adjoint Markov operators on the positions.\n-/\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnSemigroup\n\nopen MeasureTheory ProbabilityTheory InnerProductSpace Filter Topology\nopen scoped NNReal ENNReal\nnoncomputable section\n\n/-- Operators on `L²(ν)` given by a family of invariant Markov kernels inherit the semigroup law of\nthe kernels. -/\nprivate theorem comp_of_kernel {X : Type*} [MeasurableSpace X] {ν : Measure X}\n    (K : ℝ≥0 → Kernel X X) [∀ t, IsMarkovKernel (K t)] (hinv : ∀ t, (K t).Invariant ν)\n    (hadd : ∀ s t, K (s + t) = K t ∘ₖ K s) (A : ℝ≥0 → Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n    (hA : ∀ t (f : Lp ℝ 2 ν), (∀ᵐ z ∂ν, Integrable f (K t z)) ∧\n      A t f =ᵐ[ν] fun z => ∫ z', f z' ∂K t z) (s t : ℝ≥0) : A (s + t) = (A s).comp (A t) := by\n  refine ContinuousLinearMap.ext fun f => Lp.ext ?_\n  have h : ∀ᵐ z ∂ν, ∀ᵐ x ∂K s z, A t f x = ∫ x', f x' ∂K t x := by\n    have h1 : ∀ᵐ x ∂ν.bind (K s), A t f x = ∫ x', f x' ∂K t x := by\n      rw [show ν.bind (K s) = ν from hinv s]; exact (hA t f).2\n    exact Measure.ae_ae_of_ae_bind (K s).aemeasurable h1\n  filter_upwards [(hA (s + t) f).1, (hA (s + t) f).2, (hA s (A t f)).2, h] with z h1 h2 h3 h4\n  rw [h2, ContinuousLinearMap.comp_apply, h3, integral_congr_ae h4, hadd,\n    Kernel.integral_comp (hadd s t ▸ h1)]\n\n/-- The orbits of a contraction semigroup that is continuous at zero are continuous. -/\nprivate theorem continuous_orbit {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]\n    (A : ℝ≥0 → H →L[ℝ] H) (hadd : ∀ s t, A (s + t) = (A s).comp (A t)) (hn : ∀ t, ‖A t‖ ≤ 1)\n    {f : H} (h0 : Tendsto (fun t => A t f) (𝓝 0) (𝓝 f)) : Continuous fun t => A t f := by\n  have key (s u : ℝ≥0) : dist (A s f) (A (s + u) f) ≤ dist (A u f) f := by\n    rw [hadd, ContinuousLinearMap.comp_apply, dist_eq_norm, ← map_sub, dist_comm, dist_eq_norm]\n    exact ((A s).le_opNorm _).trans (mul_le_of_le_one_left (norm_nonneg _) (hn s))\n  refine Metric.continuous_iff.2 fun t ε hε => ?_\n  obtain ⟨δ, hδ, h⟩ := Metric.tendsto_nhds_nhds.1 h0 ε hε\n  refine ⟨δ, hδ, fun s hs => ?_⟩\n  rcases le_total s t with hst | hts\n  · obtain ⟨u, rfl⟩ := exists_add_of_le hst\n    refine (key s u).trans_lt (h ?_)\n    rwa [dist_comm, NNReal.dist_eq, NNReal.coe_add, add_sub_cancel_left, ← sub_zero (u : ℝ),\n      ← NNReal.coe_zero, ← NNReal.dist_eq] at hs\n  · obtain ⟨u, rfl⟩ := exists_add_of_le hts\n    rw [dist_comm]\n    refine (key t u).trans_lt (h ?_)\n    rwa [NNReal.dist_eq, NNReal.coe_add, add_sub_cancel_left, ← sub_zero (u : ℝ),\n      ← NNReal.coe_zero, ← NNReal.dist_eq] at hs\n\n/-- If a random map realizes an invariant kernel, then it preserves the invariant measure. -/\nprivate theorem preserving_of_invariant {X Ω : Type*} [MeasurableSpace X] [MeasurableSpace Ω]\n    {ν : Measure X} {P : Measure Ω} [SFinite P] {K : Kernel X X} (hK : K.Invariant ν)\n    {f : X × Ω → X} (hf : Measurable f) (h : ∀ z, K z = P.map fun w => f (z, w)) :\n    MeasurePreserving f (ν.prod P) ν := by\n  refine ⟨hf, Measure.ext fun B hB => ?_⟩\n  rw [Measure.map_apply hf hB, Measure.prod_apply (hf hB)]\n  conv_rhs => rw [← show ν.bind K = ν from hK, Measure.bind_apply hB K.aemeasurable]\n  refine lintegral_congr fun z => ?_\n  have hz : Measurable fun w => f (z, w) := hf.comp (measurable_const.prodMk measurable_id)\n  rw [h z, Measure.map_apply hz hB]\n  rfl\n\nset_option maxHeartbeats 1600000 in\nset_option maxRecDepth 12000 in\n/-- Proposition A.1. `Z y xRef z t` is the process of Proposition 3.1 and `A t` its transition operator on\n`L²(ν y)`. `R` reverses the momentum and `M` averages over the Gaussian momentum. The conclusions are:\ninvariance of `ν y`; the action of the three operators; the reversal identity (A.3); the strongly\ncontinuous contraction semigroup; and the self-adjoint Markov operators on the positions. -/\ntheorem half_turn_semigroup\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → E × E := fun y xRef z₀ t sample =>\n      (record y xRef z₀ (ε sample)\n        (sInf {n | (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)})).elim\n        (fun a => Φ y xRef ((t : ℝ) - a.1) a.2) (fun _ => z₀)\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))\n    let ν : E → Measure (E × E) := fun y => (q y).prod (stdGaussian E)\n    ∀ y xRef : E, IsProbabilityMeasure (q y) ∧\n      (∀ t : ℝ≥0, MeasurePreserving (fun a : (E × E) × (ℕ → ℝ) => Z y xRef a.1 t a.2)\n        ((ν y).prod P) (ν y)) ∧\n      ∃ (A : ℝ≥0 → Lp ℝ 2 (ν y) →L[ℝ] Lp ℝ 2 (ν y)) (R : Lp ℝ 2 (ν y) →L[ℝ] Lp ℝ 2 (ν y))\n        (M : Lp ℝ 2 (ν y) →L[ℝ] Lp ℝ 2 (q y)),\n        (∀ (t : ℝ≥0) (f : Lp ℝ 2 (ν y)),\n          (∀ᵐ z ∂ν y, Integrable (fun sample => f (Z y xRef z t sample)) P) ∧\n          A t f =ᵐ[ν y] fun z => ∫ sample, f (Z y xRef z t sample) ∂P) ∧\n        (∀ f : Lp ℝ 2 (ν y), R f =ᵐ[ν y] fun z => f (z.1, -z.2)) ∧\n        (∀ f : Lp ℝ 2 (ν y), M f =ᵐ[q y] fun x => ∫ p, f (x, p) ∂stdGaussian E) ∧\n        (∀ t, (A t).adjoint = R.comp ((A t).comp R)) ∧\n        A 0 = ContinuousLinearMap.id ℝ (Lp ℝ 2 (ν y)) ∧ (∀ s t, A (s + t) = (A s).comp (A t)) ∧\n        (∀ t, ‖A t‖ ≤ 1) ∧ (∀ f : Lp ℝ 2 (ν y), Continuous fun t => A t f) ∧\n        ∀ t : ℝ≥0, let T : Lp ℝ 2 (q y) →L[ℝ] Lp ℝ 2 (q y) := M.comp ((A t).comp M.adjoint)\n          T.adjoint = T ∧ ‖T‖ ≤ 1 ∧\n          (∀ f : Lp ℝ 2 (q y), T f =ᵐ[q y] fun x =>\n            ∫ p, ∫ sample, f (Z y xRef (x, p) t sample).1 ∂P ∂stdGaussian E) ∧\n          (∀ f : Lp ℝ 2 (q y), (∀ᵐ x ∂q y, 0 ≤ f x) → ∀ᵐ x ∂q y, 0 ≤ T f x) ∧\n          ∀ f : Lp ℝ 2 (q y), f =ᵐ[q y] (fun _ => 1) → T f =ᵐ[q y] fun _ => 1 := by\n  intro P ε c Φ S rate Λ τ next record eventTime Z q ν y xRef\n  have hq : IsProbabilityMeasure (q y) :=\n    ((JointLawGeometry.joint_law_geometry hα hαβ hV hH hη hβη).2.2.2.1 y).1\n  have hP : IsProbabilityMeasure P :=\n    TechnicalLemmas.Probability.UnitExponentialProduct.unit_exponential_product_laws.1\n  have hold := ActualKernelL2Realization.actual_kernel_l2_realization hα hαβ hV hH hη hβη\n  obtain ⟨Z', hZ'm, hZ', -, hstart, hpres, -, Kphase, -, hKphase, hinv, hop⟩ := hold\n  obtain ⟨A, hA0, hAcont, hAker, hApos, hAconst, hAreal, hR, hJ, hJJ, hAadj, hfst, hB, hBn, hMn, hMB, hM,\n    hJB, hMJ, hKpos0, hKpos⟩ := hop y xRef\n  obtain ⟨-, hpath, hZm, K, hK, hK0, hKadd, -, -, -⟩ :=\n    HalfTurnMarkov.half_turn_process hα hαβ hV hH hη hβη y xRef\n  -- The facts on the path, for the fixed pair `(y, xRef)`.\n  have old : ∀ (z : E × E) (w : ℕ → ℝ) (t : ℝ≥0) (n : ℕ) (a : ℝ≥0 × (E × E)),\n      eventTime y xRef z (ε w) n ≤ t → (t : WithTop ℝ≥0) < eventTime y xRef z (ε w) (n + 1) →\n      record y xRef z (ε w) n = Sum.inl a → Z' y xRef z t w = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2 :=\n    fun z w t n a h1 h2 h3 => hZ' y xRef z w t n a ⟨h1, h2⟩ h3\n  have timeOf : ∀ (z : E × E) (w : ℕ → ℝ) (n : ℕ) (a : ℝ≥0 × (E × E)),\n      record y xRef z (ε w) n = Sum.inl a → eventTime y xRef z (ε w) n = (a.1 : WithTop ℝ≥0) :=\n    fun z w n a h => by change (record y xRef z (ε w) n).elim _ _ = _; rw [h]; rfl\n  have unique : ∀ z : E × E, ∀ᵐ w ∂P, ∀ ζ : ℝ≥0 → E × E,\n      (∀ (n : ℕ) (a : ℝ≥0 × (E × E)) (t : ℝ≥0), record y xRef z (ε w) n = Sum.inl a → a.1 ≤ t →\n        (t : WithTop ℝ≥0) < eventTime y xRef z (ε w) (n + 1) → ζ t = Φ y xRef ((t : ℝ) - a.1) a.2) →\n      ∀ t, ζ t = Z y xRef z t w := fun z => (hpath z).mono fun w h ζ => (h.2 ζ).1\n  have Zmeas : Measurable fun a : (E × E) × ℝ≥0 × (ℕ → ℝ) => Z y xRef a.1 a.2.1 a.2.2 := hZm\n  have Kmap : ∀ (t : ℝ≥0) (z : E × E), K t z = P.map (Z y xRef z t) := fun t => (hK t).2\n  have Kold : ∀ (z : E × E) (t : ℝ≥0), Kphase (((y, xRef), z), t) = P.map (Z' y xRef z t) := hKphase y xRef\n  have invOld : ∀ t : ℝ≥0,\n      (Kphase.comap (fun z : E × E => (((y, xRef), z), t)) (by fun_prop)).Invariant (ν y) := hinv y xRef\n  -- The facts on the operators.\n  have An : ∀ t : ℝ≥0, ‖A t‖ ≤ 1 := fun t => (hAreal t).1\n  have Areal : ∀ (t : ℝ≥0) (f : Lp ℝ 2 (ν y)),\n      (∀ᵐ z ∂ν y, Integrable (fun w => f (Z' y xRef z t w)) P) ∧\n      A t f =ᵐ[ν y] fun z => ∫ w, f (Z' y xRef z t w) ∂P := fun t f => by\n    obtain ⟨h1, ⟨h2, h3⟩, -⟩ := (hAreal t).2 f (Lp.memLp f)\n    refine ⟨h1, ?_⟩\n    rw [Lp.toLp_coeFn] at h3\n    rw [h3]; exact h2.coeFn_toLp\n  have Aker : ∀ (t : ℝ≥0) (f : Lp ℝ 2 (ν y)),\n      (∀ᵐ z ∂ν y, Integrable f (Kphase (((y, xRef), z), t))) ∧\n      A t f =ᵐ[ν y] fun z => ∫ z', f z' ∂Kphase (((y, xRef), z), t) := hAker\n  have Acont : ∀ f : Lp ℝ 2 (ν y), Tendsto (fun t : ℝ≥0 => A t f) (𝓝 0) (𝓝 f) := hAcont\n  have fst_pres : MeasurePreserving Prod.fst (ν y) (q y) := hfst\n  let J : Lp ℝ 2 (ν y) →L[ℝ] Lp ℝ 2 (ν y) :=\n    (Lp.compMeasurePreservingₗᵢ ℝ (fun z : E × E => (z.1, -z.2)) hR).toContinuousLinearMap\n  let B : Lp ℝ 2 (q y) →L[ℝ] Lp ℝ 2 (ν y) :=\n    (Lp.compMeasurePreservingₗᵢ ℝ Prod.fst fst_pres).toContinuousLinearMap\n  have Jreal : ∀ f : Lp ℝ 2 (ν y), J f =ᵐ[ν y] fun z => f (z.1, -z.2) := hJ\n  have Aadj : ∀ t, (A t).adjoint = J.comp ((A t).comp J) := hAadj\n  have Mreal : ∀ f : Lp ℝ 2 (ν y), B.adjoint f =ᵐ[q y] fun x => ∫ p, f (x, p) ∂stdGaussian E := fun f => by\n    obtain ⟨-, h2, h3⟩ := hM f (Lp.memLp f)\n    rw [Lp.toLp_coeFn] at h3\n    have h3' : B.adjoint f = h2.toLp _ := h3\n    rw [h3']; exact h2.coeFn_toLp\n  have pos : ∀ t : ℝ≥0, (B.adjoint.comp ((A t).comp B)).adjoint = B.adjoint.comp ((A t).comp B) ∧\n      ‖B.adjoint.comp ((A t).comp B)‖ ≤ 1 ∧ ∀ f : Lp ℝ 2 (q y),\n        B.adjoint.comp ((A t).comp B) f =ᵐ[q y] fun x =>\n          ∫ p, ∫ w, f (Z' y xRef (x, p) t w).1 ∂P ∂stdGaussian E := fun t => by\n    obtain ⟨h1, h2, h3⟩ := hKpos t\n    refine ⟨h1, h2, fun f => ?_⟩\n    obtain ⟨-, -, h4, h5⟩ := h3 f (Lp.memLp f)\n    rw [Lp.toLp_coeFn] at h5\n    have h5' : B.adjoint.comp ((A t).comp B) f = h4.toLp _ := h5\n    rw [h5']; exact h4.coeFn_toLp\n  clear hZ' hpath hZm hKphase hinv hop hstart hpres hZ'm hAreal hAker hAcont hAadj hJ hM hKpos hKpos0 hApos hAconst\n    hMJ hJB hMB hMn hBn hB hJJ\n  clear_value Z eventTime record next τ Λ rate S Φ c ε\n  have same : ∀ z : E × E, ∀ᵐ w ∂P, ∀ t : ℝ≥0, Z' y xRef z t w = Z y xRef z t w := fun z => by\n    filter_upwards [unique z] with w hw\n    refine hw (fun t => Z' y xRef z t w) fun n a t ha hat ht => ?_\n    rw [old z w t n a ((timeOf z w n a ha).trans_le (WithTop.coe_le_coe.2 hat)) ht ha, NNReal.coe_sub hat]\n  have kernel_eq : ∀ (z : E × E) (t : ℝ≥0), Kphase (((y, xRef), z), t) = K t z := fun z t => by\n    rw [Kmap, Kold]; exact Measure.map_congr ((same z).mono fun w h => h t)\n  have Kmarkov : ∀ t, IsMarkovKernel (K t) := fun t => (hK t).1\n  have Kinv : ∀ t, (K t).Invariant (ν y) := fun t => by\n    have e : K t = Kphase.comap (fun z : E × E => (((y, xRef), z), t)) (by fun_prop) := by\n      ext z : 1\n      rw [Kernel.comap_apply, kernel_eq]\n    rw [e]; exact invOld t\n  have Zt : ∀ t : ℝ≥0, Measurable fun a : (E × E) × (ℕ → ℝ) => Z y xRef a.1 t a.2 := fun t =>\n    Zmeas.comp (measurable_fst.prodMk (measurable_const.prodMk measurable_snd))\n  have pres : ∀ t : ℝ≥0, MeasurePreserving (fun a : (E × E) × (ℕ → ℝ) => Z y xRef a.1 t a.2)\n      ((ν y).prod P) (ν y) := fun t => preserving_of_invariant (Kinv t) (Zt t) (Kmap t)\n  have Aadd : ∀ s t, A (s + t) = (A s).comp (A t) := comp_of_kernel K Kinv hKadd A fun t f => by\n    obtain ⟨h1, h2⟩ := Aker t f\n    exact ⟨h1.mono fun z h => kernel_eq z t ▸ h, h2.trans (ae_of_all _ fun z => by simp only [kernel_eq])⟩\n  -- The operators on the positions.\n  have posZ : ∀ (t : ℝ≥0) (f : Lp ℝ 2 (q y)), B.adjoint.comp ((A t).comp B) f =ᵐ[q y] fun x =>\n      ∫ p, ∫ w, f (Z y xRef (x, p) t w).1 ∂P ∂stdGaussian E := fun t f =>\n    ((pos t).2.2 f).trans (ae_of_all _ fun x => integral_congr_ae (ae_of_all _ fun p =>\n      integral_congr_ae ((same (x, p)).mono fun w h => by simp only [h t])))\n  have transfer : ∀ (t : ℝ≥0) {r : E → Prop}, (∀ᵐ x ∂q y, r x) →\n      ∀ᵐ x ∂q y, ∀ᵐ p ∂stdGaussian E, ∀ᵐ w ∂P, r (Z y xRef (x, p) t w).1 := fun t r h => by\n    have h1 : ∀ᵐ a ∂(ν y).prod P, r (Z y xRef a.1 t a.2).1 :=\n      (fst_pres.comp (pres t)).quasiMeasurePreserving.ae h\n    exact Measure.ae_ae_of_ae_prod (Measure.ae_ae_of_ae_prod h1)\n  refine ⟨hq, pres, A, J, B.adjoint, fun t f => ⟨?_, ?_⟩, Jreal, Mreal, Aadj, hA0, Aadd, An,\n    fun f => continuous_orbit A Aadd An (Acont f), fun t => ?_⟩\n  · filter_upwards [(Areal t f).1] with z hz\n    exact hz.congr ((same z).mono fun w h => by simp only [h t])\n  · exact (Areal t f).2.trans (ae_of_all _ fun z => integral_congr_ae ((same z).mono fun w h => by\n      simp only [h t]))\n  · intro T\n    have hT : T = B.adjoint.comp ((A t).comp B) := by\n      change B.adjoint.comp ((A t).comp B.adjoint.adjoint) = _\n      rw [ContinuousLinearMap.adjoint_adjoint]\n    rw [hT]\n    refine ⟨(pos t).1, (pos t).2.1, posZ t, fun f hf => ?_, fun f hf => ?_⟩\n    · filter_upwards [posZ t f, transfer t hf] with x hx h\n      rw [hx]\n      exact integral_nonneg_of_ae (h.mono fun p hp => integral_nonneg_of_ae hp)\n    · filter_upwards [posZ t f, transfer t hf] with x hx h\n      rw [hx, integral_congr_ae (g := fun _ => (1 : ℝ)) (h.mono fun p hp => by\n        rw [integral_congr_ae hp]; simp)]\n      simp\n\nend\nend AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnSemigroup\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A1.Thmtheorem1",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Appendix A.1, Proposition A.1, (A.3) and parts (i)–(iii), with proof (A.4)–(A.8); for the fixed-reference process of Proposition 3.1."
+    },
+    "statement": "For every \\(t\\ge0\\), the adjoint of the phase transition \\(T_t\\) is obtained by reversing momentum before and after \\(T_t\\). The process preserves \\(\\nu\\). Its transitions form a strongly continuous contraction semigroup on \\(L^2(\\nu)\\). At each time the position operator \\(M T_t M^*\\) is a self-adjoint Markov contraction on \\(L^2(q_y)\\).",
+    "formulae": [
+      {
+        "label": "Phase reversal (A.3), stationary law, semigroup and Gaussian momentum average",
+        "tex": "\\begin{gathered}T_t^*=R T_t R,\\quad \\nu K_t=\\nu,\\quad T_0=I,\\quad T_{s+t}=T_sT_t,\\quad \\|T_t\\|\\le1,\\quad \\lim_{u\\to t,\\ u\\ge0}\\|T_uf-T_tf\\|_2=0,\\\\ H_t=M T_t M^*,\\qquad H_t^*=H_t,\\quad\\|H_t\\|\\le1,\\quad H_t1=1,\\quad f\\ge0\\implies H_tf\\ge0.\\end{gathered}"
+      }
+    ],
+    "assumptions": [
+      "Let \\(V\\in C^2(\\mathbb R^d)\\), with \\(0<\\alpha\\le\\beta\\), \\(\\alpha I\\preceq D^2V(x)\\preceq\\beta I\\) at every \\(x\\) and \\(0<\\eta\\le1/\\beta\\) as in (1.1) and §2.2. Fix an observation \\(y\\) and a reference point \\(r\\).",
+      "Write \\(q_y(dx)\\propto\\exp[-V(x)-\\|x-y\\|^2/(2\\eta)]\\,dx\\), \\(\\gamma=N(0,I)\\) and \\(\\nu=q_y\\otimes\\gamma\\). Use the real Hilbert spaces \\(L^2(\\nu)\\) and \\(L^2(q_y)\\).",
+      "Let \\(Z_t^z\\) be the phase at time \\(t\\) of Proposition 3.1 started at \\(z=(x,p)\\). Between jumps it follows the harmonic flow centered at \\(y-\\eta\\nabla V(r)\\). Unit exponential clocks applied to the integrated rate \\(\\sqrt\\eta[\\langle p,\\nabla V(x)-\\nabla V(r)\\rangle]_+\\) trigger reflection of the momentum normal to \\(\\nabla V(x)-\\nabla V(r)\\).",
+      "Write \\(T_tf(z)=\\mathbb E[f(Z_t^z)]\\), \\(Rf(x,p)=f(x,-p)\\), and \\(Mf(x)=\\int f(x,p)\\,\\gamma(dp)\\). Then \\(M^*g(x,p)=g(x)\\). Representatives of \\(L^2\\) classes are identified almost everywhere under their respective measures."
+    ],
+    "obligations": [
+      {
+        "id": "half-turn-semigroup",
+        "label": "Identify the adjoint of the actual phase transition, establish invariance and strong continuity, and prove the Markov, adjoint and norm assertions for its momentum average."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "Proposition A.1. Path reversal, invariance and the L² semigroup",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnSemigroup.half_turn_semigroup",
+      "sources": [
+        {
+          "label": "Proposition A.1 and (A.3)",
+          "url": "https://arxiv.org/html/2609.06905v1#A1.Thmtheorem1",
+          "scope": "The fixed-reference phase transition operators and their Gaussian momentum average."
+        },
+        {
+          "label": "Proposition 3.1",
+          "url": "https://arxiv.org/html/2609.06905v1#S3.Thmtheorem1",
+          "scope": "The unique non-explosive phase process with observation and reference fixed."
+        },
+        {
+          "label": "Augmentation scale",
+          "url": "https://arxiv.org/html/2609.06905v1#S2.SS2",
+          "scope": "The scale lies in (0,1/β]."
+        },
+        {
+          "label": "Gibbs density along a flight",
+          "url": "https://arxiv.org/html/2609.06905v1#A1.E4",
+          "scope": "The difference between the forward and reversed event rates."
+        },
+        {
+          "label": "Finite-jump expansion",
+          "url": "https://arxiv.org/html/2609.06905v1#A1.E7",
+          "scope": "The law of a trajectory with a prescribed number of jumps and ordered times."
+        },
+        {
+          "label": "Reversal of jump times",
+          "url": "https://arxiv.org/html/2609.06905v1#A1.E8",
+          "scope": "Change of variables on each finite-jump sector."
+        },
+        {
+          "label": "Hilbert-space convention",
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem1",
+          "scope": "The paper uses real L²."
+        },
+        {
+          "label": "Compiled Proposition A.1",
+          "url": "https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/50479facc451fc45843a2c98b1f6281e69956d0e/AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnSemigroup.lean#L75",
+          "scope": "Frozen statement and proof."
+        },
+        {
+          "label": "Detailed balance for position events",
+          "url": "https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/50479facc451fc45843a2c98b1f6281e69956d0e/Tests/ProximalBPSHalfTurnSemigroup.lean#L34",
+          "scope": "The named test applies the position adjoint identity to indicators for two arbitrary measurable sets at every time."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSHalfTurnSemigroup"
+      ],
+      "statement": "For every \\(t\\ge0\\), the adjoint of the phase transition \\(T_t\\) is obtained by reversing momentum before and after \\(T_t\\). The process preserves \\(\\nu\\). Its transitions form a strongly continuous contraction semigroup on \\(L^2(\\nu)\\). At each time the position operator \\(M T_t M^*\\) is a self-adjoint Markov contraction on \\(L^2(q_y)\\).",
+      "assumptions": [
+        "Let \\(V\\in C^2(\\mathbb R^d)\\), with \\(0<\\alpha\\le\\beta\\), \\(\\alpha I\\preceq D^2V(x)\\preceq\\beta I\\) at every \\(x\\) and \\(0<\\eta\\le1/\\beta\\) as in (1.1) and §2.2. Fix an observation \\(y\\) and a reference point \\(r\\).",
+        "Write \\(q_y(dx)\\propto\\exp[-V(x)-\\|x-y\\|^2/(2\\eta)]\\,dx\\), \\(\\gamma=N(0,I)\\) and \\(\\nu=q_y\\otimes\\gamma\\). Use the real Hilbert spaces \\(L^2(\\nu)\\) and \\(L^2(q_y)\\).",
+        "Let \\(Z_t^z\\) be the phase at time \\(t\\) of Proposition 3.1 started at \\(z=(x,p)\\). Between jumps it follows the harmonic flow centered at \\(y-\\eta\\nabla V(r)\\). Unit exponential clocks applied to the integrated rate \\(\\sqrt\\eta[\\langle p,\\nabla V(x)-\\nabla V(r)\\rangle]_+\\) trigger reflection of the momentum normal to \\(\\nabla V(x)-\\nabla V(r)\\).",
+        "Write \\(T_tf(z)=\\mathbb E[f(Z_t^z)]\\), \\(Rf(x,p)=f(x,-p)\\), and \\(Mf(x)=\\int f(x,p)\\,\\gamma(dp)\\). Then \\(M^*g(x,p)=g(x)\\). Representatives of \\(L^2\\) classes are identified almost everywhere under their respective measures."
+      ],
+      "formula": "\\begin{gathered}T_t^*=R T_t R,\\quad \\nu K_t=\\nu,\\quad T_0=I,\\quad T_{s+t}=T_sT_t,\\quad \\|T_t\\|\\le1,\\quad \\lim_{u\\to t,\\ u\\ge0}\\|T_uf-T_tf\\|_2=0,\\\\ H_t=M T_t M^*,\\qquad H_t^*=H_t,\\quad\\|H_t\\|\\le1,\\quad H_t1=1,\\quad f\\ge0\\implies H_tf\\ge0.\\end{gathered}",
+      "lean_statement": "The theorem defines the clock product law P, the event record and the endpoint Z. For each y and reference it normalizes q and proves stationarity of ν=q⊗γ by endpoint pushforward. It constructs A, R and M on real L², identifies their action almost everywhere, and proves the adjoint relation, identity at time zero and composition laws for A, uniform contraction, and continuity of each orbit. Here A t means the phase operator at elapsed time t. For each t it proves self-adjointness, contractivity, the actual averaged action, positivity and preservation of one for M(A t)M*.",
+      "lean_proof": "Reverse the weighted finite-jump paths, sum the endpoint laws, extend bounded duality by density, and identify the phase operators with the clock-driven Markov process. Then prove strong continuity and average the Gaussian momentum.",
+      "steps": [
+        {
+          "title": "Match the forward and reversed path densities",
+          "text": "Fix \\(n\\) ordered bounce times \\(0<u_1<\\cdots<u_n<t\\). The density is the initial Gibbs density \\(w(z_0)\\), times the survival probability, times one incoming rate at each jump. Write \\(\\iota(x,p)=(x,-p)\\). Along a harmonic arc (A.4) gives the derivative of \\(\\log w\\) as \\(-\\lambda(z_s)+\\lambda(\\iota z_s)\\). A reflection leaves \\(w\\) unchanged and (A.5) exchanges the incoming rate with the reversed incoming rate. Integrating and multiplying over the arcs and jumps gives equal forward and reversed weights, including paths with zero weight.",
+          "formula": "w(z_0)e^{-\\int_0^t\\lambda(z_s)ds}\\prod_{j=1}^n\\lambda(z_{u_j-})=w(\\iota z_t)e^{-\\int_0^t\\lambda(\\iota z_{t-s})ds}\\prod_{j=1}^n\\lambda(\\iota z_{u_j+}).",
+          "detail": "The fold combines the equality of jump-rate products with Gibbs survival balance for the actual prescribed path. The empty product covers n=0.",
+          "lean": "  intro y r z t A\n  -- Incoming rates, including zero factors, pair under finite state reversal.\n  have hprod : P y r (R A) n T (rho t) = P y r z n T t := by\n    simpa only [P, Fin.succ_castSucc, Fin.snoc_castSucc, Fin.cons_succ] using\n      (h99 y r z t).2\n  -- The reversed survival integral equals the momentum-flipped forward integral.\n  have hint : I y r (R A) n T (rho t) =\n      ∫ s in (0 : ℝ)..(T : ℝ), rate r (R (Γ y r z n T t\n        ⟨min (Real.toNNReal s) T, min_le_right _ _⟩)) :=\n    (h100 y r z t).2.2.2\n  -- Gibbs survival balance and invariance of target energy under momentum flip.\n  have hbal :=\n    (AutoSamplingTheory.ExampleCases.ProximalBPS.ActualPrescribedGibbsSurvival.actual_prescribed_gibbs_survival_balance\n      hα hαβ hV hH hη hβη y r z n T t).2.2.2\n  have hw : w y (R A) = w y A := by simp only [w, U, R, norm_neg]\n  have hs : w y z * Real.exp (-I y r z n T t) =\n      w y (R A) * Real.exp (-I y r (R A) n T (rho t)) := by\n    rw [hw, hint]\n    exact hbal\n  -- Multiply by the common event product; no rate cancellation is used.\n  have hreal : w y z * dReal y r z n T t =\n      w y (R A) * dReal y r (R A) n T (rho t) := by\n    dsimp only [dReal]\n    rw [hprod, ← mul_assoc, ← mul_assoc, hs]\n  refine ⟨hreal, ?_⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualPrescribedWeightedDensity.lean",
+            "source_raw_sha256": "b9c6e8ed0655b9c607eff38ecf74eb3a4555ff90184475e8dfc554bb96dcb3c0",
+            "exact_code_raw_sha256": "7e7c8c2783a760914b9fb4dc1486b057436601e0b32b1ffac8b94f5528be7a95",
+            "start_line": 132,
+            "end_line": 156
+          }
+        },
+        {
+          "title": "Reverse and sum the finite-jump sectors",
+          "text": "Use \\((z_0,\\mathbf u)\\mapsto(\\iota z_t,t-u_n,\\ldots,t-u_1)\\) on the sector with \\(n\\) events. The time transformation preserves Lebesgue measure on the ordered simplex. The phase transformation preserves volume because the harmonic flow preserves volume and each reflection is orthogonal in momentum at fixed position. The latter change of variables uses Fubini even at a discontinuity of the reflection. The preceding weight identity therefore preserves the weighted integral on each sector.",
+          "formula": "\\int F(\\Theta_n q)W_n(q)\\,dq=\\int F(q)W_n(q)\\,dq,\\qquad W_n(\\Theta_n q)=W_n(q).",
+          "detail": "Here q comprises the initial phase and the ordered times. The Lean fold aligns the same reversed time vector in its volume-preservation and density theorems before applying the change of variables.",
+          "lean": "  intro c Φ S rate Λ Rec Hist Δ Prefix zAt K qReal q liveTime d weight Path Ψ Γ ρ R U w ell m n T\n  obtain ⟨rho, hrho, h97⟩ :=\n    AutoSamplingTheory.ExampleCases.ProximalBPS.ActualEndpointTimeReversal.actual_endpoint_time_reversal_laws\n      hα hαβ hV hH hη hβη n T\n  obtain ⟨rho101, hrho101, h101⟩ :=\n    AutoSamplingTheory.ExampleCases.ProximalBPS.ActualPrescribedWeightedDensity.actual_prescribed_weighted_density_balance\n      hα hαβ hV hH hη hβη n T\n  have halign : rho101 = rho := by\n    funext t\n    apply Subtype.ext\n    funext i\n    exact (hrho101 t i).trans (hrho t i).symm\n  subst rho101\n  refine ⟨rho, hrho, ?_⟩\n  intro y r A Theta W F hF\n  have hTheta : MeasurePreserving Theta (ell.prod (m n T)) (ell.prod (m n T)) :=\n    h97.2.2.2.2.2.2.2.2.2 y r\n  have hbalance (q : (E × E) × Prefix n T) : W q = W (Theta q) :=\n    (h101 y r q.1 q.2).2\n  obtain ⟨Z, hZ⟩ :=\n    AutoSamplingTheory.ExampleCases.ProximalBPS.ActualFiniteCountPath.actual_finite_count_path_law\n      hα hαβ hV hH hη hβη\n  have hρjoint : Measurable (fun p : ((E × E) × (E × E)) × Prefix n T =>\n      ρ p.1.1.1 p.1.1.2 p.1.2 n T p.2) := (hZ.2.2.2.2 n T).2.2.1\n  have hemb : Measurable (fun q : (E × E) × Prefix n T => (((y, r), q.1), q.2)) :=\n    ((measurable_const.prodMk measurable_fst).prodMk measurable_snd)\n  have hρ := hρjoint.comp hemb\n  have hU : Continuous (U y) := by\n    exact ((hV.continuous.comp continuous_fst).add\n      (((continuous_fst.sub continuous_const).norm.pow 2).div_const (2 * η))).add\n      ((continuous_snd.norm.pow 2).div_const 2)\n  have hw : Continuous (w y) := Real.continuous_exp.comp hU.neg\n  have hW : Measurable W :=\n    (ENNReal.measurable_ofReal.comp (hw.measurable.comp measurable_fst)).mul hρ\n  calc\n    (∫⁻ q, W q * F (Theta q) ∂(ell.prod (m n T))) =\n        ∫⁻ q, W (Theta q) * F (Theta q) ∂(ell.prod (m n T)) := by\n      apply lintegral_congr\n      intro q\n      rw [hbalance q]\n    _ = ∫⁻ q, W q * F q ∂(ell.prod (m n T)) := hTheta.lintegral_comp (hW.mul hF)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualWeightedSector.lean",
+            "source_raw_sha256": "52b23bf254099819e6df187a605f5e95af55f65792a5806f9b297f050fba4c9d",
+            "exact_code_raw_sha256": "b79e80693f1ec05aafbb7362ac9052a2a564fd6af5a144d474399dc908a1823d",
+            "start_line": 120,
+            "end_line": 160
+          }
+        },
+        {
+          "title": "Obtain reversal of the endpoint pair",
+          "text": "Non-explosion ensures the count is finite almost surely. Summing the endpoint-pair laws \\(Q_{t,n}\\) from (A.7) accounts for all paths from a stationary initial phase. Reversal interchanges the endpoints and flips their momenta. Countable additivity carries the symmetry of each sector to the full law \\(Q_t=\\mathcal L(Z_0,Z_t)\\).",
+          "formula": "Q_t=\\sum_{n\\ge0}Q_{t,n},\\qquad J(z,z^{\\prime})=(\\iota z^{\\prime},\\iota z),\\qquad J_\\#Q_t=Q_t.",
+          "detail": "The countable endpoint theorem sums normalized endpoint-sector measures and applies each sector’s established reversal. This supplies the change of variables for arbitrary bounded measurable endpoint tests.",
+          "lean": "  have hsector (n : ℕ) : MeasurePreserving J (L n) (L n) :=\n    AutoSamplingTheory.ExampleCases.ProximalBPS.ActualNormalizedEndpointSector.actual_normalized_endpoint_sector_reversal\n      hα hαβ hV hH hη hβη y r n T\n  refine ⟨hsum, hQ, (hsector 0).measurable, ?_⟩\n  rw [hsum, Measure.map_sum (hsector 0).measurable.aemeasurable]\n  congr 1\n  funext n\n  exact (hsector n).map_eq\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualCountableEndpointLaw.lean",
+            "source_raw_sha256": "31003aa5df1826329f8e57740860e9a0e7c1b866ab110108974e1a339a96bbca",
+            "exact_code_raw_sha256": "d8e22d2af60d4d9894e1dc3f9d3e28d0d964ba55506dafe6f2a3af8497e6505d",
+            "start_line": 281,
+            "end_line": 288
+          }
+        },
+        {
+          "title": "Integrate two bounded endpoint functions",
+          "text": "For bounded measurable \\(F,G\\), first integrate \\(F\\) at the start and \\(G\\) at the end of the run. Changing variables under the symmetry of the endpoint law evaluates \\(G\\) at the flipped start and \\(F\\) at the flipped end. Boundedness makes both signed integrals finite.",
+          "formula": "\\int F(z)\\,T_tG(z)\\,d\\nu(z)=\\int (RG)(z)\\,T_t(RF)(z)\\,d\\nu(z).",
+          "detail": "The fold first identifies both integrals as expectations under Q and then uses preservation of Q by the reversed-pair map J.",
+          "lean": "  intro F G CF CG hF hG hCF hCG hFb hGb\n  have hleft := htest F G CF CG hF hG hCF hCG hFb hGb\n  have hright := htest (fun z => G (R z)) (fun z => F (R z)) CG CF\n    (hG.comp hRm) (hF.comp hRm) hCG hCF (fun z => hGb (R z)) (fun z => hFb (R z))\n  refine ⟨hleft.1, hright.1, ?_⟩\n  rw [hleft.2, hright.2]\n  have hpair : Measurable (fun a : (E × E) × (E × E) => F a.1 * G a.2) :=\n    (hF.comp measurable_fst).mul (hG.comp measurable_snd)\n  calc\n    (∫ a, F a.1 * G a.2 ∂Q) = ∫ a, F (J a).1 * G (J a).2 ∂Q := by\n      conv_lhs => rw [← hJ.map_eq]\n      exact integral_map hJ.measurable.aemeasurable hpair.aestronglyMeasurable\n    _ = ∫ a, G (R a.1) * F (R a.2) ∂Q := by\n      apply integral_congr_ae\n      exact Filter.Eventually.of_forall fun a => mul_comm _ _\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualBoundedGibbsDuality.lean",
+            "source_raw_sha256": "4fad17d78149b7a4a784170309e9de3f70941ef533f90228b0405dee5fc2707d",
+            "exact_code_raw_sha256": "0cb67417e06d4899760f7326836b3a9673e9aa10f268f724b78ec3930d13e40f",
+            "start_line": 229,
+            "end_line": 243
+          }
+        },
+        {
+          "title": "Pass from bounded functions to the phase adjoint",
+          "text": "Integrating \\(F(z)G(z\\prime)\\) with respect to the endpoint pair law and its reversal gives the same value. With \\(F=1\\), the Markov property and symmetry of Gaussian momentum yield invariance. Invariance and conditional Jensen give the phase contraction. On real \\(L^2(\\nu)\\), the identity first holds for simple functions. Their density and continuity of both bilinear forms extend it to all \\(F,G\\). The momentum flip is an isometric involution, so testing against arbitrary \\(G\\) identifies the adjoint.",
+          "formula": "\\langle F,T_tG\\rangle=\\langle RG,T_tRF\\rangle,\\qquad T_t^*=RT_tR,\\qquad \\|T_tf\\|_2^2\\le\\int T_t(|f|^2)\\,d\\nu=\\|f\\|_2^2.",
+          "detail": "The bounded-test form is obtained by applying the endpoint involution in ActualBoundedGibbsDuality. The fold gives the dense-range argument and derives equality of the adjoint operators.",
+          "lean": "  have hpair (f g : Lp ℝ 2 (nu y)) :\n      ⟪f, L T g⟫_ℝ = ⟪J g, L T (J f)⟫_ℝ := by\n    apply (Lp.simpleFunc.denseRange (E := ℝ) (μ := nu y) (p := 2) (by norm_num)).induction_on₂\n      (p := fun f g => ⟪f, L T g⟫_ℝ = ⟪J g, L T (J f)⟫_ℝ) _ hsimple f g\n    exact isClosed_eq (continuous_fst.inner ((L T).continuous.comp continuous_snd))\n      ((J.continuous.comp continuous_snd).inner\n        ((L T).continuous.comp (J.continuous.comp continuous_fst)))\n  apply ContinuousLinearMap.ext\n  intro f\n  apply ext_inner_right ℝ\n  intro g\n  calc\n    ⟪(L T).adjoint f, g⟫_ℝ = ⟪f, L T g⟫_ℝ := (L T).adjoint_inner_left g f\n    _ = ⟪J g, L T (J f)⟫_ℝ := hpair f g\n    _ = ⟪g, J (L T (J f))⟫_ℝ := by\n      rw [← J.inner_map_map g (J (L T (J f))), hJJ]\n    _ = ⟪J (L T (J f)), g⟫_ℝ := real_inner_comm _ _\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualL2FlipDuality.lean",
+            "source_raw_sha256": "2358ce3e7a74b5d1ebdf857be873588db3ffdefd08239b7f2df37bf6b72349cd",
+            "exact_code_raw_sha256": "acf1ef4b7d44b7848a4999de5e912ec3a5518555f890b50fb2b9252317e32c65",
+            "start_line": 269,
+            "end_line": 285
+          }
+        },
+        {
+          "title": "Identify the invariant kernel with the process of Proposition 3.1",
+          "text": "The kernel construction and the Markov construction evaluate the same harmonic flight on each half-open interval between consecutive events of the same clock sequence. The path uniqueness theorem gives equality at every time on a set of full clock probability for each start. Equality of their endpoint laws identifies the invariant kernel with the kernel \\(K_t\\) of the actual process.",
+          "formula": "\\forall z,\\ \\mathbb P\\{\\forall t\\ge0:\\ Z_t^{\\prime z}=Z_t^z\\}=1,\\qquad K_t(z,\\cdot)=\\mathcal L(Z_t^z),\\qquad (Z_t)_\\#(\\nu\\otimes P)=\\nu.",
+          "detail": "The frozen proof applies uniqueness with the shared record and transfers both the pushforward law and stationarity. In particular A_t acts by integration along this very clock-driven path.",
+          "lean": "  have same : ∀ z : E × E, ∀ᵐ w ∂P, ∀ t : ℝ≥0, Z' y xRef z t w = Z y xRef z t w := fun z => by\n    filter_upwards [unique z] with w hw\n    refine hw (fun t => Z' y xRef z t w) fun n a t ha hat ht => ?_\n    rw [old z w t n a ((timeOf z w n a ha).trans_le (WithTop.coe_le_coe.2 hat)) ht ha, NNReal.coe_sub hat]\n  have kernel_eq : ∀ (z : E × E) (t : ℝ≥0), Kphase (((y, xRef), z), t) = K t z := fun z t => by\n    rw [Kmap, Kold]; exact Measure.map_congr ((same z).mono fun w h => h t)\n  have Kmarkov : ∀ t, IsMarkovKernel (K t) := fun t => (hK t).1\n  have Kinv : ∀ t, (K t).Invariant (ν y) := fun t => by\n    have e : K t = Kphase.comap (fun z : E × E => (((y, xRef), z), t)) (by fun_prop) := by\n      ext z : 1\n      rw [Kernel.comap_apply, kernel_eq]\n    rw [e]; exact invOld t\n  have Zt : ∀ t : ℝ≥0, Measurable fun a : (E × E) × (ℕ → ℝ) => Z y xRef a.1 t a.2 := fun t =>\n    Zmeas.comp (measurable_fst.prodMk (measurable_const.prodMk measurable_snd))\n  have pres : ∀ t : ℝ≥0, MeasurePreserving (fun a : (E × E) × (ℕ → ℝ) => Z y xRef a.1 t a.2)\n      ((ν y).prod P) (ν y) := fun t => preserving_of_invariant (Kinv t) (Zt t) (Kmap t)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnSemigroup.lean",
+            "source_raw_sha256": "3d9465a1801954e4dd323d97f40a92ba02e81cea078bc45589dac09c8efe8e84",
+            "exact_code_raw_sha256": "7c5679bbd1dd6d144bfe0af70963ab15ea3f324f4220bdc00d029aa4c43f055e",
+            "start_line": 208,
+            "end_line": 223
+          }
+        },
+        {
+          "title": "Compose phase transitions",
+          "text": "The initial-time kernel is the point mass at the initial phase. For two elapsed times \\(s,t\\), the Markov kernel first runs for \\(s\\), then for \\(t\\). When integrating \\(T_tf\\) under \\(K_s\\), the equality for its \\(L^2\\) representative holds for almost every intermediate state because \\(\\nu K_s=\\nu\\). Iterating the integral thus gives the transition over \\(s+t\\).",
+          "formula": "T_0=I,\\qquad T_s(T_tf)(z)=\\int K_s(z,dw)\\int K_t(w,dv)\\,f(v)=T_{s+t}f(z)\\quad(\\nu\\text{-a.e. }z).",
+          "detail": "The lemma comp_of_kernel transports the null sets through the invariant kernel and uses the composition law. The public proof applies it after identifying the two kernels.",
+          "lean": "private theorem comp_of_kernel {X : Type*} [MeasurableSpace X] {ν : Measure X}\n    (K : ℝ≥0 → Kernel X X) [∀ t, IsMarkovKernel (K t)] (hinv : ∀ t, (K t).Invariant ν)\n    (hadd : ∀ s t, K (s + t) = K t ∘ₖ K s) (A : ℝ≥0 → Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n    (hA : ∀ t (f : Lp ℝ 2 ν), (∀ᵐ z ∂ν, Integrable f (K t z)) ∧\n      A t f =ᵐ[ν] fun z => ∫ z', f z' ∂K t z) (s t : ℝ≥0) : A (s + t) = (A s).comp (A t) := by\n  refine ContinuousLinearMap.ext fun f => Lp.ext ?_\n  have h : ∀ᵐ z ∂ν, ∀ᵐ x ∂K s z, A t f x = ∫ x', f x' ∂K t x := by\n    have h1 : ∀ᵐ x ∂ν.bind (K s), A t f x = ∫ x', f x' ∂K t x := by\n      rw [show ν.bind (K s) = ν from hinv s]; exact (hA t f).2\n    exact Measure.ae_ae_of_ae_bind (K s).aemeasurable h1\n  filter_upwards [(hA (s + t) f).1, (hA (s + t) f).2, (hA s (A t f)).2, h] with z h1 h2 h3 h4\n  rw [h2, ContinuousLinearMap.comp_apply, h3, integral_congr_ae h4, hadd,\n    Kernel.integral_comp (hadd s t ▸ h1)]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnSemigroup.lean",
+            "source_raw_sha256": "3d9465a1801954e4dd323d97f40a92ba02e81cea078bc45589dac09c8efe8e84",
+            "exact_code_raw_sha256": "968133f8e76b2da1b2ee90284cbcc9a238345840277ecbe1b7b7c455a8f92329",
+            "start_line": 21,
+            "end_line": 33
+          }
+        },
+        {
+          "title": "Prove continuity at zero on a dense set",
+          "text": "At fixed initial phase \\(z\\), the probability of a first jump by \\(u\\) is \\(1-\\exp(-\\int_0^u\\lambda(\\Phi_s z)\\,ds)\\), which tends to zero as \\(u\\downarrow0\\). Without a jump the endpoint is \\(\\Phi_u z\\to z\\). For a bounded continuous test this implies convergence of the transition expectation at \\(z\\). Dominated convergence under the probability \\(\\nu\\) gives convergence in \\(L^2\\). The paper takes compactly supported continuous tests. Lean uses the dense space of bounded continuous tests. Contractivity extends the limit to every \\(L^2\\) function.",
+          "formula": "\\lim_{u\\downarrow0}\\|T_ug-g\\|_2=0,\\qquad\\|T_uf-f\\|_2\\le2\\|f-g\\|_2+\\|T_ug-g\\|_2.",
+          "detail": "The fold uses the bounded-continuous core estimate and the equivalent closed-set argument from equicontinuity.",
+          "lean": "  have hequi : Equicontinuous (fun t : ℝ≥0 => fun f : Lp ℝ 2 (nu y) => L t f) := by\n    apply Metric.equicontinuous_of_continuity_modulus id tendsto_id\n    intro f g t\n    have hlip : LipschitzWith 1 (L t) :=\n      ContinuousLinearMap.lipschitzWith_of_opNorm_le (hL t).1\n    simpa only [id_eq, NNReal.coe_one, one_mul] using hlip.dist_le_mul f g\n  have hclosed : IsClosed {f : Lp ℝ 2 (nu y) |\n      Tendsto (fun t : ℝ≥0 => L t f) (𝓝 0) (𝓝 f)} :=\n    hequi.isClosed_setOfPred_tendsto continuous_id\n  have hdense : DenseRange (BoundedContinuousFunction.toLp 2 (nu y) ℝ :\n      ((E × E) →ᵇ ℝ) →L[ℝ] Lp ℝ 2 (nu y)) :=\n    BoundedContinuousFunction.toLp_denseRange ℝ (nu y) ℝ (by norm_num)\n  have hsubset : Set.range (BoundedContinuousFunction.toLp 2 (nu y) ℝ :\n      ((E × E) →ᵇ ℝ) →L[ℝ] Lp ℝ 2 (nu y)) ⊆\n      {f : Lp ℝ 2 (nu y) | Tendsto (fun t : ℝ≥0 => L t f) (𝓝 0) (𝓝 f)} := by\n    rintro _ ⟨g, rfl⟩\n    exact hcore g\n  intro f\n  exact closure_minimal hsubset hclosed (hdense f)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualL2StrongContinuity.lean",
+            "source_raw_sha256": "94c4dd9950f43132ca90a896d4f77b9bbf9867ed033a7d263dd687ac9021ccf4",
+            "exact_code_raw_sha256": "9d8e888dc548082d823d03a073f5adac2d5eb2875c824b94e64ec3688634db29",
+            "start_line": 297,
+            "end_line": 315
+          }
+        },
+        {
+          "title": "Extend continuity to all nonnegative times",
+          "text": "For two nonnegative times let \\(s\\) be the smaller one and \\(u\\) their difference. By the semigroup law, the change in the orbit between those times is \\(T_s(T_uf-f)\\). Its norm is bounded by the increment at zero, which tends to zero with \\(u\\).",
+          "formula": "\\|T_{s+u}f-T_sf\\|_2\\le\\|T_uf-f\\|_2.",
+          "detail": "continuous_orbit handles approach from either side of a positive time and from the right at zero.",
+          "lean": "private theorem continuous_orbit {H : Type*} [NormedAddCommGroup H] [NormedSpace ℝ H]\n    (A : ℝ≥0 → H →L[ℝ] H) (hadd : ∀ s t, A (s + t) = (A s).comp (A t)) (hn : ∀ t, ‖A t‖ ≤ 1)\n    {f : H} (h0 : Tendsto (fun t => A t f) (𝓝 0) (𝓝 f)) : Continuous fun t => A t f := by\n  have key (s u : ℝ≥0) : dist (A s f) (A (s + u) f) ≤ dist (A u f) f := by\n    rw [hadd, ContinuousLinearMap.comp_apply, dist_eq_norm, ← map_sub, dist_comm, dist_eq_norm]\n    exact ((A s).le_opNorm _).trans (mul_le_of_le_one_left (norm_nonneg _) (hn s))\n  refine Metric.continuous_iff.2 fun t ε hε => ?_\n  obtain ⟨δ, hδ, h⟩ := Metric.tendsto_nhds_nhds.1 h0 ε hε\n  refine ⟨δ, hδ, fun s hs => ?_⟩\n  rcases le_total s t with hst | hts\n  · obtain ⟨u, rfl⟩ := exists_add_of_le hst\n    refine (key s u).trans_lt (h ?_)\n    rwa [dist_comm, NNReal.dist_eq, NNReal.coe_add, add_sub_cancel_left, ← sub_zero (u : ℝ),\n      ← NNReal.coe_zero, ← NNReal.dist_eq] at hs\n  · obtain ⟨u, rfl⟩ := exists_add_of_le hts\n    rw [dist_comm]\n    refine (key t u).trans_lt (h ?_)\n    rwa [NNReal.dist_eq, NNReal.coe_add, add_sub_cancel_left, ← sub_zero (u : ℝ),\n      ← NNReal.coe_zero, ← NNReal.dist_eq] at hs\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnSemigroup.lean",
+            "source_raw_sha256": "3d9465a1801954e4dd323d97f40a92ba02e81cea078bc45589dac09c8efe8e84",
+            "exact_code_raw_sha256": "6afd0e7ec85904dc6473fa11112a6f0e2fad0e00eac57e3516a2e9535a3409c2",
+            "start_line": 36,
+            "end_line": 54
+          }
+        },
+        {
+          "title": "Average the momentum and identify the position operator",
+          "text": "Let \\(B=M^*\\) lift a position function to phase space by \\(Bg(x,p)=g(x)\\). Gaussian symmetry gives \\(MR=M\\), and \\(RB=B\\) since the lift ignores momentum. Thus the two flips in the adjoint relation cancel after averaging. The lift is an isometry and the averaging map is its adjoint, so composing either with the phase contraction gives norm at most one.",
+          "formula": "H_t^*=(MT_tB)^*=MT_t^*B=MR T_tR B=MT_tB=H_t,\\qquad\\|H_t\\|\\le1.",
+          "detail": "The fold uses the concrete averaging and lifting maps and their interaction with the flip to prove self-adjointness and the operator-norm bound.",
+          "lean": "  · intro T\n    refine ⟨?_, ?_, ?_⟩\n    · change (M.comp ((L T).comp B.toContinuousLinearMap)).adjoint = _\n      rw [ContinuousLinearMap.adjoint_comp, ContinuousLinearMap.adjoint_comp]\n      change (M.comp (L T).adjoint).comp B.toContinuousLinearMap.adjoint.adjoint = _\n      rw [ContinuousLinearMap.adjoint_adjoint, hLadj T]\n      apply ContinuousLinearMap.ext\n      intro f\n      change M (J (L T (J (B f)))) = M (L T (B f))\n      rw [hJB]\n      exact congrArg (fun U : Lp ℝ 2 (nu y) →L[ℝ] Lp ℝ 2 mu => U (L T (B f))) hMJ\n    · change ‖M.comp ((L T).comp B.toContinuousLinearMap)‖ ≤ 1\n      have hn : ‖(L T).comp B.toContinuousLinearMap‖ ≤ 1 := by\n        calc\n          _ ≤ ‖L T‖ * ‖B.toContinuousLinearMap‖ := ContinuousLinearMap.opNorm_comp_le _ _\n          _ ≤ 1 * 1 := mul_le_mul (hL T).1 hBn (norm_nonneg _) zero_le_one\n          _ = 1 := one_mul 1\n      calc\n        _ ≤ ‖M‖ * ‖(L T).comp B.toContinuousLinearMap‖ := ContinuousLinearMap.opNorm_comp_le _ _\n        _ ≤ 1 * 1 := mul_le_mul hMn hn (norm_nonneg _) zero_le_one\n        _ = 1 := one_mul 1\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualPositionL2Averaging.lean",
+            "source_raw_sha256": "21c6b4e95b729b41f555eecf6a42185ab2f63bff7bcab3f6dc2ab82da171e85e",
+            "exact_code_raw_sha256": "c20b0f1a0ed18dae8eb469167236ad12830462b523a8cd48ca4705232b9e45f5",
+            "start_line": 312,
+            "end_line": 332
+          }
+        },
+        {
+          "title": "Verify the Markov property on position observables",
+          "text": "To apply \\(H_t\\), average the final position observable over a fresh Gaussian initial momentum and over the independent clocks while keeping the reference fixed. Stationarity sends any exceptional set for the position observable to a null set for the experiment. Integrating a nonnegative representative preserves its sign; integrating a representative equal to one preserves one. Together with the preceding identity these are the self-adjoint Markov contraction properties in part (iii).",
+          "formula": "H_tg(x)=\\int\\gamma(dp)\\int g\\bigl(\\operatorname{pr}_x Z_t^{(x,p)}(\\omega)\\bigr)\\,P(d\\omega),\\qquad H_t1=1,\\quad g\\ge0\\Rightarrow H_tg\\ge0.",
+          "detail": "The final Lean lines prove both assertions for almost-everywhere inequalities and equalities. The named regression applies the resulting self-adjointness to two Borel indicator functions.",
+          "lean": "  have posZ : ∀ (t : ℝ≥0) (f : Lp ℝ 2 (q y)), B.adjoint.comp ((A t).comp B) f =ᵐ[q y] fun x =>\n      ∫ p, ∫ w, f (Z y xRef (x, p) t w).1 ∂P ∂stdGaussian E := fun t f =>\n    ((pos t).2.2 f).trans (ae_of_all _ fun x => integral_congr_ae (ae_of_all _ fun p =>\n      integral_congr_ae ((same (x, p)).mono fun w h => by simp only [h t])))\n  have transfer : ∀ (t : ℝ≥0) {r : E → Prop}, (∀ᵐ x ∂q y, r x) →\n      ∀ᵐ x ∂q y, ∀ᵐ p ∂stdGaussian E, ∀ᵐ w ∂P, r (Z y xRef (x, p) t w).1 := fun t r h => by\n    have h1 : ∀ᵐ a ∂(ν y).prod P, r (Z y xRef a.1 t a.2).1 :=\n      (fst_pres.comp (pres t)).quasiMeasurePreserving.ae h\n    exact Measure.ae_ae_of_ae_prod (Measure.ae_ae_of_ae_prod h1)\n  refine ⟨hq, pres, A, J, B.adjoint, fun t f => ⟨?_, ?_⟩, Jreal, Mreal, Aadj, hA0, Aadd, An,\n    fun f => continuous_orbit A Aadd An (Acont f), fun t => ?_⟩\n  · filter_upwards [(Areal t f).1] with z hz\n    exact hz.congr ((same z).mono fun w h => by simp only [h t])\n  · exact (Areal t f).2.trans (ae_of_all _ fun z => integral_congr_ae ((same z).mono fun w h => by\n      simp only [h t]))\n  · intro T\n    have hT : T = B.adjoint.comp ((A t).comp B) := by\n      change B.adjoint.comp ((A t).comp B.adjoint.adjoint) = _\n      rw [ContinuousLinearMap.adjoint_adjoint]\n    rw [hT]\n    refine ⟨(pos t).1, (pos t).2.1, posZ t, fun f hf => ?_, fun f hf => ?_⟩\n    · filter_upwards [posZ t f, transfer t hf] with x hx h\n      rw [hx]\n      exact integral_nonneg_of_ae (h.mono fun p hp => integral_nonneg_of_ae hp)\n    · filter_upwards [posZ t f, transfer t hf] with x hx h\n      rw [hx, integral_congr_ae (g := fun _ => (1 : ℝ)) (h.mono fun p hp => by\n        rw [integral_congr_ae hp]; simp)]\n      simp\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/HalfTurnSemigroup.lean",
+            "source_raw_sha256": "3d9465a1801954e4dd323d97f40a92ba02e81cea078bc45589dac09c8efe8e84",
+            "exact_code_raw_sha256": "7e9c66f9c6dad034e0bb4822e54111f5ecb83711cf7c3237cabd6147d5554b4b",
+            "start_line": 228,
+            "end_line": 255
+          }
+        }
+      ],
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnSemigroup.comp_of_kernel",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnSemigroup.continuous_orbit",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnSemigroup.preserving_of_invariant"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnMarkov.half_turn_process",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.JointLawGeometry.joint_law_geometry",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualKernelL2Realization.actual_kernel_l2_realization",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualPrescribedWeightedDensity.actual_prescribed_weighted_density_balance",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualWeightedSector.actual_weighted_sector_lintegral",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualCountableEndpointLaw.actual_countable_endpoint_law",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualBoundedGibbsDuality.actual_bounded_gibbs_duality",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2FlipDuality.actual_l2_flip_duality",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2StrongContinuity.actual_l2_strong_continuity",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualPositionL2Averaging.actual_position_l2_averaging"
+      ],
+      "mathlib_dependencies": [
+        "ContinuousLinearMap.adjoint_comp",
+        "ContinuousLinearMap.adjoint_adjoint",
+        "MeasureTheory.Measure.ae_ae_of_ae_bind",
+        "ProbabilityTheory.Kernel.integral_comp"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnSemigroup.half_turn_semigroup",
+      "role": "proof-edge",
+      "supports": [
+        "half-turn-semigroup"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Euclidean state and analytic bounds (1.1), §2.2.",
+        "lean": "Finite-dimensional real inner-product Borel space, twice differentiable with continuous second derivative and both Hessian quadratic-form bounds, η>0 and βη≤1."
+      },
+      {
+        "source": "Transition operators of the process of Proposition 3.1, for fixed y and r.",
+        "lean": "The header defines the harmonic flow, integrated-hazard hit, reflection and event recursion. For ν-almost every start A_t f is the P-integral of f of that exact endpoint."
+      },
+      {
+        "source": "Adjoint identity and invariance for all t≥0.",
+        "lean": "The linear momentum flip acts by composition almost everywhere. The endpoint sends ν ⊗ P to ν at each time, and the phase adjoint equals the flip conjugate."
+      },
+      {
+        "source": "Strongly continuous contraction semigroup on real L².",
+        "lean": "A₀ is the identity, A_{s+t}=A_s A_t, every operator norm is at most one, and each orbit is continuous on nonnegative time."
+      },
+      {
+        "source": "Gaussian momentum averaging gives a self-adjoint Markov contraction on position observables.",
+        "lean": "M acts by Gaussian integration, H_t=M A_t M* is self-adjoint and contractive, preserves nonnegativity and one almost everywhere, and is represented by integration over momentum and clocks."
+      }
+    ]
+  }
+}

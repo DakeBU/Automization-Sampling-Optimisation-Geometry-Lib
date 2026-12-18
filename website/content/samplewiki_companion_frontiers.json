@@ -351,9 +351,11 @@
           "label": "Theorem 1.3",
           "fragment": "S1.Thmtheorem3",
           "title": "Recursive warm start followed by proximal BPS",
-          "scope": "Applying the same kernel to the actual initializer and its warm comparison law contracts their total variation distance. The complete accuracy guarantee and the expected cost of running PBPS from the actual initializer remain open.",
+          "scope": "For any actual input law close in TV to a warm proxy, the implemented PBPS continuation satisfies the final TV bound. Its unbounded query count has the required optimized expectation bound from every input law. The remaining obligations are to construct the actual SPHMC output and its proxy at these budgets, bound the producer cost, and combine the two costs in the displayed rate.",
           "support_items": [
-            "sphmc-markov-tv-contraction"
+            "sphmc-markov-tv-contraction",
+            "pbps-actual-input-accuracy",
+            "pbps-actual-input-cost"
           ],
           "route": "cold-high-accuracy"
         },
@@ -694,9 +696,11 @@
           "label": "Theorem 7.2",
           "fragment": "S7.Thmtheorem2",
           "title": "Warm-start proximal BPS guarantee",
-          "scope": "This result invokes the companion PBPS implementation and optimized query bound. The ideal PBPS transition is checked; the warm-input accuracy and expected gradient complexity (7.1) remain open.",
+          "scope": "PBPS Theorem 4.3 and Corollary 4.4 give the implemented warm-start TV and expected-query bounds. The cost proof also applies to every input law. The conversion from the PBPS parametrization to the displayed form of (7.1) is a separate arithmetic step.",
           "support_items": [
-            "pbps-actual-augmented-kernel-invariance"
+            "pbps-implementable-sampler",
+            "pbps-optimized-complexity",
+            "pbps-actual-input-cost"
           ]
         },
         {
@@ -988,7 +992,7 @@
       "paper_header": {
         "question": "Can a sampler exploit Gaussian smoothing to use fewer gradient evaluations in high dimension and supply a warm start for high-accuracy sampling?",
         "contribution": "Smoothed Picard HMC reaches a prescribed Wasserstein error with dimension dependence \\(d^{1/6}\\) up to logarithms. A recursive implementation produces a law close in total variation to an order-two Rényi-warm proxy.",
-        "lean_scope": "Lean verifies the smoothed score, the implemented Picard phase and its query count, the terminal rejection kernel, and the Gaussian proxy comparison. The full run bounds, the warm-start guarantee and the combined high-accuracy query count remain open."
+        "lean_scope": "Lean verifies the smoothed score, the implemented Picard phase and its query count, the terminal rejection kernel, and a Gaussian proxy comparison. For the PBPS continuation it proves the accuracy implication and bounds queries from the actual input law. The full SPHMC run, its warm proxy and the combined cost remain open."
       },
       "include_composition": true,
       "reader_label": "Smoothed Picard HMC",
@@ -2518,25 +2522,45 @@
             "text": "For a measurable event A, the probability-kernel function x ↦ K(x,A) lies in [0,1]. The layer-cake identity writes its integral against the difference of the two probability laws as an integral of event differences, each bounded by TV. Taking the supremum over A proves the inequality without assuming a density for mu.",
             "anchor": "SPHMC Section 7.2; ASTIS expansion of the data-processing step",
             "compiled_support": [
-              "AutoSamplingTheory.TechnicalLemmas.Probability.KernelTotalVariation.abs_real_comp_sub_le"
+              "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputAccuracy.actual_input_accuracy"
             ],
-            "support_item": "sphmc-markov-tv-contraction",
-            "support_note": "The compiled theorem proves data processing for two probability inputs and a common Markov kernel. The algorithmic identification and cost are separate obligations."
+            "support_item": "pbps-actual-input-accuracy",
+            "support_note": "The fresh Gaussian and transition tape define a single kernel for the physical PBPS output under both starts.",
+            "exact_lesson_steps": [
+              "Read the same output for every start"
+            ]
           },
           {
             "title": "Use the warm theorem only on the witness",
             "formula": "\\operatorname{TV}(\\mu K,\\pi)\\le\\operatorname{TV}(\\mu K,\\mu^\\dagger K)+\\operatorname{TV}(\\mu^\\dagger K,\\pi)\\le\\varepsilon",
             "text": "The witness satisfies the warm hypothesis with budget 1. The kernel's warm-start error is epsilon/2; the triangle inequality adds, rather than multiplies, the two errors.",
-            "anchor": "SPHMC Theorem 1.3 proof"
+            "anchor": "SPHMC Theorem 1.3 proof",
+            "compiled_support": [
+              "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputAccuracy.actual_input_accuracy"
+            ],
+            "support_item": "pbps-actual-input-accuracy",
+            "support_note": "Only the proxy enters the divergence assumption. The half-budget specialization bounds the final error by ε.",
+            "exact_lesson_steps": [
+              "Transfer accuracy to the actual run"
+            ]
           },
           {
             "title": "Count queries under the actual input law",
-            "formula": "\\begin{gathered}B=Q_{\\rm prox}+K_{\\rm RGO}+(1-\\rho)(1+\\pi\\bar\\lambda_{\\rm impl}),\\\\ \\mathbb E_{\\mu}[N_j\\mid\\mathcal F_j]\\le {\\bf1}_{\\{j\\ {\\rm reached}\\}}B,\\qquad \\mathbb E_{\\mu}N_{\\rm engine}=\\sum_{j=0}^{T-1}\\mathbb E_{\\mu}N_j\\le TB.\\end{gathered}",
-            "text": "Start PBPS with the actual recursive sample of law \\(\\mu=\\widehat\\pi_{\\varepsilon/2}\\). At iteration \\(j\\), let \\(\\mathcal F_j\\) contain the history through entry, and count zero queries after termination. The proximal solve costs at most \\(Q_{\\rm prox}\\). On failure it stops. On success its residual certificate (4.1), together with the parameter bound (4.3), makes the expected cost of the restricted Gaussian draw at most \\(K_{\\rm RGO}\\) for every certified center. The half-turn branch has probability \\(1-\\rho\\); it queries the reference gradient once and spends one query per candidate of a Poisson clock with mean \\(\\pi\\bar\\lambda_{\\rm impl}\\). Taking conditional expectations and summing gives (4.18) under the actual input. Add the expected cost of generating that input. TV proximity alone cannot bound an unbounded query count. On the nonnegative integers, \\(\\delta_0\\) and \\((1-u)\\delta_0+u\\delta_m\\) have TV distance \\(u\\) for \\(0<u<1\\) and \\(m\\ge1\\). The expected count \\(n\\mapsto n\\) increases by \\(um\\).",
-            "anchor": "PBPS Theorem 4.1, (4.1)–(4.3), Algorithm 2 and (4.18); SPHMC Theorem 7.2, (7.1) and the proof of Theorem 1.3"
+            "formula": "\\begin{gathered}B=Q_{\\rm prox}+(1+2e^2)+(1+\\pi\\bar\\lambda_{\\rm impl}),\\\\ \\mathbb E_{\\mu}[N_j\\mid\\mathcal F_j]\\le B,\\qquad \\mathbb E_{\\mu}N_{\\rm engine}\\le T B.\\end{gathered}",
+            "text": "Start PBPS with the actual recursive output law \\(\\mu\\). Given the state at step \\(j\\), a stopped run charges zero, a failed proximal search charges its budget, and a success adds the RGO cost and a possible half-turn. Conditional on the RGO result and the fresh momentum, the expected number of clock candidates is \\(\\pi\\bar\\lambda_{\\rm impl}\\). Integrate over the fresh draws and sum the resulting uniform bounds over the horizon. This supplies the cost estimate for the law used in §7.2. TV proximity alone cannot bound an unbounded query count. On the nonnegative integers, \\(\\delta_0\\) and \\((1-u)\\delta_0+u\\delta_m\\) have TV distance \\(u\\) for \\(0<u<1\\) and \\(m\\ge1\\). The expected count \\(n\\mapsto n\\) increases by \\(um\\).",
+            "anchor": "PBPS Theorem 4.1, (4.1)–(4.3), Algorithm 2 and (4.18); SPHMC Theorem 7.2, (7.1) and the proof of Theorem 1.3",
+            "compiled_support": [
+              "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputCost.actual_input_query_bound"
+            ],
+            "support_item": "pbps-actual-input-cost",
+            "support_note": "The formal bound charges the possible half-turn on every live successful step. Integrating gives the optimized rate with an explicit universal constant.",
+            "exact_lesson_steps": [
+              "Bound the charge at the state actually reached",
+              "Sum the conditional bounds along the run"
+            ]
           }
         ],
-        "boundary": "Lean proves total-variation data processing for a common kernel. The actual recursive law, its proxy certificate, the implemented PBPS accuracy and the expected query counts on the actual inputs remain to be combined."
+        "boundary": "Lean identifies the same PBPS kernel for both inputs, proves its actual output accuracy from a certified pair, and bounds the expected PBPS query count under any starting probability law. Instantiating the pair with the full SPHMC implementation, proving its own expected cost, and deriving the stated sum remain open."
       }
     ]
   },

@@ -264,9 +264,20 @@ def lean_step_fold(step):
     note = escape(step.get("support_note", "Only the listed reusable edge is compiled; source-specific adapters remain separate."))
     link = ("../../../proofs/source-" + escape(step["support_item"]) + ".html"
             if step.get("support_item") else "#gaussian-cloud-kernel-hybrid-telescope")
+    exact = ""
+    if titles := step.get("exact_lesson_steps"):
+        import astis_publication as publication
+
+        declaration, = declarations
+        lesson = publication.inputs()["lessons"][declaration]
+        excerpts = {row["title"]: row for row in lesson["steps"]}
+        for title in titles:
+            row = excerpts[title]
+            exact += (f'<h5>{escape(title)}</h5><p>{reader_prose(row["detail"])}</p>'
+                      f'<pre><code>{escape(row["lean"])}</code></pre>')
     return (
         '<details class="companion-lean"><summary>Lean support — compiled reusable edge</summary>'
-        f'<p>{note}</p><ul>{links}</ul>'
+        f'<p>{note}</p><ul>{links}</ul>{exact}'
         f'<p><a href="{link}">Read the statement, mathematical proof and folded Lean source</a></p></details>'
     )
 

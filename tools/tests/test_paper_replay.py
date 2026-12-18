@@ -142,7 +142,9 @@ class PaperReplayTests(unittest.TestCase):
         composition = next(row for row in rows if row["number"] == "1.3")
         self.assertEqual(composition["route"], model["composition"]["theorems"][0]["id"])
         self.assertNotIn("conclusion_item", composition)
-        self.assertEqual(composition["support_items"], ["sphmc-markov-tv-contraction"])
+        self.assertEqual(composition["support_items"], [
+            "sphmc-markov-tv-contraction", "pbps-actual-input-accuracy", "pbps-actual-input-cost",
+        ])
 
     def test_sphmc_composition_uses_one_canonical_tv_declaration(self):
         self.check_paper("ASTIS-SW-SPHMC-2026", "sphmc-markov-tv-contraction", "Tests.KernelTotalVariation",

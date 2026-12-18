@@ -30,6 +30,20 @@ class PaperReplayTests(unittest.TestCase):
                 if paper.name == "PBPS":
                     self.assertIn("## Index by original paper number", index)
                     self.assertEqual(index.count("### "), 30)
+                    suite = manifest["numbered_result_suite"]
+                    self.assertIn(f"import {suite}", driver)
+                    suite_text = archive.read(suite.replace(".", "/") + ".lean").decode()
+                    labels = [line[3:] for line in suite_text.splitlines() if line.startswith("-- ")]
+                    printed = [line.split(" · ")[0][4:] for line in index.splitlines()
+                               if line.startswith(("### Theorem ", "### Proposition ", "### Lemma ", "### Corollary "))]
+                    self.assertEqual(labels, printed)
+                    self.assertEqual(len(labels), 25)
+                    for name in ("Tests.ProximalBPSSharpCorrectorEnergy.genuine_actual_modified_energy_equivalence",
+                                 "ProximalBPSConditionalAffineEnergyTest.conditional_affine_approximation_and_energy"):
+                        self.assertIn("#print axioms " + name, suite_text)
+                    for name in ("JointLawGeometry", "HalfTurnMarkov", "HalfTurnSemigroup",
+                                 "MacroscopicCoercivity", "TwoSidedCovariance", "OptimizedComplexity"):
+                        self.assertIn(f"AutoSamplingTheory/ExampleCases/ProximalBPS/{name}.lean", archive.namelist())
                     self.assertIn("genuine_actual_modified_energy_equivalence`](Tests/ProximalBPSSharpCorrectorEnergy.lean)", index)
                     self.assertIn("### Definition D.2", index)
                     self.assertIn("### Proposition 4.2", index)

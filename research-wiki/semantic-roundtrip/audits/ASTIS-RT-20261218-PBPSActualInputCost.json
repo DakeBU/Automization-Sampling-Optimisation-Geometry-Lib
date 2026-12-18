@@ -1,6 +1,6 @@
 {
   "id": "ASTIS-RT-20261218-PBPSActualInputCost",
-  "state": "blind-reconstructed",
+  "state": "source-reviewed",
   "source": {
     "source_id": "arXiv:2609.06906v1",
     "url": "https://arxiv.org/html/2609.06906v1#S7.SS2",
@@ -33,11 +33,80 @@
       "approved-definition-context"
     ]
   },
-  "semantic_slots": {},
-  "deltas": [],
-  "verdict": "pending",
+  "semantic_slots": {
+    "objects": {
+      "original": "PBPS Algorithm 2 in §4.3 runs the first-order residual solver, restricted Gaussian oracle and, on the nonrefresh branch, Algorithm 1. Its oracle cost is the total number of gradient evaluations. SPHMC §7.2 applies this transition to its implementable input.",
+      "reconstructed": "The same augmented recursion starts at (X,X+√η G,true) and reflects the auxiliary coordinate at every active step. It stops on solver failure, takes the first successful clipped-product Poisson rejection attempt, then either refreshes or evolves from the current position to time π under capped thinning with cached reference gradient. Its measurable total is the sum of branch-specific counters on this tape.",
+      "relation": "explicit-elaboration",
+      "evidence": "PBPS §4.1, Algorithms 1 and 2, (4.5), (4.18). In ActualInputCost.lean:132–209 the residual loop, clipped gradient factors, first accepted index including the accepted attempt, exponential/uniform clock marks, reflection and strict interior clock count define the program. All common let definitions in optimized_gradient_complexity agree after whitespace normalization apart from the input variable in P. The blind reconstruction recovers these operations and natural-number infimum convention."
+    },
+    "domains": {
+      "original": "Positions lie in positive-dimensional Euclidean space ℝᵈ. The programs use Gaussian momentum, exponential waits, independent uniforms and a finite number of outer transitions. The gradient counter is nonnegative.",
+      "reconstructed": "Any nontrivial finite-dimensional real inner-product Borel space admits the same Euclidean coordinates; the counter is natural-valued and its integral is taken in ℝ≥0∞. The actual path law is the product of the input law, standard Gaussian law and an infinite independent tape.",
+      "relation": "equivalent",
+      "evidence": "PBPS (1.1), (4.19) and Algorithm 2. ActualInputCost.lean:104–115,193–209; the proof extracts d≥1 from Nontrivial. The terminal inactive extension records the returned position and adds zero charges. The RGO and clock existence assertions in RestrictedGaussianOracle.lean:143–149 and CappedHalfTurn.lean:313–320 make the empty-index defaults immaterial almost surely."
+    },
+    "quantifiers": {
+      "original": "PBPS Corollary 4.4 quantifies over warm initial probability laws. SPHMC Theorem 7.2 states accuracy for every law of Rényi divergence at most Δ² and quotes an expected query bound. Its subsequent proof uses the PBPS call on the particular law produced by its implementation.",
+      "reconstructed": "For each admissible potential, dimension, curvature bounds and tuning parameters, the cost bound holds for EVERY Borel initial probability law. Inside the proof the fresh-noise expectation is bounded for every individual state, including states never reached by a warm run. The constants are independent of the law.",
+      "relation": "stronger-in-lean",
+      "evidence": "ActualInputCost.lean:104–111,277–306. Tests/ProximalBPSActualInputCost.lean:17–25,124–130 instantiates a prescribed Dirac mass. Against the positive Gibbs density in d≥1 a point mass is singular, hence cannot satisfy a finite-D₂ warmth assumption."
+    },
+    "assumptions": {
+      "original": "PBPS (1.1) imposes C² regularity and uniform Hessian bounds with 0<α≤β. Corollary 4.4 takes Δ≥1, 0<ε<1/4 and D₂(μ₀‖μ)≤Δ for its joint conclusions. SPHMC §7.2 compares an actual and a proxy law in TV and gives the divergence bound for the proxy.",
+      "reconstructed": "The curvature, dimension, differentiability and scalar parameter conditions remain. The arbitrary actual law needs only probability mass one. Δ fixes the tuning independently of the actual law. Neither proxy proximity, finite moments of that law, nor warmth are needed for this cost statement.",
+      "relation": "weaker-in-lean",
+      "evidence": "PBPS (1.1), (4.8)–(4.10), (4.18)–(4.20); SPHMC §7.2 proof of Theorem 1.3. ActualInputCost.lean:104–127,213–249 derives positivity and budgets from the numerical and curvature hypotheses. The uniform cost clauses of the RGO and half-turn theorems have no Rényi hypothesis."
+    },
+    "conclusion": {
+      "original": "The PBPS paper bounds expected gradient queries by (4.20) and gives TV accuracy under the same warm-start hypotheses. Its intermediate (4.18) charges at most the proximal budget, a constant RGO expectation and a branch-weighted expected thinning cost. SPHMC uses (7.1) on the actual PBPS call.",
+      "reconstructed": "For the cost projection the path law is a probability, the realized query count is measurable and its expectation is ≤T[Qprox+1+2 exp(2)+1+π cap], itself ≤10⁶ times the displayed optimized expression B. This edge supplies the actual-law cost needed by SPHMC.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean cost is zero after stop, Qprox on failure, and j+1 plus 1+ΣM over all attempts through acceptance on success. Only the half-turn branch adds the reference query and one per strictly interior candidate, whether or not it bounces. The uniform upper bound charges the full optional half-turn, using 1−ρ≤1. ActualInputCost.lean:187–209,277–306,325–334; PBPS Algorithm 1 lines 8–14, Algorithm 2 lines 6–16, (4.18)."
+    },
+    "scopes": {
+      "original": "The application in the proof of SPHMC Theorem 1.3 combines producer cost, TV transfer via a comparison law and PBPS cost. Only the last term is the subject of this source packet.",
+      "reconstructed": "One proof edge for the subsequent PBPS call. The actual producer, its own cost and TV convergence are outside this result. It also does not give a pathwise upper bound on the random rejection and clock counts.",
+      "relation": "equivalent",
+      "evidence": "SPHMC §7.2: take τ=ε/2 and Δ=1 in the actual call. Its proxy has R₂≤1/4. PBPS (4.20) uses the unsquared divergence-budget notation (Δ_PBPS=Δ_SPHMC², both one in the application). Since Δ+log(4/τ)=O(L), the cost has the (7.1) scale √κ(d+L)^{1/4}L^{7/4}log(κL). TV alone does not transfer an unbounded counter expectation. The publication binding supports only actual-query-cost."
+    },
+    "constant_dependencies": {
+      "original": "PBPS (3.12)–(3.13), (4.8)–(4.9) and (4.19)–(4.20) choose universal numerical constants; L=Δ+log(Kopt dκ/ε), η=copt/[β(√(dL)+L)], and the RHS is Kopt√κ(d+L)^{1/4}L^{3/4}[Δ+log(4/ε)]log(κL).",
+      "reconstructed": "Kopt=10²⁰, copt=10⁻¹², K=10⁵, ρ*=1/2 and the block length uses 5100. The horizon and proximal limit have the prescribed natural ceilings. The final prefactor is 10²⁶ with 10²⁰ retained inside L. Each of d, κ, Δ and ε has the optimized dependence, and there is no dependence on the initial law.",
+      "relation": "explicit-elaboration",
+      "evidence": "ActualInputCost.lean:74–94,111–127,202–209,303–334. The proof obtains π cap≤1, Qprox≥1, T≤5102·scale and the tuning inequality; 5102·22=112244≤10⁶. It proves this universal multiple, not the warm theorem’s literal smaller prefactor. The blind reconstruction recovers these factors, scales and dependencies."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "quantifiers",
+      "severity": "informational",
+      "description": "The uniform initial-law cost bound is a substantive generalization of the warm corollary’s cost projection. The comparison-law divergence guarantee in the SPHMC proof says nothing by itself about the actual law’s cost.",
+      "evidence": "Uniformity is proved at ActualInputCost.lean:277–302, then integrated at 303–306. The named Dirac test exhibits initial laws outside the warm corollary."
+    },
+    {
+      "slot": "constant_dependencies",
+      "severity": "informational",
+      "description": "The intermediate upper bound drops the refresh factor and the final estimate pays a universal factor of one million over the formal tuned bound. The theorem states the optimized dependence, with a distinct numerical prefactor.",
+      "evidence": "PBPS (4.18)–(4.20); ActualInputCost.lean:74–94,202–209,325–334."
+    },
+    {
+      "slot": "scopes",
+      "severity": "informational",
+      "description": "The cost edge fills the needed justification in the SPHMC application. Producer construction, producer complexity and TV accuracy have their own obligations.",
+      "evidence": "SPHMC §7.2, Theorem 7.2 and proof of Theorem 1.3; publication binding actual-query-cost."
+    }
+  ],
+  "verdict": "source-underspecified",
   "source_review": {
-    "state": "pending"
+    "state": "accepted",
+    "reviewer": "/root/compare_777e",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_run_sha256": "0af7065d3a4ae8fd3c94bb49949868ab03df89a0b92da75bfe28f85120425d19",
+    "reviewer_packet_sha256": "826c7b665b0430fc203136a35719e8b644dfea179d8ef7bdc091493fb3448c48",
+    "evidence": "Independent comparison against immutable commit f83c9fdae618c4189acfb3bd087c21460b3e52a6; packet, original text, anonymous Lean statement, blind reconstruction and module hashes recomputed. Pinned PBPS HTML SHA256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e (Alg. 1, implementable Alg. 2, §§4.1–4.3, (4.18)–(4.20)); SPHMC HTML SHA256 5120ce4d39ba909440cfdeb4db41ddd5f3778264ceaefc8befb9e7c3098f0816 (§7.2, (7.1), proof of Thm. 1.3). The source application leaves the extension from its warm comparison law to the actual-law query expectation implicit. The scoped candidate supplies the proof. No source repair is needed. Fresh costs are integrated at fixed state. For each RGO tape and initial momentum the capped clock mean is π cap. Tonelli averages over these marks, the coin and the RGO tape, whose own mean is at most 1+2e². RandomizedProgram.average_cost then integrates the independent kth noise with the state determined by earlier noises. total_from_conditional sums this identity and integrates the initial product actual×γ. No TV expectation transfer or stationarity argument occurs. Candidate module SHA256 24e34e727a93a917102cf05f1fc25aa24ab2619c004728cdea7b50a64ed26243. Each of the six prose steps was checked against its actual source slice and the Lean call sites. Ordered (inclusive lines, SHA256): 228–253 cc3f514f231aeadd46354a1603fae89a506be2b41e5698f0537d6f004288c298, 254–276 a7a07d7c882ed5ad5b2d80ac8924141445a1d40a129e1dfaa9f2e175d9af7ed6, 14–40 77927e380b6a3b0f4e1190cd1d7bc42a48250f9ec5b04a1afdb1ab7caffc9391, 277–302 01b1c4d5a8319e0b6b2b247c65af6cacc5b7c75240d022f9846dd910884b88af, 43–72 814db916e7164d347ba6a9bc41c6db4e8499b004da4b780d7aa16d844d8d5c0f, 303–334 1d00f1fd436ecca9fd73ff2d2362316951aa03fd7a7c9fb2234f96543df13a3d. Focused build lake build Tests.ProximalBPSActualInputCost succeeded (4103 jobs). The focused test was independently elaborated via lake env lean; both #print axioms outputs contain only propext, Classical.choice, Quot.sound. Scanned the exact 222 reachable repository Lean source files after stripping comments and strings: no sorry, admit, axiom, postulate, native_decide, sorryAx, fake-True or trivial closure. Confirmed the source chapter and actual-query-cost obligation map to the same declaration; local lesson renderer emitted six closed corresponding-Lean steps, the three named program dependencies and both original source links. Public site routes are proofs/source-pbps-actual-input-cost.html and lessons/autosamplingtheory-examplecases-proximalbps-actualinputcost-actual-input-query-bound-ef8d942f028f.html. The anonymous Lean statement, blind decode and candidate mathematical claim agree on this explicit cost theorem. The verdict records the gap in the wording of the original source application, not a mathematical defect in the new proof. Direct lake env lean elaboration of the candidate module also exited 0. Running the publication graph projection linked its module to the declaration via declares and the declaration to case:ASTIS-SW-SPHMC-2026 via source correspondence; the latter edge has no Lean-implication semantics.",
+    "run_artifact": "runs/semantic-roundtrip/ASTIS-REVIEW-result-20261218-actual-input-cost.json"
   },
   "repairs": [],
   "publication_binding_sha256": "3835a3b099ad735f1ef69df706646af3e722da8eeb32b434e4727d4d798090d2",

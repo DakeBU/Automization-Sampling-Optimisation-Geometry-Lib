@@ -1,0 +1,183 @@
+{
+  "id": "ASTIS-RT-20261223-PBPSLogarithmicSharpness",
+  "state": "draft",
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem5",
+    "anchor": "Remark D.5, explicit interval operators and lower bound on the comparison coefficient.",
+    "original_text": "On the interval [1,K] take A to return the integral divided by √(π(K−1)) and B to multiply by the coordinate. These operators satisfy the hypotheses of Lemma D.4. With u(x)=1/x the forms are ‖Au‖²=(log K)²/π and ⟨Bu,u⟩=log K. Consequently every universal comparison coefficient in S²≤CT must be at least max{1,log K/π}.",
+    "text_sha256": "496cc164458e0bae84cea7c075ea23728e67754db0320cccdd317557d6a31fc7"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.LogarithmicSharpness.logarithmic_sharpness",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/LogarithmicSharpness.lean",
+    "statement": "theorem anonymous_target {K : ℝ} (hK : 1 < K) :\n    let μ := volume.restrict (Set.Icc (1 : ℝ) K)\n    let H := Lp ℝ 2 μ\n    ∃ (A B : H →L[ℝ] H) (u : H),\n      (∀ f : H, A f =ᵐ[μ] fun _ => (√(π * (K - 1)))⁻¹ * ∫ x, f x ∂μ) ∧\n      (∀ f : H, B f =ᵐ[μ] fun x => x * f x) ∧\n      A.IsPositive ∧ (1 : H →L[ℝ] H) ≤ B ∧ B ≤ K • (1 : H →L[ℝ] H) ∧\n      (∀ f : H, ‖A f‖ ^ 2 ≤ ‖f‖ * ‖B f‖) ∧\n      (u =ᵐ[μ] fun x => x⁻¹) ∧ ‖A u‖ ^ 2 = (log K) ^ 2 / π ∧\n      inner ℝ (B u) u = log K ∧\n      ∀ C : ℝ, (∀ S T : H →L[ℝ] H, S.IsPositive →\n        (1 : H →L[ℝ] H) ≤ T → T ≤ K • (1 : H →L[ℝ] H) →\n        (∀ f : H, ‖S f‖ ^ 2 ≤ ‖f‖ * ‖T f‖) → S ^ 2 ≤ C • T) →\n        max 1 (log K / π) ≤ C",
+    "statement_sha256": "809d353b5289bfeb84938c99ceadd8a409b884622ad02a60b3ff59eb5e783896",
+    "compiled": true,
+    "formalizer": "zhouhj1214",
+    "decoder_context": [
+      "Lp ℝ 2 μ is the real Hilbert space of square-integrable functions modulo almost-everywhere equality. For bounded linear maps the order S ≤ T means that T − S is positive. Operator powers use composition."
+    ]
+  },
+  "reconstruction": {},
+  "semantic_slots": {},
+  "deltas": [],
+  "verdict": "pending",
+  "source_review": {
+    "state": "pending"
+  },
+  "repairs": [],
+  "publication_binding_sha256": "f336ae256f8c9a00da779f639cafe2addfaeb9bb9b5bd521dc8e19677f5693a4",
+  "publication_context": {
+    "file": "8c6ba9102fdbeb840447edb0f726adc2bc9789901a8f0dc21e80b54d74fc3397",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.CarlsonInterval\nimport Mathlib.Analysis.InnerProductSpace.Positive\nimport Mathlib.MeasureTheory.Function.Holder\n\n/-! # Sharpness of the logarithmic comparison in PBPS Remark D.5 -/\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.LogarithmicSharpness\n\nopen MeasureTheory Real InnerProductSpace\nopen scoped ENNReal\n\nprivate theorem norm_sq_integral {μ : Measure ℝ} (v : Lp ℝ 2 μ) :\n    ‖v‖ ^ 2 = ∫ x, (v x) ^ 2 ∂μ := by\n  rw [← real_inner_self_eq_norm_sq, L2.inner_def]\n  simp [sq]\n\nprivate theorem positive_multiplier {μ : Measure ℝ} {H : Lp ℝ 2 μ →L[ℝ] Lp ℝ 2 μ}\n    {m : ℝ → ℝ} (hm : ∀ᵐ x ∂μ, 0 ≤ m x)\n    (h : ∀ f, H f =ᵐ[μ] fun x => m x * f x) : H.IsPositive := by\n  rw [ContinuousLinearMap.isPositive_iff]\n  constructor\n  · intro f g\n    simp only [ContinuousLinearMap.coe_coe, L2.inner_def]\n    apply integral_congr_ae\n    filter_upwards [h f, h g] with x hf hg\n    simp [RCLike.inner_apply, hf, hg]\n    ring\n  · intro f\n    rw [L2.inner_def]\n    apply integral_nonneg_of_ae\n    filter_upwards [h f, hm] with x hf hx\n    simpa [RCLike.inner_apply, hf, mul_comm, mul_left_comm, mul_assoc, sq] using\n      mul_nonneg hx (sq_nonneg (f x))\n\nprivate theorem form_bound {H : Type*} [NormedAddCommGroup H] [InnerProductSpace ℝ H]\n    {S T : H →L[ℝ] H} (hS : S.IsPositive) {C : ℝ} (h : S ^ 2 ≤ C • T) (v : H) :\n    ‖S v‖ ^ 2 ≤ C * inner ℝ (T v) v := by\n  have q := ((ContinuousLinearMap.le_def _ _).mp h).inner_nonneg_left v\n  simp only [sub_apply, smul_apply, inner_sub_left, real_inner_smul_left, pow_two,\n    mul_apply_eq_comp, sub_nonneg] at q\n  rwa [hS.inner_left_eq_inner_right (S v) v, real_inner_self_eq_norm_sq] at q\n\n/-- For the two explicit interval operators in Remark D.5, the reciprocal input\nforces a logarithmic lower bound on any coefficient valid in Lemma D.4. -/\ntheorem logarithmic_sharpness {K : ℝ} (hK : 1 < K) :\n    let μ := volume.restrict (Set.Icc (1 : ℝ) K)\n    let H := Lp ℝ 2 μ\n    ∃ (A B : H →L[ℝ] H) (u : H),\n      (∀ f : H, A f =ᵐ[μ] fun _ => (√(π * (K - 1)))⁻¹ * ∫ x, f x ∂μ) ∧\n      (∀ f : H, B f =ᵐ[μ] fun x => x * f x) ∧\n      A.IsPositive ∧ (1 : H →L[ℝ] H) ≤ B ∧ B ≤ K • (1 : H →L[ℝ] H) ∧\n      (∀ f : H, ‖A f‖ ^ 2 ≤ ‖f‖ * ‖B f‖) ∧\n      (u =ᵐ[μ] fun x => x⁻¹) ∧ ‖A u‖ ^ 2 = (log K) ^ 2 / π ∧\n      inner ℝ (B u) u = log K ∧\n      ∀ C : ℝ, (∀ S T : H →L[ℝ] H, S.IsPositive →\n        (1 : H →L[ℝ] H) ≤ T → T ≤ K • (1 : H →L[ℝ] H) →\n        (∀ f : H, ‖S f‖ ^ 2 ≤ ‖f‖ * ‖T f‖) → S ^ 2 ≤ C • T) →\n        max 1 (log K / π) ≤ C\n    := by\n  intro μ H\n  have hmem : ∀ᵐ x ∂μ, x ∈ Set.Icc 1 K := ae_restrict_mem measurableSet_Icc\n  have hxTop : MemLp (fun x : ℝ => x) ∞ μ := by\n    apply memLp_top_of_bound (by fun_prop) K\n    filter_upwards [hmem] with x hx\n    simpa only [Real.norm_eq_abs, abs_of_nonneg (by linarith [hx.1] : 0 ≤ x)] using hx.2\n  -- Multiplication by the interval coordinate has spectrum between one and K.\n  let M := ContinuousLinearMap.mul ℝ ℝ\n  let B : H →L[ℝ] H := M.holderL μ ∞ 2 2 (hxTop.toLp _)\n  have hB (f : H) : B f =ᵐ[μ] fun x => x * f x := by\n    filter_upwards [M.coeFn_holder (r := 2) (hxTop.toLp _) f, hxTop.coeFn_toLp] with x hx hx'\n    change B f x = (hxTop.toLp _ x) * f x at hx\n    rwa [hx'] at hx\n  have hlo : (1 : H →L[ℝ] H) ≤ B := by\n    apply (ContinuousLinearMap.le_def _ _).2\n    apply positive_multiplier (m := fun x => x - 1)\n    · filter_upwards [hmem] with x hx using sub_nonneg.mpr hx.1\n    · intro f\n      filter_upwards [Lp.coeFn_sub (B f) f, hB f] with x hx hx'\n      change (B f - f) x = (x - 1) * f x\n      simpa only [Pi.sub_apply, hx', sub_mul, one_mul] using hx\n  have hhi : B ≤ K • (1 : H →L[ℝ] H) := by\n    apply (ContinuousLinearMap.le_def _ _).2\n    apply positive_multiplier (m := fun x => K - x)\n    · filter_upwards [hmem] with x hx using sub_nonneg.mpr hx.2\n    · intro f\n      filter_upwards [Lp.coeFn_sub (K • f) (B f), Lp.coeFn_smul K f, hB f] with x hx hs hx'\n      change (K • f - B f) x = (K - x) * f x\n      simpa only [Pi.sub_apply, hs, hx', Pi.smul_apply, smul_eq_mul, sub_mul] using hx\n  -- The normalized rank-one operator integrates against the function with constant value one.\n  let e : H := (memLp_const (μ := μ) (p := 2) (1 : ℝ)).toLp _\n  have he : e =ᵐ[μ] fun _ => (1 : ℝ) := MemLp.coeFn_toLp _\n  have hinner (f : H) : inner ℝ e f = ∫ x, f x ∂μ := by\n    rw [L2.inner_def]\n    apply integral_congr_ae\n    filter_upwards [he] with x hx\n    simp [RCLike.inner_apply, hx]\n  let s := (√(π * (K - 1)))⁻¹\n  let A : H →L[ℝ] H := s • rankOne ℝ e e\n  have hApos : A.IsPositive :=\n    (isPositive_rankOne_self (𝕜 := ℝ) e).smul_of_nonneg (inv_nonneg.mpr (sqrt_nonneg _))\n  have hA (f : H) : A f =ᵐ[μ] fun _ => s * ∫ x, f x ∂μ := by\n    change (s • (rankOne ℝ e e f)) =ᵐ[μ] _\n    rw [rankOne_apply, smul_smul, hinner]\n    filter_upwards [Lp.coeFn_smul (s * ∫ x, f x ∂μ) e, he] with x hx hx'\n    simpa [hx'] using hx\n  have hAsq (f : H) : ‖A f‖ ^ 2 = (∫ x, f x ∂μ) ^ 2 / π := by\n    rw [norm_sq_integral]\n    calc\n      _ = ∫ _ : ℝ, (s * ∫ y, f y ∂μ) ^ 2 ∂μ := by\n        apply integral_congr_ae\n        filter_upwards [hA f] with x hx using congrArg (· ^ 2) hx\n      _ = _ := by\n        dsimp only [s, μ]\n        simp only [integral_const, Measure.real, Measure.restrict_apply_univ, Real.volume_Icc,\n          ENNReal.toReal_ofReal (sub_nonneg.mpr hK.le), smul_eq_mul, mul_pow, inv_pow,\n          Real.sq_sqrt (mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hK.le))]\n        field_simp [Real.pi_pos.ne', (sub_pos.mpr hK).ne']\n  -- Carlson supplies the interpolation inequality for every square-integrable input.\n  have hinterp (f : H) : ‖A f‖ ^ 2 ≤ ‖f‖ * ‖B f‖ := by\n    rw [hAsq, div_le_iff₀ Real.pi_pos]\n    have h := CarlsonInterval.interval_carlson hK f (Lp.memLp f)\n    have hBx : (∫ x, (x * f x) ^ 2 ∂μ) = ‖B f‖ ^ 2 := by\n      rw [norm_sq_integral]\n      apply integral_congr_ae\n      filter_upwards [hB f] with x hx using congrArg (· ^ 2) hx.symm\n    change _ ≤ π * √(∫ x, (f x) ^ 2 ∂μ) * √(∫ x, (x * f x) ^ 2 ∂μ) at h\n    rw [← norm_sq_integral, hBx, Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)] at h\n    linarith only [h]\n  -- On the reciprocal input the two quadratic forms can be evaluated exactly.\n  have hrec : MemLp (fun x : ℝ => x⁻¹) 2 μ := by\n    apply MemLp.of_bound (by fun_prop) 1\n    filter_upwards [hmem] with x hx\n    rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (by linarith [hx.1]))]\n    exact inv_le_one_of_one_le₀ hx.1\n  let u : H := hrec.toLp _\n  have hu : u =ᵐ[μ] fun x => x⁻¹ := hrec.coeFn_toLp\n  have hui : (∫ x, u x ∂μ) = log K := by\n    rw [integral_congr_ae hu]\n    dsimp only [μ]\n    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hK.le,\n      integral_inv_of_pos zero_lt_one (zero_lt_one.trans hK), div_one]\n  have hAu := hAsq u\n  rw [hui] at hAu\n  have hBu : inner ℝ (B u) u = log K := by\n    rw [L2.inner_def, ← hui]\n    apply integral_congr_ae\n    filter_upwards [hB u, hu, hmem] with x hx hv hm\n    simp [RCLike.inner_apply, hx, hv, show x ≠ 0 by linarith [hm.1]]\n  refine ⟨A, B, u, hA, hB, hApos, hlo, hhi, hinterp, hu, hAu, hBu, ?_⟩\n  intro C hC\n  have hlog := Real.log_pos hK\n  -- Apply the same universal comparison to the identity and to the displayed pair.\n  apply max_le\n  · have hu_ne : u ≠ 0 := by\n      intro hz\n      rw [hz, map_zero, inner_zero_right] at hBu\n      exact hlog.ne' hBu.symm\n    have q := hC 1 1 ContinuousLinearMap.isPositive_one (le_refl _) (by\n      apply (ContinuousLinearMap.le_def _ _).2\n      have hp := (ContinuousLinearMap.isPositive_one (E := H) (𝕜 := ℝ)).smul_of_nonneg\n        (sub_nonneg.mpr hK.le)\n      simpa only [sub_smul, one_smul] using hp) (fun f => by simp [sq])\n    have b := form_bound ContinuousLinearMap.isPositive_one q u\n    simp only [one_apply_eq_self, real_inner_self_eq_norm_sq] at b\n    nlinarith only [b, sq_pos_of_pos (norm_pos_iff.mpr hu_ne)]\n  · have b := form_bound hApos (hC A B hApos hlo hhi hinterp) u\n    rw [hAu, hBu] at b\n    rw [div_le_iff₀ Real.pi_pos]\n    field_simp [Real.pi_pos.ne'] at b\n    nlinarith only [b, hlog, mul_pos hlog Real.pi_pos]\nend AutoSamplingTheory.ExampleCases.ProximalBPS.LogarithmicSharpness\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem5",
+      "anchor": "Remark D.5, explicit interval operators and lower bound on the comparison coefficient.",
+      "edition": "arXiv:2609.06905v1",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang."
+    },
+    "statement": "On the interval [1,K] take A to return the integral divided by √(π(K−1)) and B to multiply by the coordinate. These operators satisfy the hypotheses of Lemma D.4. With u(x)=1/x the forms are ‖Au‖²=(log K)²/π and ⟨Bu,u⟩=log K. Consequently every universal comparison coefficient in S²≤CT must be at least max{1,log K/π}.",
+    "formulae": [
+      {
+        "label": "Operators and universal lower bound",
+        "tex": "Af(x)=\\frac{\\int_1^K f(y)\\,dy}{\\sqrt{\\pi(K-1)}},\\quad Bf(x)=xf(x),\\quad u(x)=x^{-1},\\qquad C\\ge\\max\\!\\left\\{1,\\frac{\\log K}{\\pi}\\right\\}."
+      }
+    ],
+    "assumptions": [
+      "Fix a real number \\(K>1\\) and use real \\(L^2([1,K],dx)\\).",
+      "A universal coefficient C applies to every bounded positive S and every T with \\(I\\le T\\le K I\\) satisfying \\(\\|Sf\\|^2\\le\\|f\\|\\,\\|Tf\\|\\) for all f."
+    ],
+    "obligations": [
+      {
+        "id": "sharpness",
+        "label": "Realize the interval example and force both lower bounds on the comparison coefficient."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "Remark D.5. Necessity of logarithmic growth in positive-operator comparison",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.LogarithmicSharpness.logarithmic_sharpness",
+      "assumptions": [
+        "Fix a real number \\(K>1\\) and use real \\(L^2([1,K],dx)\\).",
+        "A universal coefficient C applies to every bounded positive S and every T with \\(I\\le T\\le K I\\) satisfying \\(\\|Sf\\|^2\\le\\|f\\|\\,\\|Tf\\|\\) for all f."
+      ],
+      "statement": "On the interval [1,K] take A to return the integral divided by √(π(K−1)) and B to multiply by the coordinate. These operators satisfy the hypotheses of Lemma D.4. With u(x)=1/x the forms are ‖Au‖²=(log K)²/π and ⟨Bu,u⟩=log K. Consequently every universal comparison coefficient in S²≤CT must be at least max{1,log K/π}.",
+      "formula": "Af(x)=\\frac{\\int_1^K f(y)\\,dy}{\\sqrt{\\pi(K-1)}},\\quad Bf(x)=xf(x),\\quad u(x)=x^{-1},\\qquad C\\ge\\max\\!\\left\\{1,\\frac{\\log K}{\\pi}\\right\\}.",
+      "steps": [
+        {
+          "title": "Bound the coordinate multiplier",
+          "text": "Define B by pointwise multiplication by x. The coordinate is bounded on the interval, so multiplication sends L² continuously to L². The multipliers x−1 and K−x are nonnegative. Each associated quadratic form integrates the multiplier times a square.",
+          "formula": "\\langle (B-I)f,f\\rangle=\\int_1^K(x-1)f(x)^2\\,dx\\ge0,\\qquad \\langle(KI-B)f,f\\rangle=\\int_1^K(K-x)f(x)^2\\,dx\\ge0.",
+          "detail": "The pointwise identities hold almost everywhere for a single restricted Lebesgue measure.",
+          "lean": "  intro μ H\n  have hmem : ∀ᵐ x ∂μ, x ∈ Set.Icc 1 K := ae_restrict_mem measurableSet_Icc\n  have hxTop : MemLp (fun x : ℝ => x) ∞ μ := by\n    apply memLp_top_of_bound (by fun_prop) K\n    filter_upwards [hmem] with x hx\n    simpa only [Real.norm_eq_abs, abs_of_nonneg (by linarith [hx.1] : 0 ≤ x)] using hx.2\n  -- Multiplication by the interval coordinate has spectrum between one and K.\n  let M := ContinuousLinearMap.mul ℝ ℝ\n  let B : H →L[ℝ] H := M.holderL μ ∞ 2 2 (hxTop.toLp _)\n  have hB (f : H) : B f =ᵐ[μ] fun x => x * f x := by\n    filter_upwards [M.coeFn_holder (r := 2) (hxTop.toLp _) f, hxTop.coeFn_toLp] with x hx hx'\n    change B f x = (hxTop.toLp _ x) * f x at hx\n    rwa [hx'] at hx\n  have hlo : (1 : H →L[ℝ] H) ≤ B := by\n    apply (ContinuousLinearMap.le_def _ _).2\n    apply positive_multiplier (m := fun x => x - 1)\n    · filter_upwards [hmem] with x hx using sub_nonneg.mpr hx.1\n    · intro f\n      filter_upwards [Lp.coeFn_sub (B f) f, hB f] with x hx hx'\n      change (B f - f) x = (x - 1) * f x\n      simpa only [Pi.sub_apply, hx', sub_mul, one_mul] using hx\n  have hhi : B ≤ K • (1 : H →L[ℝ] H) := by\n    apply (ContinuousLinearMap.le_def _ _).2\n    apply positive_multiplier (m := fun x => K - x)\n    · filter_upwards [hmem] with x hx using sub_nonneg.mpr hx.2\n    · intro f\n      filter_upwards [Lp.coeFn_sub (K • f) (B f), Lp.coeFn_smul K f, hB f] with x hx hs hx'\n      change (K • f - B f) x = (K - x) * f x\n      simpa only [Pi.sub_apply, hs, hx', Pi.smul_apply, smul_eq_mul, sub_mul] using hx\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/LogarithmicSharpness.lean",
+            "start_line": 60,
+            "end_line": 88,
+            "source_raw_sha256": "8c6ba9102fdbeb840447edb0f726adc2bc9789901a8f0dc21e80b54d74fc3397",
+            "exact_code_raw_sha256": "f4c210818c383f216f910d1097bfa06f8773156a02910d22e39582b37e780912"
+          }
+        },
+        {
+          "title": "Construct the averaging operator",
+          "text": "Write e for the constant function one. Its inner product with f is the integral of f. A positive multiple of the rank-one operator generated by e therefore has the stated constant output.",
+          "formula": "Af=\\frac{\\langle e,f\\rangle}{\\sqrt{\\pi(K-1)}}e,\\qquad \\langle Af,f\\rangle=\\frac{\\langle e,f\\rangle^2}{\\sqrt{\\pi(K-1)}}\\ge0.",
+          "detail": "The declaration uses the positive rank-one map in the actual interval Hilbert space.",
+          "lean": "  -- The normalized rank-one operator integrates against the function with constant value one.\n  let e : H := (memLp_const (μ := μ) (p := 2) (1 : ℝ)).toLp _\n  have he : e =ᵐ[μ] fun _ => (1 : ℝ) := MemLp.coeFn_toLp _\n  have hinner (f : H) : inner ℝ e f = ∫ x, f x ∂μ := by\n    rw [L2.inner_def]\n    apply integral_congr_ae\n    filter_upwards [he] with x hx\n    simp [RCLike.inner_apply, hx]\n  let s := (√(π * (K - 1)))⁻¹\n  let A : H →L[ℝ] H := s • rankOne ℝ e e\n  have hApos : A.IsPositive :=\n    (isPositive_rankOne_self (𝕜 := ℝ) e).smul_of_nonneg (inv_nonneg.mpr (sqrt_nonneg _))\n  have hA (f : H) : A f =ᵐ[μ] fun _ => s * ∫ x, f x ∂μ := by\n    change (s • (rankOne ℝ e e f)) =ᵐ[μ] _\n    rw [rankOne_apply, smul_smul, hinner]\n    filter_upwards [Lp.coeFn_smul (s * ∫ x, f x ∂μ) e, he] with x hx hx'\n    simpa [hx'] using hx\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/LogarithmicSharpness.lean",
+            "start_line": 89,
+            "end_line": 105,
+            "source_raw_sha256": "8c6ba9102fdbeb840447edb0f726adc2bc9789901a8f0dc21e80b54d74fc3397",
+            "exact_code_raw_sha256": "be549191c35fa2a5d8e294b45123120c5c8918f31477b0e8739744f266dbc3aa"
+          }
+        },
+        {
+          "title": "Verify the interpolation hypothesis",
+          "text": "The integral of a constant on this interval multiplies it by K−1. This cancels the interval length in the squared normalization of A. The interval Carlson inequality then applies to this same f and the same coordinate multiplier.",
+          "formula": "\\|Af\\|^2=\\frac{1}{\\pi}\\left(\\int_1^K f(x)\\,dx\\right)^2\\le\\|f\\|\\,\\|Bf\\|.",
+          "detail": "The estimate holds for every vector of L². The test vector enters only in the following step.",
+          "lean": "  have hAsq (f : H) : ‖A f‖ ^ 2 = (∫ x, f x ∂μ) ^ 2 / π := by\n    rw [norm_sq_integral]\n    calc\n      _ = ∫ _ : ℝ, (s * ∫ y, f y ∂μ) ^ 2 ∂μ := by\n        apply integral_congr_ae\n        filter_upwards [hA f] with x hx using congrArg (· ^ 2) hx\n      _ = _ := by\n        dsimp only [s, μ]\n        simp only [integral_const, Measure.real, Measure.restrict_apply_univ, Real.volume_Icc,\n          ENNReal.toReal_ofReal (sub_nonneg.mpr hK.le), smul_eq_mul, mul_pow, inv_pow,\n          Real.sq_sqrt (mul_nonneg Real.pi_pos.le (sub_nonneg.mpr hK.le))]\n        field_simp [Real.pi_pos.ne', (sub_pos.mpr hK).ne']\n  -- Carlson supplies the interpolation inequality for every square-integrable input.\n  have hinterp (f : H) : ‖A f‖ ^ 2 ≤ ‖f‖ * ‖B f‖ := by\n    rw [hAsq, div_le_iff₀ Real.pi_pos]\n    have h := CarlsonInterval.interval_carlson hK f (Lp.memLp f)\n    have hBx : (∫ x, (x * f x) ^ 2 ∂μ) = ‖B f‖ ^ 2 := by\n      rw [norm_sq_integral]\n      apply integral_congr_ae\n      filter_upwards [hB f] with x hx using congrArg (· ^ 2) hx.symm\n    change _ ≤ π * √(∫ x, (f x) ^ 2 ∂μ) * √(∫ x, (x * f x) ^ 2 ∂μ) at h\n    rw [← norm_sq_integral, hBx, Real.sqrt_sq (norm_nonneg _), Real.sqrt_sq (norm_nonneg _)] at h\n    linarith only [h]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/LogarithmicSharpness.lean",
+            "start_line": 106,
+            "end_line": 128,
+            "source_raw_sha256": "8c6ba9102fdbeb840447edb0f726adc2bc9789901a8f0dc21e80b54d74fc3397",
+            "exact_code_raw_sha256": "a454d53c1e27918614efea360a05c4dc671ce7e36cd0893e5932b2912d2987ff"
+          }
+        },
+        {
+          "title": "Evaluate both forms on the reciprocal",
+          "text": "Set u(x)=1/x. The interval starts at one, so this bounded function belongs to L². Its integral is log K and Bu equals one almost everywhere.",
+          "formula": "\\|Au\\|^2=\\frac{(\\log K)^2}{\\pi},\\qquad \\langle Bu,u\\rangle=\\int_1^K\\frac{dx}{x}=\\log K.",
+          "detail": "The Lean proof constructs the reciprocal equivalence class, then evaluates the two forms on it.",
+          "lean": "  -- On the reciprocal input the two quadratic forms can be evaluated exactly.\n  have hrec : MemLp (fun x : ℝ => x⁻¹) 2 μ := by\n    apply MemLp.of_bound (by fun_prop) 1\n    filter_upwards [hmem] with x hx\n    rw [Real.norm_eq_abs, abs_of_nonneg (inv_nonneg.mpr (by linarith [hx.1]))]\n    exact inv_le_one_of_one_le₀ hx.1\n  let u : H := hrec.toLp _\n  have hu : u =ᵐ[μ] fun x => x⁻¹ := hrec.coeFn_toLp\n  have hui : (∫ x, u x ∂μ) = log K := by\n    rw [integral_congr_ae hu]\n    dsimp only [μ]\n    rw [integral_Icc_eq_integral_Ioc, ← intervalIntegral.integral_of_le hK.le,\n      integral_inv_of_pos zero_lt_one (zero_lt_one.trans hK), div_one]\n  have hAu := hAsq u\n  rw [hui] at hAu\n  have hBu : inner ℝ (B u) u = log K := by\n    rw [L2.inner_def, ← hui]\n    apply integral_congr_ae\n    filter_upwards [hB u, hu, hmem] with x hx hv hm\n    simp [RCLike.inner_apply, hx, hv, show x ≠ 0 by linarith [hm.1]]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/LogarithmicSharpness.lean",
+            "start_line": 129,
+            "end_line": 148,
+            "source_raw_sha256": "8c6ba9102fdbeb840447edb0f726adc2bc9789901a8f0dc21e80b54d74fc3397",
+            "exact_code_raw_sha256": "3dc51031922ad0e9991867306d68fae988e43607503e647c2be2deabaa2ff7ae"
+          }
+        },
+        {
+          "title": "Test a universal coefficient twice",
+          "text": "Suppose C gives the stated operator comparison for every admissible pair. For the identity pair, evaluate it at the nonzero vector u to get C≥1. For the displayed pair, positivity of C B−A² at u bounds the squared norm of Au by C times the form of B. Divide by log K, which is positive.",
+          "formula": "\\|u\\|^2\\le C\\|u\\|^2,\\qquad \\frac{(\\log K)^2}{\\pi}\\le C\\log K\\quad\\Longrightarrow\\quad C\\ge\\max\\{1,\\log K/\\pi\\}.",
+          "detail": "The two lower bounds use two pairs of operators at the same ratio K.",
+          "lean": "  refine ⟨A, B, u, hA, hB, hApos, hlo, hhi, hinterp, hu, hAu, hBu, ?_⟩\n  intro C hC\n  have hlog := Real.log_pos hK\n  -- Apply the same universal comparison to the identity and to the displayed pair.\n  apply max_le\n  · have hu_ne : u ≠ 0 := by\n      intro hz\n      rw [hz, map_zero, inner_zero_right] at hBu\n      exact hlog.ne' hBu.symm\n    have q := hC 1 1 ContinuousLinearMap.isPositive_one (le_refl _) (by\n      apply (ContinuousLinearMap.le_def _ _).2\n      have hp := (ContinuousLinearMap.isPositive_one (E := H) (𝕜 := ℝ)).smul_of_nonneg\n        (sub_nonneg.mpr hK.le)\n      simpa only [sub_smul, one_smul] using hp) (fun f => by simp [sq])\n    have b := form_bound ContinuousLinearMap.isPositive_one q u\n    simp only [one_apply_eq_self, real_inner_self_eq_norm_sq] at b\n    nlinarith only [b, sq_pos_of_pos (norm_pos_iff.mpr hu_ne)]\n  · have b := form_bound hApos (hC A B hApos hlo hhi hinterp) u\n    rw [hAu, hBu] at b\n    rw [div_le_iff₀ Real.pi_pos]\n    field_simp [Real.pi_pos.ne'] at b\n    nlinarith only [b, hlog, mul_pos hlog Real.pi_pos]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/LogarithmicSharpness.lean",
+            "start_line": 149,
+            "end_line": 170,
+            "source_raw_sha256": "8c6ba9102fdbeb840447edb0f726adc2bc9789901a8f0dc21e80b54d74fc3397",
+            "exact_code_raw_sha256": "f23e7813181b1b2cfc84f2a46e5b1780ca1d950fe259cf698bf03c138f8756b2"
+          }
+        }
+      ],
+      "helpers": [],
+      "sources": [
+        {
+          "label": "Proximal BPS, Remark D.5",
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem5",
+          "scope": "The interval operators, Carlson interpolation, reciprocal witness and lower bound."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSLogarithmicSharpness"
+      ],
+      "lean_statement": "The same measure and L² space parameterize both operators, the two quadratic forms and the universal comparison coefficient.",
+      "lean_proof": "A bounded multiplier and a positive rank-one operator realize the example. Their quadratic forms at the reciprocal vector and at the identity pair force the two bounds.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.CarlsonInterval.interval_carlson"
+      ],
+      "mathlib_dependencies": [
+        "ContinuousLinearMap.holderL",
+        "InnerProductSpace.isPositive_rankOne_self",
+        "MeasureTheory.L2.inner_def",
+        "integral_inv_of_pos"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.LogarithmicSharpness.logarithmic_sharpness",
+      "role": "proof-edge",
+      "supports": [
+        "sharpness"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Real square-integrable functions on [1,K] for K>1.",
+        "lean": "Real L² for Lebesgue measure restricted to [1,K], with K>1."
+      },
+      {
+        "source": "The form ⟨u,Bu⟩ at u(x)=1/x.",
+        "lean": "The form with arguments Bu and u."
+      }
+    ]
+  }
+}

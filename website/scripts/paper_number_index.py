@@ -47,8 +47,14 @@ def coverage(rows):
     results = sum(counts[kind] for kind in ("Theorem", "Proposition", "Lemma", "Corollary"))
     matched = sum(bool(row.get("conclusion_item")) for row in rows)
     other = [f"{counts[kind]} {kind.lower()}s" for kind in ("Definition", "Algorithm", "Remark") if counts[kind]]
+    reviewed = sum(bool(row.get("review_url")) for row in rows
+                   if row["kind"] in ("Theorem", "Proposition", "Lemma", "Corollary"))
+    if reviewed:
+        review_text = f"{reviewed} have independent source review records."
+    else:
+        review_text = f"{results - matched} have remaining proof steps or await a full source match."
     return (f"{results} numbered results. {matched} have a matching checked conclusion. "
-            f"{results - matched} have remaining proof steps or await a full source match. "
+            f"{review_text} "
             f"The index also includes {' and '.join(other)}.")
 
 
@@ -63,6 +69,8 @@ def html(rows, prefix, blob):
                        f'<summary>{escape(row["label"])} · {escape(row["title"])}{matched}</summary>'
                        f'<p>{escape(row["scope"])}</p><p><a href="{escape(row["url"])}">'
                        f'Original {escape(row["kind"].lower())} {escape(row["number"])}</a>')
+            if review := row.get("review_url"):
+                out.append(f' · <a href="{escape(review)}">Independent source review</a>')
             if route := row.get("route"):
                 out.append(f' · <a href="#{escape(route)}">Statement and proof route</a>')
             if test := row["test"]:
@@ -85,6 +93,8 @@ def markdown(rows, entries, site, page):
         matched = ' · Checked conclusion' if row.get("conclusion_item") else ''
         out.extend([f'### {row["label"]} · {row["title"]}{matched}', '', row["scope"], '',
                     f'- [Original {row["kind"].lower()} {row["number"]}]({row["url"]})'])
+        if review := row.get("review_url"):
+            out.append(f'- [Independent source review]({review})')
         if test := row["test"]:
             if not any(test.module in entries[n - 1]["tests"] for n in by_item[row["conclusion_item"]]):
                 raise ValueError(f"The replay omits the bound conclusion test {test.full_name}")

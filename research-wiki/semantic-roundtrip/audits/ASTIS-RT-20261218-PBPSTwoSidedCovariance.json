@@ -1,6 +1,6 @@
 {
   "id": "ASTIS-RT-20261218-PBPSTwoSidedCovariance",
-  "state": "blind-reconstructed",
+  "state": "source-reviewed",
   "source": {
     "source_id": "arXiv:2609.06905v1",
     "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem3",
@@ -35,11 +35,68 @@
       "approved-definition-context"
     ]
   },
-  "semantic_slots": {},
-  "deltas": [],
-  "verdict": "pending",
+  "semantic_slots": {
+    "objects": {
+      "original": "The Euclidean position Z with law ν(dz) proportional to exp(−W(z)) dz and its covariance. D.8 uses the Hessian of the same potential W.",
+      "reconstructed": "On E, ν is volume.tilted(−W), the observable is the identity, and its Bochner mean centers the scalar projection along v. The iterated Fréchet derivative acts on (v,v).",
+      "relation": "equivalent",
+      "evidence": "Mathlib Measure.tilted uses density exp(−W)/∫exp(−W) against volume. TwoSidedCovariance.lean lines 45–51 identify covarianceBilin ν v v with the displayed centered integral using covarianceBilin_self, variance_eq_integral and integral_inner."
+    },
+    "domains": {
+      "original": "Lebesgue measure on ℝᵈ in the Euclidean setting of the paper. Section 1 fixes this space for the target and Proposition 2.1.",
+      "reconstructed": "Any finite-dimensional real inner product space with its Borel σ-algebra and canonical volume. The trivial space is allowed.",
+      "relation": "explicit-elaboration",
+      "evidence": "A choice of orthonormal basis identifies the space with ℝᵈ by a linear isometry, preserving the normalized Gibbs law, Hessian order and quadratic forms. With only the zero vector, the covariance and every tested quadratic form vanish, including for L≤0 under Lean’s total inverse convention."
+    },
+    "quantifiers": {
+      "original": "For a potential obeying the global Hessian order and the law it defines, the covariance operator obeys both inequalities. Each operator comparison entails a quadratic inequality for every direction.",
+      "reconstructed": "Given E,W,m,L and the hypotheses, test every z,v in the Hessian premise and every v in both covariance conclusions for the single ν and its single mean.",
+      "relation": "equivalent",
+      "evidence": "Every direction is admitted, without a unit-vector premise. Both integrals use the same measure and center. The auxiliary unit-direction estimate is rescaled, and lines 52–61 handle v=0 directly."
+    },
+    "assumptions": {
+      "original": "D.8 displays pointwise existence and lower and upper bounds of the Hessian. Strictly positive lower curvature is implicit in the strong log-concavity setting of D.2 and its reciprocal-m upper bound. D.3 does not state continuity of the Hessian for arbitrary W. Equation (1.1) explicitly assumes V∈C² and 0<α≤β for the target V.",
+      "reconstructed": "hm requires m>0, hW requires W∈C², and hH gives the two pointwise curvature inequalities. Normalization, square integrability and the needed Poincaré and score identities are proved or obtained from library theorems.",
+      "relation": "stronger-in-lean",
+      "evidence": "A literal instance on ℝ separates bounded pointwise Hessian from C². With a smooth compactly supported cutoff χ equal to 1 near 0, p(x)=χ(x)x⁴sin(1/x) extended by p(0)=0 is twice differentiable with bounded p″, but p″ is discontinuous at 0. W(x)=x²+εp(x) has 1≤W″≤3 for sufficiently small ε>0. The restriction disappears for W_y(x)=V(x)+‖x−y‖²/(2η) by (1.1) and (2.9)–(2.10)."
+    },
+    "conclusion": {
+      "original": "D.9 bounds Cov_ν(Z) below by L⁻¹I and above by m⁻¹I.",
+      "reconstructed": "The tilted law is a probability, the identity belongs to L²(ν), and L⁻¹‖v‖²≤∫⟨v,z−mean⟩²dν≤m⁻¹‖v‖² for every direction.",
+      "relation": "explicit-elaboration",
+      "evidence": "Quadratic-form order of self-adjoint operators in finite dimensions is equivalent to all the displayed directional comparisons. Integrability of exp(−W), its strictly positive integral and the second moment are supplied from curvature, so the probability and moment conjuncts certify the objects appearing in the paper."
+    },
+    "scopes": {
+      "original": "D.3 is a lemma about general Gibbs-position laws within Appendix D.2. D.8 and D.9 are the hypothesis and conclusion. The following proof cites linear Brascamp–Lieb and the location-family Cramér–Rao bound. The application at D.10 invokes D.3 with the conditional potential in Proposition 2.1.",
+      "reconstructed": "The theorem proves the paired isotropic bounds on its C² domain. Its lower proof uses directional integration by parts and a nonnegative square. Its upper proof uses the Gibbs Poincaré inequality on linear observables. JointLawGeometry applies the result to the conditional law.",
+      "relation": "explicit-elaboration",
+      "evidence": "The two proof methods give precisely the reciprocal endpoints. The paper’s intermediate inverse-information matrix is not asserted as part of D.9. JointLawGeometry.lean line 320 applies the declaration to W_y at each y. The corresponding conditional covariance is (2.12); inserting it into (D.10) gives the marginal Hessian bounds (2.13)."
+    },
+    "constant_dependencies": {
+      "original": "Covariance lower constant 1/L comes from the upper curvature L; upper constant 1/m comes from lower curvature m. The constants are independent of dimension and location.",
+      "reconstructed": "The same reciprocal constants scale ‖v‖². M=max(m,L) is internal and disappears. For η>0 and W_y the constants are η/(1+βη) and η/(1+αη).",
+      "relation": "same",
+      "evidence": "For v≠0, (D.8) tested at z=0 forces m≤L, so M=L>0. For v=0 all quadratic forms vanish. The Gaussian regression sets both curvatures equal to c>0 and obtains c⁻¹‖v‖² exactly. These identities verify the orientation and sharpness of both constants."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "assumptions",
+      "severity": "review",
+      "description": "The Lean theorem uses a continuous Hessian for a general W. The printed Hessian sandwich alone also permits everywhere twice differentiable W with discontinuous Hessian. This narrows the standalone statement while covering the C² target and conditional potential actually used in the paper.",
+      "evidence": "Compare D.8 and the independent W example in the assumptions slot with hW : ContDiff ℝ 2 W. The full lesson’s boundary describes the difference, and (1.1) supplies C² for the application."
+    }
+  ],
+  "verdict": "lean-strengthened-assumptions",
   "source_review": {
-    "state": "pending"
+    "state": "accepted",
+    "reviewer": "/root/compare_d3_6b1c",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_run_sha256": "0b4baeed2d989fa3f01f9663e534ef56a23244e6aa832b5d5c20a9d79dbca676",
+    "reviewer_packet_sha256": "a4d0a21d51d56d21f057dbd3cb18982d80bd99c3e070cffd6b35a01cb0420785",
+    "evidence": "Compared original arXiv:2609.06905v1 HTML (SHA-256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e) at (1.1), Proposition 2.1(i)–(ii), Appendix D.2 Lemma D.3 (D.8)–(D.9), its proof and (D.10). Checked the blind reconstruction against the full physical module at ac34f332237cf6ce0f896c684aa1b3985e80dd20 (SHA-256 f24c222934c8b224cd3fdb7496966322163d179ed2bbfa0cb3b9cf7f942ecb25), the full declaration lesson and its boundary. All five source excerpts, lines 29–37, 35–36, 38–44, 45–51 and 52–61, matched the pinned bytes, recorded ranges and hashes. The first two excerpts overlap by design. The lesson’s Gaussian-tail, unit-score square, linear Poincaré energy, centering and conditional-endpoint formulas agree with the proofs and the cited application. The lower helper derives E[qs]=1 and E[s²]=E[D²W(u,u)]≤M in each unit direction. The upper helper proves the linear observable has energy ‖v‖². The denominator and second moment are proved, and both bounds concern one normalized law. JointLawGeometry physically invokes this result on the conditional potential. The frozen GitHub module and regression links point to identical source bytes. Recompiled the pinned target module and Tests/ProximalBPSTwoSidedCovariance.lean (SHA-256 3664542d2c1008ddf17ee4dfff1b480e6865cc454cc83feb4bcd6afd43103677) from their Git blobs in isolation with Lean 4.33.0 and the repository dependency objects. The regression computes the quadratic Hessian, applies both bounds and proves exact Gaussian variance for every direction. Fresh #print axioms for two_sided_covariance and gaussian_covariance each returned only propext, Classical.choice and Quot.sound. The scope note is sufficient for the stated application. No change to the pinned paper or its hypothesis is proposed.",
+    "run_artifact": "runs/semantic-roundtrip/ASTIS-REVIEW-result-20261223-two-sided-covariance.json"
   },
   "repairs": [],
   "publication_binding_sha256": "0c45fd8a72b6d6dd07d15c9d3129bd0bdc422400db5940f457157c83e3fd01cb",

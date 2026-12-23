@@ -1,0 +1,123 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Data processing for the Rényi divergence of order two",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.OrderTwoDataProcessing.order_two_data_processing",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.SS3.SSS0.Px1.p3",
+          "label": "Section 4.3, proof of Theorem 4.3",
+          "scope": "The use of data processing for the transition kernel and for the reflection."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S2.E16",
+          "label": "(2.16)",
+          "scope": "The definition of D₂."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S2.E18",
+          "label": "(2.18)",
+          "scope": "The divergence of the lifted start law."
+        }
+      ],
+      "tests": [
+        "lake build Tests.OrderTwoDataProcessing"
+      ],
+      "assumptions": [
+        "Let \\(\\nu\\) and \\(\\pi\\) be finite measures on a measurable space \\(X\\), and let \\(\\kappa\\) be a Markov kernel from \\(X\\) to a measurable space \\(Y\\). Write \\(\\nu\\kappa\\) for the law after one step from \\(\\nu\\).",
+        "As in (2.16), \\(D_2(\\nu\\|\\pi)=\\log\\int(d\\nu/d\\pi)^2\\,d\\pi\\) if \\(\\nu\\ll\\pi\\), and \\(D_2(\\nu\\|\\pi)=\\infty\\) otherwise."
+      ],
+      "statement": "Apply one step of a Markov kernel \\(\\kappa\\) to two finite measures \\(\\nu\\) and \\(\\pi\\). This does not increase the Rényi divergence of order two. If \\(\\nu\\) has a density with respect to \\(\\pi\\), then the measures after the step have this property as well, and the second moment of the density does not increase. Proximal BPS uses this to keep the bound on the initial law along the whole chain.",
+      "lean_statement": "κ ∘ₘ ν is the law νκ after one step, ≪ is absolute continuity, and rnDeriv is the density. The first conclusion is the statement for densities under ν ≪ π. The second one compares the two divergences, with the value ⊤ = +∞ if the first measure is not absolutely continuous.",
+      "formula": "\\begin{aligned}&\\nu\\ll\\pi\\ \\Longrightarrow\\ \\nu\\kappa\\ll\\pi\\kappa,\\quad \\int\\Bigl(\\frac{d(\\nu\\kappa)}{d(\\pi\\kappa)}\\Bigr)^2d(\\pi\\kappa)\\le\\int\\Bigl(\\frac{d\\nu}{d\\pi}\\Bigr)^2d\\pi;\\\\ &D_2(\\nu\\kappa\\,\\|\\,\\pi\\kappa)\\le D_2(\\nu\\,\\|\\,\\pi).\\end{aligned}",
+      "boundary": "The theorem treats only the Rényi order two, for finite measures on arbitrary measurable spaces. Both sides may be infinite. If κ preserves π, repeated use shows that the divergence from π does not increase along the chain. The equality in (2.18) and the equality for the reflection are applications in two directions. These applications are not part of the statement.",
+      "steps": [
+        {
+          "title": "Null sets",
+          "text": "Assume \\(\\nu\\ll\\pi\\) in this and the next three steps. If \\(\\pi\\kappa(A)=0\\), then \\(\\kappa(x,A)=0\\) for \\(\\pi\\)-almost every \\(x\\), hence for \\(\\nu\\)-almost every \\(x\\).",
+          "formula": "\\pi\\kappa(A)=0\\ \\Longrightarrow\\ \\nu\\kappa(A)=\\int\\kappa(x,A)\\,\\nu(dx)=0.",
+          "detail": "hac is this fact, from Mathlib. ν' and π' abbreviate the measures after the step.",
+          "lean": "  have key (h : ν ≪ π) : κ ∘ₘ ν ≪ κ ∘ₘ π ∧\n      ∫⁻ y, (κ ∘ₘ ν).rnDeriv (κ ∘ₘ π) y ^ 2 ∂(κ ∘ₘ π) ≤ ∫⁻ x, ν.rnDeriv π x ^ 2 ∂π := by\n    have hac : κ ∘ₘ ν ≪ κ ∘ₘ π := h.comp_right κ\n    refine ⟨hac, ?_⟩\n    set ν' := κ ∘ₘ ν\n    set π' := κ ∘ₘ π\n    have hgm : Measurable (ν'.rnDeriv π') := ν'.measurable_rnDeriv π'\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/OrderTwoDataProcessing.lean",
+            "source_raw_sha256": "5df154cb139a9c631edc49ab571a80c9fd10ddcaf7c728e89bce08dbe47454ed",
+            "exact_code_raw_sha256": "6f23ddaddb1f08c726e3ba1c91ff1c1e8fd35bdd7d7d8e111d52f13cabf6689a",
+            "start_line": 65,
+            "end_line": 71
+          }
+        },
+        {
+          "title": "Integrate a test function",
+          "text": "Let \\(g\\ge0\\) be a measurable function on \\(Y\\) and \\(\\kappa g(x)=\\int g\\,d\\kappa_x\\). Write the integral against \\(\\nu\\kappa\\) with the density \\(\\rho=d\\nu/d\\pi\\). Use the Cauchy–Schwarz inequality twice, first for \\(\\pi\\) and then for \\(\\kappa_x\\).",
+          "formula": "\\Bigl(\\int g\\,d(\\nu\\kappa)\\Bigr)^2=\\Bigl(\\int\\rho\\,\\kappa g\\,d\\pi\\Bigr)^2\\le\\int\\rho^2d\\pi\\int(\\kappa g)^2d\\pi\\le\\int\\rho^2d\\pi\\int g^2\\,d(\\pi\\kappa).",
+          "detail": "The integrals take values in [0,∞], so no integrability is assumed.",
+          "lean": "/-- The Cauchy--Schwarz inequality for nonnegative functions. -/\nprivate theorem cauchy_schwarz {X : Type*} [MeasurableSpace X] (μ : Measure X) {f g : X → ℝ≥0∞}\n    (hf : Measurable f) (hg : Measurable g) :\n    (∫⁻ x, f x * g x ∂μ) ^ 2 ≤ (∫⁻ x, f x ^ 2 ∂μ) * ∫⁻ x, g x ^ 2 ∂μ := by\n  have h := ENNReal.lintegral_mul_le_Lp_mul_Lq μ Real.HolderConjugate.two_two hf.aemeasurable\n    hg.aemeasurable\n  simp only [ENNReal.rpow_two, Pi.mul_apply] at h\n  calc _ ≤ ((∫⁻ x, f x ^ 2 ∂μ) ^ (1 / 2 : ℝ) * (∫⁻ x, g x ^ 2 ∂μ) ^ (1 / 2 : ℝ)) ^ 2 :=\n        pow_le_pow_left₀ (by simp) h 2\n    _ = _ := by\n        rw [mul_pow, ← ENNReal.rpow_two, ← ENNReal.rpow_two, ← ENNReal.rpow_mul, ← ENNReal.rpow_mul]\n        norm_num\n\nvariable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]\n\n/-- The bound in duality form: integrating a function against the law after one step. -/\nprivate theorem dual_bound {ν π : Measure X} [IsFiniteMeasure ν] [IsFiniteMeasure π] (h : ν ≪ π)\n    (κ : Kernel X Y) [IsMarkovKernel κ] {g : Y → ℝ≥0∞} (hg : Measurable g) :\n    (∫⁻ y, g y ∂(κ ∘ₘ ν)) ^ 2 ≤ (∫⁻ x, ν.rnDeriv π x ^ 2 ∂π) * ∫⁻ y, g y ^ 2 ∂(κ ∘ₘ π) := by\n  have hm : Measurable fun x => ∫⁻ y, g y ∂κ x := hg.lintegral_kernel\n  have e : ∫⁻ y, g y ∂(κ ∘ₘ ν) = ∫⁻ x, ν.rnDeriv π x * ∫⁻ y, g y ∂κ x ∂π := by\n    rw [Measure.lintegral_bind κ.aemeasurable hg.aemeasurable]\n    exact (lintegral_rnDeriv_mul h hm.aemeasurable).symm\n  have hx : ∫⁻ x, (∫⁻ y, g y ∂κ x) ^ 2 ∂π ≤ ∫⁻ y, g y ^ 2 ∂(κ ∘ₘ π) := by\n    rw [Measure.lintegral_bind κ.aemeasurable (hg.pow_const 2).aemeasurable]\n    refine lintegral_mono fun x => ?_\n    simpa using cauchy_schwarz (κ x) hg (measurable_const (a := (1 : ℝ≥0∞)))\n  rw [e]\n  exact (cauchy_schwarz π (ν.measurable_rnDeriv π) hm).trans (by gcongr)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/OrderTwoDataProcessing.lean",
+            "source_raw_sha256": "5df154cb139a9c631edc49ab571a80c9fd10ddcaf7c728e89bce08dbe47454ed",
+            "exact_code_raw_sha256": "03efd2613f382f255f3433f17bd00b67ed8a6160eb2bc8d3b1eed787769eb250",
+            "start_line": 24,
+            "end_line": 52
+          }
+        },
+        {
+          "title": "Use the truncated density as a test function",
+          "text": "Let \\(\\sigma\\) be the density of \\(\\nu\\kappa\\) with respect to \\(\\pi\\kappa\\), and \\(g_n=\\min\\{\\sigma,n\\}\\). Then \\(\\int g_n^2\\,d(\\pi\\kappa)\\le\\int g_n\\,\\sigma\\,d(\\pi\\kappa)=\\int g_n\\,d(\\nu\\kappa)\\). Insert this in the previous step and cancel the finite number \\(\\int g_n^2\\,d(\\pi\\kappa)\\).",
+          "formula": "\\int g_n^2\\,d(\\pi\\kappa)\\le\\int\\rho^2\\,d\\pi.",
+          "detail": "The truncation makes the cancelled number finite. If it is zero, there is nothing to prove.",
+          "lean": "    -- The bound for the truncated density.\n    have htrunc (n : ℕ) : ∫⁻ y, min (ν'.rnDeriv π' y) n ^ 2 ∂π' ≤ ∫⁻ x, ν.rnDeriv π x ^ 2 ∂π := by\n      let g : Y → ℝ≥0∞ := fun y => min (ν'.rnDeriv π' y) n\n      have hg : Measurable g := hgm.min measurable_const\n      have hfin : ∫⁻ y, g y ^ 2 ∂π' ≠ ∞ := by\n        refine ((lintegral_mono fun y => pow_le_pow_left₀ (by simp) (min_le_right _ _) 2).trans_lt\n          (?_ : ∫⁻ _, (n : ℝ≥0∞) ^ 2 ∂π' < ∞)).ne\n        rw [lintegral_const]\n        exact ENNReal.mul_lt_top (ENNReal.pow_lt_top (ENNReal.natCast_lt_top n)) (measure_lt_top _ _)\n      have h1 : ∫⁻ y, g y ^ 2 ∂π' ≤ ∫⁻ y, g y ∂ν' := by\n        rw [← lintegral_rnDeriv_mul hac hg.aemeasurable]\n        refine lintegral_mono fun y => ?_\n        rw [sq]\n        gcongr\n        exact min_le_left _ _\n      have h2 := (pow_le_pow_left₀ (by simp) h1 2).trans (dual_bound h κ hg)\n      rcases eq_or_ne (∫⁻ y, g y ^ 2 ∂π') 0 with h0 | h0\n      · exact h0.trans_le (by simp)\n      · rw [sq] at h2\n        exact (ENNReal.mul_le_mul_iff_left h0 hfin).1 h2\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/OrderTwoDataProcessing.lean",
+            "source_raw_sha256": "5df154cb139a9c631edc49ab571a80c9fd10ddcaf7c728e89bce08dbe47454ed",
+            "exact_code_raw_sha256": "714694d438d1faa7b81f89deffb6c740185429a96e81c2489446deafb54f422e",
+            "start_line": 72,
+            "end_line": 91
+          }
+        },
+        {
+          "title": "Remove the truncation",
+          "text": "As \\(n\\to\\infty\\), \\(g_n^2\\) increases to \\(\\sigma^2\\).",
+          "formula": "\\int\\sigma^2\\,d(\\pi\\kappa)=\\sup_n\\int g_n^2\\,d(\\pi\\kappa)\\le\\int\\rho^2\\,d\\pi.",
+          "detail": "Monotone convergence.",
+          "lean": "    -- Remove the truncation.\n    have hlim : ∫⁻ y, ν'.rnDeriv π' y ^ 2 ∂π' = ⨆ n : ℕ, ∫⁻ y, min (ν'.rnDeriv π' y) n ^ 2 ∂π' := by\n      rw [← lintegral_iSup (fun n => (hgm.min measurable_const).pow_const 2)\n        (fun m n hmn y => pow_le_pow_left₀ (by simp)\n          (min_le_min le_rfl (by exact_mod_cast hmn)) 2)]\n      refine lintegral_congr fun y => ?_\n      rw [← ENNReal.iSup_pow, ← inf_iSup_eq, ENNReal.iSup_natCast, inf_top_eq]\n    rw [hlim]\n    exact iSup_le htrunc\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/OrderTwoDataProcessing.lean",
+            "source_raw_sha256": "5df154cb139a9c631edc49ab571a80c9fd10ddcaf7c728e89bce08dbe47454ed",
+            "exact_code_raw_sha256": "8879d8f076231114a84c2c0aa033230960ab293a2e19062b2e5eaee9b3d6805c",
+            "start_line": 92,
+            "end_line": 100
+          }
+        },
+        {
+          "title": "Take logarithms",
+          "text": "If \\(\\nu\\ll\\pi\\), the logarithm is increasing. Otherwise the right-hand side is infinite.",
+          "formula": "D_2(\\nu\\kappa\\|\\pi\\kappa)\\le D_2(\\nu\\|\\pi).",
+          "detail": "ENNReal.log is the logarithm from [0,∞] to [−∞,∞].",
+          "lean": "  refine ⟨key, ?_⟩\n  by_cases h : ν ≪ π\n  · rw [if_pos h, if_pos (key h).1]\n    exact ENNReal.log_le_log_iff.2 (key h).2\n  · rw [if_neg h]\n    exact le_top\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/OrderTwoDataProcessing.lean",
+            "source_raw_sha256": "5df154cb139a9c631edc49ab571a80c9fd10ddcaf7c728e89bce08dbe47454ed",
+            "exact_code_raw_sha256": "f2a85108aa07b2925d8b70e636dc3a87ca3eb5c635af95c96fd2a5319b2b0406",
+            "start_line": 101,
+            "end_line": 106
+          }
+        }
+      ],
+      "lean_proof": "Bound integrals of test functions by Cauchy–Schwarz, insert the truncated density, and let the truncation go.",
+      "helpers": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.OrderTwoDataProcessing.cauchy_schwarz",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.OrderTwoDataProcessing.dual_bound"
+      ],
+      "astis_dependencies": [],
+      "mathlib_dependencies": [
+        "ENNReal.lintegral_mul_le_Lp_mul_Lq",
+        "MeasureTheory.lintegral_rnDeriv_mul",
+        "MeasureTheory.Measure.AbsolutelyContinuous.comp_right",
+        "MeasureTheory.lintegral_iSup",
+        "ENNReal.log_le_log_iff"
+      ]
+    }
+  ]
+}

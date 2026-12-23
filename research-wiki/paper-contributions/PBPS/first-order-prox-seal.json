@@ -1,0 +1,38 @@
+{
+  "version": 1,
+  "base_commit": "a2e7a65d21c2570dd0ff047b4ec4fc5764ab8206",
+  "source": "https://arxiv.org/html/2609.06905v1#S4.E4",
+  "source_anchor": "Section 4.1, second paragraph: gradient descent for the regularized potential and the query bound (4.4).",
+  "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx.first_order_prox",
+  "exact_public_header": "theorem first_order_prox\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let residual : E → E → ℝ := fun y x => ‖y - η • gradient V x - x‖\n    let step : E → E → E := fun y x =>\n      x - (2 / ((α : ℝ) + β + 2 / η)) • (gradient V x + η⁻¹ • (x - y))\n    let stop : E → E → ℕ := fun y x =>\n      sInf {n | residual y ((step y)^[n] x) ≤ Real.sqrt (finrank ℝ E * η)}\n    (∀ y x : E, gradient (fun z => V z + ‖z - y‖ ^ 2 / (2 * η)) x = gradient V x + η⁻¹ • (x - y) ∧\n      residual y x = η * ‖gradient (fun z => V z + ‖z - y‖ ^ 2 / (2 * η)) x‖) ∧\n    (∀ (y x : E) (n : ℕ), residual y ((step y)^[n] x) ≤ (1 / 3) ^ n * residual y x) ∧\n    (∀ y x : E, residual y ((step y)^[stop y x] x) ≤ Real.sqrt (finrank ℝ E * η) ∧\n      (stop y x : ℝ) + 1 ≤\n        2 * (1 + Real.log (1 + residual y x / Real.sqrt (finrank ℝ E * η)))) ∧\n    Measurable (fun a : E × E => stop a.1 a.2) ∧\n    Measurable (fun a : E × E => (step a.1)^[stop a.1 a.2] a.2)",
+  "header_sha256": "d70a3b1c0328ec58f37b471ab91ef82da0f1561c37132249a30c889f6e8bc6b1",
+  "digest_convention": "Exact UTF-8 header without trailing newline.",
+  "binder_audit": [
+    "TYPING: E is a finite-dimensional real inner-product space with its Borel sigma-algebra.",
+    "STANDING: V is twice continuously differentiable with α‖v‖² ≤ D²V(x)(v,v) ≤ β‖v‖² and 0 < α ≤ β, (1.1).",
+    "SOURCE: 0 < η and βη ≤ 1.",
+    "No other hypothesis. The points y and x are arbitrary."
+  ],
+  "definition_audit": [
+    "residual is the left-hand side of (4.1).",
+    "step is gradient descent on V_y with the step size 2/(α+β+2/η).",
+    "stop is the least index with a residual of at most √(dη); the third conclusion shows that such an index exists."
+  ],
+  "source_proof_graph": [
+    "Strong convexity and smoothness of V_y from (2.10).",
+    "Contraction of gradient descent.",
+    "Geometric decrease of the gradient norm, and a logarithmic number of steps."
+  ],
+  "freeze_record": "The header was fixed before the blind reconstruction.",
+  "reuse_search": [
+    "Samplinglib: GradientDescentOptimalStep has the contraction, and TerminalReferenceGradientDescent treats another step size, with the count ⌈κ log(1 + …)⌉. Neither gives (4.4) for the method of the paper.",
+    "Pinned Mathlib: no theorem on gradient descent.",
+    "SLT and ATLAS: searched for proximal solvers; nothing was ported."
+  ],
+  "real_consumers": [
+    "Theorem 4.3: the proximal solver with the budget Q_prox.",
+    "Corollary 4.4, through Theorem 4.3."
+  ],
+  "consumer": "Theorem 4.3: the proximal solver with the budget Q_prox.",
+  "truth_boundary": "(4.4) with K_prox = 2 for gradient descent with the step size 2/(α+β+2/η), with the geometric decrease and the measurability of the result. The query budget is not included."
+}

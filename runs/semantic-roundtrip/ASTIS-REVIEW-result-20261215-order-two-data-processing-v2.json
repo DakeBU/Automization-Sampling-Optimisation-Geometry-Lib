@@ -1,0 +1,117 @@
+{
+  "semantic_slots": {
+    "objects": {
+      "original": "The Rényi divergence D₂ of order two from (2.16), with the value +∞ without absolute continuity. The laws ν_k = ν₀𝒦^k of the ideal chain, their images ν_k⁺ under the reflection (x,y) ↦ (x,2x−y), and the invariant law π_η.",
+      "reconstructed": "Two finite measures ν and π on a measurable space, a Markov kernel κ, and the measures νκ and πκ after one step. The logarithm of ∫(dν/dπ)²dπ if ν ≪ π, and +∞ otherwise; the same for νκ and πκ.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 58–64. The value ⊤ in lines 62–64 is the convention of Section 2.3 after (2.16). The paper's objects are special cases: κ = 𝒦 with πκ = π, and the reflection as a deterministic kernel. My scratch file LitC.lean defines D₂ as in (2.16) and applies the theorem to them."
+    },
+    "domains": {
+      "original": "Probability measures on ℝ^d × ℝ^d.",
+      "reconstructed": "Finite measures on arbitrary measurable spaces. The space after the step may be a different one.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 37 and 58–59. Probability measures are finite, so this only extends the range. For probability measures I also derived D₂ ≥ 0 from the theorem (LitC.lean)."
+    },
+    "quantifiers": {
+      "original": "For every step 0 ≤ k < T of the chain.",
+      "reconstructed": "For all measurable spaces, all finite measures ν and π and all Markov kernels κ. One step is treated.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 58–59. Since ν_{k+1} = ν_k𝒦 and π_η𝒦 = π_η, induction over k gives the bound along the chain. My theorem warm_start_line in LitC.lean proves it for every k."
+    },
+    "assumptions": {
+      "original": "𝒦 is a Markov kernel that preserves π_η, and the reflection is a bijection that preserves π_η. The definition of D₂ also covers laws that are not absolutely continuous.",
+      "reconstructed": "κ is a Markov kernel, and ν and π are finite. Part (A) assumes ν ≪ π. Part (B) assumes nothing more.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 58–60 and 62–64. The theorem does not ask that κ preserves π; it compares with πκ. For πκ = π this is the paper's case."
+    },
+    "conclusion": {
+      "original": "D₂(ν_k⁺‖π_η) = D₂(ν_k‖π_η) ≤ D₂(ν₀‖π_η).",
+      "reconstructed": "If ν ≪ π, then νκ ≪ πκ and ∫(d(νκ)/d(πκ))²d(πκ) ≤ ∫(dν/dπ)²dπ. In every case D₂(νκ‖πκ) ≤ D₂(ν‖π), as an inequality in [−∞,∞].",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 60–64. The theorem warm_start_line in LitC.lean derives the whole line of the paper, equality included, from this theorem alone. It assumes that 𝒦 is a Markov kernel with π𝒦 = π and that the reflection is a measurable involution that preserves π."
+    },
+    "scopes": {
+      "original": "One line in the proof of Theorem 4.3. It names a standard fact and applies it to the chain and to the reflection.",
+      "reconstructed": "The standard fact, for one step of a kernel. Nothing is claimed about equality, other orders or a chain.",
+      "relation": "explicit-elaboration",
+      "evidence": "Boundary of the lesson. The applications that Theorem 4.3 needs are made in ImplementableSampler.lean, lines 936–981. The test derives (2.18) by using the theorem in both directions (Tests/OrderTwoDataProcessing.lean, lines 18–32)."
+    },
+    "constant_dependencies": {
+      "original": "The inequality contains no constant.",
+      "reconstructed": "The inequalities contain no constant.",
+      "relation": "same",
+      "evidence": "Lean lines 60–64; the displayed line before (4.14)."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "Lean proves the inequality for finite measures on arbitrary measurable spaces. The paper uses it for probability laws on ℝ^d × ℝ^d. This only extends the range. If both measures are probability laws, the two sides are the divergences of (2.16).",
+      "evidence": "Lean lines 58–64; (2.16); first row of the publication file."
+    },
+    {
+      "slot": "scopes",
+      "severity": "informational",
+      "description": "The equality for the reflection, the iteration along the chain and the equality (2.18) are not part of the Lean statement. They follow from it. For the two equalities one uses the theorem in both directions, and for the chain one uses induction. The reader text says that these applications are not part of the statement.",
+      "evidence": "Boundary of the lesson; warm_start_line in LitC.lean; Tests/OrderTwoDataProcessing.lean, lines 18–32."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "Lean also states νκ ≪ πκ and the inequality for the second moments. The paper leaves this implicit; it uses only the inequality for D₂. The first step of the lesson now proves νκ ≪ πκ.",
+      "evidence": "Lean lines 60–61 and 67; first step of the lesson; the displayed line before (4.14)."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "repairs": [],
+  "reviewer": "independent-source-lean-verifier-s41-7c2e",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "verified_commit": "e00bb2603244accb8eaebbdc667d2edbf3245af0",
+  "review_evidence": "This is my second review of this entry. I checked commit e00bb2603244accb8eaebbdc667d2edbf3245af0. Since my first review only the reader texts and the records of this entry changed. The Lean file, its test, all 216 project files that the four entries of this batch and their tests need, the Lean version and the list of packages are byte-identical to those that I compiled in the first review. So I did not build the 216 files again. In the first review all of them compiled, no log reported a use of sorry, and the kernel checker leanchecker accepted all 216 modules and rejected a false control theorem. I compiled the Lean file and its test again, with exit code 0 and without warnings; the axioms are propext, Classical.choice and Quot.sound. The new packet has the same source text, Lean statement and reconstruction as the packet of the first review. Only the reader texts and the digests that depend on them differ. I recomputed the digests of the packet, the source text, the statement, the reconstruction and the decoder's run, and the digest that binds the reader texts to the commit. All agree. The statement in the packet is Lean lines 58–64 with another name. The five Lean excerpts of the lesson equal the cited lines byte for byte, and their hashes are right. I judged the entry as a whole again. For this I read the Lean statement, the source text, the reconstruction, the complete lesson and the publication record, and I compared them with the cited passages of the paper (HTML version of arXiv:2609.06905v1, SHA-256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e). For the first review I had read (1.1), Sections 2.2, 2.3 and 4, and the proof of Proposition 4.2 in Appendix A.3. The source text in the packet is an accurate paraphrase. The reconstruction follows from the Lean statement and the definition context, and I found no sign that the source steered it. All remarks of my first review on the reader texts were taken up. The new first step proves νκ ≪ πκ and says that this step and the next three assume ν ≪ π. Its argument is correct and is the fact that Lean line 67 takes from Mathlib. It is close to a sentence that I had proposed in the first review, so I checked it again. Every step of the lesson follows from the steps before it and from the results that it names. All formulas of the lesson and the publication record can be typeset without errors, and the repository's check of publication records reports no error for this entry. In the first review I derived the line D₂(ν_k⁺‖π_η) = D₂(ν_k‖π_η) ≤ D₂(ν₀‖π_η) of the paper for every k from the reviewed theorem alone. I compiled this file (LitC.lean) again with exit code 0. My numerical experiments of the first review concern the same statement, and I did not repeat them. My session automatically loaded the contributor instructions of the repository and an index of notes that has a few lines about this project. I opened none of these notes. Neither the instructions nor the index influenced the review.",
+  "focused_gate": {
+    "toolchain": "leanprover/lean4:v4.33.0 (Lean commit d8b18978322de05a8f3dba51ef03cf5461676c17) with Mathlib v4.33.0 (db584cd6d46c92f209a44c0f1c829460d327499d)",
+    "commands": [
+      {
+        "command": "lake env lean AutoSamplingTheory/TechnicalLemmas/Probability/OrderTwoDataProcessing.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env lean Tests/OrderTwoDataProcessing.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lean LitC.lean (the reviewer's scratch file: the line of the paper in the proof of Theorem 4.3; SHA-256 b4e32097ab731593b085407498c117d799af77d7b647f30193a2d78b34e945c5), against the modules built in the first review from byte-identical sources",
+        "exit_code": 0
+      },
+      {
+        "command": "lean Deps.lean (the reviewer's scratch file: every helper and library theorem named in the four lessons occurs in the proofs; SHA-256 642cad2a003c562d9860331968d04687bc1d8921f8644102af56f162179f9339), against the modules built in the first review from byte-identical sources",
+        "exit_code": 0
+      },
+      {
+        "command": "First review, on byte-identical sources: lean --root=SRC SRC/FILE -o OUT/FILE.olean -i OUT/FILE.ilean, for each of the 216 project files in the import closure of the four reviewed modules of this batch and their tests, with the project's own build products not on the search path",
+        "exit_code": 0
+      },
+      {
+        "command": "First review, on the modules built in this way: leanchecker MODULE, for each of the 216 modules",
+        "exit_code": 0
+      }
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "fake_closure_scan": {
+    "method": "The pattern of forbidden_pattern_hits() in tools/astis.py, applied to the 1,325 Lean files that the commit has under AutoSamplingTheory and Tests. Outside comments and strings it finds sorry, admit, declarations by axiom, constant or postulate, 'Prop := True' and ':= trivial'. There is no hit. In the first review I also searched the 216 project files that this batch needs, which are byte-identical, for sorryAx, native_decide, implemented_by, unsafe, opaque, extern, csimp, macros, elaborators, run_cmd, notation, debug options and set_option. This second search found options for heartbeats, recursion depth, automatic implicit variables, linters, diagnostics and definitional unfolding, one local notation, and one local hypothesis with the name constant. In the two files listed here it finds nothing. #print axioms shows no further axiom.",
+    "files": [
+      "AutoSamplingTheory/TechnicalLemmas/Probability/OrderTwoDataProcessing.lean",
+      "Tests/OrderTwoDataProcessing.lean"
+    ],
+    "hits": []
+  },
+  "reviewer_packet_sha256": "a097eb80fb76e0804cb9150562b8d4755fc3b7ac5c4d90821f6090ca82d695a7",
+  "review_run_sha256": "e815a6ad574a3d691a5d7a70a737c73bc598de92d6dfbb53dd8e2ce24bca3803"
+}

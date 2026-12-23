@@ -1,0 +1,174 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Theorem 4.1. A sampler for the conditional law that uses gradients",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.RestrictedGaussianOracle.restricted_gaussian_oracle",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.Thmtheorem1",
+          "label": "Theorem 4.1 (Restricted Gaussian oracle guarantee)",
+          "scope": "The statement with an unspecified universal constant K_RGO."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.SS1.p1",
+          "label": "Section 4.1, first paragraph",
+          "scope": "The sampler and its analysis are imported from the theory of first-order rejection sampling."
+        },
+        {
+          "url": "https://arxiv.org/abs/2602.01338",
+          "label": "arXiv:2602.01338, Theorems 3.1 and D.1",
+          "scope": "The imported sampler and its accuracy. The Samplinglib theorems used here formalize this theory."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSRestrictedGaussianOracle"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a \\(d\\)-dimensional real Euclidean space with \\(d\\ge1\\) and \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Let \\(\\eta>0\\). The law \\(\\pi_\\eta^{X\\mid Y=y}\\) has density proportional to \\(e^{-V(x)-\\|x-y\\|^2/(2\\eta)}\\).",
+        "The sampler takes \\(y\\) and \\(\\hat x\\). Put \\(g=\\nabla V(\\hat x)\\) and \\(h=y-\\eta g\\). One attempt draws \\(z\\sim\\mathcal N(0,I)\\), \\(N\\sim\\operatorname{Poisson}(2)\\), a uniform \\(U\\in[0,1]\\), and pairs \\((s_i,\\zeta_i)\\) with \\(s_i\\) uniform on \\([0,1]\\) and \\(\\zeta_i\\sim\\mathcal N(0,I)\\), all independent.",
+        "With \\(\\theta_i=\\pi s_i/2\\) put \\(x_i=h+\\sqrt\\eta\\,(\\sin\\theta_i\\,z+\\cos\\theta_i\\,\\zeta_i)\\) and \\(v_i=\\tfrac{\\pi\\sqrt\\eta}2(\\cos\\theta_i\\,z-\\sin\\theta_i\\,\\zeta_i)\\). Let \\(W_i\\) be \\(\\langle v_i,g-\\nabla V(x_i)\\rangle\\), clipped to \\([-1,1]\\).",
+        "The attempt is accepted if \\(U\\le\\prod_{i=1}^N\\tfrac{1+W_i}2\\), where an empty product is \\(1\\). The sampler returns \\(h+\\sqrt\\eta\\,z\\) for the first accepted attempt. It queries \\(\\nabla V\\) once at \\(\\hat x\\) and once for every factor of every attempt, up to and including the first accepted one.",
+        "For the accuracy assume (4.1), \\(\\|y-\\eta\\nabla V(\\hat x)-\\hat x\\|\\le\\sqrt{d\\eta}\\), and (4.3), \\(\\eta^{-1}\\ge256\\,\\beta\\,\\bigl(\\sqrt{d\\log(1/\\delta)}+\\log(1/\\delta)\\bigr)\\)."
+      ],
+      "statement": "Let \\(\\hat x\\) be an approximate proximal point in the sense of (4.1), and let \\(\\delta\\in(0,1/2)\\). If the step size satisfies (4.3), the rejection sampler returns a point whose law \\(\\hat\\pi\\) is close to the conditional law \\(\\pi_\\eta^{X\\mid Y=y}\\) in both \\(\\chi^2\\) divergences. The expected number of gradient queries is at most \\(1+2e^2<16\\). The source does not specify its constant; here \\(K_{\\rm RGO}=256\\).",
+      "lean_statement": "q y is the conditional law of X given Y = y, and γ the standard Gaussian law. attempt is the law of one attempt: a proposal z, a Poisson number, a sequence of pairs (s, ζ) and a uniform number. R is the law of a sequence of independent attempts. centre is h. arc and velocity are x_i and v_i, and factor is (1 + W_i)/2. accept is the acceptance test, first the index of the first accepted attempt, draw the returned point and queries the number of gradient queries. chiSq is the χ² divergence with the value ∞ if the first law is not absolutely continuous. The conclusions are: R is a probability law; draw and queries are jointly measurable; for all y and x̂ some attempt is accepted almost surely, and the mean number of queries is at most 1 + 2e². For δ in (0,1/2) with (4.3) and for (4.1), both laws are probability laws and both divergences are at most δ².",
+      "formula": "\\begin{aligned}\\chi^2\\bigl(\\pi_\\eta^{X\\mid Y=y}\\,\\|\\,\\hat\\pi\\bigr)&\\le\\delta^2,\\qquad \\chi^2\\bigl(\\hat\\pi\\,\\|\\,\\pi_\\eta^{X\\mid Y=y}\\bigr)\\le\\delta^2,\\\\ \\mathbb E\\,N_{\\nabla V}&\\le1+2e^2.\\end{aligned}",
+      "boundary": "This is Theorem 4.1 with K_RGO = 256, for an explicit sampler. The sampler does not depend on the accuracy δ. The bound on the expected number of queries holds for every η > 0 and for all points y and x̂; the conditions (4.1) and (4.3) are needed only for the accuracy. The construction of x̂ is not part of this theorem; it is the entry on the proximal solver. Draws from Gaussian, Poisson and uniform laws are taken as given.",
+      "steps": [
+        {
+          "title": "The law of the accepted proposal",
+          "text": "Given \\(z\\), let \\(w(z)\\) be the mean of \\(W_i\\). Average the acceptance probability first over the \\(W_i\\) and then over \\(N\\sim\\operatorname{Poisson}(2)\\). The result is \\(e^{w(z)-1}\\). So the accepted \\(z\\) has a density proportional to \\(e^{w(z)}\\) with respect to \\(\\mathcal N(0,I)\\). An attempt is accepted with probability at least \\(e^{-2}\\) and uses two factors on average.",
+          "formula": "\\mathbb E\\Bigl[\\prod_{i=1}^N\\tfrac{1+W_i}2\\Bigm|z\\Bigr]=\\sum_{n\\ge0}e^{-2}\\frac{2^n}{n!}\\Bigl(\\frac{1+w(z)}2\\Bigr)^n=e^{w(z)-1}.",
+          "detail": "This is the general theorem on rejection with a Poisson number of factors. In the code ν is the law of one pair (s, ζ) and W the clipped number W_i. hacc and hatteq identify the attempt of the statement with the attempt of that theorem.",
+          "lean": "  let ν : Measure (ℝ × E) := (volume.restrict (Set.Ioc (0 : ℝ) 1)).prod γ\n  let W : ((E × E) × E) × (ℝ × E) → ℝ := fun p => min 1 (max (-1) (inner ℝ (velocity p.1.2 p.2)\n    (gradient V p.1.1.2 - gradient V (arc p.1.1.1 p.1.1.2 p.1.2 p.2))))\n  have hu1 : IsProbabilityMeasure (volume.restrict (Set.Ioc (0 : ℝ) 1)) := ⟨by simp⟩\n  have hu2 : IsProbabilityMeasure (volume.restrict (Set.Icc (0 : ℝ) 1)) := ⟨by simp⟩\n  have hν : IsProbabilityMeasure ν := by dsimp only [ν, γ]; infer_instance\n  have hatt : IsProbabilityMeasure attempt := by dsimp only [attempt, γ]; infer_instance\n  have hRp : IsProbabilityMeasure R := by dsimp only [R]; infer_instance\n  have hcentre : Measurable fun a : E × E => centre a.1 a.2 := by dsimp only [centre]; fun_prop\n  have hW : Measurable W := by dsimp only [W, velocity, arc, centre]; fun_prop\n  have hb (s : E × E) (x : E) (z : ℝ × E) : |W ((s, x), z)| ≤ 1 :=\n    abs_le.2 ⟨le_min (by norm_num) (le_max_left _ _), min_le_left _ _⟩\n  obtain ⟨Rk, -, hRk⟩ :=\n    SmoothedPicardHMC.PoissonRejection.poisson_rejection_output (Kernel.const (E × E) γ) ν W hW 1\n      one_pos hb 0\n  have hatteq : attemptLaw γ ν (⟨2 * 1, by positivity⟩ : ℝ≥0) = attempt := by\n    have e : (⟨2 * 1, by positivity⟩ : ℝ≥0) = 2 := by simp only [mul_one]; rfl\n    rw [e]\n    rfl\n  have hacc (y xh : E) : accepted (fun p : E × (ℝ × E) => W (((y, xh), p.1), p.2)) 1 =\n      {a | accept y xh a} := by\n    ext a\n    change a.2.2.2 ≤ ∏ i : Fin a.2.1, (1 + W (((y, xh), a.1), a.2.2.1 i.val)) / (2 * 1) ↔\n      a.2.2.2 ≤ ∏ i ∈ Finset.range a.2.1, factor y xh a.1 (a.2.2.1 i)\n    rw [Finset.prod_range, mul_one]\n  have hsampler (y xh : E) :\n      Measurable (firstOutput {a | accept y xh a} Prod.fst (0 : E)) ∧\n      R.map (firstOutput {a | accept y xh a} Prod.fst 0) =\n        γ.tilted (fun z => ∫ w, W (((y, xh), z), w) ∂ν) ∧\n      R {ω | ∀ n, ω n ∉ {a | accept y xh a}} = 0 ∧\n      ∫⁻ ω, totalCost {a | accept y xh a} (fun a => (a.2.1 : ℝ≥0∞)) ω ∂R ≤\n        ENNReal.ofReal (2 * Real.exp 2) := by\n    obtain ⟨hmeas, hmap, htilt, -, -, -, hnever, -, -, -, hcost⟩ := hRk (y, xh)\n    rw [htilt] at hmap\n    simp only [Kernel.const_apply, hatteq, hacc] at hmeas hmap hnever hcost\n    simp only [mul_one] at hcost\n    exact ⟨hmeas, hmap, hnever, hcost⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/RestrictedGaussianOracle.lean",
+            "source_raw_sha256": "94bc424cba297befb4b58beb34bb3a2b9a798c1f866abbb66fb6398e8b3402c4",
+            "exact_code_raw_sha256": "586836a9bd1a3525b53cefbde88b9ab45b3ac494f5411923707a811333bb3676",
+            "start_line": 160,
+            "end_line": 196
+          }
+        },
+        {
+          "title": "The output is a measurable function",
+          "text": "The index of the first accepted attempt is a measurable function of the random input and of \\((y,\\hat x)\\). Hence the returned point and the number of queries are jointly measurable. The law of the random input does not depend on \\((y,\\hat x)\\).",
+          "formula": "n_\\star=\\min\\{n:\\ \\text{attempt }n\\text{ is accepted}\\}.",
+          "detail": "Theorem 4.3 runs the sampler inside a loop with random y and x̂, so it needs joint measurability.",
+          "lean": "  have hD (n : ℕ) : MeasurableSet\n      {a : (E × E) × (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) | accept a.1.1 a.1.2 (a.2 n)} := by\n    have hfac : Measurable fun p : ((E × E) × E) × (ℝ × E) =>\n        factor p.1.1.1 p.1.1.2 p.1.2 p.2 := by\n      dsimp only [factor, velocity, arc, centre]; fun_prop\n    clear_value factor\n    have hprod : Measurable fun p : ℕ × ((E × E) × E × (ℕ → ℝ × E)) =>\n        ∏ i ∈ Finset.range p.1, factor p.2.1.1 p.2.1.2 p.2.2.1 (p.2.2.2 i) := by\n      refine measurable_from_prod_countable_right fun n => ?_\n      change Measurable fun r : (E × E) × E × (ℕ → ℝ × E) =>\n        ∏ i ∈ Finset.range n, factor r.1.1 r.1.2 r.2.1 (r.2.2 i)\n      exact Finset.measurable_fun_prod (Finset.range n) fun i _ =>\n        hfac.comp (by fun_prop : Measurable fun r : (E × E) × E × (ℕ → ℝ × E) =>\n          ((r.1, r.2.1), r.2.2 i))\n    exact measurableSet_le (f := fun a => (a.2 n).2.2.2) (by fun_prop)\n      (hprod.comp (by fun_prop : Measurable\n        fun a : (E × E) × (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) =>\n          ((a.2 n).2.1, (a.1, (a.2 n).1, (a.2 n).2.2.1))))\n  have hdraw : Measurable fun a : (E × E) × (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) =>\n      draw a.1.1 a.1.2 a.2 :=\n    measurable_at_first hD\n      (F := fun n a => centre a.1.1 a.1.2 + Real.sqrt η • (a.2 n).1) fun n => by\n        dsimp only [centre]; fun_prop\n  have hqueries : Measurable fun a : (E × E) × (ℕ → E × ℕ × (ℕ → ℝ × E) × ℝ) =>\n      queries a.1.1 a.1.2 a.2 :=\n    measurable_at_first hD\n      (F := fun n a => 1 + ∑ k ∈ Finset.range (n + 1), (a.2 k).2.1) fun n => by fun_prop\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/RestrictedGaussianOracle.lean",
+            "source_raw_sha256": "94bc424cba297befb4b58beb34bb3a2b9a798c1f866abbb66fb6398e8b3402c4",
+            "exact_code_raw_sha256": "35675605873c90f8d23d6b871ba1e9e0dcfb8c8109007ec9b14613ecd4d50ec5",
+            "start_line": 197,
+            "end_line": 223
+          }
+        },
+        {
+          "title": "Count the queries",
+          "text": "One query is spent at \\(\\hat x\\). Each factor of each attempt up to the first accepted one costs one more. Attempts are independent, so the expected number of factors is two divided by the acceptance probability.",
+          "formula": "\\mathbb E\\,N_{\\nabla V}=1+\\frac2{\\mathbb P\\{\\text{accept}\\}}\\le1+2e^2.",
+          "detail": "No condition on η, y or x̂ is needed here, because the W_i are clipped to [-1,1].",
+          "lean": "  refine ⟨hRp, hdraw, hqueries, fun y xh => ?_, fun δ hδ hδ' hstep y xh hres => ?_⟩\n  · obtain ⟨-, -, hnever, hcost⟩ := hsampler y xh\n    have hae : ∀ᵐ ω ∂R, ∃ n, accept y xh (ω n) := by\n      rw [ae_iff]\n      refine Eq.trans (congrArg R ?_) hnever\n      ext ω\n      simp only [not_exists, Set.mem_ofPred_eq]\n    refine ⟨hae, ?_⟩\n    calc ∫⁻ ω, (queries y xh ω : ℝ≥0∞) ∂R\n        = ∫⁻ ω, 1 + totalCost {a | accept y xh a} (fun a => (a.2.1 : ℝ≥0∞)) ω ∂R := by\n          refine lintegral_congr_ae (hae.mono fun ω hω => ?_)\n          change ((1 + ∑ n ∈ Finset.range (sInf {n | accept y xh (ω n)} + 1), (ω n).2.1 : ℕ) :\n            ℝ≥0∞) = 1 + totalCost {a | accept y xh a} (fun a => (a.2.1 : ℝ≥0∞)) ω\n          rw [(first_accepted {a | accept y xh a} Prod.fst (0 : E) (fun a => a.2.1) hω).2,\n            Nat.cast_add, Nat.cast_one]\n          rfl\n      _ = 1 + ∫⁻ ω, totalCost {a | accept y xh a} (fun a => (a.2.1 : ℝ≥0∞)) ω ∂R := by\n          rw [lintegral_add_left measurable_const, lintegral_const, measure_univ, mul_one]\n      _ ≤ 1 + ENNReal.ofReal (2 * Real.exp 2) := add_le_add le_rfl hcost\n      _ = ENNReal.ofReal (1 + 2 * Real.exp 2) := by\n          rw [ENNReal.ofReal_add zero_le_one (by positivity), ENNReal.ofReal_one]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/RestrictedGaussianOracle.lean",
+            "source_raw_sha256": "94bc424cba297befb4b58beb34bb3a2b9a798c1f866abbb66fb6398e8b3402c4",
+            "exact_code_raw_sha256": "b41bcfa19879744e723ebc084bab4c550aa1922bfa21e2719a519f34c9421362",
+            "start_line": 224,
+            "end_line": 244
+          }
+        },
+        {
+          "title": "The step size condition",
+          "text": "Let \\(L=\\log(1/\\delta)>\\log2\\). Then \\(2+L\\le4L\\). So (4.3) with the constant 256 implies the condition of the general theory, and also \\(\\beta\\eta<1\\).",
+          "formula": "64\\beta\\bigl(\\sqrt{d(2+L)}+2+L\\bigr)\\le256\\beta\\bigl(\\sqrt{dL}+L\\bigr)\\le\\eta^{-1}.",
+          "detail": "The general theory is used for the Rényi order two; this is the number 2 in 2 + L.",
+          "lean": "/-- The step condition (4.3) gives the step condition of the rejection sampler. -/\nprivate theorem step_condition {β η d L : ℝ} (hβ : 0 ≤ β) (hη : 0 < η) (hd : 0 ≤ d)\n    (hL : Real.log 2 < L) (h : 256 * β * (Real.sqrt (d * L) + L) ≤ η⁻¹) :\n    64 * β * (Real.sqrt (d * (2 + L)) + (2 + L)) ≤ 1 / η ∧ β * η < 1 := by\n  have hlog : (0.69 : ℝ) < Real.log 2 := by\n    have := Real.log_two_gt_d9; norm_num at this ⊢; linarith\n  have hL0 : 0 < L := by linarith\n  have hs : Real.sqrt (d * (2 + L)) ≤ 2 * Real.sqrt (d * L) := by\n    have e : (2 : ℝ) * Real.sqrt (d * L) = Real.sqrt (4 * (d * L)) := by\n      rw [Real.sqrt_mul (show (0 : ℝ) ≤ 4 by norm_num) (d * L), show (4 : ℝ) = 2 ^ 2 by norm_num,\n        Real.sqrt_sq (by norm_num)]\n    rw [e]\n    exact Real.sqrt_le_sqrt (by nlinarith)\n  have hsq : 0 ≤ Real.sqrt (d * L) := Real.sqrt_nonneg _\n  refine ⟨?_, ?_⟩\n  · rw [one_div]\n    refine le_trans ?_ h\n    nlinarith [mul_nonneg hβ hsq, mul_nonneg hβ hL0.le, mul_le_mul_of_nonneg_left hs hβ]\n  · have h1 : 256 * β * L ≤ η⁻¹ := le_trans (by nlinarith [mul_nonneg hβ hsq]) h\n    have h2 := mul_le_mul_of_nonneg_right h1 hη.le\n    rw [inv_mul_cancel₀ hη.ne'] at h2\n    nlinarith [mul_nonneg hβ hη.le]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/RestrictedGaussianOracle.lean",
+            "source_raw_sha256": "94bc424cba297befb4b58beb34bb3a2b9a798c1f866abbb66fb6398e8b3402c4",
+            "exact_code_raw_sha256": "38c0f2a19c5df3722ecccb907ab76c57a8b85afa26f8da0ab5728c3fe0dd1d90",
+            "start_line": 81,
+            "end_line": 102
+          }
+        },
+        {
+          "title": "Apply the accuracy theorem",
+          "text": "The gradient \\(\\nabla V\\) is \\(\\beta\\)-Lipschitz. With (4.1) and the previous step, the accuracy theorem for the clipped sampler applies at the Rényi order two. It bounds the second moments of the two densities between its output law and its target by \\(1+\\delta^2\\). The next two steps show that these laws are \\(\\hat\\pi\\) and \\(\\pi_\\eta^{X\\mid Y=y}\\).",
+          "formula": "\\|\\nabla V(x)-\\nabla V(x')\\|\\le\\beta\\|x-x'\\|,\\qquad \\|y-\\eta\\nabla V(\\hat x)-\\hat x\\|\\le\\sqrt{d\\eta}.",
+          "detail": "The accuracy theorem is terminal_sampler_accuracy_cost from the Smoothed Picard HMC folder.",
+          "lean": "  · have hd1 : 0 < (finrank ℝ E : ℝ) := Nat.cast_pos.2 finrank_pos\n    have hL : Real.log 2 < Real.log (1 / δ) :=\n      Real.log_lt_log (by norm_num) (by rw [lt_div_iff₀ hδ]; linarith)\n    obtain ⟨hstep', hβη⟩ := step_condition hβ.le hη hd1.le hL hstep\n    have hlip : LipschitzWith β (gradient V) := by\n      have hh := (AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularization.strongConvexOn_and_lipschitzWith_gradient_add_quadratic\n        (r := 0) hV hH (0 : E)).2\n      simpa using hh\n    have hVd : Differentiable ℝ V := hV.differentiable (by norm_num)\n    obtain ⟨-, -, -, -, hqh, hpi, hpq, hqp, hfi, hri, -, -, hfb, hrb, -, -, -, -⟩ :=\n      SmoothedPicardHMC.TerminalSamplerAccuracyCost.terminal_sampler_accuracy_cost V hVd η β 2 δ\n        hη hβ le_rfl hδ hδ'.le hd1 hlip y xh hres hstep'\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/RestrictedGaussianOracle.lean",
+            "source_raw_sha256": "94bc424cba297befb4b58beb34bb3a2b9a798c1f866abbb66fb6398e8b3402c4",
+            "exact_code_raw_sha256": "20647da7ff8f2b2083db274ba82bd6266f68c5ee579d097c2bae5cc3796ea362",
+            "start_line": 245,
+            "end_line": 256
+          }
+        },
+        {
+          "title": "Identify the law of the output",
+          "text": "The returned point is \\(x=h+\\sqrt\\eta\\,z\\). By the first step its law is \\(\\mathcal N(h,\\eta I)\\) with the extra density factor \\(e^{m(x)}\\), up to normalization. Here \\(m(x)\\) is the mean of the clipped estimator at \\(x\\).",
+          "formula": "\\hat\\pi(dx)\\propto e^{m(x)}\\,\\mathcal N(h,\\eta I)(dx).",
+          "detail": "The general theorem draws auxiliary vectors from N(0, ηI). hscale passes from N(0, I) to this law.",
+          "lean": "    let νS : Measure (ℝ × E) :=\n      (volume.restrict (Set.Ioc (0 : ℝ) 1)).prod (γ.map fun z => Real.sqrt η • z)\n    let mS : E → ℝ := fun x => ∫ a, min 1 (max (-1)\n      (cachedEstimator V (centre y xh) (gradient V xh) (x, a))) ∂νS\n    let aff : E → E := fun z => centre y xh + Real.sqrt η • z\n    have haff : Measurable aff := by dsimp only [aff]; fun_prop\n    have hest : Measurable fun p : E × (ℝ × E) =>\n        min 1 (max (-1) (cachedEstimator V (centre y xh) (gradient V xh) p)) := by\n      unfold cachedEstimator; fun_prop\n    have hmS : Measurable mS := hest.stronglyMeasurable.integral_prod_right'.measurable\n    have hmean (z : E) : ∫ w, W (((y, xh), z), w) ∂ν = mS (aff z) := by\n      have hscale : ν.map (fun p : ℝ × E => (p.1, Real.sqrt η • p.2)) = νS := by\n        have h := (Measure.map_prod_map (volume.restrict (Set.Ioc (0 : ℝ) 1)) γ measurable_id\n          (show Measurable (fun z : E => Real.sqrt η • z) by fun_prop)).symm\n        simp only [Measure.map_id] at h\n        exact h\n      change _ = ∫ a, min 1 (max (-1)\n        (cachedEstimator V (centre y xh) (gradient V xh) (aff z, a))) ∂νS\n      rw [← hscale, integral_map (μ := ν) (φ := fun p : ℝ × E => (p.1, Real.sqrt η • p.2))\n        (f := fun a => min 1 (max (-1) (cachedEstimator V (centre y xh) (gradient V xh) (aff z, a))))\n        (by fun_prop) (hest.comp measurable_prodMk_left).aestronglyMeasurable]\n      refine integral_congr_ae (Filter.Eventually.of_forall fun w => ?_)\n      change min 1 (max (-1) (inner ℝ (velocity z w) (gradient V xh - gradient V (arc y xh z w)))) =\n        min 1 (max (-1) (cachedEstimator V (centre y xh) (gradient V xh)\n          (aff z, (w.1, Real.sqrt η • w.2))))\n      have e1 : velocity z w = (Real.pi / 2) • (Real.cos (Real.pi / 2 * w.1) • (Real.sqrt η • z) -\n          Real.sin (Real.pi / 2 * w.1) • (Real.sqrt η • w.2)) := by\n        dsimp only [velocity]; module\n      have e2 : arc y xh z w = centre y xh + Real.sin (Real.pi / 2 * w.1) • (Real.sqrt η • z) +\n          Real.cos (Real.pi / 2 * w.1) • (Real.sqrt η • w.2) := by\n        dsimp only [arc]; module\n      unfold cachedEstimator\n      simp only [aff, add_sub_cancel_left]\n      rw [e1, e2]\n    have hlaw : R.map (draw y xh) = (γ.map aff).tilted mS := by\n      obtain ⟨hmeas, hmap, hnever, -⟩ := hsampler y xh\n      have hae : ∀ᵐ ω ∂R, ∃ n, accept y xh (ω n) := by\n        rw [ae_iff]\n        refine Eq.trans (congrArg R ?_) hnever\n        ext ω\n        simp only [not_exists, Set.mem_ofPred_eq]\n      have e : draw y xh =ᵐ[R] aff ∘ firstOutput {a | accept y xh a} Prod.fst 0 :=\n        hae.mono fun ω hω => by\n          change centre y xh + Real.sqrt η • (ω (sInf {n | accept y xh (ω n)})).1 =\n            centre y xh + Real.sqrt η • firstOutput {a | accept y xh a} Prod.fst 0 ω\n          rw [(first_accepted {a | accept y xh a} Prod.fst (0 : E) (fun a => a.2.1) hω).1]\n          rfl\n      rw [Measure.map_congr e, ← Measure.map_map haff hmeas, hmap]\n      have hm : (fun z => ∫ w, W (((y, xh), z), w) ∂ν) = fun z => mS (aff z) := funext hmean\n      rw [hm]\n      exact map_tilted_comp γ haff hmS\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/RestrictedGaussianOracle.lean",
+            "source_raw_sha256": "94bc424cba297befb4b58beb34bb3a2b9a798c1f866abbb66fb6398e8b3402c4",
+            "exact_code_raw_sha256": "0c0d22614c490d49556bedf06c797ad14a7a7db916cde6e3028d07b7e938f8a5",
+            "start_line": 257,
+            "end_line": 307
+          }
+        },
+        {
+          "title": "Identify the target",
+          "text": "The conditional law is \\(\\mathcal N(y,\\eta I)\\) with the density factor \\(e^{-V}\\), up to normalization.",
+          "formula": "\\pi_\\eta^{X\\mid Y=y}(dx)\\propto e^{-V(x)}\\,\\mathcal N(y,\\eta I)(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}\\,dx.",
+          "detail": "The general accuracy theorem uses this form of the target. The identity is a lemma of the earlier entry on the ideal oracle.",
+          "lean": "    have htarget : ((stdGaussian E).map (fun z => y + Real.sqrt η • z)).tilted (fun x => -V x) =\n        q y := by\n      rw [ideal_volume_law V hVd β hlip η hη hβη y]\n      have e : (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η)) =\n          fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)) := by funext x; ring\n      change _ = (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n      rw [e]\n      rfl\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/RestrictedGaussianOracle.lean",
+            "source_raw_sha256": "94bc424cba297befb4b58beb34bb3a2b9a798c1f866abbb66fb6398e8b3402c4",
+            "exact_code_raw_sha256": "366da8a9f7e62c68d91af6fbf02f5f2fcff323ac2812335b306733c08d9f4923",
+            "start_line": 308,
+            "end_line": 315
+          }
+        },
+        {
+          "title": "The two divergences",
+          "text": "Without clipping, the mean of \\(W_i\\) at \\(x\\) is \\(-V(x)+\\langle g,x\\rangle\\) up to a constant, and the output law is the target. The accuracy theorem bounds the effect of clipping on the second moments of both densities. Subtract one.",
+          "formula": "\\int\\Bigl(\\frac{d\\pi}{d\\hat\\pi}\\Bigr)^2d\\hat\\pi\\le1+\\delta^2,\\qquad \\int\\Bigl(\\frac{d\\hat\\pi}{d\\pi}\\Bigr)^2d\\pi\\le1+\\delta^2,\\qquad \\pi=\\pi_\\eta^{X\\mid Y=y}.",
+          "detail": "The private lemma chi_square_le passes from the second moment to the χ² divergence.",
+          "lean": "    have hq1 : IsProbabilityMeasure (q y) := by rw [← htarget]; exact hpi\n    have hl1 : IsProbabilityMeasure (R.map (draw y xh)) := by rw [hlaw]; exact hqh\n    refine ⟨hq1, hl1, ?_, ?_⟩\n    · change (if q y ≪ R.map (draw y xh) then\n        (∫⁻ x, (q y).rnDeriv (R.map (draw y xh)) x ^ 2 ∂(R.map (draw y xh))) - 1 else ∞) ≤ _\n      rw [if_pos (by rw [hlaw, ← htarget]; exact hpq)]\n      exact chi_square_le (by rw [hlaw, ← htarget]; exact hfi) (sq_nonneg δ)\n        (by rw [hlaw, ← htarget]; exact hfb)\n    · change (if R.map (draw y xh) ≪ q y then\n        (∫⁻ x, (R.map (draw y xh)).rnDeriv (q y) x ^ 2 ∂q y) - 1 else ∞) ≤ _\n      rw [if_pos (by rw [hlaw, ← htarget]; exact hqp)]\n      exact chi_square_le (by rw [hlaw, ← htarget]; exact hri) (sq_nonneg δ)\n        (by rw [hlaw, ← htarget]; exact hrb)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/RestrictedGaussianOracle.lean",
+            "source_raw_sha256": "94bc424cba297befb4b58beb34bb3a2b9a798c1f866abbb66fb6398e8b3402c4",
+            "exact_code_raw_sha256": "42734a6dad8b8b57720e8502cfe7eaa90f31f18823e7249e67726f6e69545682",
+            "start_line": 316,
+            "end_line": 328
+          }
+        }
+      ],
+      "lean_proof": "Apply the theorem on rejection with a Poisson number of factors, rescale the Gaussian proposal, and insert the accuracy theorem for the clipped estimator at the Rényi order two.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RestrictedGaussianOracle.map_tilted_comp",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RestrictedGaussianOracle.first_accepted",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RestrictedGaussianOracle.chi_square_le",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RestrictedGaussianOracle.step_condition"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SmoothedPicardHMC.PoissonRejection.poisson_rejection_output",
+        "AutoSamplingTheory.ExampleCases.SmoothedPicardHMC.TerminalSamplerAccuracyCost.terminal_sampler_accuracy_cost",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularization.strongConvexOn_and_lipschitzWith_gradient_add_quadratic",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.tilted_apply'",
+        "MeasureTheory.ofReal_integral_eq_lintegral_ofReal",
+        "MeasureTheory.Measure.map_map",
+        "Real.log_two_gt_d9"
+      ]
+    }
+  ]
+}

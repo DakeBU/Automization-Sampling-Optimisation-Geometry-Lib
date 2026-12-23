@@ -1,0 +1,305 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-5fed25a217e332c9",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "andi_pbps_b27_20261202",
+    "blind_decoder": "/root/anonymous_decode_3d117",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "arxiv:2609.06905v1",
+    "anchor": "Appendix B.3, Lemma B.4, comparison immediately before and both components of (B.27)",
+    "original_text": "Let $J$ be the stationary law of $(X,X+\\sqrt\\eta G)$, where $X$ has density proportional to $e^{-V}$ and $G$ is an independent standard Gaussian. On this law, compare the actual reflected PBPS update $Cf$ with the ideal update $g=U(P-Q)f$ for centered $f\\in L^2(J)$. Here $P$ is conditional expectation given the second coordinate, $Q=I-P$, $U$ is the pullback by reflection, $H$ is the actual time-$\\pi$ half-turn of the position at fixed second coordinate $y$, averaged over the conditional reference draw, Gaussian momentum and event clocks, and $D=QHQ$. On the centered macroscopic space set $A_0=PUP$ and $\\Gamma_0=(I-A_0^2)^{1/2}$. The polar factor $W$ satisfies $W\\Gamma_0=QUP$ on that space. Both errors come from one microscopic vector $w_\\rho$. The same adjoint $W^*$ maps that residual to the centered macroscopic space and defines the ideal polar coordinate. The state space is finite-dimensional and real with its Euclidean metric, Borel sets, and volume. The potential is $C^2$ and its Hessian lies between $\\alpha I$ and $\\beta I$, with $0<\\alpha\\le\\beta$. The source fixes $0<\\rho\\le1/2$ in Appendix B.3 and $\\beta\\eta\\le c_0$ in Lemma B.4, with $\\eta>0$ throughout. The binding below records the broader local algebraic range of the Lean declaration. The observable $f$ is a real square-integrable equivalence class with mean zero under the augmented law. The microscopic part is $Qf$ and need not equal $f$. \\begin{gathered}w_\\rho=\\rho Qf+(1-\\rho)(I+D)Qf,\\quad r_\\rho=W^*w_\\rho,\\\\ Cf-g=Uw_\\rho,\\\\ P(Cf)=Pg+\\Gamma_0r_\\rho,\\quad W^*Q(Cf)=W^*Qg-A_0r_\\rho.\\end{gathered}",
+    "text_sha256": "4768fe893e94eea2c5432d489a44df63cf63833a5ea66217f525ab7d32e7232a"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualUpdateComponents.actual_update_components",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualUpdateComponents.lean",
+    "statement": "∀ {E : Type u_1}\n  [inst : NormedAddCommGroup E] [inst_1 : InnerProductSpace ℝ E] [inst_2 : FiniteDimensional ℝ E]\n  [inst_3 : MeasurableSpace E] [inst_4 : BorelSpace E] {V : E → ℝ} {α β : NNReal} {η : ℝ},\n  0 < ↑α →\n    α ≤ β →\n      ContDiff ℝ 2 V →\n        (∀ (x v : E), ↑α * ‖v‖ ^ 2 ≤ ((fderiv ℝ (fderiv ℝ V) x) v) v ∧ ((fderiv ℝ (fderiv ℝ V) x) v) v ≤ ↑β * ‖v‖ ^ 2) →\n          0 < η →\n            ↑β * η ≤ 1 →\n              ∀ (ρ : ℝ),\n                0 < ρ →\n                ρ < 1 →\n                have P := MeasureTheory.Measure.infinitePi fun x => ProbabilityTheory.expMeasure 1;\n                have ε := fun sample k => (sample k).toNNReal;\n                have c := fun y xRef => y - η • gradient V xRef;\n                have Φ := fun y xRef t z =>\n                (c y xRef + Real.cos t • (z.1 - c y xRef) + (√η * Real.sin t) • z.2,\n                (-Real.sin t / √η) • (z.1 - c y xRef) + Real.cos t • z.2);\n                have S := fun xRef z =>\n                (z.1,\n                z.2 -\n                (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n                ‖gradient V z.1 - gradient V xRef‖ ^ 2) •\n                (gradient V z.1 - gradient V xRef));\n                have rate := fun xRef z => √η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef));\n                have Λ := fun y xRef z t => ∫ (s : ℝ) in 0..↑t, rate xRef (Φ y xRef s z);\n                have τ := fun y xRef z e =>\n                MeasureTheory.hittingAfter (fun t a => Λ a.1.1 a.1.2 a.2.1 t - ↑a.2.2) (Set.Ici 0) 0\n                ((y, xRef), z, e);\n                have next := fun y xRef e r =>\n                match r with\n                | Sum.inr val => Sum.inr ()\n                | Sum.inl a =>\n                if τ y xRef a.2 e = ⊤ then Sum.inr ()\n                else\n                Sum.inl\n                (a.1 + WithTop.untopD 0 (τ y xRef a.2 e),\n                S xRef (Φ y xRef (↑(WithTop.untopD 0 (τ y xRef a.2 e))) a.2));\n                have record := fun y xRef z₀ e n => Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n;\n                have eventTime := fun y xRef z₀ e n => Sum.elim (fun a => ↑a.1) (fun x => ⊤) (record y xRef z₀ e n);\n                have q := fun y => MeasureTheory.volume.tilted fun x => -V x - ‖x - y‖ ^ 2 / (2 * η);\n                let γ := ProbabilityTheory.stdGaussian E;\n                have M := fun y => ((q y).prod γ).prod P;\n                have tπ := ⟨Real.pi, ⋯⟩;\n                let μ := MeasureTheory.volume.tilted fun x => -V x;\n                let J := MeasureTheory.Measure.map (fun z => (z.1, z.1 + √η • z.2)) (μ.prod γ);\n                MeasureTheory.IsProbabilityMeasure μ ∧\n                ∃ (_ : MeasureTheory.IsProbabilityMeasure J),\n                ∃ Z,\n                (Measurable fun a => Z a.1.1.1 a.1.1.2 a.1.2 a.2.1 a.2.2) ∧\n                (∀ (y xRef : E) (z₀ : E × E) (sample : ℕ → ℝ) (t : NNReal) (n : ℕ) (a : NNReal × E × E),\n                eventTime y xRef z₀ (ε sample) n ≤ ↑t →\n                ↑t < eventTime y xRef z₀ (ε sample) (n + 1) →\n                record y xRef z₀ (ε sample) n = Sum.inl a →\n                Z y xRef z₀ t sample = Φ y xRef (↑(t - a.1)) a.2) ∧\n                (∀ (y xRef : E) (z₀ : E × E) (sample : ℕ → ℝ) (t : NNReal),\n                (¬∃ n,\n                eventTime y xRef z₀ (ε sample) n ≤ ↑t ∧\n                ↑t < eventTime y xRef z₀ (ε sample) (n + 1)) →\n                Z y xRef z₀ t sample = z₀) ∧\n                (∀ (y xRef : E) (z₀ : E × E),\n                ∀ᵐ (sample : ℕ → ℝ) ∂P,\n                (∀ (t : NNReal),\n                ∃ n a,\n                eventTime y xRef z₀ (ε sample) n ≤ ↑t ∧\n                ↑t < eventTime y xRef z₀ (ε sample) (n + 1) ∧\n                record y xRef z₀ (ε sample) n = Sum.inl a ∧\n                a.1 ≤ t ∧\n                ↑(t - a.1) < τ y xRef a.2 (ε sample n) ∧\n                Z y xRef z₀ t sample = Φ y xRef (↑(t - a.1)) a.2) ∧\n                Z y xRef z₀ 0 sample = z₀) ∧\n                ∃ R,\n                ProbabilityTheory.IsMarkovKernel R ∧\n                (∀ (y : E), R y = q y) ∧\n                ∃ H,\n                ProbabilityTheory.IsMarkovKernel H ∧\n                (∀ (y : E), (H.comap (fun x => (y, x)) ⋯).IsReversible (q y)) ∧\n                (∀ (y x : E),\n                H (y, x) =\n                MeasureTheory.Measure.map (fun w => (Z y w.1.1 (x, w.1.2) tπ w.2).1)\n                (M y)) ∧\n                (∀ (y x : E),\n                MeasureTheory.Measure.map (fun w => Z y w.1.1 (x, w.1.2) 0 w.2)\n                (M y) =\n                (MeasureTheory.Measure.dirac x).prod γ) ∧\n                (∀ (y x : E),\n                ∀ᵐ (w : (E × E) × (ℕ → ℝ)) ∂M y,\n                Z y w.1.1 (x, w.1.2) 0 w.2 = (x, w.1.2) ∧\n                ∃ n a,\n                eventTime y w.1.1 (x, w.1.2) (ε w.2) n ≤ ↑tπ ∧\n                ↑tπ < eventTime y w.1.1 (x, w.1.2) (ε w.2) (n + 1) ∧\n                record y w.1.1 (x, w.1.2) (ε w.2) n = Sum.inl a ∧\n                a.1 ≤ tπ ∧\n                ↑(tπ - a.1) < τ y w.1.1 a.2 (ε w.2 n) ∧\n                Z y w.1.1 (x, w.1.2) tπ w.2 =\n                Φ y w.1.1 (↑(tπ - a.1)) a.2) ∧\n                (MeasureTheory.Measure.map Prod.swap J).IsCondKernel R ∧\n                ∃ K,\n                ProbabilityTheory.IsMarkovKernel K ∧\n                K.Invariant J ∧\n                (∀ (z : E × E),\n                K z =\n                (ENNReal.ofReal ρ • q (2 • z.1 - z.2) +\n                ENNReal.ofReal (1 - ρ) •\n                H (2 • z.1 - z.2, z.1)).prod\n                (MeasureTheory.Measure.dirac (2 • z.1 - z.2))) ∧\n                ∃ B,\n                ProbabilityTheory.IsMarkovKernel B ∧\n                (∀ (z : E × E),\n                B z =\n                (H (z.2, z.1)).prod\n                (MeasureTheory.Measure.dirac z.2)) ∧\n                B.IsReversible J ∧\n                ∃ A,\n                IsSelfAdjoint A ∧\n                ‖A‖ ≤ 1 ∧\n                (∀ (f : E × E → ℝ)\n                (hf : MeasureTheory.MemLp f 2 J),\n                (∀ᵐ (z : E × E) ∂J,\n                MeasureTheory.Integrable\n                (fun x' => f (x', z.2))\n                (H (z.2, z.1))) ∧\n                ↑↑(A\n                (MeasureTheory.MemLp.toLp f\n                hf)) =ᵐ[J]\n                fun z =>\n                ∫ (x' : E),\n                f (x', z.2) ∂H (z.2, z.1)) ∧\n                (∀ (f : ↥(MeasureTheory.Lp ℝ 2 J)),\n                (∀ᵐ (z : E × E) ∂J, 0 ≤ ↑↑f z) →\n                ∀ᵐ (z : E × E) ∂J, 0 ≤ ↑↑(A f) z) ∧\n                A ((MeasureTheory.Lp.const 2 J) 1) =\n                (MeasureTheory.Lp.const 2 J) 1 ∧\n                have F := fun z =>\n                (z.1, 2 • z.1 - z.2);\n                have projY :=\n                (MeasureTheory.lpMeas ℝ ℝ\n                (MeasurableSpace.comap\n                Prod.snd inferInstance)\n                2 J).subtypeL ∘SL\n                MeasureTheory.condExpL2 ℝ ℝ ⋯;\n                ∃ U,\n                (∀ (f : ↥(MeasureTheory.Lp ℝ 2 J)),\n                ↑↑(U f) =ᵐ[J] ↑↑f ∘ F) ∧\n                Function.Involutive ⇑U ∧\n                IsSelfAdjoint\n                U.toContinuousLinearMap ∧\n                (∀\n                (f :\n                ↥(MeasureTheory.Lp ℝ 2\n                J)),\n                ↑↑(projY f) =ᵐ[J] fun z =>\n                ∫ (x' : E),\n                ↑↑f\n                (x', z.2) ∂q z.2) ∧\n                ∃ C,\n                ‖C‖ ≤ 1 ∧\n                (∀ (f : E × E → ℝ)\n                (hf :\n                MeasureTheory.MemLp\n                f 2 J),\n                (∀ᵐ (z : E × E) ∂J,\n                MeasureTheory.Integrable\n                f (K z)) ∧\n                ↑↑(C\n                (MeasureTheory.MemLp.toLp\n                f\n                hf)) =ᵐ[J]\n                fun z =>\n                ∫ (w : E × E),\n                f w ∂K z) ∧\n                (∀\n                (f :\n                ↥(MeasureTheory.Lp\n                ℝ 2 J)),\n                (∀ᵐ (z :\n                E × E) ∂J,\n                0 ≤ ↑↑f z) →\n                ∀ᵐ (z :\n                E × E) ∂J,\n                0 ≤\n                ↑↑(C f) z) ∧\n                C\n                ((MeasureTheory.Lp.const\n                2 J)\n                1) =\n                (MeasureTheory.Lp.const\n                2 J)\n                1 ∧\n                C =\n                U.toContinuousLinearMap ∘SL\n                (ρ • projY +\n                (1 - ρ) •\n                A) ∧\n                let L :=\n                MeasureTheory.Lp\n                ℝ 2 J;\n                let mY :=\n                MeasurableSpace.comap\n                Prod.snd\n                inferInstance;\n                let HP :=\n                MeasureTheory.lpMeas\n                ℝ ℝ mY 2 J;\n                have Q :=\n                1 - projY;\n                have D :=\n                Q ∘SL A ∘SL Q;\n                ∃ e,\n                (∀\n                (u :\n                ↥(MeasureTheory.Lp\n                ℝ 2\n                J.snd)),\n                ↑(e u) =\n                (MeasureTheory.Lp.compMeasurePreservingₗᵢ\n                ℝ\n                Prod.snd\n                ⋯)\n                u) ∧\n                ∃ oneY,\n                (↑↑oneY =ᵐ[J.snd]\n                fun\n                x =>\n                1) ∧\n                let\n                HP0 :=\n                (↑((innerSL\n                ℝ)\n                (e\n                oneY))).ker;\n                let\n                Hperp :=\n                (↑projY).ker;\n                have\n                incl :=\n                HP.subtypeL ∘SL\n                HP0.subtypeL;\n                ∃ A0 Γ0,\n                (∀\n                (u :\n                ↥HP0),\n                ↑(A0\n                u) =\n                HP.orthogonalProjectionOnto\n                (U\n                (incl\n                u))) ∧\n                Γ0.IsPositive ∧\n                A0 *\n                A0 +\n                Γ0 *\n                Γ0 =\n                1 ∧\n                ∃\n                W,\n                ContinuousLinearMap.adjoint\n                W ∘SL\n                W =\n                1 ∧\n                (∀\n                (u :\n                ↥HP0),\n                ↑(W\n                (Γ0\n                u)) =\n                Q\n                (U\n                (incl\n                u))) ∧\n                ∃\n                R0,\n                (∀\n                (u :\n                ↥L),\n                ↑(R0\n                u) =\n                Q\n                u) ∧\n                ∀\n                (f :\n                ↥L),\n                ∫ (z :\n                E ×\n                E),\n                ↑↑f\n                z ∂J =\n                0 →\n                have\n                g :=\n                U\n                (projY\n                f -\n                Q\n                f);\n                have\n                fperp :=\n                R0\n                f;\n                have\n                w :=\n                ρ •\n                fperp +\n                (1 -\n                ρ) •\n                (fperp +\n                R0\n                (D\n                ↑fperp));\n                have\n                r :=\n                (ContinuousLinearMap.adjoint\n                W)\n                (fperp +\n                R0\n                (D\n                ↑fperp));\n                have\n                rρ :=\n                (ContinuousLinearMap.adjoint\n                W)\n                w;\n                rρ =\n                ρ •\n                (ContinuousLinearMap.adjoint\n                W)\n                fperp +\n                (1 -\n                ρ) •\n                r ∧\n                C\n                f -\n                g =\n                U\n                ↑w ∧\n                projY\n                (C\n                f) =\n                projY\n                g +\n                incl\n                (Γ0\n                rρ) ∧\n                (ContinuousLinearMap.adjoint\n                W)\n                (R0\n                (C\n                f)) =\n                (ContinuousLinearMap.adjoint\n                W)\n                (R0\n                g) -\n                A0\n                rρ\n",
+    "statement_sha256": "a3cd4f94a85b7ff65137dd60018275644a79e9cb6451ff3c6bd9c848d172b4ed",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "Let E be a finite-dimensional real inner-product space with its Borel measurable structure and let V:E→ℝ be twice continuously differentiable. Let α,β be nonnegative reals and η a real number. Assume 0<α≤β, 0<η, βη≤1, and for every x,v∈E,\nα‖v‖² ≤ D²V(x)[v,v] ≤ β‖v‖².\nFor every real ρ with 0<ρ<1 the following joint conclusion holds.\n\nWrite γ for the standard Gaussian on E, μ for the normalized tilt of volume by exp(−V), and q_y for the normalized tilt of volume by exp(−V(x)−‖x−y‖²/(2η)). Let J be the image of μ⊗γ under (x,v)↦(x,x+√η v). Let P be the countable product of the real rate-one exponential law, let ε_s(k)=max(s(k),0) as a nonnegative real for s∈ℝ^ℕ, and set M_y=(q_y⊗γ)⊗P. The measure μ is a probability measure. There exists a probability-measure instance for J under which there exist the following jointly compatible witnesses.\n\nFor y,a∈E write c=y−η∇V(a). For a phase point z=(x,v) define\nΦ_{y,a}(t,z)=(c+cos(t)(x−c)+√η sin(t)v, −sin(t)(x−c)/√η+cos(t)v).\nSet d_a(x)=∇V(x)−∇V(a), S_a(x,v)=(x,v−[2⟨v,d_a(x)⟩/‖d_a(x)‖²]d_a(x)), where real division by zero is zero, and λ_a(x,v)=√η max(0,⟨v,d_a(x)⟩). For u≥0 let Λ_{y,a,z}(u)=∫₀ᵘ λ_a(Φ_{y,a}(t,z)) dt. For a nonnegative threshold b, let τ_{y,a}(z,b) be the first hitting time at or after zero of the condition Λ_{y,a,z}(u)−b≥0, with value ∞ when the set is empty. Starting from record (0,z₀), recursively use threshold ε_s(k) on record k. From a finite record (T,z), a finite waiting time τ=τ_{y,a}(z,ε_s(k)) produces record (T+τ,S_a(Φ_{y,a}(τ,z))). An infinite waiting time sends the record to a cemetery state, which is absorbing. Write T_n for the finite time in record n or ∞ in the cemetery state. The record and T_n depend on y,a,z₀,s.\n\nThere exists a jointly measurable phase trajectory Z(y,a,z₀,t,s). For all y,a,z₀,s, all nonnegative times t, all n∈ℕ and every (T,z) equal to finite record n, if T_n≤t<T_{n+1}, then Z(y,a,z₀,t,s)=Φ_{y,a}(t−T,z). At every input with no n for which T_n≤t<T_{n+1}, Z(y,a,z₀,t,s)=z₀. For every y,a,z₀, for P-almost every s, simultaneously for all t≥0 there exist n∈ℕ and a finite record (T,z) at n such that T_n≤t<T_{n+1}, T≤t, t−T<τ_{y,a}(z,ε_s(n)), and Z(y,a,z₀,t,s)=Φ_{y,a}(t−T,z). On that same full-measure set Z(y,a,z₀,0,s)=z₀.\n\nThere exist a Markov kernel R from E to E and a Markov kernel H from E×E to E with R(y)=q_y for every y. For every fixed y, the kernel x↦H(y,x) on E is reversible with respect to q_y. For every y,x, H(y,x) is the law of the first coordinate of Z(y,a,(x,v),π,s) under (a,v,s)∼M_y. Under this same M_y the time-zero phase has law δ_x⊗γ. For every y,x, for M_y-almost every (a,v,s), Z(y,a,(x,v),0,s)=(x,v) and, for the records starting at (x,v) and driven by ε_s with parameters y,a, there exist n and a finite record (T,z) at n such that T_n≤π<T_{n+1}, T≤π, π−T<τ_{y,a}(z,ε_s(n)), and Z(y,a,(x,v),π,s)=Φ_{y,a}(π−T,z). The kernel R is a conditional kernel for the image of J under the coordinate swap (x,y)↦(y,x).\n\nThere exists a Markov kernel K on E×E leaving J invariant. For every (x,y), with y*=2x−y,\nK(x,y)=[ρ q_{y*}+(1−ρ)H(y*,x)]⊗δ_{y*}.\nThere also exists a Markov kernel B on E×E, reversible with respect to J, given by B(x,y)=H(y,x)⊗δ_y for every (x,y).\n\nPut L=L²(J;ℝ). There exists a self-adjoint continuous linear map A:L→L with ‖A‖≤1. For every real-valued f on E×E in L²(J), x'↦f(x',y) is integrable with respect to H(y,x) for J-almost every (x,y), and A[f] is represented J-almost everywhere by (x,y)↦∫ f(x',y) H(y,x)(dx'). A preserves almost-everywhere nonnegativity and fixes the constant one class.\n\nLet H_P be the closed subspace of L measurable with respect to the second coordinate. Write Π for conditional expectation onto H_P followed by its inclusion in L. There exists an involutive linear isometry U on L, with self-adjoint underlying continuous linear map, such that Uf is represented J-almost everywhere by f∘F for every f∈L, where F(x,y)=(x,2x−y). For every f∈L, Πf is represented J-almost everywhere by (x,y)↦∫ f(x',y) q_y(dx'), using the representative of f. There exists a continuous linear map C:L→L with ‖C‖≤1. For every real-valued f on E×E in L²(J), f is integrable under K(x,y) for J-almost every (x,y), and C[f] is represented J-almost everywhere by (x,y)↦∫ f(w) K(x,y)(dw). C preserves almost-everywhere nonnegativity, fixes the constant one class, and satisfies\nC=U∘[ρΠ+(1−ρ)A],\nusing the underlying continuous linear map of U.\n\nSet Q=I−Π and D=Q∘A∘Q. Write J₂ for the second marginal. There exists an isometric linear map e:L²(J₂;ℝ)→H_P whose image in L is pullback along the second coordinate, and there exists oneY∈L²(J₂;ℝ) represented by the constant one J₂-almost everywhere. Define H_P⁰={u∈H_P:⟨e(oneY),u⟩=0}, H_⊥=ker Π, and i:H_P⁰→L to be the inclusion through H_P. There exist continuous linear maps A₀,Γ₀:H_P⁰→H_P⁰ such that for every u∈H_P⁰ the image of A₀u in H_P equals the H_P-valued orthogonal projection of U(iu) onto H_P, Γ₀ is positive, and A₀²+Γ₀²=I on H_P⁰. There exists a continuous linear map W:H_P⁰→H_⊥ with W*W=I on H_P⁰ such that the image of WΓ₀u in L equals QU(iu) for every u∈H_P⁰. Finally there exists a continuous linear map R₀:L→H_⊥ whose image in L on every u∈L equals Qu.\n\nFor every f∈L with ∫f dJ=0, let\ng=U(Πf−Qf),\nf_⊥=R₀f,\nw=ρf_⊥+(1−ρ)(f_⊥+R₀D f_⊥),\nr=W*(f_⊥+R₀D f_⊥),\nr_ρ=W*w,\nwhere D acts on the inclusion of f_⊥ in L. Then, as four simultaneous identities,\nr_ρ=ρW*f_⊥+(1−ρ)r,\nCf−g=Uw,\nΠ(Cf)=Πg+i(Γ₀r_ρ),\nW*R₀(Cf)=W*R₀g−A₀r_ρ.\nIn the second identity w is included in L before applying U.",
+    "text_sha256": "b04a8b77c7a5359788ea0b493915b3a858b57e3b7374f417b29c27169fbdc34c",
+    "decoder": "/root/anonymous_decode_3d117",
+    "decoder_packet_sha256": "8422bcd538faa0716ff66b839e0d345ff2ba717600e39565a5060253e3e09901",
+    "decoder_run_sha256": "f600a7d19ed2689c48efd5cbf7c973d2f16286f051a57afd856ece17098693c2",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "ade9454441761fa4774cd86d3e26fc82bb3f1c276a137f49dd6a5ec81458ea05",
+  "candidate_publication_context": {
+    "file": "4ffc592184f1709a311a9f0afbe2ad17cddd0d281d368a0895f08c929394c5b4",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock\nimport AutoSamplingTheory.ExampleCases.ProximalBPS.ReflectionIntertwining\n\nopen MeasureTheory ProbabilityTheory InnerProductSpace\nopen scoped ENNReal NNReal RealInnerProductSpace\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.ActualUpdateComponents\n\nnoncomputable section\n\nset_option maxHeartbeats 4000000\n\n/-- Operator algebra for the two components after the actual witnesses have\nbeen identified. All block identities are supplied by the checked parents. -/\nprivate theorem compare_update_blocks {L M : Type*}\n    [NormedAddCommGroup L] [InnerProductSpace ℝ L] [CompleteSpace L]\n    [NormedAddCommGroup M] [InnerProductSpace ℝ M] [CompleteSpace M]\n    (HP N : Submodule ℝ L) [CompleteSpace HP] [CompleteSpace N]\n    (i0 : M →L[ℝ] HP) (P A C : L →L[ℝ] L) (U : L →ₗᵢ[ℝ] L) (ρ : ℝ)\n    (Γ0 A0 : M →L[ℝ] M) (B0 W : M →L[ℝ] N) (R0 : L →L[ℝ] N)\n    (hProj : P = HP.starProjection) (hUs : IsSelfAdjoint U.toContinuousLinearMap)\n    (hPA : P ∘L A = P)\n    (hD : (1 - P) ∘L A ∘L (1 - P) = A - P)\n    (hBlock : C = U.toContinuousLinearMap ∘L (P + (1 - ρ) • ((1 - P) ∘L A ∘L (1 - P))))\n    (hΓ0 : IsSelfAdjoint Γ0) (hFactor : B0 = W ∘L Γ0)\n    (hR0 : ∀ v : L, (R0 v : L) = v - P v)\n    (hNull : ∀ v : N, P (v : L) = 0)\n    (hAmbient : ∀ v : L,\n      ((((1 - P) * U.toContinuousLinearMap * P) ∘L HP.subtypeL).adjoint v) =\n        i0 (B0.adjoint (R0 v)))\n    (hIntertwine : ∀ v : N, W.adjoint (R0 (U v)) = -A0 (W.adjoint v))\n    (f : L) :\n    let Q : L →L[ℝ] L := 1 - P\n    let D := Q ∘L A ∘L Q\n    let g := U (P f - Q f)\n    let fperp := R0 f\n    let w := ρ • fperp + (1 - ρ) • (fperp + R0 (D fperp))\n    let r := W.adjoint (fperp + R0 (D fperp))\n    let rρ := W.adjoint w\n    rρ = ρ • W.adjoint fperp + (1 - ρ) • r ∧\n      C f - g = U (w : L) ∧\n      P (C f) = P g + (HP.subtypeL ∘L i0) (Γ0 rρ) ∧\n      W.adjoint (R0 (C f)) = W.adjoint (R0 g) - A0 rρ := by\n  intro Q D g fperp w r rρ\n  have hPself : IsSelfAdjoint P := hProj ▸ isSelfAdjoint_starProjection HP\n  have hPP : P ∘L P = P := hProj ▸ HP.isIdempotentElem_starProjection\n  have hP_D (v : L) : P (D v) = 0 := by\n    have hDv : D v = A v - P v := DFunLike.congr_fun hD v\n    have hPAv : P (A v) = P v := DFunLike.congr_fun hPA v\n    have hPPv : P (P v) = P v := DFunLike.congr_fun hPP v\n    rw [hDv, map_sub, hPAv, hPPv, sub_self]\n  have hR_D (v : L) : (R0 (D v) : L) = D v := by\n    rw [hR0, hP_D, sub_zero]\n  have hRself (v : N) : R0 (v : L) = v := by\n    apply Subtype.ext\n    rw [hR0, hNull, sub_zero]\n  let BB : HP →L[ℝ] L := (Q * U.toContinuousLinearMap * P) ∘L HP.subtypeL\n  have hQAdj : Q.adjoint = Q := by\n    change star (1 - P) = 1 - P\n    rw [star_sub, star_one, hPself.star_eq]\n  have hMacro (v : N) : P (U v) = (HP.subtypeL ∘L i0) (Γ0 (W.adjoint v)) := by\n    have hQv : Q (v : L) = v := by\n      change (v : L) - P v = v\n      rw [hNull, sub_zero]\n    have hBB : HP.subtypeL (BB.adjoint v) = P (U v) := by\n      simp only [BB, ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp,\n        hPself.adjoint_eq, hUs.adjoint_eq, hQAdj, HP.adjoint_subtypeL,\n        ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, hQv]\n      change HP.starProjection (P (U v)) = P (U v)\n      rw [← hProj]\n      exact DFunLike.congr_fun hPP (U v)\n    have hLift : BB.adjoint v = i0 (B0.adjoint (R0 v)) := hAmbient v\n    have hBAdj : B0.adjoint = Γ0 ∘L W.adjoint := by\n      rw [hFactor, ContinuousLinearMap.adjoint_comp, hΓ0.adjoint_eq]\n    rw [hLift, hRself, hBAdj] at hBB\n    exact hBB.symm\n  have hw : (w : L) = Q f + (1 - ρ) • D f := by\n    have hDQ : D (Q f) = D f := by\n      have hQQ : Q (Q f) = Q f := by\n        change (f - P f) - P (f - P f) = f - P f\n        rw [map_sub, show P (P f) = P f from DFunLike.congr_fun hPP f, sub_self, sub_zero]\n      change Q (A (Q (Q f))) = Q (A (Q f))\n      rw [hQQ]\n    have hComplement (v : L) : (R0 v : L) = Q v := hR0 v\n    simp only [w, fperp, Submodule.coe_add, Submodule.coe_smul, hR_D, hComplement, hDQ]\n    module\n  have hDiff : C f - g = U (w : L) := by\n    have hCf : C f = U (P f + (1 - ρ) • D f) := DFunLike.congr_fun hBlock f\n    rw [hCf, show g = U (P f - Q f) from rfl, ← map_sub, hw]\n    congr 1\n    abel\n  refine ⟨by simp [rρ, w, r], hDiff, ?_, ?_⟩\n  · have h := congrArg P hDiff\n    rw [map_sub, hMacro] at h\n    exact sub_eq_iff_eq_add'.mp h\n  · have h := congrArg (fun u => W.adjoint (R0 u)) hDiff\n    change W.adjoint (R0 (C f - g)) = W.adjoint (R0 (U w)) at h\n    rw [map_sub, map_sub, hIntertwine] at h\n    simpa only [sub_eq_add_neg] using sub_eq_iff_eq_add'.mp h\n\n/-- Compare the actual reflected update with the ideal update on one joint L². -/\ntheorem actual_update_components\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1)\n    (ρ : ℝ) (hρpos : 0 < ρ) (hρlt : ρ < 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ : Measure E := stdGaussian E\n    let M : E → Measure ((E × E) × (ℕ → ℝ)) := fun y => ((q y).prod γ).prod P\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let J : Measure (E × E) := Measure.map\n      (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    IsProbabilityMeasure μ ∧ ∃ jointProbability : IsProbabilityMeasure J,\n    letI := jointProbability\n    ∃ Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → (E × E),\n      Measurable (fun a : ((E × E) × (E × E)) × ℝ≥0 × (ℕ → ℝ) =>\n        Z a.1.1.1 a.1.1.2 a.1.2 a.2.1 a.2.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        ∀ n : ℕ, ∀ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) →\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) →\n          record y xRef z₀ (ε sample) n = Sum.inl a →\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        (¬ ∃ n : ℕ, eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)) →\n          Z y xRef z₀ t sample = z₀) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ᵐ sample ∂P,\n        (∀ t : ℝ≥0, ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) ∧\n          record y xRef z₀ (ε sample) n = Sum.inl a ∧ a.1 ≤ t ∧\n          ((t - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y xRef a.2 (ε sample n) ∧\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n        Z y xRef z₀ 0 sample = z₀) ∧\n      ∃ R : Kernel E E, IsMarkovKernel R ∧ (∀ y : E, R y = q y) ∧\n      ∃ H : Kernel (E × E) E, IsMarkovKernel H ∧\n      (∀ y : E, (H.comap (fun x : E => (y, x)) (by fun_prop)).IsReversible (q y)) ∧\n      (∀ y x : E, H (y, x) = Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => (Z y w.1.1 (x, w.1.2) tπ w.2).1)\n        (M y)) ∧\n      (∀ y x : E, Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => Z y w.1.1 (x, w.1.2) 0 w.2)\n        (M y) = (Measure.dirac x).prod γ) ∧\n      (∀ y x : E, ∀ᵐ w ∂M y,\n        Z y w.1.1 (x, w.1.2) 0 w.2 = (x, w.1.2) ∧\n        ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y w.1.1 (x, w.1.2) (ε w.2) n ≤ (tπ : WithTop ℝ≥0) ∧\n          (tπ : WithTop ℝ≥0) < eventTime y w.1.1 (x, w.1.2) (ε w.2) (n + 1) ∧\n          record y w.1.1 (x, w.1.2) (ε w.2) n = Sum.inl a ∧ a.1 ≤ tπ ∧\n          ((tπ - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y w.1.1 a.2 (ε w.2 n) ∧\n          Z y w.1.1 (x, w.1.2) tπ w.2 = Φ y w.1.1 ((tπ - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (J.map Prod.swap).IsCondKernel R ∧\n      ∃ K : Kernel (E × E) (E × E), IsMarkovKernel K ∧ K.Invariant J ∧\n        (∀ z : E × E, K z =\n          (ENNReal.ofReal ρ • q ((2 : ℝ) • z.1 - z.2) +\n            ENNReal.ofReal (1 - ρ) • H ((2 : ℝ) • z.1 - z.2, z.1)).prod\n          (Measure.dirac ((2 : ℝ) • z.1 - z.2))) ∧\n      ∃ B : Kernel (E × E) (E × E), IsMarkovKernel B ∧\n        (∀ z : E × E, B z = (H (z.2, z.1)).prod (Measure.dirac z.2)) ∧\n        B.IsReversible J ∧\n        ∃ A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J, IsSelfAdjoint A ∧ ‖A‖ ≤ 1 ∧\n          (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n            (∀ᵐ z ∂J, Integrable (fun x' => f (x', z.2)) (H (z.2, z.1))) ∧\n            (A (hf.toLp f) : E × E → ℝ) =ᵐ[J]\n              fun z => ∫ x', f (x', z.2) ∂H (z.2, z.1)) ∧\n          (∀ f : Lp ℝ 2 J, (∀ᵐ z ∂J, 0 ≤ f z) → ∀ᵐ z ∂J, 0 ≤ A f z) ∧\n          A (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ) ∧\n          let F : E × E → E × E := fun z => (z.1, (2 : ℝ) • z.1 - z.2)\n          let projY : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n            (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n              ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n          ∃ U : Lp ℝ 2 J →ₗᵢ[ℝ] Lp ℝ 2 J,\n            (∀ f, U f =ᵐ[J] f ∘ F) ∧ Function.Involutive U ∧ IsSelfAdjoint U.toContinuousLinearMap ∧\n            (∀ f : Lp ℝ 2 J, (projY f : E × E → ℝ) =ᵐ[J]\n              fun z => ∫ x', f (x', z.2) ∂q z.2) ∧\n            ∃ C : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J, ‖C‖ ≤ 1 ∧\n              (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n                (∀ᵐ z ∂J, Integrable f (K z)) ∧\n                (C (hf.toLp f) : E × E → ℝ) =ᵐ[J] fun z => ∫ w, f w ∂K z) ∧\n              (∀ f : Lp ℝ 2 J, (∀ᵐ z ∂J, 0 ≤ f z) → ∀ᵐ z ∂J, 0 ≤ C f z) ∧\n              C (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ) ∧\n              C = U.toContinuousLinearMap ∘L (ρ • projY + (1 - ρ) • A) ∧\n              let L := Lp ℝ 2 J\n              let mY := MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)\n              letI : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n              letI : Fact (mY ≤ (inferInstance : MeasurableSpace (E × E))) :=\n                ⟨measurable_snd.comap_le⟩\n              let HP := lpMeas ℝ ℝ mY 2 J\n              let Q : L →L[ℝ] L := 1 - projY\n              let D := Q ∘L A ∘L Q\n              ∃ e : Lp ℝ 2 J.snd ≃ₗᵢ[ℝ] HP,\n                (∀ u : Lp ℝ 2 J.snd, (e u : L) =\n                  Lp.compMeasurePreservingₗᵢ ℝ Prod.snd\n                    (show MeasurePreserving (Prod.snd : E × E → E) J J.snd from\n                      ⟨measurable_snd, rfl⟩) u) ∧\n                ∃ oneY : Lp ℝ 2 J.snd,\n                  (oneY : E → ℝ) =ᵐ[J.snd] (fun _ => (1 : ℝ)) ∧\n                  let HP0 := (innerSL ℝ (e oneY)).ker\n                  letI : NormedAddCommGroup HP0 := HP0.normedAddCommGroup\n                  letI : InnerProductSpace ℝ HP0 := HP0.innerProductSpace\n                  letI : CompleteSpace HP0 := (innerSL ℝ (e oneY)).isClosed_ker.completeSpace_coe\n                  let Hperp := projY.ker\n                  letI : NormedAddCommGroup Hperp := Hperp.normedAddCommGroup\n                  letI : InnerProductSpace ℝ Hperp := Hperp.innerProductSpace\n                  letI : CompleteSpace Hperp := projY.isClosed_ker.completeSpace_coe\n                  let incl : HP0 →L[ℝ] L := HP.subtypeL ∘L HP0.subtypeL\n                  ∃ A0 Γ0 : HP0 →L[ℝ] HP0,\n                    (∀ u : HP0, (A0 u : HP) =\n                      HP.orthogonalProjectionOnto (U (incl u))) ∧\n                    Γ0.IsPositive ∧ A0 * A0 + Γ0 * Γ0 = 1 ∧\n                    ∃ W : HP0 →L[ℝ] Hperp,\n                      W.adjoint ∘L W = 1 ∧\n                      (∀ u : HP0, (W (Γ0 u) : L) = Q (U (incl u))) ∧\n                      ∃ R0 : L →L[ℝ] Hperp,\n                        (∀ u : L, (R0 u : L) = Q u) ∧\n                        ∀ f : L, (∫ z, f z ∂J) = 0 →\n                          let g := U (projY f - Q f)\n                          let fperp := R0 f\n                          let w := ρ • fperp + (1 - ρ) • (fperp + R0 (D fperp))\n                          let r := W.adjoint (fperp + R0 (D fperp))\n                          let rρ := W.adjoint w\n                          rρ = ρ • W.adjoint fperp + (1 - ρ) • r ∧\n                          C f - g = U (w : L) ∧\n                          projY (C f) = projY g + incl (Γ0 rρ) ∧\n                          W.adjoint (R0 (C f)) = W.adjoint (R0 g) - A0 rρ := by\n  classical\n  intro P ε c Φ S rate Λ τ next record eventTime q γ M tπ μ J\n  obtain ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw, B, hB, hBlaw, hBrev,\n    A, hAself, hAnorm, hA, hApos, hAone, U, hU, hUi, hUs, hProj, C, hCnorm,\n    hC, hCpos, hCone, hCB, _hCadj, _hCadjOne, _hAP, hPA, hD, _hDself, hBlock, _⟩ :=\n    ActualMicroscopicBlock.actual_microscopic_block hα hαβ hV hH hη hβη ρ hρpos hρlt\n  let : IsProbabilityMeasure J := hJ\n  refine ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw, B, hB, hBlaw, hBrev,\n    A, hAself, hAnorm, hA, hApos, hAone, ?_⟩\n  intro F projY\n  refine ⟨U, hU, hUi, hUs, hProj, C, hCnorm, hC, hCpos, hCone, hCB, ?_⟩\n  intro L mY HP Q D\n  let _ : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n  let _ : Fact (mY ≤ (inferInstance : MeasurableSpace (E × E))) := ⟨measurable_snd.comap_le⟩\n  have hReflection := ReflectionIntertwining.actual_reflection_intertwining\n    (E := E) hα hαβ hV hH hη hβη\n  have parentSlice0 := hReflection\n  have parentSlice1 := parentSlice0.2\n  have parentSlice2 := parentSlice1.2\n  have parentSlice3 := parentSlice2.2\n  have parentSlice4 := parentSlice3.2\n  have hPf := parentSlice4.1\n  have parentSlice5 := parentSlice4.2\n  obtain ⟨_S, parentSlice6⟩ := parentSlice5\n  have parentSlice7 := parentSlice6.2\n  have parentSlice8 := parentSlice7.2\n  have parentSlice9 := parentSlice8.2\n  have parentSlice10 := parentSlice9.2\n  have parentSlice11 := parentSlice10.2\n  obtain ⟨e, parentSlice12⟩ := parentSlice11\n  have he := parentSlice12.1\n  have parentSlice13 := parentSlice12.2\n  obtain ⟨U', parentSlice14⟩ := parentSlice13\n  have hU' := parentSlice14.1\n  have parentSlice15 := parentSlice14.2\n  have parentSlice16 := parentSlice15.2\n  have parentSlice17 := parentSlice16.2\n  obtain ⟨_T, parentSlice18⟩ := parentSlice17\n  have parentSlice19 := parentSlice18.2\n  have parentSlice20 := parentSlice19.2\n  have parentSlice21 := parentSlice20.2\n  have parentSlice22 := parentSlice21.2\n  have parentSlice23 := parentSlice22.2\n  have parentSlice24 := parentSlice23.2\n  obtain ⟨_Γ, parentSlice25⟩ := parentSlice24\n  have parentSlice26 := parentSlice25.2\n  have parentSlice27 := parentSlice26.2\n  have parentSlice28 := parentSlice27.2\n  have parentSlice29 := parentSlice28.2\n  have parentSlice30 := parentSlice29.2\n  have parentSlice31 := parentSlice30.2\n  have parentSlice32 := parentSlice31.2\n  obtain ⟨oneY, parentSlice33⟩ := parentSlice32\n  have hqa := parentSlice33.1\n  have parentSlice34 := parentSlice33.2\n  have parentSlice35 := parentSlice34.2\n  have parentSlice36 := parentSlice35.2\n  have parentSlice37 := parentSlice36.2\n  have parentSlice38 := parentSlice37.2\n  have parentSlice39 := parentSlice38.2\n  obtain ⟨Γ0, parentSlice40⟩ := parentSlice39\n  have parentSlice41 := parentSlice40.2\n  have hPos0 := parentSlice41.1\n  have parentSlice42 := parentSlice41.2\n  have parentSlice43 := parentSlice42.2\n  have parentSlice44 := parentSlice43.2\n  obtain ⟨_Inv, parentSlice45⟩ := parentSlice44\n  have parentSlice46 := parentSlice45.2\n  have parentSlice47 := parentSlice46.2\n  have parentSlice48 := parentSlice47.2\n  have parentSlice49 := parentSlice48.2\n  obtain ⟨A0, parentSlice50⟩ := parentSlice49\n  have hA0 := parentSlice50.1\n  have parentSlice51 := parentSlice50.2\n  have parentSlice52 := parentSlice51.2\n  have parentSlice53 := parentSlice52.2\n  have hSquare0 := parentSlice53.1\n  have parentSlice54 := parentSlice53.2\n  have parentSlice55 := parentSlice54.2\n  obtain ⟨B0, parentSlice56⟩ := parentSlice55\n  have hB0 := parentSlice56.1\n  have parentSlice57 := parentSlice56.2\n  obtain ⟨W, parentSlice58⟩ := parentSlice57\n  have parentSlice59 := parentSlice58.2\n  have hFactor := parentSlice59.1\n  have parentSlice60 := parentSlice59.2\n  have hVadj := parentSlice60.1\n  have parentSlice61 := parentSlice60.2\n  have parentSlice62 := parentSlice61.2\n  obtain ⟨R0, parentSlice63⟩ := parentSlice62\n  have hR0 := parentSlice63.1\n  have parentSlice64 := parentSlice63.2\n  have hAmbient := parentSlice64.1\n  have parentSlice65 := parentSlice64.2\n  have hIntertwine := parentSlice65.2.1\n  clear hReflection parentSlice65 parentSlice64 parentSlice63 parentSlice61 parentSlice60 parentSlice59 parentSlice58\n  clear parentSlice56 parentSlice54 parentSlice53 parentSlice52 parentSlice51 parentSlice50\n  clear parentSlice48 parentSlice47 parentSlice46 parentSlice45 parentSlice43 parentSlice42 parentSlice41 parentSlice40\n  clear parentSlice38 parentSlice37 parentSlice36 parentSlice35 parentSlice34 parentSlice33 parentSlice31\n  clear parentSlice30 parentSlice29 parentSlice28 parentSlice27 parentSlice26 parentSlice25 parentSlice23 parentSlice22\n  clear parentSlice21 parentSlice20 parentSlice19 parentSlice18 parentSlice16 parentSlice15 parentSlice14\n  clear parentSlice12 parentSlice10 parentSlice9 parentSlice8 parentSlice7 parentSlice6 parentSlice4\n  clear parentSlice3 parentSlice2 parentSlice1 parentSlice0\n  have hSameReflection : U' = U := by\n    apply LinearIsometry.ext\n    intro f\n    exact Lp.ext ((hU' f).trans (hU f).symm)\n  subst U'\n  refine ⟨e, he, oneY, hqa, ?_⟩\n  let HP0 := (innerSL ℝ (e oneY)).ker\n  let _ : NormedAddCommGroup HP0 := HP0.normedAddCommGroup\n  let _ : InnerProductSpace ℝ HP0 := HP0.innerProductSpace\n  let _ : CompleteSpace HP0 := (innerSL ℝ (e oneY)).isClosed_ker.completeSpace_coe\n  let Hperp := projY.ker\n  let _ : NormedAddCommGroup Hperp := Hperp.normedAddCommGroup\n  let _ : InnerProductSpace ℝ Hperp := Hperp.innerProductSpace\n  let _ : CompleteSpace Hperp := projY.isClosed_ker.completeSpace_coe\n  let incl : HP0 →L[ℝ] L := HP.subtypeL ∘L HP0.subtypeL\n  change HP0 →L[ℝ] HP0 at A0 Γ0\n  change HP0 →L[ℝ] Hperp at W B0\n  change L →L[ℝ] Hperp at R0\n  change Γ0.IsPositive at hPos0\n  change B0 = W ∘L Γ0 at hFactor\n  change ∀ v : HP0, (B0 v : L) = Q (U (projY (incl v))) at hB0\n  change ∀ v : HP, projY (v : L) = v at hPf\n  have hComplement (v : L) : (R0 v : L) = Q v := hR0 v\n  have hFactorApply (v : HP0) : (W (Γ0 v) : L) = Q (U (incl v)) := by\n    have hv := DFunLike.congr_fun hFactor v\n    change B0 v = W (Γ0 v) at hv\n    rw [← hv]\n    have hPu : projY (incl v) = incl v := hPf (v : HP)\n    exact (hB0 v).trans (congrArg (fun u : L => Q (U u)) hPu)\n  refine ⟨A0, Γ0, hA0, hPos0, hSquare0, W, hVadj, hFactorApply, R0, hComplement, ?_⟩\n  have hΓself : IsSelfAdjoint Γ0 := hPos0.isSelfAdjoint\n  have hPolar (v : Hperp) : W.adjoint (R0 (U v)) = -A0 (W.adjoint v) :=\n    DFunLike.congr_fun hIntertwine v\n  intro f _hf\n  exact compare_update_blocks HP Hperp HP0.subtypeL projY A C U ρ Γ0 A0 B0 W R0\n    rfl hUs hPA hD hBlock hΓself hFactor hR0 (fun v => v.property) hAmbient hPolar f\n\nend\n\nend AutoSamplingTheory.ExampleCases.ProximalBPS.ActualUpdateComponents\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A2.E27",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Appendix B.3, Lemma B.4, comparison immediately before and both components of (B.27)"
+    },
+    "statement": "Let $J$ be the stationary law of $(X,X+\\sqrt\\eta G)$, where $X$ has density proportional to $e^{-V}$ and $G$ is an independent standard Gaussian. On this law, compare the actual reflected PBPS update $Cf$ with the ideal update $g=U(P-Q)f$ for centered $f\\in L^2(J)$. Here $P$ is conditional expectation given the second coordinate, $Q=I-P$, $U$ is the pullback by reflection, $H$ is the actual time-$\\pi$ half-turn of the position at fixed second coordinate $y$, averaged over the conditional reference draw, Gaussian momentum and event clocks, and $D=QHQ$. On the centered macroscopic space set $A_0=PUP$ and $\\Gamma_0=(I-A_0^2)^{1/2}$. The polar factor $W$ satisfies $W\\Gamma_0=QUP$ on that space. Both errors come from one microscopic vector $w_\\rho$. The same adjoint $W^*$ maps that residual to the centered macroscopic space and defines the ideal polar coordinate.",
+    "formulae": [
+      {
+        "label": "Actual versus ideal update",
+        "tex": "\\begin{gathered}w_\\rho=\\rho Qf+(1-\\rho)(I+D)Qf,\\quad r_\\rho=W^*w_\\rho,\\\\ Cf-g=Uw_\\rho,\\\\ P(Cf)=Pg+\\Gamma_0r_\\rho,\\quad W^*Q(Cf)=W^*Qg-A_0r_\\rho.\\end{gathered}"
+      }
+    ],
+    "assumptions": [
+      "The state space is finite-dimensional and real with its Euclidean metric, Borel sets, and volume. The potential is $C^2$ and its Hessian lies between $\\alpha I$ and $\\beta I$, with $0<\\alpha\\le\\beta$.",
+      "The source fixes $0<\\rho\\le1/2$ in Appendix B.3 and $\\beta\\eta\\le c_0$ in Lemma B.4, with $\\eta>0$ throughout. The binding below records the broader local algebraic range of the Lean declaration.",
+      "The observable $f$ is a real square-integrable equivalence class with mean zero under the augmented law. The microscopic part is $Qf$ and need not equal $f$."
+    ],
+    "obligations": [
+      {
+        "id": "actual-update-components",
+        "label": "Prove the actual residual split and both projected updates from the same reflection."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "One residual yields both PBPS update components",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualUpdateComponents.actual_update_components",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E27",
+          "label": "Appendix B.3, Lemma B.4, (B.27)",
+          "scope": "The actual-minus-ideal update and the two components of the same error."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E7",
+          "label": "Appendix B.1, (B.7)",
+          "scope": "The actual reflected transition in conditional projection and microscopic block form."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E16",
+          "label": "Appendix B.2, (B.16)",
+          "scope": "The centered polar factor of the off-diagonal reflection block."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.SS3.p5.6",
+          "label": "Polar intertwining before (B.21)",
+          "scope": "The adjoint polar component of a reflected microscopic vector has the negative compressed reflection block."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualUpdateComponents"
+      ],
+      "assumptions": [
+        "The state space is finite-dimensional and real with its Euclidean metric, Borel sets, and volume. The potential is $C^2$ and its Hessian lies between $\\alpha I$ and $\\beta I$, with $0<\\alpha\\le\\beta$.",
+        "Use $\\eta>0$, $\\beta\\eta\\le1$, and a state-independent $0<\\rho<1$. These are the ranges of the existing polar factor and actual kernel, and apply here to the exact identities only.",
+        "The observable $f$ is a real square-integrable equivalence class with mean zero under the augmented law. The microscopic part is $Qf$ and need not equal $f$."
+      ],
+      "statement": "Let $J$ be the stationary law of $(X,X+\\sqrt\\eta G)$, where $X$ has density proportional to $e^{-V}$ and $G$ is an independent standard Gaussian. On this law, compare the actual reflected PBPS update $Cf$ with the ideal update $g=U(P-Q)f$ for centered $f\\in L^2(J)$. Here $P$ is conditional expectation given the second coordinate, $Q=I-P$, $U$ is the pullback by reflection, $H$ is the actual time-$\\pi$ half-turn of the position at fixed second coordinate $y$, averaged over the conditional reference draw, Gaussian momentum and event clocks, and $D=QHQ$. On the centered macroscopic space set $A_0=PUP$ and $\\Gamma_0=(I-A_0^2)^{1/2}$. The polar factor $W$ satisfies $W\\Gamma_0=QUP$ on that space. Both errors come from one microscopic vector $w_\\rho$. The same adjoint $W^*$ maps that residual to the centered macroscopic space and defines the ideal polar coordinate.",
+      "formula": "\\begin{gathered}w_\\rho=\\rho Qf+(1-\\rho)(I+D)Qf,\\quad r_\\rho=W^*w_\\rho,\\\\ Cf-g=Uw_\\rho,\\\\ P(Cf)=Pg+\\Gamma_0r_\\rho,\\quad W^*Q(Cf)=W^*Qg-A_0r_\\rho.\\end{gathered}",
+      "steps": [
+        {
+          "title": "Use the same reflection for both updates",
+          "text": "The transition and polar decomposition are built separately on the same joint law. Each reflection represents composition with the same involution. For each input the two outputs agree almost everywhere, so the two operators on L² coincide.",
+          "formula": "U_{\\mathrm{polar}}f=f\\circ F=U_{\\mathrm{actual}}f\\quad J\\text{-a.e.},\\qquad F(x,y)=(x,2x-y).",
+          "detail": "Equality in L² identifies the operators without choosing pointwise values of a conditional expectation class.",
+          "lean": "  have hSameReflection : U' = U := by\n    apply LinearIsometry.ext\n    intro f\n    exact Lp.ext ((hU' f).trans (hU f).symm)\n  subst U'\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualUpdateComponents.lean",
+            "source_raw_sha256": "4ffc592184f1709a311a9f0afbe2ad17cddd0d281d368a0895f08c929394c5b4",
+            "exact_code_raw_sha256": "1752cc0ee2406b5f7806662e51d67b580da9a8cc11202922a73dbd27719c6893",
+            "start_line": 372,
+            "end_line": 376
+          }
+        },
+        {
+          "title": "Project one reflected microscopic vector",
+          "text": "On a microscopic vector, the upper-right block is the adjoint of the off-diagonal reflection block. Its polar factor gives the macro projection. The lower-right block followed by the centered polar adjoint gives the second component with a minus sign.",
+          "formula": "P(Uw)=\\Gamma_0W^*w,\\qquad W^*Q(Uw)=-A_0W^*w\\quad(w\\in\\ker P).",
+          "detail": "The first formula is read in ambient L² by inclusion; the second applies the inherited reflection intertwining.",
+          "lean": "  have hMacro (v : N) : P (U v) = (HP.subtypeL ∘L i0) (Γ0 (W.adjoint v)) := by\n    have hQv : Q (v : L) = v := by\n      change (v : L) - P v = v\n      rw [hNull, sub_zero]\n    have hBB : HP.subtypeL (BB.adjoint v) = P (U v) := by\n      simp only [BB, ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp,\n        hPself.adjoint_eq, hUs.adjoint_eq, hQAdj, HP.adjoint_subtypeL,\n        ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, hQv]\n      change HP.starProjection (P (U v)) = P (U v)\n      rw [← hProj]\n      exact DFunLike.congr_fun hPP (U v)\n    have hLift : BB.adjoint v = i0 (B0.adjoint (R0 v)) := hAmbient v\n    have hBAdj : B0.adjoint = Γ0 ∘L W.adjoint := by\n      rw [hFactor, ContinuousLinearMap.adjoint_comp, hΓ0.adjoint_eq]\n    rw [hLift, hRself, hBAdj] at hBB\n    exact hBB.symm\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualUpdateComponents.lean",
+            "source_raw_sha256": "4ffc592184f1709a311a9f0afbe2ad17cddd0d281d368a0895f08c929394c5b4",
+            "exact_code_raw_sha256": "18f6720b350db7b44e17a962b3f19e27bf35fd8fe330eb3773db74c7b67888dc",
+            "start_line": 61,
+            "end_line": 76
+          }
+        },
+        {
+          "title": "Subtract the ideal update and keep the same residual",
+          "text": "Insert the actual factorization and cancel the shared macro term against the ideal update. The complementary projection is idempotent and the half-turn compression preserves its range, so the remaining vector belongs to the microscopic space.",
+          "formula": "Cf-g=U\\bigl(Qf+(1-\\rho)D Qf\\bigr)=Uw_\\rho.",
+          "detail": "The code uses the canonical microscopic subtype. The factor ρ in the split accounts for the refreshment term, and both pieces use the same half-turn.",
+          "lean": "  have hw : (w : L) = Q f + (1 - ρ) • D f := by\n    have hDQ : D (Q f) = D f := by\n      have hQQ : Q (Q f) = Q f := by\n        change (f - P f) - P (f - P f) = f - P f\n        rw [map_sub, show P (P f) = P f from DFunLike.congr_fun hPP f, sub_self, sub_zero]\n      change Q (A (Q (Q f))) = Q (A (Q f))\n      rw [hQQ]\n    have hComplement (v : L) : (R0 v : L) = Q v := hR0 v\n    simp only [w, fperp, Submodule.coe_add, Submodule.coe_smul, hR_D, hComplement, hDQ]\n    module\n  have hDiff : C f - g = U (w : L) := by\n    have hCf : C f = U (P f + (1 - ρ) • D f) := DFunLike.congr_fun hBlock f\n    rw [hCf, show g = U (P f - Q f) from rfl, ← map_sub, hw]\n    congr 1\n    abel\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualUpdateComponents.lean",
+            "source_raw_sha256": "4ffc592184f1709a311a9f0afbe2ad17cddd0d281d368a0895f08c929394c5b4",
+            "exact_code_raw_sha256": "8fa125125432957d354cf575b9429f7d57e2465a6053f54439d9d1d354cca6dc",
+            "start_line": 77,
+            "end_line": 91
+          }
+        },
+        {
+          "title": "Add back the two ideal components",
+          "text": "Linearity of the polar adjoint splits the residual into its refreshment and half-turn pieces. Project the actual-minus-ideal identity and move the two ideal terms to the right-hand sides.",
+          "formula": "\\begin{aligned}r_\\rho&=\\rho W^*Qf+(1-\\rho)W^*(I+D)Qf,\\\\P(Cf)&=Pg+\\Gamma_0r_\\rho,\\\\W^*Q(Cf)&=W^*Qg-A_0r_\\rho.\\end{aligned}",
+          "detail": "Both equations follow from the very same vector in the microscopic subtype.",
+          "lean": "  refine ⟨by simp [rρ, w, r], hDiff, ?_, ?_⟩\n  · have h := congrArg P hDiff\n    rw [map_sub, hMacro] at h\n    exact sub_eq_iff_eq_add'.mp h\n  · have h := congrArg (fun u => W.adjoint (R0 u)) hDiff\n    change W.adjoint (R0 (C f - g)) = W.adjoint (R0 (U w)) at h\n    rw [map_sub, map_sub, hIntertwine] at h\n    simpa only [sub_eq_add_neg] using sub_eq_iff_eq_add'.mp h\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualUpdateComponents.lean",
+            "source_raw_sha256": "4ffc592184f1709a311a9f0afbe2ad17cddd0d281d368a0895f08c929394c5b4",
+            "exact_code_raw_sha256": "3f1c02a488ea51e18bb5d0df95126f318f1c6f720a281b1ea7727e8e9b82e352",
+            "start_line": 92,
+            "end_line": 100
+          }
+        }
+      ],
+      "lean_statement": "The literal PBPS transition and the ideal reflected update have both projected differences in (B.27).",
+      "lean_proof": "Identify the reflection as the same L² operator. Apply the two reflection block identities to the literal microscopic residual.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualUpdateComponents.compare_update_blocks"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ReflectionIntertwining.actual_reflection_intertwining"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Lp.ext",
+        "ContinuousLinearMap.adjoint_comp",
+        "Submodule.adjoint_subtypeL",
+        "Submodule.isIdempotentElem_starProjection"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualUpdateComponents.actual_update_components",
+      "role": "proof-edge",
+      "supports": [
+        "actual-update-components"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "A finite-dimensional Euclidean state with the source Hessian sandwich and centered real L² input.",
+        "lean": "Coordinate-free finite-dimensional real inner-product Borel space with the same standing Hessian sandwich, Gaussian augmentation and centered input."
+      },
+      {
+        "source": "The surrounding B.3–B.4 argument uses ρ≤1/2 and βη≤c₀.",
+        "lean": "The local (B.27) identities use 0<ρ<1 and βη≤1."
+      },
+      {
+        "source": "Coherent reflected and ideal operators on the same joint law.",
+        "lean": "The actual kernel and polar factor are constructed internally. The two reflection isometries are proved identical by their almost-everywhere pullback representations."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "10574ecd39af03ad4b5402b22accea97ec0f7c7b84253ec929d4ece578d933f5"
+}

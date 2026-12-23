@@ -134,8 +134,25 @@ class CompanionTests(unittest.TestCase):
         self.assertIn('dagger',proxy['formula'])
         self.assertIn('Only the proxy',proxy['boundary'])
         self.assertIn('TV proximity alone cannot',m['composition']['theorems'][0]['steps'][-1]['text'])
-        pbps=next(row for row in m['cases'] if row['id']=='ASTIS-SW-PBPS-2026')['theorems'][0]
-        self.assertIn('discrete augmented',pbps['boundary'])
+        pbps = next(row for row in m['cases'] if row['id'] == 'ASTIS-SW-PBPS-2026')
+        routes = {theorem['id']: theorem for theorem in pbps['theorems']}
+        self.assertIn('ideal augmented transition', routes['pbps-ideal-block-convergence']['boundary'])
+        self.assertIn('expected query bound (4.20)', routes['pbps-warm']['boundary'])
+
+    def test_composition_includes_the_exact_reviewed_proof_excerpts(self):
+        from html import unescape
+
+        composition = companion.load()['composition']['theorems'][0]
+        for step in composition['steps'][1:]:
+            with self.subTest(step=step['title']):
+                lesson = ROOT / 'website/content/declaration_lessons' / (step['support_item'] + '.json')
+                unit, = json.loads(lesson.read_text())['units']
+                self.assertEqual(step['compiled_support'], [unit['declaration']])
+                folds = {entry['title']: entry['lean'] for entry in unit['steps']}
+                html = unescape(companion.lean_step_fold(step))
+                self.assertIn('<details class="companion-lean">', html)
+                for title in step['exact_lesson_steps']:
+                    self.assertIn(folds[title], html)
 
     def test_paper_support_links_resolve_to_the_named_declarations(self):
         model = companion.load()

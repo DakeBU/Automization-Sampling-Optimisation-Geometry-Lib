@@ -1,0 +1,55 @@
+{
+  "semantic_slots": {
+    "objects": {
+      "original": "The scalar majorant from the preceding display is the supremum of r/(t²+r²) over real r in [1,K]. The final display integrates the three formulas for that majorant.",
+      "reconstructed": "The decoded F_K is the real supremum of precisely these quotients. The Lean expression is sSup of the image of Icc 1 K under r ↦ r/(t²+r²).",
+      "relation": "equivalent",
+      "evidence": "The image is nonempty because it contains the value at r=1. It has an attained greatest element since the quotient is continuous on [1,K], with t²+r²>0 there. The imported resolvent_ratio_csSup proves this via IsGreatest.csSup_eq. The integral targets the scalar majorant on the right of the paper’s inequality."
+    },
+    "domains": {
+      "original": "Integration in real t from zero to infinity, with real r in the closed interval [1,K], using dt.",
+      "reconstructed": "Lebesgue integration over Ioi 0 with default volume on ℝ, and a supremum over Icc 1 K with endpoints included.",
+      "relation": "equivalent",
+      "evidence": "Lebesgue measure of {0} is zero, so including it has no effect. For positive t the cuts at 1 and K likewise carry no mass. In Lean the disjoint partition is (0,1], (1,K], (K,∞). The r interval remains closed throughout."
+    },
+    "quantifiers": {
+      "original": "For the scalar evaluation, K=M/m with 0<m≤M. The supremum ranges over all r in [1,K] for the integration variable t.",
+      "reconstructed": "For every real K≥1, the same supremum is formed for each t on the positive ray and integrated there.",
+      "relation": "equivalent",
+      "evidence": "The source normalization provides K≥1 and imposes no other scalar restriction. Every real K≥1 is a ratio of the stated form by taking m=1 and M=K. The integration and supremum bind their respective variables."
+    },
+    "assumptions": {
+      "original": "The scalar computation inherits K≥1 from the normalized operator bounds. Operator and Hilbert-space hypotheses explain the origin and use of the majorant.",
+      "reconstructed": "The only condition beyond K being real is 1≤K.",
+      "relation": "same",
+      "evidence": "Lean derives K>0 at line 18, positivity on the reciprocal interval from t≥1, and nonzero denominators for the tail rescaling at lines 39–43. Integrability is proved as a conclusion. These cover the scalar proof while the surrounding operator inputs stay on the operator comparison path."
+    },
+    "conclusion": {
+      "original": "The normalized sum of the three finite scalar integrals equals 1+log(K)/π.",
+      "reconstructed": "The scalar supremum function is Lebesgue integrable over (0,∞) and 2/π times that integral equals 1+ln(K)/π.",
+      "relation": "explicit-elaboration",
+      "evidence": "The source’s finite improper integral is identified with the set integral by absolute integrability. Mathlib’s intervalIntegral_tendsto_integral_Ioi gives the limit of the truncations on [0,b] as b→∞ under the first conjunct at Lean lines 62–64. Thus the numerical equality retains the same finite interpretation and is justified independently of the convention for undefined Bochner integrals."
+    },
+    "scopes": {
+      "original": "The final scalar equality in the proof of Lemma D.4 uses the piecewise envelope from the preceding display on the positive integration ray.",
+      "reconstructed": "A scalar calculation over (0,∞), including K=1, within the operator argument’s scope.",
+      "relation": "same",
+      "evidence": "The extracted edge joins the envelope formula to the finite scalar integral used in the displayed upper bound for ‖AB⁻¹A‖. The vector quotient comparison and the operator-valued resolvent representation comprise upstream source steps for that bound, outside this edge. At K=1 the scalar supremum is over {1} and the middle interval is empty."
+    },
+    "constant_dependencies": {
+      "original": "The normalization and final value are respectively 2/π and 1+log(K)/π, depending on the operator bounds only through K.",
+      "reconstructed": "Lean uses 2/Real.pi and 1+Real.log K/Real.pi. Real.log is the natural logarithm.",
+      "relation": "same",
+      "evidence": "The pieces evaluate to π/4, log(K)/2, and π/4. In the tail u=t/K yields K/(t²+K²)=K⁻¹/(1+u²) and dt=K du, so the Jacobian removes the rescaling factor. The two arctangent pieces sum to π/2 and produce the constant 1."
+    }
+  },
+  "deltas": [],
+  "verdict": "equivalent-after-elaboration",
+  "repairs": [],
+  "reviewer": "/root/d4_integral_source_review",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "review_evidence": "Independently opened Chen–Chewi–Lu–Zhang arXiv:2609.06905v1, Appendix D.3, https://arxiv.org/html/2609.06905v1#A4.Ex9 and https://arxiv.org/html/2609.06905v1#A4.Ex10. The derivative of the scalar quotient with respect to r is (t²−r²)/(t²+r²)². For positive t and r the quotient increases up to r=t and decreases thereafter, giving the three maximizing choices by restricting to [1,K]. At 1 the first and middle formulas both give 1/2, and at K the middle and tail formulas both give 1/(2K). At K=1 the two finite cut points coincide, the log contribution is zero, and the remaining two contributions each equal π/4. The reviewed Statement Seal and Source Proof Graph preserve the source order from normalization, through the pointwise envelope and its finite scalar integral, to the enclosing operator inequality. The integrability argument fills in the convergence implicit in the source. Confirmed the candidate lesson’s six formula steps against the live Lean module. Lines 19–38 rewrite the three branches on the disjoint measurable pieces, including the reassigned point at 1. Lines 39–64 prove finiteness using the integrable Cauchy kernel, continuity on [1,K], and positive tail scaling. Lines 65–67 evaluate the first interval using arctan at 0 and 1. Lines 68–71 integrate the reciprocal between positive endpoints. Lines 72–78 replace t by u=t/K using b=K⁻¹ in integral_comp_mul_left_Ioi', map the lower endpoint to 1, and evaluate the open-ray integral by π/2−arctan(1). Lines 79–85 perform disjoint set-integral additivity and the 2/π normalization. For each step the reader excerpt and both recorded SHA-256 digests match the checked line range and the whole live Lean module byte for byte. Checked workspace basis 5323d9a89cc1c48febacf7d542640505c9a36659 with the candidate module bytes at SHA-256 a6f1a838edbc4b3cfbaad3668b17d9337c8915c012d7919dda793b31a995f450 and the packet-pinned Lean 4.33.0 toolchain and dependency manifest. Both lake build Tests.ProximalBPSResolventRatioIntegral and direct lake env lean Tests/ProximalBPSResolventRatioIntegral.lean succeeded. The tests exercise K=1 and K=2 and print only propext, Classical.choice, and Quot.sound for this theorem. A targeted scan of the candidate and envelope source files found no fake-closure markers.",
+  "reviewer_packet_sha256": "f44733ffc9430ce9affac76b90369646f0aeb46d2cf4a29f85d1c686c16de560",
+  "review_run_sha256": "764d2b60127028c6f77ec29cfb724fe2f4f4997d3e124bccca6e8606296d64bc"
+}

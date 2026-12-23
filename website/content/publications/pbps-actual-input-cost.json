@@ -1,0 +1,63 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "pbps-actual-input-cost",
+      "library": "samplewiki-route",
+      "chapter": "sphmc-01",
+      "chapter_path": "example-cases/samplewiki/companions/smoothed-picard-hmc.html",
+      "title": "Expected gradient queries of PBPS from the actual input law",
+      "source": {
+        "wording_status": "faithful paraphrase",
+        "url": "https://arxiv.org/html/2609.06906v1#S7.SS2",
+        "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+        "edition": "arXiv:2609.06906v1",
+        "anchor": "SPHMC §7.2, final PBPS cost in the proof of Theorem 1.3; PBPS Algorithm 2, (4.19)–(4.20)."
+      },
+      "statement": "Start optimized Algorithm 2 at any Borel probability law a and count every gradient query made before its prescribed horizon, including unsuccessful proximal searches. Its path law has mass one, its total query count is measurable, and its expectation satisfies the following bounds.",
+      "assumptions": [
+        "Let E be a nonzero finite-dimensional real Euclidean space, write \\(d=\\dim E\\), and assume \\(V\\in C^2(E)\\) with \\(0<\\alpha I\\preceq\\nabla^2 V\\preceq\\beta I\\). Write \\(\\kappa=\\beta/\\alpha\\).",
+        "Choose \\(\\Delta\\ge 1\\) and \\(0<\\varepsilon<1/4\\). Put \\(L=\\Delta+\\log(10^{20}d\\kappa/\\varepsilon)\\) and \\(\\eta=10^{-12}/[\\beta(\\sqrt{dL}+L)]\\). Here Δ tunes the algorithm. The starting law a can even be a point mass.",
+        "Take \\(K=10^5\\), \\(\\ell=K[\\Delta+\\log(Kd\\kappa/(\\varepsilon\\alpha\\eta))]\\), \\(Q=\\lceil K\\log(\\kappa\\ell)\\rceil\\), and \\(c=K\\beta\\eta(\\sqrt{d\\ell}+\\ell)\\). The horizon is \\(T=\\lceil K(\\Delta+\\log(4/\\varepsilon))\\rceil\\lceil5100\\sqrt{\\log(e/(\\alpha\\eta))/(\\alpha\\eta)}\\rceil\\). Each transition uses independent new draws."
+      ],
+      "formulae": [
+        {
+          "label": "Total expected gradient queries",
+          "tex": "\\mathbb E_a N_{\\nabla V}\\le T[Q+1+2e^2+1+\\pi c]\\le 10^{26}\\sqrt\\kappa\\,(d+L)^{1/4}L^{3/4}[\\Delta+\\log(4/\\varepsilon)]\\log(\\kappa L)."
+        }
+      ],
+      "obligations": [
+        {
+          "id": "actual-query-cost",
+          "label": "Bound the expectation of the implemented PBPS query count under the actual starting probability measure."
+        }
+      ],
+      "bindings": [
+        {
+          "role": "proof-edge",
+          "audit_id": "ASTIS-RT-20261218-PBPSActualInputCost",
+          "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputCost.actual_input_query_bound",
+          "cell": "ASTIS-SW-PBPS-actual-input-cost",
+          "boundary": "The bound covers the PBPS call from the implemented producer’s input law, whatever that law is. The SPHMC producer’s law, its own expected cost, and the accuracy guarantee of the composition require their own declarations.",
+          "supports": [
+            "actual-query-cost"
+          ],
+          "assumption_deltas": [
+            {
+              "source": "PBPS Corollary 4.4 assumes order-two warmth for its joint accuracy and cost claim. SPHMC §7.2 runs the PBPS phase from the implemented law; its comparison law has the divergence estimate.",
+              "lean": "For the cost conclusion the input can be any probability measure at the same optimized parameter settings.",
+              "classification": "generalization",
+              "reason": "The solver, RGO and clock bounds are uniform in the current state. Iterated conditioning proves this extension directly."
+            },
+            {
+              "source": "The paper bounds the expectation up to universal constants.",
+              "lean": "The bound displays explicit admissible constants, including a factor one million in front of the formal optimized expression.",
+              "classification": "same",
+              "reason": "The optimized dimension, accuracy and condition-number dependence is preserved."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

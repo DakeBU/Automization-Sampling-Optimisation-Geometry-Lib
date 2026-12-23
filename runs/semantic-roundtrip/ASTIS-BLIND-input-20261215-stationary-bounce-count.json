@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-268eb94e18a660c0",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ : Measure E := stdGaussian E\n    let M : E → Measure ((E × E) × (ℕ → ℝ)) := fun y => ((q y).prod γ).prod P\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let π : Measure (E × E) := Measure.map\n      (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    let count : E → E → (E × E) → (ℕ → ℝ) → ℕ∞ := fun y xRef z₀ sample =>\n      {n : ℕ | eventTime y xRef z₀ (ε sample) (n + 1) ≤ (tπ : WithTop ℝ≥0)}.encard\n    IsProbabilityMeasure π ∧ (∀ y : E, IsProbabilityMeasure (M y)) ∧\n      Measurable (fun a : ((E × E) × (E × E)) × (ℕ → ℝ) =>\n        (count a.1.1.1 a.1.1.2 a.1.2 a.2 : ℝ≥0∞)) ∧\n      ∫⁻ z, ∫⁻ w, (count z.2 w.1.1 (z.1, w.1.2) w.2 : ℝ≥0∞) ∂M z.2 ∂π ≤\n        ENNReal.ofReal (2 * Real.pi * β * η * Real.sqrt (finrank ℝ E))",
+    "statement_sha256": "268eb94e18a660c0874095f5175a1c17b01b23bfcb6443981632e365732c2d7d",
+    "compiled": true,
+    "approved_definition_context": [
+      "E is a finite-dimensional real inner-product space with its Borel sets and its canonical volume; dimension zero is allowed. gradient is the gradient for the inner product, and fderiv is the Fréchet derivative, which is zero where a function is not differentiable. The assumptions on V are literal hypotheses of the statement.",
+      "Real division by zero is zero. Real.toNNReal is the positive part, and subtraction of nonnegative reals is truncated at zero. WithTop adds a largest element ⊤; untopD 0 returns a finite value unchanged and 0 for ⊤. Sum.inl is a live record of a time and a state, and Sum.inr the stopped record.",
+      "Measure.tilted m h is the measure with density proportional to exp(h) with respect to m, divided by the integral of exp(h). The definition itself does not assert that this integral is positive and finite.",
+      "hittingAfter f D 0 a is the infimum of the times t ≥ 0 at which f t a lies in D, and ⊤ if there is no such time.",
+      "Measure.infinitePi is the product law on sequences, expMeasure 1 the exponential law with rate one on the real line, and stdGaussian E the centred Gaussian law with identity covariance.",
+      "Measure.map is the pushforward and prod the product measure. IsProbabilityMeasure says that the total mass is one.",
+      "Set.encard is the number of elements of a set as an element of {0, 1, 2, …, ∞}. Such a number is read as an element of [0,∞] inside an integral.",
+      "∫⁻ is the integral of a function with values in [0,∞], and ENNReal.ofReal is the positive part of a real number as an element of [0,∞]. For a function that is not known to be measurable, ∫⁻ is the supremum of the integrals of the measurable functions below it.",
+      "Real.sqrt is the nonnegative square root, Real.pi the circle constant and finrank ℝ E the dimension of E. A natural number in a real expression is read as a real number.",
+      "The let bindings define objects; a name does not prove the property that it suggests."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "e17568462acc0f9f3741d09ff16328da2cc8a7e4ab579381c1a77f530540ae85"
+}

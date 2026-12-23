@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "base_commit": "a5a111c57600314010f6319f9ee53c6812dc80ea",
+  "source": "https://arxiv.org/html/2609.06905v1#S4.Thmtheorem2",
+  "source_anchor": "Section 4.2, Proposition 4.2 (Capped-rate approximation and query cost), (4.6) and (4.7), with its proof in Appendix A.3.",
+  "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.CappedHalfTurn.capped_half_turn",
+  "exact_public_header": "theorem capped_half_turn\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1)\n    (hsmall : (β : ℝ) * η * Real.sqrt (finrank ℝ E) ≤ 1 / 7) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let ideal : E → E → (E × E) → (ℕ → ℝ) → E × E := fun y xRef z₀ sample =>\n      (record y xRef z₀ (ε sample)\n        (sInf {n | (tπ : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)})).elim\n        (fun a => Φ y xRef (Real.pi - a.1) a.2) (fun _ => z₀)\n    let pass : ℝ → E → E → ℝ × ℝ → ℝ × (E × E) × ℕ → ℝ × (E × E) × ℕ := fun L y xRef a s =>\n      if s.1 < Real.pi then\n        let u := min a.1 (Real.pi - s.1)\n        let z := Φ y xRef u s.2.1\n        if s.1 + u < Real.pi then\n          (s.1 + u, if a.2 ≤ min 1 (rate xRef z / L) then S xRef z else z, s.2.2 + 1)\n        else (s.1 + u, z, s.2.2)\n      else s\n    let loop : ℝ → E → E → (E × E) → (ℕ → ℝ × ℝ) → ℕ → ℝ × (E × E) × ℕ := fun L y xRef z₀ ω n =>\n      Nat.rec (0, z₀, 0) (fun k s => pass L y xRef (ω k) s) n\n    let capped : ℝ → E → E → (E × E) → (ℕ → ℝ × ℝ) → (E × E) × ℕ := fun L y xRef z₀ ω =>\n      (loop L y xRef z₀ ω (sInf {n | Real.pi ≤ (loop L y xRef z₀ ω n).1})).2\n    let Q : ℝ → Measure (ℕ → ℝ × ℝ) := fun L =>\n      Measure.infinitePi fun _ : ℕ => (expMeasure L).prod (volume.restrict (Set.Icc 0 1))\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ : Measure E := stdGaussian E\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let π : Measure (E × E) := Measure.map\n      (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    let D₂ : Measure (E × E) → Measure (E × E) → EReal := fun ν ν' =>\n      if ν ≪ ν' then ENNReal.log (∫⁻ z, ν.rnDeriv ν' z ^ 2 ∂ν') else ⊤\n    let ℓ : ℝ → ℝ → ℝ := fun ξ Δ => 4 * (Δ + Real.log (1 / ξ))\n    let cap : ℝ → ℝ → ℝ := fun ξ Δ =>\n      4 * β * η * (Real.sqrt (finrank ℝ E * ℓ ξ Δ) + ℓ ξ Δ)\n    IsProbabilityMeasure π ∧ (∀ y : E, IsProbabilityMeasure (q y)) ∧\n    Measurable (fun a : ((E × E) × (E × E)) × (ℕ → ℝ) => ideal a.1.1.1 a.1.1.2 a.1.2 a.2) ∧\n    (∀ L : ℝ, 0 < L → IsProbabilityMeasure (Q L) ∧\n      Measurable (fun a : ((E × E) × (E × E)) × (ℕ → ℝ × ℝ) =>\n        capped L a.1.1.1 a.1.1.2 a.1.2 a.2) ∧\n      ∀ y xRef : E, ∀ z₀ : E × E,\n        (∀ᵐ ω ∂Q L, ∃ n : ℕ, (loop L y xRef z₀ ω n).1 = Real.pi) ∧\n        ∫⁻ ω, ((capped L y xRef z₀ ω).2 : ℝ≥0∞) ∂Q L = ENNReal.ofReal (Real.pi * L)) ∧\n    ∀ ξ Δ L : ℝ, 0 < ξ → ξ < 1 / 2 → 1 ≤ Δ → cap ξ Δ ≤ L → 0 < L ∧\n      ∃ Γ : Kernel (((E × E) × E) × E) ((ℕ → ℝ) × (ℕ → ℝ × ℝ)), IsMarkovKernel Γ ∧\n        (∀ s : ((E × E) × E) × E, (Γ s).fst = P ∧ (Γ s).snd = Q L) ∧\n        ∀ ν₀ : Measure (E × E), IsProbabilityMeasure ν₀ → D₂ ν₀ π ≤ (Δ : EReal) →\n          ∫⁻ z, ∫⁻ xRef, ∫⁻ p₀, Γ ((z, xRef), p₀) {w | (ideal z.2 xRef (z.1, p₀) w.1).1 ≠\n            (capped L z.2 xRef (z.1, p₀) w.2).1.1} ∂γ ∂q z.2 ∂ν₀ ≤ ENNReal.ofReal ξ",
+  "header_sha256": "457e07324373bfc774bc580371b94a0a427ab8f8c8815b633102441ccafc3485",
+  "digest_convention": "Exact UTF-8 header without trailing newline.",
+  "binder_audit": [
+    "TYPING: E is a finite-dimensional real inner-product space with its Borel sigma-algebra.",
+    "STANDING: V is twice continuously differentiable with α‖v‖² ≤ D²V(x)(v,v) ≤ β‖v‖² and 0 < α ≤ β, (1.1).",
+    "STANDING: 0 < η and βη ≤ 1, Section 2.2.",
+    "SOURCE: βη√d ≤ c_evt, with c_evt = 1/7.",
+    "No other hypothesis. ξ, Δ, L and ν₀ are quantified in the conclusion."
+  ],
+  "definition_audit": [
+    "P, ε, c, Φ, S, rate, Λ, τ, next, record and eventTime are the definitions of the ideal half-turn process in the earlier entries.",
+    "ideal is the state at time π: the flow from the last event before π. If infinitely many events occurred before π, it would be defined differently; this has probability zero.",
+    "pass, loop and capped are the capped-rate simulation of Section 4.2, with one step of the counter at each candidate before time π.",
+    "ℓ and cap are (4.6) with K_evt = 4. D₂ is (2.16) at s = 2."
+  ],
+  "source_proof_graph": [
+    "The two paths agree until the first event of the excess rate, so the mean number of such events bounds the probability that they separate.",
+    "Stationarity and (A.11) bound this number at equilibrium.",
+    "The Cauchy–Schwarz inequality changes the starting law from π_η to ν₀.",
+    "The proposal clock has πλ̄ arrivals on average, and each costs one query."
+  ],
+  "freeze_record": "The header was fixed before the blind reconstruction. The measurability of the ideal final state was added, and the initial momentum became part of the shared data, before any reconstruction was made.",
+  "reuse_search": [
+    "Samplinglib ExampleCases/ProximalBPS: the constructed ideal process with its compensator and stationarity, and Lemma A.3. No declaration treats a truncated rate or a simulation loop.",
+    "Samplinglib TechnicalLemmas: PoissonThinning and MaximalCoupling were added for this proof and are stated in general form.",
+    "Pinned Mathlib: the Hölder inequality, Radon–Nikodym derivatives and kernels."
+  ],
+  "real_consumers": [
+    "Theorem 4.3: the error of the capped rate in each of the T steps, and the expected query count (4.12).",
+    "Corollary 4.4, through Theorem 4.3."
+  ],
+  "consumer": "Theorem 4.3: the error of the capped rate in each of the T steps, and the expected query count (4.12).",
+  "truth_boundary": "Proposition 4.2 in full with c_evt = 1/7 and K_evt = 4, for the constructed ideal process and the simulation loop of Section 4.2. The approximate oracle and the full chain are not included."
+}

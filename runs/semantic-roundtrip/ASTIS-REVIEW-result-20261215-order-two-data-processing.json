@@ -1,0 +1,117 @@
+{
+  "semantic_slots": {
+    "objects": {
+      "original": "The Rényi divergence D₂ of order two from (2.16), with the value +∞ without absolute continuity. The laws ν_k = ν₀𝒦^k of the ideal chain, their images ν_k⁺ under the reflection (x,y) ↦ (x,2x−y), and the invariant law π_η.",
+      "reconstructed": "Two finite measures ν and π on a measurable space, a Markov kernel κ, and the measures νκ and πκ after one step. The logarithm of ∫(dν/dπ)²dπ if ν ≪ π, and +∞ otherwise; the same for νκ and πκ.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 58–64. The value ⊤ in lines 62–64 is the convention of Section 2.3 after (2.16). The paper's objects are special cases: κ = 𝒦 with πκ = π, and the reflection as a deterministic kernel. My scratch file LitC.lean defines D₂ as in (2.16) and applies the theorem to them."
+    },
+    "domains": {
+      "original": "Probability measures on ℝ^d × ℝ^d.",
+      "reconstructed": "Finite measures on arbitrary measurable spaces. The space after the step may be a different one.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 37 and 58–59. Probability measures are finite, so this only extends the range. For probability measures I also derived D₂ ≥ 0 from the theorem (LitC.lean)."
+    },
+    "quantifiers": {
+      "original": "For every step 0 ≤ k < T of the chain.",
+      "reconstructed": "For all measurable spaces, all finite measures ν and π and all Markov kernels κ. One step is treated.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 58–59. Since ν_{k+1} = ν_k𝒦 and π_η𝒦 = π_η, induction over k gives the bound along the chain. My theorem warm_start_line in LitC.lean proves it for every k."
+    },
+    "assumptions": {
+      "original": "𝒦 is a Markov kernel that preserves π_η, and the reflection is a bijection that preserves π_η. The definition of D₂ also covers laws that are not absolutely continuous.",
+      "reconstructed": "κ is a Markov kernel, and ν and π are finite. Part (A) assumes ν ≪ π. Part (B) assumes nothing more.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 58–60 and 62–64. The theorem does not ask that κ preserves π; it compares with πκ. For πκ = π this is the paper's case."
+    },
+    "conclusion": {
+      "original": "D₂(ν_k⁺‖π_η) = D₂(ν_k‖π_η) ≤ D₂(ν₀‖π_η).",
+      "reconstructed": "If ν ≪ π, then νκ ≪ πκ and ∫(d(νκ)/d(πκ))²d(πκ) ≤ ∫(dν/dπ)²dπ. In every case D₂(νκ‖πκ) ≤ D₂(ν‖π), as an inequality in [−∞,∞].",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 60–64. The theorem warm_start_line in LitC.lean derives the whole line of the paper, equality included, from this theorem alone. It assumes that 𝒦 is a Markov kernel with π𝒦 = π and that the reflection is a measurable involution that preserves π."
+    },
+    "scopes": {
+      "original": "One line in the proof of Theorem 4.3. It names a standard fact and applies it to the chain and to the reflection.",
+      "reconstructed": "The standard fact, for one step of a kernel. Nothing is claimed about equality, other orders or a chain.",
+      "relation": "explicit-elaboration",
+      "evidence": "Boundary of the lesson. The applications that Theorem 4.3 needs are made in ImplementableSampler.lean, lines 936–981. The test derives (2.18) by using the theorem in both directions (Tests/OrderTwoDataProcessing.lean, lines 18–32)."
+    },
+    "constant_dependencies": {
+      "original": "The inequality contains no constant.",
+      "reconstructed": "The inequalities contain no constant.",
+      "relation": "same",
+      "evidence": "Lean lines 60–64; the displayed line before (4.14)."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "Lean proves the inequality for finite measures on arbitrary measurable spaces. The paper uses it for probability laws on ℝ^d × ℝ^d. This only extends the range. If both measures are probability laws, the two sides are the divergences of (2.16).",
+      "evidence": "Lean lines 58–64; (2.16); first row of the publication file."
+    },
+    {
+      "slot": "scopes",
+      "severity": "informational",
+      "description": "The equality for the reflection, the iteration along the chain and the equality (2.18) are not part of the Lean statement. They follow from it. For the two equalities one uses the theorem in both directions, and for the chain one uses induction. The reader text says that these applications are not part of the statement.",
+      "evidence": "Boundary of the lesson; warm_start_line in LitC.lean; Tests/OrderTwoDataProcessing.lean, lines 18–32."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "Lean also states νκ ≪ πκ and the inequality for the second moments. The paper leaves this implicit. The second step of the lesson uses νκ ≪ πκ, but no step proves it. It follows from one library theorem, which the lesson names only in its list of Mathlib results. Lean line 67 applies this theorem and is in no excerpt. The Lean theorem is correct; only the explanation has this gap.",
+      "evidence": "Lean lines 60–61 and 67; the excerpts of the lesson show lines 24–52, 72–91, 92–100 and 101–106."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "repairs": [],
+  "reviewer": "independent-source-lean-verifier-s41-7c2e",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "verified_commit": "2f05b436ebd8ce4ab3453c378b2878534aa33e52",
+  "review_evidence": "I checked commit 2f05b436ebd8ce4ab3453c378b2878534aa33e52. The commit received a new identifier during my review. I compared its old and its new form: only identifiers quoted in record files differ, and the folders AutoSamplingTheory, Tests, website and tools, the four review packets and the decoder files are identical. I read the Lean file (108 lines), its test, the lesson, the publication record, the packet, and the decoder's input and result. In the paper (HTML version of arXiv:2609.06905v1, SHA-256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e) I read (1.1), Sections 2.2, 2.3 and 4, and the proof of Proposition 4.2 in Appendix A.3. The source text in the packet is an accurate paraphrase. The reconstruction follows from the Lean statement and the definition context, and I found no sign that the source steered it. I recomputed the digests of the packet, the source text, the statement, the reconstruction and the decoder's run, and the digest that binds the reader texts to the commit. All agree. The statement in the packet is Lean lines 58–64 with another name. The four Lean excerpts of the lesson equal the cited lines byte for byte. Every helper and every library theorem that the lesson names is used by the proof. I checked the steps of the reader text by hand. The Lean file and its test compile with exit code 0 and without warnings, and the axioms are propext, Classical.choice and Quot.sound. I also built the 216 project files that the four entries of this batch and their tests need. I took the sources from the commit, wrote the output to a scratch folder and did not use the project's own build products; Mathlib was used as installed. All 216 files compiled, and no log reports a use of sorry. The kernel checker leanchecker accepted all 216 modules and rejected a false control theorem. From the reviewed theorem alone I derived the line D₂(ν_k⁺‖π_η) = D₂(ν_k‖π_η) ≤ D₂(ν₀‖π_η) of the paper for every k (scratch file LitC.lean, the same three axioms). I also tried 3,000 random examples on sets with at most five points, some of them without absolute continuity, and the inequality held in all of them. My session automatically loaded the contributor instructions of the repository and an index of notes that has a few lines about this project. I opened none of these notes. Neither the instructions nor the index influenced the review.",
+  "focused_gate": {
+    "toolchain": "leanprover/lean4:v4.33.0 (Lean commit d8b18978322de05a8f3dba51ef03cf5461676c17) with Mathlib v4.33.0 (db584cd6d46c92f209a44c0f1c829460d327499d)",
+    "commands": [
+      {
+        "command": "lake env lean AutoSamplingTheory/TechnicalLemmas/Probability/OrderTwoDataProcessing.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env lean Tests/OrderTwoDataProcessing.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lean --root=SRC SRC/FILE -o OUT/FILE.olean -i OUT/FILE.ilean, for each of the 216 project files in the import closure of the four reviewed modules of this batch and their tests; sources taken from the commit, output in a scratch folder, the project's own build products not on the search path",
+        "exit_code": 0
+      },
+      {
+        "command": "leanchecker MODULE, for each of these 216 modules",
+        "exit_code": 0
+      },
+      {
+        "command": "lean LitC.lean (the reviewer's scratch file: the line of the paper in the proof of Theorem 4.3; SHA-256 b4e32097ab731593b085407498c117d799af77d7b647f30193a2d78b34e945c5), against the modules built in this way",
+        "exit_code": 0
+      },
+      {
+        "command": "lean Deps.lean (the reviewer's scratch file: every helper and library theorem named in the four lessons occurs in the proofs; SHA-256 642cad2a003c562d9860331968d04687bc1d8921f8644102af56f162179f9339), against the same modules",
+        "exit_code": 0
+      }
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "fake_closure_scan": {
+    "method": "The pattern of forbidden_pattern_hits() in tools/astis.py, applied to the 1,317 Lean files that the commit has under AutoSamplingTheory and Tests. Outside comments and strings it finds sorry, admit, declarations by axiom, constant or postulate, 'Prop := True' and ':= trivial'. There is no hit. On the 216 project files that this batch needs I also searched for sorryAx, native_decide, implemented_by, unsafe, opaque, extern, csimp, macros, elaborators, run_cmd, notation, debug options and set_option. This second search found options for heartbeats, recursion depth, automatic implicit variables, linters, diagnostics and definitional unfolding, one local notation, and one local hypothesis with the name constant. In the two files listed here it finds nothing. #print axioms shows no further axiom.",
+    "files": [
+      "AutoSamplingTheory/TechnicalLemmas/Probability/OrderTwoDataProcessing.lean",
+      "Tests/OrderTwoDataProcessing.lean"
+    ],
+    "hits": []
+  },
+  "reviewer_packet_sha256": "34f235a79e49a45697da0adcc4af810295af856d553555363f826d77dfe7c99a",
+  "review_run_sha256": "023f248f2c1f1eeadc42b0f828180cc8584d31722328ecd794d3a07caa009a1c"
+}

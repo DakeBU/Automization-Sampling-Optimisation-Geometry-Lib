@@ -1,0 +1,288 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-9537b27f83bb285c",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "zhouhj1214",
+    "blind_decoder": "independent-source-blind-mathematical-decoder-59b28",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "anchor": "Appendix C.3, Proposition C.5, equation (C.14).",
+    "original_text": "Assume βη is bounded by a sufficiently small absolute constant. For every w in the spectral range [1/2,1] of the actual macroscopic reflection U_PP, the squared norm of (I+H_⊥⊥)U_⊥P w is at most C times ‖Γ_P w‖ times ‖Γ_P³ w‖, where C is a universal constant. This is the upper-subspace interpolation bound; its use for the global comparison subsequently restricts to the centered macroscopic space.",
+    "text_sha256": "ea31032d08b6bdff96833d3ef0b09fdecc071b6a61987e0e20a1916bbec9887d"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation.actual_upper_spectral_interpolation",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralInterpolation.lean",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let ops := halfTurnAndReflection hα hαβ hV hH hη hsmall ρ hρ hρ'\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P\n    let D := Q ∘L ops.1 ∘L Q\n    let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)\n    ∀ T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν,\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) →\n      ∀ Γ : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν, Γ.IsPositive → Γ * Γ = 1 - T * T →\n        let A := T - (1 / 2 : ℝ) • (1 : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n        ∃ K : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν, K.IsPositive ∧ K * K = A * A ∧\n          let H := (K - A).ker\n          (∀ w ∈ Hᗮ, A w = -K w) ∧ (∀ w : Lp ℝ 2 ν, A w = 0 → w ∈ H) ∧\n          ∀ w ∈ H, let b := Q (ops.2 (M w))\n            ‖b + D b‖ ^ 2 ≤ 64 * ‖Γ w‖ * ‖Γ (Γ (Γ w))‖",
+    "statement_sha256": "52fe02e22ec8c1e6c1c80c7ee8b3eac499ece06102d4813ab4a45c89c9aa5998",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "Let E be any finite-dimensional real inner-product space with its induced norm, additive normed group structure and Borel measurable structure. Let V be a twice continuously differentiable real function on E. Take nonnegative real numbers α and β with 0 < α ≤ β. Suppose that α‖v‖² ≤ D²V(x)[v,v] ≤ β‖v‖² for every x and v in E. Let η > 0 satisfy βη ≤ 1/64 and let 0 < ρ < 1.\n\nLet μ have density proportional to exp(−V) with respect to volume on E. Let J be the joint law of (X,Y), where X has law μ, Z is an independent centered Gaussian on E with identity covariance, and Y = X + √η Z. Write ν for the law of Y. For each y in E let S(y) be the probability measure with density in x proportional to exp(−V((y+x)/2) − ‖y−x‖²/(8η)) with respect to volume.\n\nWork in the real Hilbert spaces L²(J) and L²(ν). On L²(J) use the ordered pair of operators (U,R) from the same half-turn and reflection construction at the given parameters, including ρ. The first operator sends f(x,y) to the conditional mean of f(x′,y). At fixed y the construction draws an independent reference of density proportional to exp(−V(t)−‖t−y‖²/(2η)), a standard Gaussian momentum and independent rate-one exponential clocks. The new position x′ is the first coordinate of the resulting piecewise harmonic trajectory at time π. The second operator is the isometric pullback (Rf)(x,y) = f(x,2x−y). Let P be conditional expectation given Y, viewed as an orthogonal projection in L²(J) by including the subspace of observation-measurable functions back into L²(J). Set Q = I − P and D = QUQ. Let M take w in L²(ν) to its isometric pullback (Mw)(x,y) = w(y) in L²(J).\n\nFor every bounded real linear operator T on L²(ν) such that, for each u in L²(ν), (Tu)(y) = ∫u(x) S(y)(dx) for ν-almost every y, and for every bounded real linear operator Γ on L²(ν) that is symmetric with nonnegative quadratic form and satisfies Γ² = I − T², set A = T − I/2. There exists a bounded real linear operator K on L²(ν) that is symmetric with nonnegative quadratic form and satisfies K² = A². Set H = ker(K − A). Every w in its Hilbert orthogonal complement H⊥ satisfies Aw = −Kw, and every w in L²(ν) with Aw = 0 belongs to H. For every w in H, set b = Q R M w. Then ‖b + Db‖² in L²(J) is at most 64 times the product of the L²(ν) norms of Γw and Γ(Γ(Γw)). All powers of operators here denote composition.",
+    "text_sha256": "053475e31cfceeaab767aea4d7fcd07b642adbf1aeacf7376df7e0ac99c048c0",
+    "decoder": "independent-source-blind-mathematical-decoder-59b28",
+    "decoder_packet_sha256": "f49e29b6715f2941b0cc31e8645849bbe33ba2fc6837957195c8f065fbcb94a6",
+    "decoder_run_sha256": "d50346eeace669ceb80f8aa3df2e78d3cce5b25e96f2878846a1863f3feac1ba",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "ec7ae22f63d6fa39d03e95bcc483086125ee700e9707eaed867046869b7dc2df",
+  "candidate_publication_context": {
+    "file": "25870e71b816507a745f48bb0e414fe87b66dfca59c17d2cc6e5702ce43a79e2",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound\nimport AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients\nimport Batteries.Tactic.OpenPrivate\n\n/-! # Proposition C.5 for the actual PBPS half-turn -/\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation\nopen MeasureTheory ProbabilityTheory InnerProductSpace\nopen scoped NNReal RealInnerProductSpace ContDiff\nopen private halfTurnAndReflection from AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound\nnoncomputable section\n\n/-- On the closed upper spectral subspace, the squared joint half-turn residual is\nbounded by the product of the first and third defect-root norms, as in (C.14). -/\ntheorem actual_upper_spectral_interpolation\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let ops := halfTurnAndReflection hα hαβ hV hH hη hsmall ρ hρ hρ'\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P\n    let D := Q ∘L ops.1 ∘L Q\n    let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)\n    ∀ T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν,\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) →\n      ∀ Γ : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν, Γ.IsPositive → Γ * Γ = 1 - T * T →\n        let A := T - (1 / 2 : ℝ) • (1 : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν)\n        ∃ K : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν, K.IsPositive ∧ K * K = A * A ∧\n          let H := (K - A).ker\n          (∀ w ∈ Hᗮ, A w = -K w) ∧ (∀ w : Lp ℝ 2 ν, A w = 0 → w ∈ H) ∧\n          ∀ w ∈ H, let b := Q (ops.2 (M w))\n            ‖b + D b‖ ^ 2 ≤ 64 * ‖Γ w‖ * ‖Γ (Γ (Γ w))‖\n := by\n  classical\n  intro μ J ν S ops P Q D M T hT Γ hΓ hs A\n  obtain ⟨-, G, -, -, -, hG, -⟩ := RoughMeanGradient.actual_rough_mean_gradient\n    hα hαβ hV hH hη (hsmall.trans (by norm_num))\n  obtain ⟨K, hK, hKs, hminus, hthreshold, gradients⟩ :=\n    UpperSpectralGradients.actual_upper_spectral_gradient_bounds\n      hα hαβ hV hH hη hsmall T hT G hG Γ hΓ hs\n  refine ⟨K, hK, hKs, ?_⟩\n  intro H\n  refine ⟨hminus, hthreshold, ?_⟩\n  intro w hw b\n  obtain ⟨v, d, hv, hd, hv_bound, hd_bound⟩ := gradients w hw\n  obtain ⟨d', hd', residual⟩ := HalfTurnGradientBound.actual_half_turn_gradient_bound\n    hα hαβ hV hH hη hsmall ρ hρ hρ' T hT G hG w v hv\n  have same : d' = d := by\n    obtain ⟨x, hx, hval⟩ := G.closure.mem_graph_iff.mp hd'\n    obtain ⟨y, hy, hyval⟩ := G.closure.mem_graph_iff.mp hd\n    have hxy : x = y := Subtype.ext (hx.trans hy.symm)\n    exact hval.symm.trans (hxy ▸ hyval)\n  subst d'\n  calc\n    ‖b + D b‖ ^ 2 ≤ 96 * η * ‖d‖ * ‖v‖ := residual\n    _ = 96 * (Real.sqrt η)^2 * ‖d‖ * ‖v‖ := by rw [Real.sq_sqrt hη.le]\n    _ = 96 * (Real.sqrt η * ‖v‖) * (Real.sqrt η * ‖d‖) := by ring\n    _ ≤ 96 * ‖Γ w‖ * ((2 / 3 : ℝ) * ‖Γ (Γ (Γ w))‖) := by gcongr\n    _ = 64 * ‖Γ w‖ * ‖Γ (Γ (Γ w))‖ := by ring\n\nend\nend AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A3.E14",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Appendix C.3, Proposition C.5, equation (C.14)."
+    },
+    "statement": "On the upper spectral subspace, the effect of the actual microscopic half-turn on the fluctuation created by the reflection is bounded by the first and third powers of the macroscopic defect root.",
+    "formulae": [
+      {
+        "label": "Proposition C.5, (C.14)",
+        "tex": "\\|(I+\\mathsf H_{\\perp\\perp})\\mathsf U_{\\perp\\mathsf P}w\\|^2=\\|b+Db\\|^2\\le64\\,\\|\\Gamma w\\|\\,\\|\\Gamma^3 w\\|."
+      }
+    ],
+    "assumptions": [
+      "Let \\(V\\in C^2\\) on a finite-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\), and fix \\(\\eta>0\\), \\(\\beta\\eta\\le1/64\\), and the chain parameter \\(0<\\rho<1\\).",
+      "Let \\(X\\sim\\mu\\propto e^{-V}\\), let \\(Z\\) be an independent standard Gaussian, and set \\(Y_\\pm=X\\pm\\sqrt\\eta Z\\). Write \\(J\\) for the law of \\((X,Y_+)\\) and \\(\\nu\\) for the observation marginal. The conditional mean is \\(Tw(y)=\\mathbb E[w(Y_-)\\mid Y_+=y]\\). Take \\(\\Gamma=(I-T^2)^{1/2}\\) and \\(w\\in\\operatorname{ran}\\mathbf1_{[1/2,1]}(T)\\).",
+      "On \\(L^2(J)\\), let \\(P\\) be conditional expectation given \\(Y_+\\), \\(Q=I-P\\), \\(Mw(x,y)=w(y)\\), and \\(Uf(x,y)=f(x,2x-y)\\). If \\(L\\) averages the position returned by the conditional PBPS trajectory at time \\(\\pi\\), put \\(D=QLQ\\) and \\(b=QUMw\\)."
+    ],
+    "obligations": [
+      {
+        "id": "upper-interpolation",
+        "label": "Prove (C.14) on the full closed upper spectral range for the actual microscopic half-turn."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "Proposition C.5. Interpolation on the upper spectral subspace",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation.actual_upper_spectral_interpolation",
+      "sources": [
+        {
+          "label": "Proposition C.5, (C.14)",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.E14",
+          "scope": "The upper spectral interpolation bound."
+        },
+        {
+          "label": "Equation (C.28)",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.E28",
+          "scope": "The two gradient estimates."
+        },
+        {
+          "label": "Final gradient-product display",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Ex70",
+          "scope": "The actual microscopic half-turn residual."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSUpperSpectralInterpolation"
+      ],
+      "statement": "On the upper spectral subspace, the effect of the actual microscopic half-turn on the fluctuation created by the reflection is bounded by the first and third powers of the macroscopic defect root.",
+      "formula": "\\|(I+\\mathsf H_{\\perp\\perp})\\mathsf U_{\\perp\\mathsf P}w\\|^2=\\|b+Db\\|^2\\le64\\,\\|\\Gamma w\\|\\,\\|\\Gamma^3 w\\|.",
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a finite-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\), and fix \\(\\eta>0\\), \\(\\beta\\eta\\le1/64\\), and the chain parameter \\(0<\\rho<1\\).",
+        "Let \\(X\\sim\\mu\\propto e^{-V}\\), let \\(Z\\) be an independent standard Gaussian, and set \\(Y_\\pm=X\\pm\\sqrt\\eta Z\\). Write \\(J\\) for the law of \\((X,Y_+)\\) and \\(\\nu\\) for the observation marginal. The conditional mean is \\(Tw(y)=\\mathbb E[w(Y_-)\\mid Y_+=y]\\). Take \\(\\Gamma=(I-T^2)^{1/2}\\) and \\(w\\in\\operatorname{ran}\\mathbf1_{[1/2,1]}(T)\\).",
+        "On \\(L^2(J)\\), let \\(P\\) be conditional expectation given \\(Y_+\\), \\(Q=I-P\\), \\(Mw(x,y)=w(y)\\), and \\(Uf(x,y)=f(x,2x-y)\\). If \\(L\\) averages the position returned by the conditional PBPS trajectory at time \\(\\pi\\), put \\(D=QLQ\\) and \\(b=QUMw\\)."
+      ],
+      "lean_statement": "For the physical conditional mean and its positive defect root, Lean constructs the sharp interval using the positive square root of \\((T-I/2)^2\\), includes the endpoint, and proves the squared-norm inequality with coefficient 64 for every vector in the range.",
+      "steps": [
+        {
+          "title": "Obtain both gradients on the upper spectral subspace",
+          "text": "Use the closed gradient obtained from the actual conditional kernel in (B.13). For \\(A=T-I/2\\), the upper spectral subspace is \\(H=\\ker(|A|-A)\\). On \\(H\\), \\(A=|A|\\); on \\(H^\\perp\\), \\(A=-|A|\\). Threshold eigenvectors belong to \\(H\\). The spectral estimate (C.28), proved by applying (B.13) to the two inverse images under \\(T|_H\\), gives vectors \\(v=\\nabla w\\) and \\(d=\\nabla(I-T)w\\).",
+          "formula": "\\sqrt\\eta\\|v\\|\\le\\|\\Gamma w\\|,\\qquad\\sqrt\\eta\\|d\\|\\le\\tfrac23\\|\\Gamma^3w\\|.",
+          "detail": "Both graph memberships are conclusions. The input on this spectral range may begin as an arbitrary marginal L² class.",
+          "lean": "  obtain ⟨-, G, -, -, -, hG, -⟩ := RoughMeanGradient.actual_rough_mean_gradient\n    hα hαβ hV hH hη (hsmall.trans (by norm_num))\n  obtain ⟨K, hK, hKs, hminus, hthreshold, gradients⟩ :=\n    UpperSpectralGradients.actual_upper_spectral_gradient_bounds\n      hα hαβ hV hH hη hsmall T hT G hG Γ hΓ hs\n  refine ⟨K, hK, hKs, ?_⟩\n  intro H\n  refine ⟨hminus, hthreshold, ?_⟩\n  intro w hw b\n  obtain ⟨v, d, hv, hd, hv_bound, hd_bound⟩ := gradients w hw\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralInterpolation.lean",
+            "source_raw_sha256": "25870e71b816507a745f48bb0e414fe87b66dfca59c17d2cc6e5702ce43a79e2",
+            "exact_code_raw_sha256": "e9f92313c2cb1689480d6a9d336a7587500c4d0e2f0a82d40178a40e0957c647",
+            "start_line": 48,
+            "end_line": 57
+          }
+        },
+        {
+          "title": "Use the same gradient in the half-turn estimate",
+          "text": "Decompose \\(b\\) into its centered conditional affine part and the error of Lemma C.6. Proposition C.2 bounds the half-turn of the affine part. Contraction and (C.17) bound the residual, and (C.18) gives the gradient product. This estimate uses the half-turn of the same joint process as \\(D\\). Its witness for the gradient of \\(w-Tw\\) agrees with \\(d\\), since the closed gradient is single-valued.",
+          "formula": "\\|b+Db\\|^2\\le96\\eta\\,\\|d\\|\\,\\|v\\|.",
+          "detail": "Lean obtains both witnesses in the same partial linear operator graph. The domain vectors have the same underlying marginal function, so their images coincide.",
+          "lean": "  obtain ⟨d', hd', residual⟩ := HalfTurnGradientBound.actual_half_turn_gradient_bound\n    hα hαβ hV hH hη hsmall ρ hρ hρ' T hT G hG w v hv\n  have same : d' = d := by\n    obtain ⟨x, hx, hval⟩ := G.closure.mem_graph_iff.mp hd'\n    obtain ⟨y, hy, hyval⟩ := G.closure.mem_graph_iff.mp hd\n    have hxy : x = y := Subtype.ext (hx.trans hy.symm)\n    exact hval.symm.trans (hxy ▸ hyval)\n  subst d'\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralInterpolation.lean",
+            "source_raw_sha256": "25870e71b816507a745f48bb0e414fe87b66dfca59c17d2cc6e5702ce43a79e2",
+            "exact_code_raw_sha256": "2cbe6e7db36f856c8af23c7ec5c746676f3208ed2e383cc013223653a86ae20e",
+            "start_line": 58,
+            "end_line": 65
+          }
+        },
+        {
+          "title": "Multiply the spectral estimates",
+          "text": "Group the two factors of \\(\\sqrt\\eta\\) with the two gradient norms. Substitution of (C.28) cancels the scale and gives the numerical constant \\(96\\times 2/3=64\\). The isometry \\(M\\) identifies observation functions with the joint macroscopic subspace and transports the defect root there.",
+          "formula": "96(\\sqrt\\eta\\,\\|v\\|)(\\sqrt\\eta\\,\\|d\\|)\\le64\\|\\Gamma w\\|\\,\\|\\Gamma^3w\\|.",
+          "detail": "The regression takes an arbitrary vector of the joint macroscopic subspace whose pullback lies in H and checks the same bound with the transported root.",
+          "lean": "  calc\n    ‖b + D b‖ ^ 2 ≤ 96 * η * ‖d‖ * ‖v‖ := residual\n    _ = 96 * (Real.sqrt η)^2 * ‖d‖ * ‖v‖ := by rw [Real.sq_sqrt hη.le]\n    _ = 96 * (Real.sqrt η * ‖v‖) * (Real.sqrt η * ‖d‖) := by ring\n    _ ≤ 96 * ‖Γ w‖ * ((2 / 3 : ℝ) * ‖Γ (Γ (Γ w))‖) := by gcongr\n    _ = 64 * ‖Γ w‖ * ‖Γ (Γ (Γ w))‖ := by ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/UpperSpectralInterpolation.lean",
+            "source_raw_sha256": "25870e71b816507a745f48bb0e414fe87b66dfca59c17d2cc6e5702ce43a79e2",
+            "exact_code_raw_sha256": "2f375c4ac3e6900ada8fcf5d5f92f7dca7ba8c7fdf32e59a95634e6b69a01796",
+            "start_line": 66,
+            "end_line": 71
+          }
+        }
+      ],
+      "lean_proof": "Apply the two spectral estimates and the actual half-turn estimate on a single gradient graph. Match the defect-gradient witnesses and multiply the nonnegative bounds.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.actual_upper_spectral_gradient_bounds",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound.actual_half_turn_gradient_bound",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RoughMeanGradient.actual_rough_mean_gradient"
+      ],
+      "mathlib_dependencies": [
+        "LinearPMap.mem_graph_iff",
+        "Subtype.ext",
+        "Real.sq_sqrt"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation.actual_upper_spectral_interpolation",
+      "role": "proof-edge",
+      "supports": [
+        "upper-interpolation"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Euclidean state space and uniform two-sided Hessian bounds.",
+        "lean": "Finite-dimensional real inner-product Borel space, with the Hessian bounded as a quadratic form."
+      },
+      {
+        "source": "The source uses an unnamed universal smallness threshold and unspecified universal constants.",
+        "lean": "βη ≤ 1/64 and the universal multiplier is 64."
+      },
+      {
+        "source": "The upper spectral range is used on the centered macroscopic space in the proof of Proposition B.2.",
+        "lean": "The same bounds hold on the full upper range in the observation L² space, including constant functions."
+      },
+      {
+        "source": "The half-turn, macroscopic reflection and defect root are those of the PBPS step.",
+        "lean": "The kernel action and positive-root equation characterize T and Γ. The joint half-turn and the reflection are the ordered pair selected by the actual microscopic construction."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "db7daa8c2acdf9ee11d568d1d22f574cace6c06831a8e556393e9fde55e6ff1a"
+}

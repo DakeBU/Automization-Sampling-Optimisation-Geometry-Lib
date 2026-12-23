@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-bdf00888f2b355c5",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → E × E := fun y xRef z₀ t sample =>\n      (record y xRef z₀ (ε sample)\n        (sInf {n | (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)})).elim\n        (fun a => Φ y xRef ((t : ℝ) - a.1) a.2) (fun _ => z₀)\n    let ν : E → Measure (E × E) := fun y =>\n      ((volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))).prod (stdGaussian E)\n    ∀ y xRef : E,\n      (∀ z : E × E, Φ y xRef 0 z = z ∧ ∀ t : ℝ,\n        HasDerivAt (fun s => (Φ y xRef s z).1) (Real.sqrt η • (Φ y xRef t z).2) t ∧\n        HasDerivAt (fun s => (Φ y xRef s z).2)\n          (-(Real.sqrt η)⁻¹ • ((Φ y xRef t z).1 - y) - Real.sqrt η • gradient V xRef) t) ∧\n      (∀ z₀ : E × E, ∀ᵐ sample ∂P,\n        (∀ t : ℝ≥0, ∃! n : ℕ, eventTime y xRef z₀ (ε sample) n ≤ t ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)) ∧\n        ∀ ζ : ℝ≥0 → E × E, (∀ (n : ℕ) (a : ℝ≥0 × (E × E)) (t : ℝ≥0),\n            record y xRef z₀ (ε sample) n = Sum.inl a → a.1 ≤ t →\n            (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) →\n            ζ t = Φ y xRef ((t : ℝ) - a.1) a.2) ↔ ∀ t, ζ t = Z y xRef z₀ t sample) ∧\n      Measurable (fun a : (E × E) × ℝ≥0 × (ℕ → ℝ) => Z y xRef a.1 a.2.1 a.2.2) ∧\n      ∃ K : ℝ≥0 → Kernel (E × E) (E × E),\n        (∀ t, IsMarkovKernel (K t) ∧ ∀ z₀, K t z₀ = P.map (Z y xRef z₀ t)) ∧\n        K 0 = Kernel.id ∧ (∀ s t, K (s + t) = K t ∘ₖ K s) ∧\n        (∀ (z₀ : E × E) (s t : ℝ≥0) (A : Set (ℕ → ℝ)) (B : Set (E × E)),\n          MeasurableSet[⨆ r ∈ Set.Iic s, MeasurableSpace.comap (Z y xRef z₀ r) inferInstance] A →\n          MeasurableSet B →\n          P (A ∩ Z y xRef z₀ (s + t) ⁻¹' B) = ∫⁻ sample in A, K t (Z y xRef z₀ s sample) B ∂P) ∧\n        IsProbabilityMeasure (ν y) ∧ ∀ t, (K t).Invariant (ν y)",
+    "statement_sha256": "bdf00888f2b355c5cdce417172c5d3fe634546f3c5ae248d4613ca03eb20f3bc",
+    "compiled": true,
+    "approved_definition_context": [
+      "A finite-dimensional real inner product space has its usual inner product and associated volume. The Borel-space instance identifies the measurable sets with the Borel sets. stdGaussian is the centered Gaussian with identity covariance.",
+      "Measure.infinitePi gives the product law of a sequence. expMeasure 1 is the exponential law of rate one on the real line. Real.toNNReal maps each real to its nonnegative part.",
+      "Measure.tilted m f normalizes the density exp(f) against m when the normalizing integral is finite and positive. Measure.map is pushforward.",
+      "WithTop adds a greatest element to the nonnegative reals. hittingAfter at 0 takes the infimum of the nonnegative times when the displayed quantity belongs to the displayed set. An empty hitting set has infimum top. untopD replaces top by the stated default.",
+      "Nat.rec defines a sequence by its initial value and successor map. Sum.inl and Sum.inr are alternatives in a disjoint union. sInf of a set of natural numbers is the least member when nonempty and zero otherwise. ∃! means exactly one.",
+      "The join of comap measurable spaces in the premise is the sigma-algebra generated by the indicated maps. A kernel assigns a measure measurably at each input. IsMarkovKernel requires probability outputs. L ∘ₖ K first uses K and then L. K.Invariant ν means integration of K against ν returns ν."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "247ece2c17cad85f88f4d52f2052c711565c6520fdae1f2de08931a95c39ee3f"
+}

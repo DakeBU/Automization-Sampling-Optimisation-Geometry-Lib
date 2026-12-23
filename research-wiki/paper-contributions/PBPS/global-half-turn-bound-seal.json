@@ -1,0 +1,41 @@
+{
+  "version": 1,
+  "base_commit": "ab89c0513842aa0675509911bfeed97cfd2118d7",
+  "source": "https://arxiv.org/html/2609.06905v1#A2.Thmtheorem2",
+  "source_anchor": "Appendix B.2, Proposition B.2 (Global half-turn bound), inequality (B.17), with its proof in Appendix C.3.",
+  "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.GlobalHalfTurnBound.actual_global_half_turn_bound",
+  "exact_public_header": "theorem actual_global_half_turn_bound\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let ops := halfTurnAndReflection hα hαβ hV hH hη hsmall ρ hρ hρ'\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P\n    let D := Q ∘L ops.1 ∘L Q\n    let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)\n    let mY := MeasurableSpace.comap (Prod.snd : E × E → E) (inferInstance : MeasurableSpace E)\n    letI : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    letI : Fact (mY ≤ (inferInstance : MeasurableSpace (E × E))) := ⟨measurable_snd.comap_le⟩\n    let HP := lpMeas ℝ ℝ mY 2 J\n    let γ : ℝ := 2 * Real.sqrt ((α : ℝ) * η) / (1 + (α : ℝ) * η)\n    ∃ (e : Lp ℝ 2 ν ≃ₗᵢ[ℝ] HP) (T Γ : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν),\n      (∀ u : Lp ℝ 2 ν, (e u : Lp ℝ 2 J) = M u) ∧\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) ∧\n      Γ.IsPositive ∧ Γ * Γ = 1 - T * T ∧\n      ∃ qP : HP, (∀ f : HP, inner ℝ qP f = ∫ y, (e.symm f) y ∂ν) ∧\n        let HP0 := (innerSL ℝ qP).ker\n        let ΓP := e.conjStarAlgEquiv Γ\n        ∃ (R Inv : HP0 →L[ℝ] HP0),\n          (∀ v : HP0, (R v : HP) = ΓP (v : HP)) ∧ Inv * R = 1 ∧ R * Inv = 1 ∧\n          (∀ v : HP0, γ * ‖v‖ ≤ ‖R v‖) ∧\n          let Z := fun v : HP0 => Q (ops.2 ((Inv v : HP) : Lp ℝ 2 J))\n          (∀ v : HP0, ‖Z v‖ = ‖v‖) ∧\n          ∀ v : HP0, ‖Z v + D (Z v)‖ ^ (2 : ℕ) ≤\n            (192 : ℝ) * Real.log (1 / γ) * ‖R v‖ ^ (2 : ℕ)",
+  "header_sha256": "89e75e1be126e1b02157e700e6ab527e6814240633598451f125105e1e70cd15",
+  "digest_convention": "Exact UTF-8 header without trailing newline.",
+  "binder_audit": [
+    "TYPING: E is a finite-dimensional real inner-product space with its Borel sigma-algebra.",
+    "STANDING: V is twice continuously differentiable with α‖v‖² ≤ D²V(x)(v,v) ≤ β‖v‖² and 0 < α ≤ β.",
+    "SOURCE: η > 0 and βη ≤ 1/64, the explicit value of the universal constant c.",
+    "SOURCE: 0 < ρ < 1 is the resampling probability of the chain from which the half-turn is taken.",
+    "No other hypothesis. The gap, the isometry, the interpolation estimate, the complementary estimate and the comparison of operators are proved or taken from compiled theorems inside the proof."
+  ],
+  "definition_audit": [
+    "halfTurnAndReflection returns the averaging operator at time π and the reflection isometry of the constructed microscopic block. It is the same pair as in the entries for (C.14) and for the two spectral ranges.",
+    "J is the law of (X, X+√ηG), ν its second marginal, and S(y) the conditional law of 2X−y given the observation y.",
+    "D = Q L Q is H_⊥⊥, Z = Q U Inv is V_⊥P, and γ is γ_gap of (B.12)."
+  ],
+  "source_proof_graph": [
+    "Split the mean-zero macroscopic space at the spectral value 1/2 of U_PP.",
+    "Upper range: Proposition C.5 and the polar substitution give ‖(I+H_⊥⊥)V_⊥P v‖² ≤ C‖v‖‖Γ_P²v‖.",
+    "Source: Lemma D.4 with A=C^{-1/2}(T*T)^{1/2}, B=Γ_P², m=γ_gap² and M=1. Lean applies Lemma D.4 to an operator of rank one for each vector and gets the same constant.",
+    "γ_gap ≤ 1/2, so the additive constant is absorbed by log(1/γ_gap).",
+    "Complement: ‖(I+H_⊥⊥)V_⊥P v‖ ≤ 2‖v‖ ≤ 4‖Γ_P v‖.",
+    "Combine with (a+b)² ≤ 2a²+2b² and the commutation of Γ_P with U_PP."
+  ],
+  "freeze_record": "The header was fixed in an untracked draft before the proof was written and has not changed since. This file and the proof enter the repository in the same commit.",
+  "reuse_search": [
+    "Samplinglib ExampleCases/ProximalBPS: PolarIsometry gives T, Γ, the mean-zero space, the gap and the inverse root. CenteredUpperPolar gives the interpolation estimate with the constant 64 on the upper range. ComplementaryPolar gives the factor 4 on the complement. PositiveOperatorComparison is Lemma D.4. No declaration states (B.17).",
+    "Pinned Mathlib: InnerProductSpace.rankOne with isPositive_rankOne_self for the operators of rank one, Submodule.starProjection for the split, Real.log_two_gt_d9 and Real.pi_gt_three for the constants."
+  ],
+  "real_consumers": [
+    "Lemma B.4: inequality (B.29) applies (B.17) to Γ_P⁻¹v and takes adjoints. The named regression states the bound in this form.",
+    "Theorem 3.5, through the one-step decay of the Lyapunov function."
+  ],
+  "consumer": "Lemma B.4: inequality (B.29) applies (B.17) to Γ_P⁻¹v and takes adjoints. The named regression states the bound in this form.",
+  "truth_boundary": "Proposition B.2 with c=1/64 and C=192 for the half-turn and reflection of the constructed chain. Lemma B.4 and Theorem 3.5 are not included."
+}

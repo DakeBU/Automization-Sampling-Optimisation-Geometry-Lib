@@ -1,0 +1,133 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "A maximal coupling of two simulations",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.MaximalCoupling.exists_maximal_coupling",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S2.SS3.p1",
+          "label": "Section 2.3, first paragraph",
+          "scope": "The convention TV(P,Q) = sup_A |P(A) − Q(A)| and the sentence on maximal couplings."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.I1.i1",
+          "label": "Proposition 4.2(i)",
+          "scope": "The ideal and the capped process are coupled so that their final positions agree with large probability."
+        }
+      ],
+      "tests": [
+        "lake build Tests.MaximalCoupling"
+      ],
+      "assumptions": [
+        "Let \\(S\\) be a measurable space, and let \\(X\\), \\(\\Omega_1\\) and \\(\\Omega_2\\) be standard Borel spaces. For \\(i=1,2\\) and \\(s\\in S\\), the input \\(\\omega_i\\) of the simulation \\(i\\) has the law \\(P_i(s)\\) on \\(\\Omega_i\\), which depends measurably on \\(s\\).",
+        "The output \\(f_i(s,\\omega_i)\\in X\\) is jointly measurable. Write \\(Q_i(s)\\) for its law.",
+        "A coupling of \\(P_1(s)\\) and \\(P_2(s)\\) is a law on \\(\\Omega_1\\times\\Omega_2\\) with these two marginals. In the formula, \\(\\Gamma_s\\) is the constructed coupling and \\(\\rho\\) is an arbitrary one."
+      ],
+      "statement": "Two probability laws \\(Q_1\\) and \\(Q_2\\) have a coupling \\((X_1,X_2)\\) with \\(\\mathbb P\\{X_1\\neq X_2\\}=\\operatorname{TV}(Q_1,Q_2)\\), and every coupling satisfies \\(\\mathbb P\\{X_1\\neq X_2\\}\\ge\\operatorname{TV}(Q_1,Q_2)\\). Here \\(Q_1\\) and \\(Q_2\\) are the output laws of two simulations with a common parameter \\(s\\). The coupling draws the random inputs of both simulations together and depends measurably on \\(s\\).",
+      "lean_statement": "A Kernel S Ω₁ is a family of measures on Ω₁ that depends measurably on s. IsMarkovKernel says that they are probability laws. Γ.fst and Γ.snd are the laws of the two inputs under Γ. The set on the left is the event that the outputs differ. On the right the supremum runs over the measurable sets A. A difference of two numbers in [0,∞] is zero if the second one is larger, so the supremum is the total variation distance of the output laws. The last clause compares Γ with every measure ρ that has the same two marginals.",
+      "formula": "\\begin{aligned}\\Gamma_s\\{f_1(s,\\omega_1)\\ne f_2(s,\\omega_2)\\}&=\\sup_A\\,\\bigl[Q_1(s)(A)-Q_2(s)(A)\\bigr]\\\\&=\\operatorname{TV}\\bigl(Q_1(s),Q_2(s)\\bigr)\\\\ &\\le\\rho\\{f_1(s,\\omega_1)\\ne f_2(s,\\omega_2)\\}.\\end{aligned}",
+      "boundary": "This is the standard theorem on maximal couplings, with a measurable dependence on a parameter and with a coupling of the inputs. Lean states the first equality and the comparison with every other coupling ρ. The supremum equals the total variation distance because passing to the complement of A changes the sign of the difference. The coupling is not unique, and no formula for it is part of the statement.",
+      "steps": [
+        {
+          "title": "Split off the common part",
+          "text": "Fix \\(s\\) and omit it. Let \\(p\\) and \\(q\\) be the densities of \\(Q_1\\) and \\(Q_2\\) with respect to \\(\\sigma=Q_1+Q_2\\), and \\(m=\\min\\{p,q\\}\\). Both laws contain the common part \\(m\\sigma\\). The excess parts \\((p-m)\\sigma\\) and \\((q-m)\\sigma\\) have the same mass \\(\\delta\\), because \\(Q_1\\) and \\(Q_2\\) have mass one.",
+          "formula": "\\delta=\\int(p-m)\\,d\\sigma=\\int(q-m)\\,d\\sigma=1-\\int m\\,d\\sigma.",
+          "detail": "The densities are chosen measurably in s, so the parts are kernels. In the code of this and the next step, ρ is σ, M is the common part, and the kernels A and B are the excess parts. This A is not the event of the statement.",
+          "lean": "  -- Densities with respect to the sum, their minimum and the two excess parts.\n  let ρ : Kernel S X := κ₁ + κ₂\n  let p := κ₁.rnDeriv ρ\n  let q := κ₂.rnDeriv ρ\n  have hp : Measurable (Function.uncurry p) := Kernel.measurable_rnDeriv _ _\n  have hq : Measurable (Function.uncurry q) := Kernel.measurable_rnDeriv _ _\n  let m : S → X → ℝ≥0∞ := fun s x => min (p s x) (q s x)\n  have hm : Measurable (Function.uncurry m) := hp.min hq\n  let M := ρ.withDensity m\n  let A := ρ.withDensity fun s x => p s x - m s x\n  let B := ρ.withDensity fun s x => q s x - m s x\n  have hA : A + M = κ₁ := by\n    refine (Kernel.withDensity_sub_add_cancel hp hm fun s => ae_of_all _ fun x => min_le_left _ _).trans ?_\n    ext1 s\n    exact Kernel.withDensity_rnDeriv_eq (Measure.absolutelyContinuous_of_le (Measure.le_add_right le_rfl))\n  have hB : B + M = κ₂ := by\n    refine (Kernel.withDensity_sub_add_cancel hq hm fun s => ae_of_all _ fun x => min_le_right _ _).trans ?_\n    ext1 s\n    exact Kernel.withDensity_rnDeriv_eq (Measure.absolutelyContinuous_of_le (Measure.le_add_left le_rfl))\n  have hA' (s : S) (C : Set X) : A s C + M s C = κ₁ s C := by rw [← hA]; rfl\n  have hB' (s : S) (C : Set X) : B s C + M s C = κ₂ s C := by rw [← hB]; rfl\n  have hMfin (s : S) (C : Set X) : M s C ≠ ∞ :=\n    ne_top_of_le_ne_top (measure_ne_top (κ₁ s) C) (hA' s C ▸ le_add_self)\n  have hAfin (s : S) : A s univ ≠ ∞ :=\n    ne_top_of_le_ne_top (measure_ne_top (κ₁ s) univ) (hA' s univ ▸ le_self_add)\n  have hAB (s : S) : B s univ = A s univ := by\n    refine (ENNReal.add_left_inj (hMfin s univ)).1 ?_\n    rw [hA', hB', measure_univ, measure_univ]\n  have : IsFiniteKernel A :=\n    isFiniteKernel_of_le (ν := κ₁) fun s => Measure.le_iff'.2 fun C => hA' s C ▸ le_self_add\n  have : IsFiniteKernel B :=\n    isFiniteKernel_of_le (ν := κ₂) fun s => Measure.le_iff'.2 fun C => hB' s C ▸ le_self_add\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/MaximalCoupling.lean",
+            "source_raw_sha256": "35ee529242dc134f3914e68ce85462c5103e4c3db714f6c406a44e58be5a8412",
+            "exact_code_raw_sha256": "0894f2b6849e1c58213972a88b482aa3553114439b97c576093ffefc7b066021",
+            "start_line": 34,
+            "end_line": 65
+          }
+        },
+        {
+          "title": "Couple the outputs",
+          "text": "With the common part, move both outputs together. Draw the excess parts independently, with total mass \\(\\delta\\). The marginals are \\(Q_1\\) and \\(Q_2\\), and the outputs differ with probability at most \\(\\delta\\). On \\(C=\\{q<p\\}\\) the second excess part vanishes, and outside \\(C\\) the first one does. So \\(\\delta\\) is the difference of the two laws on \\(C\\).",
+          "formula": "\\Gamma^0\\{x_1\\ne x_2\\}\\le\\delta=Q_1(C)-Q_2(C).",
+          "detail": "If δ = 0, the two laws agree and the excess parts are zero; the convention 0·∞ = 0 covers this case.",
+          "lean": "  -- The common part moves together. The excess parts are drawn independently.\n  let Γ : Kernel S (X × X) := M.map (fun x => (x, x)) + (A ×ₖ B).withDensity fun s _ => (A s univ)⁻¹\n  have hdiag : Measurable fun x : X => (x, x) := measurable_id.prodMk measurable_id\n  have hD : Measurable (Function.uncurry fun (s : S) (_ : X × X) => (A s univ)⁻¹) :=\n    ((Kernel.measurable_coe A MeasurableSet.univ).comp measurable_fst).inv\n  have hΓ (s : S) {W : Set (X × X)} (hW : MeasurableSet W) :\n      Γ s W = M s {x | (x, x) ∈ W} + (A s univ)⁻¹ * ((A s).prod (B s)) W := by\n    change (M.map (fun x => (x, x)) s + _ : Measure (X × X)) W = _\n    rw [Measure.add_apply, Kernel.map_apply' _ hdiag _ hW, Kernel.withDensity_apply _ hD, withDensity_const,\n      Measure.smul_apply, smul_eq_mul, Kernel.prod_apply]\n    rfl\n  have cancel (s : S) (C : Set X) : (A s univ)⁻¹ * (A s C * A s univ) = A s C := by\n    rcases eq_or_ne (A s univ) 0 with h | h\n    · rw [measure_mono_null (subset_univ C) h]; simp\n    · rw [mul_left_comm, ENNReal.inv_mul_cancel h (hAfin s), mul_one]\n  have cancel' (s : S) (C : Set X) : (A s univ)⁻¹ * (A s univ * B s C) = B s C := by\n    rcases eq_or_ne (A s univ) 0 with h | h\n    · rw [measure_mono_null (subset_univ C) ((hAB s).trans h)]; simp\n    · rw [← mul_assoc, ENNReal.inv_mul_cancel h (hAfin s), one_mul]\n  have hfst (s : S) (C : Set X) (hC : MeasurableSet C) : Γ s (C ×ˢ univ) = κ₁ s C := by\n    rw [hΓ s (hC.prod MeasurableSet.univ), Measure.prod_prod, hAB, cancel, ← hA' s C, add_comm]\n    simp\n  have hsnd (s : S) (C : Set X) (hC : MeasurableSet C) : Γ s (univ ×ˢ C) = κ₂ s C := by\n    rw [hΓ s (MeasurableSet.univ.prod hC), Measure.prod_prod, cancel', ← hB' s C, add_comm]\n    simp\n  refine ⟨Γ, ⟨fun s => ⟨?_⟩⟩, hfst, hsnd, fun s => ⟨{x | q s x < p s x}, ?_, ?_⟩⟩\n  · rw [← univ_prod_univ, hfst s univ MeasurableSet.univ, measure_univ]\n  · exact measurableSet_lt (hq.of_uncurry_left) (hp.of_uncurry_left)\n  · have hC : MeasurableSet {x | q s x < p s x} := measurableSet_lt (hq.of_uncurry_left) (hp.of_uncurry_left)\n    have hne : MeasurableSet {p : X × X | p.1 ≠ p.2} :=\n      (measurableSet_eq_fun measurable_fst measurable_snd).compl\n    have hA0 : A s {x | q s x < p s x}ᶜ = 0 := by\n      rw [Kernel.withDensity_apply' _ (hp.sub hm)]\n      refine (setLIntegral_congr_fun hC.compl (g := fun _ => 0) fun x hx => ?_).trans (by simp)\n      have hx' : p s x ≤ q s x := not_lt.1 hx\n      simp [m, min_eq_left hx']\n    have hB0 : B s {x | q s x < p s x} = 0 := by\n      rw [Kernel.withDensity_apply' _ (hq.sub hm)]\n      refine (setLIntegral_congr_fun hC (g := fun _ => 0) fun x hx => ?_).trans (by simp)\n      have hx' : q s x ≤ p s x := le_of_lt hx\n      simp [m, min_eq_right hx']\n    have e1 : A s {x | q s x < p s x} = A s univ := by\n      rw [← measure_add_measure_compl hC, hA0, add_zero]\n    rw [← hA' s, ← hB' s, hB0, zero_add, ENNReal.add_sub_cancel_right (hMfin s _), e1, hΓ s hne]\n    simp only [ne_eq, mem_ofPred_eq, not_true_eq_false, ofPred_false, measure_empty, zero_add]\n    calc _ ≤ (A s univ)⁻¹ * (A s univ * A s univ) := by\n          gcongr\n          refine (measure_mono (subset_univ _)).trans ?_\n          rw [← univ_prod_univ, Measure.prod_prod, hAB]\n      _ = _ := cancel s univ\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/MaximalCoupling.lean",
+            "source_raw_sha256": "35ee529242dc134f3914e68ce85462c5103e4c3db714f6c406a44e58be5a8412",
+            "exact_code_raw_sha256": "f249b474f317c013d52b66455400db8ae4e2607215b843442e7fc356dc51d2d6",
+            "start_line": 66,
+            "end_line": 115
+          }
+        },
+        {
+          "title": "Condition the input on the output",
+          "text": "Let \\(C_i(s,x)\\) be the conditional law of the input \\(\\omega_i\\) given that the output is \\(x\\). Draw \\(x\\) from the output law and then \\(\\omega\\) from \\(C_i(s,x)\\). Then \\(\\omega\\) has the law \\(P_i(s)\\), and \\(x\\) is its output.",
+          "formula": "\\iint F(x,\\omega)\\,C_i(s,x)(d\\omega)\\,Q_i(s)(dx)=\\int F(f_i(s,\\omega),\\omega)\\,P_i(s)(d\\omega).",
+          "detail": "Conditional laws that depend measurably on s and x exist because the input space is standard Borel.",
+          "lean": "/-- The law of the random input of a simulation, conditioned on the output. -/\nprivate theorem condition_on_output {Ω : Type*} [MeasurableSpace Ω] [StandardBorelSpace Ω] [Nonempty Ω]\n    [MeasurableSpace.CountablyGenerated X] (P : Kernel S Ω) [IsMarkovKernel P]\n    {f : S × Ω → X} (hf : Measurable f) :\n    ∃ C : Kernel (S × X) Ω, IsMarkovKernel C ∧ ∀ s, ∀ F : X × Ω → ℝ≥0∞, Measurable F →\n      ∫⁻ x, ∫⁻ ω, F (x, ω) ∂C (s, x) ∂(P s).map (fun ω => f (s, ω)) = ∫⁻ ω, F (f (s, ω), ω) ∂P s := by\n  have hg : Measurable fun a : S × Ω => (f a, a.2) := hf.prodMk measurable_snd\n  let J : Kernel S (X × Ω) := (Kernel.id ×ₖ P).map fun a => (f a, a.2)\n  have hJ (s : S) {F : X × Ω → ℝ≥0∞} (hF : Measurable F) : ∫⁻ a, F a ∂J s = ∫⁻ ω, F (f (s, ω), ω) ∂P s := by\n    rw [Kernel.lintegral_map _ hg _ hF]\n    exact Kernel.lintegral_id_prod (hF.comp hg) P s\n  have : IsMarkovKernel J := Kernel.IsMarkovKernel.map _ hg\n  refine ⟨J.condKernel, inferInstance, fun s F hF => ?_⟩\n  have h : ∫⁻ a, F a ∂(J.fst ⊗ₖ J.condKernel) s = ∫⁻ a, F a ∂J s := by rw [J.disintegrate J.condKernel]\n  rw [Kernel.lintegral_compProd _ _ _ hF, hJ s hF] at h\n  rw [← h]\n  congr 1\n  ext A hA\n  have hs : Measurable fun ω => f (s, ω) := hf.comp (measurable_const.prodMk measurable_id)\n  rw [Measure.map_apply hs hA, Kernel.fst_apply' _ _ hA]\n  have e := hJ s (F := (Prod.fst ⁻¹' A).indicator 1) (measurable_one.indicator (measurable_fst hA))\n  rw [lintegral_indicator_one (measurable_fst hA)] at e\n  change _ = J s (Prod.fst ⁻¹' A)\n  rw [e, ← lintegral_indicator_one (hs hA)]\n  rfl\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/MaximalCoupling.lean",
+            "source_raw_sha256": "35ee529242dc134f3914e68ce85462c5103e4c3db714f6c406a44e58be5a8412",
+            "exact_code_raw_sha256": "f2e8ed9128cfae805d817f0336495305c8a2b6c5a4032d1f8c0717d7437fbe3e",
+            "start_line": 117,
+            "end_line": 141
+          }
+        },
+        {
+          "title": "Draw the inputs",
+          "text": "Apply the second step to the output laws \\(Q_1(s)\\) and \\(Q_2(s)\\), and draw \\((x_1,x_2)\\) from the coupling \\(\\Gamma^0_s\\). Then draw \\(\\omega_1\\) and \\(\\omega_2\\) independently from \\(C_1(s,x_1)\\) and \\(C_2(s,x_2)\\). By the previous step the inputs have the laws \\(P_1(s)\\) and \\(P_2(s)\\).",
+          "formula": "\\Gamma_s(d\\omega_1,d\\omega_2)=\\int C_1(s,x_1)(d\\omega_1)\\,C_2(s,x_2)(d\\omega_2)\\,\\Gamma^0_s(dx_1,dx_2).",
+          "detail": "In the code κ₁ and κ₂ are the output laws and Γ₀ is their coupling. The two marginals are checked on measurable sets.",
+          "lean": "  -- Couple the outputs.\n  let κ₁ : Kernel S X := (Kernel.id ×ₖ P₁).map f₁\n  let κ₂ : Kernel S X := (Kernel.id ×ₖ P₂).map f₂\n  have : IsMarkovKernel κ₁ := Kernel.IsMarkovKernel.map _ hf₁\n  have : IsMarkovKernel κ₂ := Kernel.IsMarkovKernel.map _ hf₂\n  have hκ₁ (s : S) : κ₁ s = (P₁ s).map fun ω => f₁ (s, ω) := by\n    ext A hA\n    rw [Kernel.map_apply' _ hf₁ _ hA, Kernel.id_prod_apply' _ _ (hf₁ hA), Measure.map_apply (hs₁ s) hA]\n    rfl\n  have hκ₂ (s : S) : κ₂ s = (P₂ s).map fun ω => f₂ (s, ω) := by\n    ext A hA\n    rw [Kernel.map_apply' _ hf₂ _ hA, Kernel.id_prod_apply' _ _ (hf₂ hA), Measure.map_apply (hs₂ s) hA]\n    rfl\n  obtain ⟨Γ₀, hΓ₀, h1, h2, h3⟩ := couple_outputs κ₁ κ₂\n  -- Draw the two inputs given the outputs.\n  obtain ⟨C₁, hC₁, d₁⟩ := condition_on_output P₁ hf₁\n  obtain ⟨C₂, hC₂, d₂⟩ := condition_on_output P₂ hf₂\n  have m₁ : Measurable fun a : S × X × X => (a.1, a.2.1) := by fun_prop\n  have m₂ : Measurable fun a : S × X × X => (a.1, a.2.2) := by fun_prop\n  let Γ : Kernel S (Ω₁ × Ω₂) := (Γ₀ ⊗ₖ (C₁.comap _ m₁ ×ₖ C₂.comap _ m₂)).snd\n  have hΓ (s : S) {W : Set (Ω₁ × Ω₂)} (hW : MeasurableSet W) :\n      Γ s W = ∫⁻ a, (C₁ (s, a.1)).prod (C₂ (s, a.2)) W ∂Γ₀ s := by\n    rw [Kernel.snd_apply' _ _ hW, Kernel.compProd_apply (measurable_snd hW)]\n    refine lintegral_congr fun a => ?_\n    rw [Kernel.prod_apply]\n    rfl\n  have fst₀ (s : S) : (Γ₀ s).map Prod.fst = (P₁ s).map fun ω => f₁ (s, ω) := by\n    rw [← hκ₁]\n    ext A hA\n    rw [Measure.map_apply measurable_fst hA, ← h1 s A hA, prod_univ]\n  have snd₀ (s : S) : (Γ₀ s).map Prod.snd = (P₂ s).map fun ω => f₂ (s, ω) := by\n    rw [← hκ₂]\n    ext A hA\n    rw [Measure.map_apply measurable_snd hA, ← h2 s A hA, univ_prod]\n  have i₁ (s : S) {F : X × Ω₁ → ℝ≥0∞} (hF : Measurable F) :\n      ∫⁻ a, ∫⁻ ω, F (a.1, ω) ∂C₁ (s, a.1) ∂Γ₀ s = ∫⁻ ω, F (f₁ (s, ω), ω) ∂P₁ s := by\n    have hm : Measurable fun a : S × X => ∫⁻ ω, F (a.2, ω) ∂C₁ a :=\n      (hF.comp ((measurable_snd.comp measurable_fst).prodMk measurable_snd)).lintegral_kernel_prod_right'\n    have hm' : Measurable fun x => ∫⁻ ω, F (x, ω) ∂C₁ (s, x) :=\n      hm.comp (measurable_const.prodMk measurable_id)\n    rw [← d₁ s F hF, ← fst₀]\n    exact (lintegral_map hm' measurable_fst).symm\n  have i₂ (s : S) {F : X × Ω₂ → ℝ≥0∞} (hF : Measurable F) :\n      ∫⁻ a, ∫⁻ ω, F (a.2, ω) ∂C₂ (s, a.2) ∂Γ₀ s = ∫⁻ ω, F (f₂ (s, ω), ω) ∂P₂ s := by\n    have hm : Measurable fun a : S × X => ∫⁻ ω, F (a.2, ω) ∂C₂ a :=\n      (hF.comp ((measurable_snd.comp measurable_fst).prodMk measurable_snd)).lintegral_kernel_prod_right'\n    have hm' : Measurable fun x => ∫⁻ ω, F (x, ω) ∂C₂ (s, x) :=\n      hm.comp (measurable_const.prodMk measurable_id)\n    rw [← d₂ s F hF, ← snd₀]\n    exact (lintegral_map hm' measurable_snd).symm\n  have hfst : Γ.fst = P₁ := by\n    ext s A hA\n    have e := i₁ s (F := (Prod.snd ⁻¹' A).indicator 1) (measurable_one.indicator (measurable_snd hA))\n    have e1 : ∫⁻ ω, (Prod.snd ⁻¹' A).indicator 1 (f₁ (s, ω), ω) ∂P₁ s = P₁ s A := lintegral_indicator_one hA\n    rw [Kernel.fst_apply' _ _ hA, ← e1, ← e]\n    refine (hΓ s (measurable_fst hA)).trans (lintegral_congr fun a => ?_)\n    refine Eq.trans ?_ (lintegral_indicator_one hA).symm\n    have e2 : (Prod.fst ⁻¹' A : Set (Ω₁ × Ω₂)) = A ×ˢ univ := prod_univ.symm\n    rw [e2, Measure.prod_prod, measure_univ, mul_one]\n  have hsnd : Γ.snd = P₂ := by\n    ext s A hA\n    have e := i₂ s (F := (Prod.snd ⁻¹' A).indicator 1) (measurable_one.indicator (measurable_snd hA))\n    have e1 : ∫⁻ ω, (Prod.snd ⁻¹' A).indicator 1 (f₂ (s, ω), ω) ∂P₂ s = P₂ s A := lintegral_indicator_one hA\n    rw [Kernel.snd_apply' _ _ hA, ← e1, ← e]\n    refine (hΓ s (measurable_snd hA)).trans (lintegral_congr fun a => ?_)\n    refine Eq.trans ?_ (lintegral_indicator_one hA).symm\n    have e2 : (Prod.snd ⁻¹' A : Set (Ω₁ × Ω₂)) = univ ×ˢ A := univ_prod.symm\n    rw [e2, Measure.prod_prod, measure_univ, one_mul]\n  have hne (s : S) : MeasurableSet {ω : Ω₁ × Ω₂ | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} :=\n    (measurableSet_eq_fun ((hs₁ s).comp measurable_fst) ((hs₂ s).comp measurable_snd)).compl\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/MaximalCoupling.lean",
+            "source_raw_sha256": "35ee529242dc134f3914e68ce85462c5103e4c3db714f6c406a44e58be5a8412",
+            "exact_code_raw_sha256": "d870f5b9750afaec2623c83bbf80191e95e845391be9737ab8291cff49766344",
+            "start_line": 164,
+            "end_line": 233
+          }
+        },
+        {
+          "title": "No coupling does better",
+          "text": "Let \\(\\rho\\) be any coupling of \\(P_1(s)\\) and \\(P_2(s)\\), and let \\(A\\) be measurable. If the first output lies in \\(A\\), then the second one lies in \\(A\\) or the outputs differ.",
+          "formula": "Q_1(s)(A)\\le Q_2(s)(A)+\\rho\\{f_1(s,\\omega_1)\\ne f_2(s,\\omega_2)\\}.",
+          "detail": "The proof uses only the two marginals of ρ. The supremum over A gives the lower bound.",
+          "lean": "  -- Every coupling of the inputs separates the outputs at least as often as the two laws differ.\n  have lower (s : S) (ρ : Measure (Ω₁ × Ω₂)) (h₁ : ρ.fst = P₁ s) (h₂ : ρ.snd = P₂ s) :\n      ⨆ (A : Set X) (_ : MeasurableSet A), P₁ s {ω | f₁ (s, ω) ∈ A} - P₂ s {ω | f₂ (s, ω) ∈ A} ≤\n        ρ {ω | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} := by\n    refine iSup₂_le fun A hA => tsub_le_iff_left.2 ?_\n    have e₁ : P₁ s {ω | f₁ (s, ω) ∈ A} = ρ {ω | f₁ (s, ω.1) ∈ A} := by\n      rw [← h₁]\n      exact Measure.fst_apply (hs₁ s hA)\n    have e₂ : P₂ s {ω | f₂ (s, ω) ∈ A} = ρ {ω | f₂ (s, ω.2) ∈ A} := by\n      rw [← h₂]\n      exact Measure.snd_apply (hs₂ s hA)\n    rw [e₁, e₂]\n    refine (measure_mono fun ω hω => ?_).trans (measure_union_le _ _)\n    by_cases h : f₁ (s, ω.1) = f₂ (s, ω.2)\n    · exact Or.inl (show f₂ (s, ω.2) ∈ A from h ▸ hω)\n    · exact Or.inr h\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/MaximalCoupling.lean",
+            "source_raw_sha256": "35ee529242dc134f3914e68ce85462c5103e4c3db714f6c406a44e58be5a8412",
+            "exact_code_raw_sha256": "fbad5fba8160c39018e4f2df12e0a77f18155a62d68a1cf79bfc4e66d6a4396f",
+            "start_line": 234,
+            "end_line": 249
+          }
+        },
+        {
+          "title": "The outputs agree as often as possible",
+          "text": "Under \\(\\Gamma_s\\) the output of \\(\\omega_i\\) is \\(x_i\\), except on a null set. Hence the outputs differ with at most the probability found in the second step. By the previous step with \\(\\rho=\\Gamma_s\\), equality holds.",
+          "formula": "\\Gamma_s\\{f_1\\ne f_2\\}\\le\\Gamma^0_s\\{x_1\\ne x_2\\}\\le Q_1(s)(C)-Q_2(s)(C)\\le\\sup_A\\,[Q_1(s)(A)-Q_2(s)(A)].",
+          "detail": "The set C depends on s. It is measurable for each s, which is enough for the supremum.",
+          "lean": "  have upper (s : S) : Γ s {ω | f₁ (s, ω.1) ≠ f₂ (s, ω.2)} ≤\n      ⨆ (A : Set X) (_ : MeasurableSet A), P₁ s {ω | f₁ (s, ω) ∈ A} - P₂ s {ω | f₂ (s, ω) ∈ A} := by\n    -- The outputs of the drawn inputs are the coupled outputs, up to a null set.\n    have b₁ : MeasurableSet {a : X × Ω₁ | f₁ (s, a.2) ≠ a.1} :=\n      (measurableSet_eq_fun ((hs₁ s).comp measurable_snd) measurable_fst).compl\n    have b₂ : MeasurableSet {a : X × Ω₂ | f₂ (s, a.2) ≠ a.1} :=\n      (measurableSet_eq_fun ((hs₂ s).comp measurable_snd) measurable_fst).compl\n    have n₁ : ∫⁻ a, C₁ (s, a.1) {ω | f₁ (s, ω) ≠ a.1} ∂Γ₀ s = 0 := by\n      have e := i₁ s (measurable_one.indicator b₁)\n      refine (lintegral_congr fun a => ?_).trans (e.trans (by simp))\n      exact (lintegral_indicator_one (b₁.preimage (measurable_const.prodMk measurable_id))).symm\n    have n₂ : ∫⁻ a, C₂ (s, a.2) {ω | f₂ (s, ω) ≠ a.2} ∂Γ₀ s = 0 := by\n      have e := i₂ s (measurable_one.indicator b₂)\n      refine (lintegral_congr fun a => ?_).trans (e.trans (by simp))\n      exact (lintegral_indicator_one (b₂.preimage (measurable_const.prodMk measurable_id))).symm\n    have hd : MeasurableSet {a : X × X | a.1 ≠ a.2} :=\n      (measurableSet_eq_fun measurable_fst measurable_snd).compl\n    have hm₁ : Measurable fun a : X × X => C₁ (s, a.1) {ω | f₁ (s, ω) ≠ a.1} :=\n      (Kernel.measurable_kernel_prodMk_left' (η := C₁) b₁ s).comp measurable_fst\n    have hm₂ : Measurable fun a : X × X => C₂ (s, a.2) {ω | f₂ (s, ω) ≠ a.2} :=\n      (Kernel.measurable_kernel_prodMk_left' (η := C₂) b₂ s).comp measurable_snd\n    obtain ⟨A, hA, hA'⟩ := h3 s\n    calc Γ s {ω | f₁ (s, ω.1) ≠ f₂ (s, ω.2)}\n        ≤ ∫⁻ a, ({a : X × X | a.1 ≠ a.2}.indicator 1 a + (C₁ (s, a.1) {ω | f₁ (s, ω) ≠ a.1} +\n            C₂ (s, a.2) {ω | f₂ (s, ω) ≠ a.2})) ∂Γ₀ s := by\n          rw [hΓ s (hne s)]\n          refine lintegral_mono fun a => ?_\n          by_cases ha : a.1 = a.2\n          · rw [indicator_of_notMem (by simpa using ha), zero_add]\n            refine (measure_mono (t := {ω | f₁ (s, ω) ≠ a.1} ×ˢ univ ∪ univ ×ˢ {ω | f₂ (s, ω) ≠ a.2})\n              fun ω hω => ?_).trans ((measure_union_le _ _).trans_eq ?_)\n            · by_contra h\n              simp only [mem_union, mem_prod, mem_univ, and_true, true_and, mem_ofPred_eq, not_or,\n                not_not] at h\n              exact hω (h.1.trans (ha.trans h.2.symm))\n            · rw [Measure.prod_prod, Measure.prod_prod, measure_univ, measure_univ, mul_one, one_mul]\n          · rw [indicator_of_mem (show a ∈ {a : X × X | a.1 ≠ a.2} from ha)]\n            exact prob_le_one.trans le_self_add\n      _ = Γ₀ s {a | a.1 ≠ a.2} := by\n          rw [lintegral_add_left (measurable_one.indicator hd), lintegral_add_left hm₁, n₁, n₂,\n            lintegral_indicator_one hd, add_zero, add_zero]\n      _ ≤ κ₁ s A - κ₂ s A := hA'\n      _ = P₁ s {ω | f₁ (s, ω) ∈ A} - P₂ s {ω | f₂ (s, ω) ∈ A} := by\n          rw [hκ₁, hκ₂, Measure.map_apply (hs₁ s) hA, Measure.map_apply (hs₂ s) hA]\n          rfl\n      _ ≤ _ := le_iSup₂_of_le A hA le_rfl\n  refine ⟨Γ, inferInstance, hfst, hsnd, fun s => ⟨le_antisymm (upper s) (lower s (Γ s) ?_ ?_),\n    fun ρ h₁ h₂ => (upper s).trans (lower s ρ h₁ h₂)⟩⟩\n  · rw [← hfst, Kernel.fst_apply]\n    rfl\n  · rw [← hsnd, Kernel.snd_apply]\n    rfl\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/MaximalCoupling.lean",
+            "source_raw_sha256": "35ee529242dc134f3914e68ce85462c5103e4c3db714f6c406a44e58be5a8412",
+            "exact_code_raw_sha256": "2823fe85de78e1cfb09734fe458ae9585c78c0aa07da864c70e7b680ad266fcf",
+            "start_line": 250,
+            "end_line": 301
+          }
+        }
+      ],
+      "lean_proof": "Couple the two output laws through their common part, draw the inputs from their conditional laws given the outputs, and compare with an arbitrary event.",
+      "helpers": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.MaximalCoupling.couple_outputs",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.MaximalCoupling.condition_on_output"
+      ],
+      "astis_dependencies": [],
+      "mathlib_dependencies": [
+        "ProbabilityTheory.Kernel.measurable_rnDeriv",
+        "ProbabilityTheory.Kernel.withDensity_rnDeriv_eq",
+        "ProbabilityTheory.Kernel.condKernel",
+        "ProbabilityTheory.Kernel.disintegrate",
+        "ProbabilityTheory.Kernel.compProd_apply"
+      ]
+    }
+  ]
+}

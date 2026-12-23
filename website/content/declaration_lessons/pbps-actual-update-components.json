@@ -1,0 +1,116 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "One residual yields both PBPS update components",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualUpdateComponents.actual_update_components",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E27",
+          "label": "Appendix B.3, Lemma B.4, (B.27)",
+          "scope": "The actual-minus-ideal update and the two components of the same error."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E7",
+          "label": "Appendix B.1, (B.7)",
+          "scope": "The actual reflected transition in conditional projection and microscopic block form."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E16",
+          "label": "Appendix B.2, (B.16)",
+          "scope": "The centered polar factor of the off-diagonal reflection block."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.SS3.p5.6",
+          "label": "Polar intertwining before (B.21)",
+          "scope": "The adjoint polar component of a reflected microscopic vector has the negative compressed reflection block."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualUpdateComponents"
+      ],
+      "assumptions": [
+        "The state space is finite-dimensional and real with its Euclidean metric, Borel sets, and volume. The potential is $C^2$ and its Hessian lies between $\\alpha I$ and $\\beta I$, with $0<\\alpha\\le\\beta$.",
+        "Use $\\eta>0$, $\\beta\\eta\\le1$, and a state-independent $0<\\rho<1$. These are the ranges of the existing polar factor and actual kernel, and apply here to the exact identities only.",
+        "The observable $f$ is a real square-integrable equivalence class with mean zero under the augmented law. The microscopic part is $Qf$ and need not equal $f$."
+      ],
+      "statement": "Let $J$ be the stationary law of $(X,X+\\sqrt\\eta G)$, where $X$ has density proportional to $e^{-V}$ and $G$ is an independent standard Gaussian. On this law, compare the actual reflected PBPS update $Cf$ with the ideal update $g=U(P-Q)f$ for centered $f\\in L^2(J)$. Here $P$ is conditional expectation given the second coordinate, $Q=I-P$, $U$ is the pullback by reflection, $H$ is the actual time-$\\pi$ half-turn of the position at fixed second coordinate $y$, averaged over the conditional reference draw, Gaussian momentum and event clocks, and $D=QHQ$. On the centered macroscopic space set $A_0=PUP$ and $\\Gamma_0=(I-A_0^2)^{1/2}$. The polar factor $W$ satisfies $W\\Gamma_0=QUP$ on that space. Both errors come from one microscopic vector $w_\\rho$. The same adjoint $W^*$ maps that residual to the centered macroscopic space and defines the ideal polar coordinate.",
+      "formula": "\\begin{gathered}w_\\rho=\\rho Qf+(1-\\rho)(I+D)Qf,\\quad r_\\rho=W^*w_\\rho,\\\\ Cf-g=Uw_\\rho,\\\\ P(Cf)=Pg+\\Gamma_0r_\\rho,\\quad W^*Q(Cf)=W^*Qg-A_0r_\\rho.\\end{gathered}",
+      "boundary": "The exact comparison closes (B.27). The quantitative half-turn estimate, corrector energy (B.28), and the one-step and block decay bounds remain open. The statement has no warm-start, error, or query-work conclusion.",
+      "steps": [
+        {
+          "title": "Use the same reflection for both updates",
+          "text": "The transition and polar decomposition are built separately on the same joint law. Each reflection represents composition with the same involution. For each input the two outputs agree almost everywhere, so the two operators on L² coincide.",
+          "formula": "U_{\\mathrm{polar}}f=f\\circ F=U_{\\mathrm{actual}}f\\quad J\\text{-a.e.},\\qquad F(x,y)=(x,2x-y).",
+          "detail": "Equality in L² identifies the operators without choosing pointwise values of a conditional expectation class.",
+          "lean": "  have hSameReflection : U' = U := by\n    apply LinearIsometry.ext\n    intro f\n    exact Lp.ext ((hU' f).trans (hU f).symm)\n  subst U'\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualUpdateComponents.lean",
+            "source_raw_sha256": "4ffc592184f1709a311a9f0afbe2ad17cddd0d281d368a0895f08c929394c5b4",
+            "exact_code_raw_sha256": "1752cc0ee2406b5f7806662e51d67b580da9a8cc11202922a73dbd27719c6893",
+            "start_line": 372,
+            "end_line": 376
+          }
+        },
+        {
+          "title": "Project one reflected microscopic vector",
+          "text": "On a microscopic vector, the upper-right block is the adjoint of the off-diagonal reflection block. Its polar factor gives the macro projection. The lower-right block followed by the centered polar adjoint gives the second component with a minus sign.",
+          "formula": "P(Uw)=\\Gamma_0W^*w,\\qquad W^*Q(Uw)=-A_0W^*w\\quad(w\\in\\ker P).",
+          "detail": "The first formula is read in ambient L² by inclusion; the second applies the inherited reflection intertwining.",
+          "lean": "  have hMacro (v : N) : P (U v) = (HP.subtypeL ∘L i0) (Γ0 (W.adjoint v)) := by\n    have hQv : Q (v : L) = v := by\n      change (v : L) - P v = v\n      rw [hNull, sub_zero]\n    have hBB : HP.subtypeL (BB.adjoint v) = P (U v) := by\n      simp only [BB, ContinuousLinearMap.mul_def, ContinuousLinearMap.adjoint_comp,\n        hPself.adjoint_eq, hUs.adjoint_eq, hQAdj, HP.adjoint_subtypeL,\n        ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap, hQv]\n      change HP.starProjection (P (U v)) = P (U v)\n      rw [← hProj]\n      exact DFunLike.congr_fun hPP (U v)\n    have hLift : BB.adjoint v = i0 (B0.adjoint (R0 v)) := hAmbient v\n    have hBAdj : B0.adjoint = Γ0 ∘L W.adjoint := by\n      rw [hFactor, ContinuousLinearMap.adjoint_comp, hΓ0.adjoint_eq]\n    rw [hLift, hRself, hBAdj] at hBB\n    exact hBB.symm\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualUpdateComponents.lean",
+            "source_raw_sha256": "4ffc592184f1709a311a9f0afbe2ad17cddd0d281d368a0895f08c929394c5b4",
+            "exact_code_raw_sha256": "18f6720b350db7b44e17a962b3f19e27bf35fd8fe330eb3773db74c7b67888dc",
+            "start_line": 61,
+            "end_line": 76
+          }
+        },
+        {
+          "title": "Subtract the ideal update and keep the same residual",
+          "text": "Insert the actual factorization and cancel the shared macro term against the ideal update. The complementary projection is idempotent and the half-turn compression preserves its range, so the remaining vector belongs to the microscopic space.",
+          "formula": "Cf-g=U\\bigl(Qf+(1-\\rho)D Qf\\bigr)=Uw_\\rho.",
+          "detail": "The code uses the canonical microscopic subtype. The factor ρ in the split accounts for the refreshment term, and both pieces use the same half-turn.",
+          "lean": "  have hw : (w : L) = Q f + (1 - ρ) • D f := by\n    have hDQ : D (Q f) = D f := by\n      have hQQ : Q (Q f) = Q f := by\n        change (f - P f) - P (f - P f) = f - P f\n        rw [map_sub, show P (P f) = P f from DFunLike.congr_fun hPP f, sub_self, sub_zero]\n      change Q (A (Q (Q f))) = Q (A (Q f))\n      rw [hQQ]\n    have hComplement (v : L) : (R0 v : L) = Q v := hR0 v\n    simp only [w, fperp, Submodule.coe_add, Submodule.coe_smul, hR_D, hComplement, hDQ]\n    module\n  have hDiff : C f - g = U (w : L) := by\n    have hCf : C f = U (P f + (1 - ρ) • D f) := DFunLike.congr_fun hBlock f\n    rw [hCf, show g = U (P f - Q f) from rfl, ← map_sub, hw]\n    congr 1\n    abel\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualUpdateComponents.lean",
+            "source_raw_sha256": "4ffc592184f1709a311a9f0afbe2ad17cddd0d281d368a0895f08c929394c5b4",
+            "exact_code_raw_sha256": "8fa125125432957d354cf575b9429f7d57e2465a6053f54439d9d1d354cca6dc",
+            "start_line": 77,
+            "end_line": 91
+          }
+        },
+        {
+          "title": "Add back the two ideal components",
+          "text": "Linearity of the polar adjoint splits the residual into its refreshment and half-turn pieces. Project the actual-minus-ideal identity and move the two ideal terms to the right-hand sides.",
+          "formula": "\\begin{aligned}r_\\rho&=\\rho W^*Qf+(1-\\rho)W^*(I+D)Qf,\\\\P(Cf)&=Pg+\\Gamma_0r_\\rho,\\\\W^*Q(Cf)&=W^*Qg-A_0r_\\rho.\\end{aligned}",
+          "detail": "Both equations follow from the very same vector in the microscopic subtype.",
+          "lean": "  refine ⟨by simp [rρ, w, r], hDiff, ?_, ?_⟩\n  · have h := congrArg P hDiff\n    rw [map_sub, hMacro] at h\n    exact sub_eq_iff_eq_add'.mp h\n  · have h := congrArg (fun u => W.adjoint (R0 u)) hDiff\n    change W.adjoint (R0 (C f - g)) = W.adjoint (R0 (U w)) at h\n    rw [map_sub, map_sub, hIntertwine] at h\n    simpa only [sub_eq_add_neg] using sub_eq_iff_eq_add'.mp h\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualUpdateComponents.lean",
+            "source_raw_sha256": "4ffc592184f1709a311a9f0afbe2ad17cddd0d281d368a0895f08c929394c5b4",
+            "exact_code_raw_sha256": "3f1c02a488ea51e18bb5d0df95126f318f1c6f720a281b1ea7727e8e9b82e352",
+            "start_line": 92,
+            "end_line": 100
+          }
+        }
+      ],
+      "lean_statement": "The literal PBPS transition and the ideal reflected update have both projected differences in (B.27).",
+      "lean_proof": "Identify the reflection as the same L² operator. Apply the two reflection block identities to the literal microscopic residual.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualUpdateComponents.compare_update_blocks"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ReflectionIntertwining.actual_reflection_intertwining"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Lp.ext",
+        "ContinuousLinearMap.adjoint_comp",
+        "Submodule.adjoint_subtypeL",
+        "Submodule.isIdempotentElem_starProjection"
+      ]
+    }
+  ]
+}

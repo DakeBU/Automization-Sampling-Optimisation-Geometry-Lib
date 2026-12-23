@@ -1,0 +1,52 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-b91fd97f60f6584c",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target {Θ X : Type*} [MeasurableSpace Θ] [MeasurableSpace X]\n    {Φ : Θ → ℝ → X → X} {S : Θ → X → X} {rate : Θ → X → ℝ} {L T : ℝ} (hL : 0 < L)\n    (hpos : ∀ θ z, 0 ≤ rate θ z)\n    (hΦ : Measurable fun a : Θ × ℝ × X => Φ a.1 a.2.1 a.2.2)\n    (hS : Measurable fun a : Θ × X => S a.1 a.2)\n    (hrate : Measurable fun a : Θ × X => rate a.1 a.2)\n    (hzero : ∀ θ z, Φ θ 0 z = z)\n    (hflow : ∀ θ s t z, 0 ≤ s → 0 ≤ t → Φ θ (s + t) z = Φ θ t (Φ θ s z)) :\n    let Q : Measure (ℕ → ℝ × ℝ) := Measure.infinitePi fun _ : ℕ =>\n      (expMeasure L).prod (volume.restrict (Set.Icc 0 1))\n    let pass : Θ → ℝ × ℝ → ℝ × X × ℕ → ℝ × X × ℕ := fun θ a s =>\n      if s.1 < T then\n        let u := min a.1 (T - s.1)\n        let z := Φ θ u s.2.1\n        if s.1 + u < T then\n          (s.1 + u, if a.2 ≤ min 1 (rate θ z / L) then S θ z else z, s.2.2 + 1)\n        else (s.1 + u, z, s.2.2)\n      else s\n    let loop : Θ → ℝ × X × ℕ → (ℕ → ℝ × ℝ) → ℕ → ℝ × X × ℕ := fun θ s ω n =>\n      Nat.rec s (fun k r => pass θ (ω k) r) n\n    let final : Θ → ℝ × X × ℕ → (ℕ → ℝ × ℝ) → ℝ × X × ℕ := fun θ s ω =>\n      loop θ s ω (sInf {n | T ≤ (loop θ s ω n).1})\n    IsProbabilityMeasure Q ∧\n    (∀ θ s, s.1 ≤ T → ∀ᵐ ω ∂Q, ∃ n, (loop θ s ω n).1 = T) ∧\n    (Measurable fun a : (Θ × ℝ × X × ℕ) × (ℕ → ℝ × ℝ) => final a.1.1 a.1.2 a.2) ∧\n    (∀ θ s, s.1 ≤ T →\n      ∫⁻ ω, ((final θ s ω).2.2 : ℝ≥0∞) ∂Q = s.2.2 + ENNReal.ofReal (L * (T - s.1))) ∧\n    ∀ θ, ∀ f : X → ℝ≥0∞, Measurable f → (∀ z, f z ≤ 1) →\n      let value : ℝ → X → ℝ≥0∞ := fun t z => ∫⁻ ω, f (final θ (t, z, 0) ω).2.1 ∂Q\n      (Measurable fun a : ℝ × X => value a.1 a.2) ∧ (∀ z, value T z = f z) ∧\n      ∀ s t z, s ≤ t → t ≤ T →\n        value s z + ∫⁻ v in Set.Ioc s t, ENNReal.ofReal (min (rate θ (Φ θ (v - s) z)) L) *\n            value v (Φ θ (v - s) z) =\n          value t (Φ θ (t - s) z) + ∫⁻ v in Set.Ioc s t,\n            ENNReal.ofReal (min (rate θ (Φ θ (v - s) z)) L) * value v (S θ (Φ θ (v - s) z))",
+    "statement_sha256": "b91fd97f60f6584ccfdc27424bb9d01cc56b7a9568d659eab6cffa242fd721c0",
+    "compiled": true,
+    "approved_definition_context": [
+      "Θ and X are arbitrary measurable spaces. ℕ and ℝ carry their usual measurable sets, and products and sequence spaces the product sigma-algebra.",
+      "expMeasure L is the exponential law with rate L on the real line. volume.restrict (Set.Icc 0 1) is the uniform law on [0,1]. prod is the product measure, and Measure.infinitePi the product law on sequences.",
+      "Nat.rec s f n is the n-th term of the sequence that starts at s and whose term k+1 is f k applied to the term k.",
+      "For a triple s in ℝ × X × ℕ the entries are s.1, s.2.1 and s.2.2. sInf of a set of natural numbers is its least element, and 0 for the empty set.",
+      "∫⁻ is the integral of a function with values in [0,∞], and ENNReal.ofReal is the positive part of a real number as an element of [0,∞]. A natural number in such an expression is read as an element of [0,∞].",
+      "Real division by zero is zero. ∀ᵐ ω ∂Q means for Q-almost every ω.",
+      "The let bindings define objects; a name does not prove the property that it suggests."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "f136d568bdaaf759fe42b39e1a6c2edf58a11243bf53cd4bf83104d785524711"
+}

@@ -1,0 +1,125 @@
+{
+  "semantic_slots": {
+    "objects": {
+      "original": "The target μ ∝ e^{−V}. The algorithm 'Implementable Proximal BPS' of Section 4.3 with its three subroutines: FirstOrderProx, a first-order solver for V + ‖·−y‖²/(2η) with a budget of Q_prox gradient queries; ApproximateRGO, the rejection sampler of Theorem 4.1; and the capped half-turn of Section 4.2. Its output X̂ and its total number N_∇V of gradient queries.",
+      "reconstructed": "An explicit program. A gradient iteration with the step size 2/(α+β+2/η), the test ‖y − η∇V(x) − x‖ ≤ √(dη) and the budget Q_prox. A rejection procedure with proposals from N(y − η∇V(x̂), ηI) and a Poisson(2) number of factors. A motion with thinned reflections up to time π. One transition with a flag, the run of T transitions, the returned position and the count.",
+      "relation": "explicit-elaboration",
+      "evidence": "ImplementableSampler.lean, lines 1496–1588. Comparison with the algorithm line by line. Start X₀ ~ μ₀, Y₀ = X₀ + √η Z₀: lines 1581–1584. Y_{k+1} = 2X_k − Y_k: line 1565. Solver started at X_k: lines 1514–1519 and 1567; it fails if none of its first Q_prox iterates satisfies (4.1): lines 1516–1517. After a failure X_k is returned: the flag keeps the position, lines 1566 and 1585–1586. Sampler: lines 1521–1538. B_k = 1 with probability ρ, and then X_{k+1} = X̃: line 1568. Otherwise the capped half-turn from X_k with a fresh Gaussian momentum, the reference point X̃ and the cap λ̄_impl: lines 1542–1561 and 1568; waiting time, min{u, π−t}, flow (4.5), acceptance if U ≤ min{1, λ_t/λ̄} and reflection are those of the algorithm in Section 4.2. Section 4.1 gives gradient descent with exactly this step size as its example of the solver. For the sampler the paper refers to its reference [6]. I compared lines 1521–1538 with arXiv:2602.01338, Algorithm 1, (10), (11) and Theorem 3.3: it is this sampler with the clipping level B = 1."
+    },
+    "domains": {
+      "original": "ℝ^d with V ∈ C² and (1.1), 0 < α ≤ β; Δ ≥ 1, ε ∈ (0,1/4), 0 < η ≤ 1/β; μ₀ a probability measure on ℝ^d.",
+      "reconstructed": "A real inner product space of finite dimension d ≥ 1 with its Borel σ-algebra and its Lebesgue measure. V is twice continuously differentiable with α‖v‖² ≤ D²V(x)[v,v] ≤ β‖v‖². The ranges of α, β, Δ, ε and η are the same, and μ₀ is a probability measure.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 1488–1495. An orthonormal basis identifies the space with ℝ^d. [Nontrivial E] in line 1489 says d ≥ 1. The paper uses this without saying it in the theorem; the proof of Corollary 4.4 says 'Since d ≥ 1', and (4.4) divides by √(dη). βη ≤ 1 is the same as η ≤ 1/β, because β > 0."
+    },
+    "quantifiers": {
+      "original": "There exist universal constants c ∈ (0,1) and K ≥ 1 such that the two conclusions hold for all d, V, α, β, Δ, ε, μ₀ and η with the stated conditions. Total variation is a supremum over all events.",
+      "reconstructed": "K = 10⁵ and c = 10⁻⁶ are fixed numbers. For all E, V, α, β, η, Δ, ε and μ₀ in the stated ranges, D₂(μ₀‖μ) ≤ Δ and βη(√(dℓ)+ℓ) ≤ c imply all conclusions, the accuracy for every Borel set.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 1490–1495, 1501–1502, 1589 and 1593. The two numerals do not depend on any variable, so they prove the existence statement with the order of quantifiers of Theorem 4.3."
+    },
+    "assumptions": {
+      "original": "(1.1); Δ ≥ 1; 0 < ε < 1/4; D₂(μ₀‖μ) ≤ Δ; 0 < η ≤ 1/β; and βη(√(dℓ)+ℓ) ≤ c, (4.10).",
+      "reconstructed": "0 < α ≤ β and the two bounds on the second derivative; Δ ≥ 1; 0 < ε < 1/4; 0 < η and βη ≤ 1; (H1) D₂(μ₀‖μ) ≤ Δ, where D₂ = +∞ if μ₀ is not absolutely continuous with respect to μ; (H2) βη(√(dℓ)+ℓ) ≤ 10⁻⁶.",
+      "relation": "equivalent",
+      "evidence": "Lines 1491–1495 and 1589. These are the hypotheses of Theorem 4.3, and none is stronger. There is no hypothesis about the solver, the sampler, the half-turn or the ideal chain: (4.4), Theorem 4.1, Proposition 4.2 and Theorem 3.5 enter as proved theorems, lines 1624–1630. D₂ in lines 1498–1499 is (2.16) for s = 2 with the convention stated after it. The hypotheses can be satisfied: the test applies Corollary 4.4, whose step size satisfies (4.10), to the standard Gaussian law in every dimension."
+    },
+    "conclusion": {
+      "original": "TV(𝓛(X̂), μ) ≤ ε, (4.11), and E N_∇V ≤ (K/√(αη)) √(log(e/(αη))) (Δ + log(4/ε)) [Q_prox + βη(√(dℓ)+ℓ)], (4.12).",
+      "reconstructed": "|P(Out ∈ A) − μ(A)| ≤ ε for every Borel set A, and ∫ Cnt dP is at most the right side of (4.12) with the same K. In addition, μ and the law P of the run are probability measures, Out and Cnt are measurable, the rejection procedure accepts almost surely, and the motion reaches time π almost surely.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 1590–1596. Section 2.3 defines TV(P,Q) = sup_A |P(A) − Q(A)|, so line 1593 is (4.11) for the law of the actual output, runs with a failure included. Lines 1594–1596 are (4.12). The count in lines 1539–1540 and 1569–1574 contains one query for every iterate that the solver tests, or Q_prox for a failed call; one for ∇V(x̂) and one for every factor of every attempt of the sampler; and for a half-turn one for ∇V(X̃) and one for every candidate time before π. No query of the algorithm is left out, and ∇V(x̂) is even counted twice. The additional conclusions say that the program and the law of its output are well defined, which the paper takes for granted."
+    },
+    "scopes": {
+      "original": "X₀ ~ μ₀, an independent Z₀, and fresh independent random choices in every transition. The law of X̂ and the expectation refer to all this randomness. A failure ends the run and returns the current position.",
+      "reconstructed": "One probability space: the start (x₀, g₀) with the law μ₀ ⊗ γ, and a sequence of independent inputs, one for each transition, each with the attempts, a uniform number, a Gaussian momentum and the clocks with their uniform marks. Out and Cnt are functions on this space. After a failure the state does not change and later transitions cost nothing.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 1575–1588. The same input is used for transition k and for its count. If the solver fails in transition k, the position stays X_k until time T, so the output is X_k and the count is the count up to this failure, as for the early return of the paper. The two almost sure statements in lines 1591–1592 are for each fixed input of a subroutine and under the law of its own randomness."
+    },
+    "constant_dependencies": {
+      "original": "c and K are universal and not specified. K occurs twice in ℓ and in λ̄_impl, (4.8), in T and Q_prox, (4.9), and in (4.12). Section 2.3 says that constants denoted by K are fixed within the result in which they are introduced. ρ⋆ and C are the constants of Theorem 3.5, and a = ε/(6T).",
+      "reconstructed": "K = 10⁵ occurs twice in ℓ, in the cap, in T, in Q_prox and in the bound for the count; c = 10⁻⁶ occurs only in (H2). ρ = ½√(αη log(e/(αη))) and N = ⌈(5100/√(αη))√(log(e/(αη)))⌉. No accuracy parameter a occurs.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lines 1501–1510, 1589 and 1594–1596. c ∈ (0,1) and K ≥ 1 hold, and the same K stands in all places where the paper has K. ρ⋆ = 1/2 and C = 5100 are the constants of the proved Theorem 3.5 (actual_chi_square_convergence), and N is the smallest integer in (3.13). The last step of the source combines (4.18) with (4.13). Since T contains the factor K, this gives (4.12) only with a constant larger than K. The Lean proof avoids this: unless the residual at the start of the solver is large, it counts at most 2 + log(κℓ) solver queries instead of Q_prox, and it charges Q_prox only on the rare event of a large residual (lines 149–203 and 1182–1216). The mean cost of a transition is then at most 4 log(κℓ), and 4·5102·log(κℓ) ≤ 10⁵·log(κℓ) ≤ Q_prox. The parameter a is missing because the sampler of [6] has no accuracy parameter; only the condition (4.3) depends on the accuracy. The proof uses the accuracy a² ≤ a (lines 1607–1621)."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "constant_dependencies",
+      "severity": "informational",
+      "description": "The source does not specify c and K. Lean proves the theorem for c = 10⁻⁶ and K = 10⁵. This is a valid proof of 'there exist universal constants', but the numbers belong to this proof and not to the paper.",
+      "evidence": "Theorem 4.3; ImplementableSampler.lean, lines 1501–1502. The statement and the boundary in the reader text say this."
+    },
+    {
+      "slot": "constant_dependencies",
+      "severity": "informational",
+      "description": "With one fixed K the last step of the source's proof, (4.18) combined with (4.13), gives (4.12) only with a constant larger than K. The theorem itself is not affected: Lean proves (4.12) with the same K as in (4.8) and (4.9), because it bounds the expected cost of the solver and not only its budget.",
+      "evidence": "(4.13), (4.18) and the convention on constants in Section 2.3; ImplementableSampler.lean, lines 176–203 and 1594–1596. The last step of the lesson and the row on the constants in the publication explain this correctly."
+    },
+    {
+      "slot": "objects",
+      "severity": "informational",
+      "description": "The paper describes FirstOrderProx by its properties and uses it only through (4.4). Lean fixes one solver: gradient descent with the step size 2/(α+β+2/η), the example of Section 4.1, which tests the starting point first. The theorem is proved for this solver and not for every solver with the property (4.4).",
+      "evidence": "Section 4.1 after (4.3), Section 4.3 before the algorithm; ImplementableSampler.lean, lines 1514–1519. The assumptions of the reader text name the method and its step size, and one row of the assumption table says that the theorem is proved for this solver and not for every solver with the property (4.4)."
+    },
+    {
+      "slot": "objects",
+      "severity": "informational",
+      "description": "ApproximateRGO(y, x̂₊, a) has the accuracy a = ε/(6T) as an argument. The sampler in Lean has no such argument, because the first-order rejection sampler of the paper's reference [6] does not depend on the accuracy.",
+      "evidence": "Theorem 4.1 and (4.3); arXiv:2602.01338, Algorithm 1 and Theorem 3.3; ImplementableSampler.lean, lines 1521–1538. The boundary and one assumption delta of the publication state this."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "Lean counts the query at x̂ once for the solver and once more for the sampler. The count is therefore at least the number of queries that the algorithm needs, and the bound (4.12) for it is not weaker than the bound of the paper.",
+      "evidence": "ImplementableSampler.lean, lines 1539–1540 and 1573. One assumption delta of the publication states this."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "Lean also proves that μ and the law of the run are probability measures, that output and count are measurable, and that the two random loops end almost surely for every fixed input.",
+      "evidence": "ImplementableSampler.lean, lines 1590–1592. The paper takes these facts for granted."
+    },
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "The state space is a real inner product space of finite dimension d ≥ 1 instead of ℝ^d. The condition d ≥ 1 is implicit in the source.",
+      "evidence": "ImplementableSampler.lean, lines 1488–1489; proof of Corollary 4.4, 'Since d ≥ 1'. Two assumption deltas of the publication state this."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "repairs": [],
+  "reviewer": "independent-source-lean-verifier-s43-9b60",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "verified_commit": "9bb1e1dc06c29543fa905ed2ccaa593f495390c3",
+  "review_evidence": "I checked commit 9bb1e1dc06c29543fa905ed2ccaa593f495390c3. This is my second review of this entry, so I knew the verdict of the first one. The first review was of commit 2f05b436ebd8ce4ab3453c378b2878534aa33e52. The identifier of that commit changed after the first review; I compared the two versions, and they differ only in commit identifiers that record files quote. The stored copy of my first result differs from the file that I wrote only in the commit identifiers and in a note that explains this. Between the two reviewed commits, git diff shows no change in the Lean library, the tests, the tools, the toolchain file and the Lake files. It shows changes in the lessons and publications of the three entries that I reviewed, and in record files. In the packet, the source text, the Lean statement, the reconstruction and the rules are the same as in the first packet. The following reader texts of this entry changed, and all of them are correct. (1) The step 'Count the queries' says: if R ≤ r at the start of a step, the solver needs at most 2+log(κℓ) queries (ImplementableSampler.lean, lines 149–174 and 1700–1713). The bounds 1+2e² for the mean of the sampler and 1+πλ̄ ≤ 1.32 for the mean of the half-turn hold for every input (lines 1071, 1074, 1628–1629 and 344–351). At a given step of the program, R > r has probability at most a²+3Ta² = a²(1+3T) (lines 1268–1280), and Q_prox·a²(1+3T) ≤ 1 (lines 184–193). So a large residual adds at most one query to the mean of a step. (2) The step 'One transition' counts a step with a large residual as an error; this has probability at most a² (lines 1669–1682). (3) The assumptions name the solver, gradient descent with the step size 2/(α+β+2/η), and say that the run stops if none of the first Q_prox iterates satisfies (4.1). This agrees with the Lean text (lines 1514–1517). (4) A new row of the assumption table says that the theorem is proved for this solver and not for every solver with the property (4.4). This is right. The label 'same' fits, because Section 4.1 names this method and states (4.4) for it. (5) The row on the constants says that with one fixed K the last step of the source gives (4.12) only with a larger constant. This is right. T contains the factor K, and with the constants of Lean T is at least 5100K(Δ+log(4/ε))√(log(e/(αη)))/√(αη), so T·Q_prox alone is larger than the right side of (4.12). Lean keeps the same K, because it bounds the expected cost of the solver and not only its budget. (6) The list of project dependencies contains three more lemmas, and the proof uses all of them. All points that I raised on this entry in the first review are resolved. I compared each changed sentence with the Lean file and with the paper, and not only with my own remarks, and I judged the whole entry again. I read Sections 4.1 to 4.3 of the HTML version of arXiv:2609.06905v1 (SHA-256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e) again, with the proofs of Theorem 4.3 and Corollary 4.4, and I looked up the conventions of Section 2.3. I had read (1.1) and Sections 2.2, 3.2 and 3.3 for the first review. The proofs in the appendices belong to other entries and were not part of the two reviews. In ImplementableSampler.lean I read again the lemmas on the parameters, the lemma on the whole run, the complete statement and the main proof. The other lemmas of this module, and the sampler in arXiv:2602.01338 (Algorithm 1, (9) to (11), Theorems 3.1, 3.3 and D.1), I had read for the first review. I also read the test, the lesson, the publication, the reviewer packet, the reconstruction, and the reader texts on the results that the proof uses: Theorem 3.5, Theorem 4.1, Proposition 4.2 and the solver. The source text in the packet is an accurate paraphrase of Theorem 4.3 and of the two algorithms. I recomputed the SHA-256 digests of the packet, the source text, the statement, the reconstruction, the decoder's input packet and the decoder's run; all of them agree. Up to the anonymized name the statement in the packet is the compiled one. The eleven displayed Lean excerpts are equal to the cited line ranges, and the hashes of the excerpts and of the file agree. I elaborated the module and the test again with lake env lean. Both commands end with exit code 0 and without a warning, and the theorem depends only on propext, Classical.choice and Quot.sound. The type of the theorem uses only constants of Lean and Mathlib, so no definition of the project can change its meaning. All 219 project modules in the import closure are the files of the reviewed commit, and the source hash in each build trace equals the hash of the file. The publication check of the repository (tools/astis_publication.py check), run on an exported copy of the commit, passes. I checked the constants of the formula proof again: 5100KSG ≤ T ≤ 5102KSG in the notation of the lesson, log(1/a) ≤ 2B, the probability a² of a large residual, the comparison of 2[1+log(1+r)] with Q_prox, the conditions (4.3) and (4.6) for the accuracy a², 3Ta² ≤ ε/2, the additional cost of a large residual, and the final comparison with (4.12). All of them are correct. A script confirmed the inequalities between the parameters for 2400 choices of d, κ, Δ, ε and η that satisfy (4.10). A second script, with decimal arithmetic of 60 digits, confirmed the numbers of the step 'Count the queries' for 4000 other choices. Each step of the formula proof follows from the previous ones and the named earlier results, and the boundary is honest. Two small points do not affect the verdict. The step 'The errors of the sampler and of the capped rate' applies Theorem 4.1 for the accuracy a² and Proposition 4.2, but it does not say why their conditions hold, (4.3) for a² and βη√d ≤ 1/7. Both follow from (4.10) and ℓ ≥ 1 (lines 295–304); one sentence would be enough. Four private lemmas from modules that the dependency list already names are used and not listed. The reconstruction follows from the Lean statement and the definition context alone. It uses neutral names, names no source, keeps interpretation apart from literal content, and contains numerical consequences that are not in the paper, for example βη < 3·10⁻¹³ and T > 2·10¹⁶, which I confirmed. The short comments in the Lean text, such as 'A rejection sampler', belong to the statement that the decoder received. I see no sign that the source steered it. The decoder's disclosure mentions the name of the project, the title of one note and an outline of the parts of the Lean statement; none of this contains a claim of the source. My session showed automatically an index of project notes. A few of its lines mention this project; the rest are entries about unrelated matters. I opened none of these notes, and they did not influence the review.",
+  "focused_gate": {
+    "toolchain": "leanprover/lean4:v4.33.0 (Lean 4.33.0, arm64-apple-darwin24.6.0, commit d8b18978322de05a8f3dba51ef03cf5461676c17, Release)",
+    "commands": [
+      {
+        "command": "lake env lean AutoSamplingTheory/ExampleCases/ProximalBPS/ImplementableSampler.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env lean Tests/ProximalBPSImplementableSampler.lean",
+        "exit_code": 0
+      }
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "fake_closure_scan": {
+    "method": "forbidden_pattern_hits() of tools/astis.py, run on an exported copy of the verified commit (1317 Lean files, the two root files included, 0 hits), and a second scan of the raw text of the files listed here, comments included, for sorry, admit, axiom, native_decide, ofReduceBool, unsafe, implemented_by, extern, opaque, postulate, macro, elab, notation and debug options. The only options set in these files are maxHeartbeats and maxRecDepth.",
+    "files": [
+      "AutoSamplingTheory/ExampleCases/ProximalBPS/ImplementableSampler.lean",
+      "Tests/ProximalBPSImplementableSampler.lean"
+    ],
+    "hits": []
+  },
+  "reviewer_packet_sha256": "a5914f7ab53235d904d96fbf1a5ea62d1d421ffa83fac6d7ee17730bfc221de5",
+  "review_run_sha256": "2f8ad3d5f44352219c257f5e403e31819110ef32fcd835bd2ab1bb1e3fe6d87a"
+}

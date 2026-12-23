@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "The proximal solver and its query bound (4.4)",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx.first_order_prox",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.SS1.p2",
+          "label": "Section 4.1, second paragraph",
+          "scope": "The regularized potential, the step size, the geometric decrease and the stopping test."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.E4",
+          "label": "(4.4)",
+          "scope": "The number of gradient queries with an unspecified constant K_prox."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S2.E10",
+          "label": "(2.10)",
+          "scope": "Strong convexity and smoothness of the regularized potential."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSFirstOrderProx"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2\\) on a \\(d\\)-dimensional real Euclidean space, with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\). Let \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\).",
+        "For a point \\(y\\) put \\(V_y(x)=V(x)+\\|x-y\\|^2/(2\\eta)\\) and \\(r_y(x)=\\|y-\\eta\\nabla V(x)-x\\|\\).",
+        "The iteration starts at \\(x_0=x\\) and sets \\(x_{n+1}=x_n-h\\,\\nabla V_y(x_n)\\) with \\(h=2/(\\alpha+\\beta+2\\eta^{-1})\\). Let \\(n_\\star\\) be the first \\(n\\) with \\(r_y(x_n)\\le\\sqrt{d\\eta}\\). One gradient query at \\(x_n\\) gives both the residual and the next step, so the method uses \\(n_\\star+1\\) queries."
+      ],
+      "statement": "The sampler of Theorem 4.1 needs a point \\(\\hat x\\) that satisfies (4.1). Gradient descent on the regularized potential \\(V_y\\), started at \\(x\\), finds one. In every step the residual of (4.1) decreases at least by the factor three. The method stops at the first iterate with a residual of at most \\(\\sqrt{d\\eta}\\). It uses at most \\(2[1+\\log(1+r_y(x)/\\sqrt{d\\eta})]\\) gradient queries, where \\(r_y(x)\\) is the residual at the start. The source does not specify its constant; here \\(K_{\\rm prox}=2\\).",
+      "lean_statement": "residual y x is r_y(x), step y one step of gradient descent on V_y, and stop y x the first index at which the residual is at most √(dη). (step y)^[n] x is the iterate x_n. The conclusions are: the gradient of V_y and the formula for the residual; the geometric decrease; the residual at the stopping index together with the bound on the number stop + 1 of queries; and the measurability of the stopping index and of the returned point.",
+      "formula": "r_y(x_n)\\le3^{-n}\\,r_y(x_0),\\qquad n_\\star+1\\le2\\Bigl[1+\\log\\Bigl(1+\\frac{r_y(x_0)}{\\sqrt{d\\eta}}\\Bigr)\\Bigr].",
+      "boundary": "This is (4.4) with K_prox = 2, for the method that the source names as an example. The theorem contains no query budget. The budget Q_prox and the reported failure belong to Theorem 4.3. The iteration uses the numbers α, β and η, exact real arithmetic, and no function values. Lean includes dimension zero, where the quotient by √(dη) is read as 0; one query is made, and the bound is 2.",
+      "steps": [
+        {
+          "title": "The residual is a gradient",
+          "text": "The gradient of \\(V_y\\) at \\(x\\) is \\(\\nabla V(x)+\\eta^{-1}(x-y)\\). Multiply it by \\(\\eta\\).",
+          "formula": "r_y(x)=\\|y-\\eta\\nabla V(x)-x\\|=\\eta\\,\\|\\nabla V_y(x)\\|.",
+          "detail": "regularized_data is an earlier lemma on V plus a quadratic. It gives the gradient and the constants of V_y.",
+          "lean": "  let r : ℝ≥0 := ⟨η⁻¹, inv_nonneg.2 hη.le⟩\n  have hfun (y : E) : (fun z : E => V z + ‖z - y‖ ^ 2 / (2 * η)) =\n      fun z => V z + (r : ℝ) / 2 * ‖z - y‖ ^ 2 := by\n    funext z\n    change _ = V z + η⁻¹ / 2 * ‖z - y‖ ^ 2\n    field_simp\n  have hgrad (y x : E) : gradient (fun z => V z + ‖z - y‖ ^ 2 / (2 * η)) x =\n      gradient V x + η⁻¹ • (x - y) := by\n    rw [hfun]\n    exact (regularized_data hV hH y).2.2.2.1 x\n  have hres (y x : E) : residual y x = η * ‖gradient V x + η⁻¹ • (x - y)‖ := by\n    have e : y - η • gradient V x - x = -(η • (gradient V x + η⁻¹ • (x - y))) := by\n      rw [smul_add, smul_smul, mul_inv_cancel₀ hη.ne', one_smul]; abel\n    change ‖y - η • gradient V x - x‖ = _\n    rw [e, norm_neg, norm_smul, Real.norm_of_nonneg hη.le]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "4a679a638aa81ec44daa43307fe928bc7deabcf6d35f19d67fb9380bfdd6bf19",
+            "start_line": 80,
+            "end_line": 94
+          }
+        },
+        {
+          "title": "One step of gradient descent",
+          "text": "\\(V_y\\) is \\((\\alpha+\\eta^{-1})\\)-strongly convex and \\((\\beta+\\eta^{-1})\\)-smooth. So the map \\(S(x)=x-h\\nabla V_y(x)\\) is a contraction with the factor below, which is at most \\(1/3\\) because \\(\\beta\\le\\eta^{-1}\\). Since \\(S(x)-x=-h\\nabla V_y(x)\\), apply the contraction to the points \\(S(x)\\) and \\(x\\).",
+          "formula": "h\\|\\nabla V_y(Sx)\\|=\\|S(Sx)-Sx\\|\\le\\frac{\\beta-\\alpha}{\\alpha+\\beta+2\\eta^{-1}}\\,\\|Sx-x\\|\\le\\tfrac13\\,h\\,\\|\\nabla V_y(x)\\|.",
+          "detail": "The contraction is the shared theorem on gradient descent with the optimal step size. The gradient norm itself decreases, so the distance to the minimizer does not appear.",
+          "lean": "  -- One step of gradient descent divides the residual by three.\n  have hone (y x : E) : residual y (step y x) ≤ 1 / 3 * residual y x := by\n    obtain ⟨hF, hsc, -, hg, hu⟩ := regularized_data (r := r) hV hH y\n    set F : E → ℝ := fun z => V z + (r : ℝ) / 2 * ‖z - y‖ ^ 2 with hFdef\n    have hr : (r : ℝ) = η⁻¹ := rfl\n    have hr0 : 0 < (r : ℝ) := inv_pos.2 hη\n    have hrβ : (β : ℝ) ≤ r := by rw [hr, le_inv_comm₀ hβ hη, ← one_div, le_div_iff₀ hβ]; linarith\n    let h : ℝ := 2 / ((α + r : ℝ) + (β + r))\n    have hh : 0 < h := by positivity\n    have hT (z : E) : step y z = z - h • gradient F z := by\n      have e : (2 : ℝ) / ((α : ℝ) + β + 2 / η) = h := by\n        change _ = 2 / ((α + r : ℝ) + (β + r))\n        rw [hr]; congr 1; ring\n      change z - (2 / ((α : ℝ) + β + 2 / η)) • (gradient V z + η⁻¹ • (z - y)) = _\n      rw [e, hg, hr]\n    have hcon := (AutoSamplingTheory.TechnicalLemmas.Analysis.GradientDescentOptimalStep.optimal_gradient_step\n      hF hsc (by positivity) (by positivity) (by linarith) hu x (step y x)).1\n    have hdisp (z : E) : step y z - z = -(h • gradient F z) := by rw [hT]; abel\n    change ‖step y x - h • gradient F (step y x) - (x - h • gradient F x)‖ ≤ _ at hcon\n    rw [← hT x, ← hT (step y x), hdisp (step y x), hdisp x, norm_neg, norm_neg, norm_smul, norm_smul,\n      Real.norm_of_nonneg hh.le] at hcon\n    have hθ : (β + r - (α + r)) / ((α + r : ℝ) + (β + r)) ≤ 1 / 3 := by\n      rw [div_le_iff₀ (by positivity)]; linarith\n    have hn := norm_nonneg (gradient F x)\n    have hcon' : h * ‖gradient F (step y x)‖ ≤ h * (1 / 3 * ‖gradient F x‖) :=\n      hcon.trans (by nlinarith [mul_nonneg hh.le hn])\n    have hstep := le_of_mul_le_mul_left hcon' hh\n    rw [hres y (step y x), hres y x, ← hr, ← hg, ← hg]\n    nlinarith\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "065197d7ac525ae333d8e13368f3399aa856c9252eedfc6b08aaa40ed79f5d2b",
+            "start_line": 95,
+            "end_line": 123
+          }
+        },
+        {
+          "title": "Iterate",
+          "text": "Repeat the previous estimate \\(n\\) times.",
+          "formula": "r_y(x_n)\\le3^{-n}\\,r_y(x_0).",
+          "detail": "An induction on n.",
+          "lean": "  have hdecay (y x : E) (n : ℕ) : residual y ((step y)^[n] x) ≤ (1 / 3) ^ n * residual y x := by\n    induction n with\n    | zero => simp\n    | succ n ih =>\n      rw [Function.iterate_succ_apply']\n      calc residual y (step y ((step y)^[n] x)) ≤ 1 / 3 * residual y ((step y)^[n] x) := hone _ _\n        _ ≤ 1 / 3 * ((1 / 3) ^ n * residual y x) := mul_le_mul_of_nonneg_left ih (by norm_num)\n        _ = (1 / 3) ^ (n + 1) * residual y x := by ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "d802948a2e92ee9e4004c9f9360ac1309fee9cdba151135cd4d1693e6458be80",
+            "start_line": 124,
+            "end_line": 131
+          }
+        },
+        {
+          "title": "Count the steps",
+          "text": "Put \\(q=r_y(x_0)/\\sqrt{d\\eta}\\) and \\(n=\\lceil\\log(1+q)\\rceil\\). Then \\(3^{-n}\\le e^{-n}\\le1/(1+q)\\), so \\(3^{-n}q\\le1\\), and the residual is small enough.",
+          "formula": "n+1\\le\\log(1+q)+2\\le2\\,[1+\\log(1+q)].",
+          "detail": "In the lemma r is the residual at the start and s the tolerance √(dη).",
+          "lean": "/-- A quantity that starts at `r` and is divided by three in every step is at most `s` after\nlogarithmically many steps. -/\nprivate theorem first_small {r s : ℝ} (hr : 0 ≤ r) (hs : 0 < s) :\n    ∃ n : ℕ, (1 / 3 : ℝ) ^ n * r ≤ s ∧ (n : ℝ) + 1 ≤ 2 * (1 + Real.log (1 + r / s)) := by\n  have hq : 0 ≤ r / s := div_nonneg hr hs.le\n  have hl : 0 ≤ Real.log (1 + r / s) := Real.log_nonneg (by linarith)\n  refine ⟨⌈Real.log (1 + r / s)⌉₊, ?_, ?_⟩\n  · have h1 : (1 / 3 : ℝ) ^ ⌈Real.log (1 + r / s)⌉₊ ≤ (1 + r / s)⁻¹ := by\n      calc (1 / 3 : ℝ) ^ ⌈Real.log (1 + r / s)⌉₊ ≤ Real.exp (-1) ^ ⌈Real.log (1 + r / s)⌉₊ := by\n            refine pow_le_pow_left₀ (by norm_num) ?_ _\n            rw [Real.exp_neg, one_div]\n            exact inv_anti₀ (Real.exp_pos 1) (Real.exp_one_lt_d9.le.trans (by norm_num))\n        _ = Real.exp (-(⌈Real.log (1 + r / s)⌉₊ : ℝ)) := by\n            rw [← Real.exp_nat_mul]; congr 1; ring\n        _ ≤ Real.exp (-Real.log (1 + r / s)) :=\n            Real.exp_le_exp.2 (neg_le_neg (Nat.le_ceil _))\n        _ = (1 + r / s)⁻¹ := by rw [Real.exp_neg, Real.exp_log (by linarith)]\n    calc _ ≤ (1 + r / s)⁻¹ * r := mul_le_mul_of_nonneg_right h1 hr\n      _ ≤ s := by\n          rw [inv_mul_le_iff₀ (by linarith)]\n          have e : (1 + r / s) * s = s + r := by field_simp\n          linarith\n  · have := Nat.ceil_lt_add_one hl\n    linarith\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "17cd9675ce33cd7deb6d9e74ea5063ee8473c24ffe2fe42b0af3c135904d80d9",
+            "start_line": 26,
+            "end_line": 49
+          }
+        },
+        {
+          "title": "The stopping index",
+          "text": "The first index with a small residual is at most the index of the previous step. If the initial residual is zero, the method stops at once. The stopping index and the returned point are measurable functions of \\((y,x)\\), because all iterates are continuous.",
+          "formula": "n_\\star=\\min\\{n:\\ r_y(x_n)\\le\\sqrt{d\\eta}\\}\\le\\lceil\\log(1+q)\\rceil.",
+          "detail": "Theorem 4.3 calls the solver at random points and uses the measurability.",
+          "lean": "  have hfind (y x : E) : ∃ n : ℕ, residual y ((step y)^[n] x) ≤ Real.sqrt (finrank ℝ E * η) ∧\n      (n : ℝ) + 1 ≤ 2 * (1 + Real.log (1 + residual y x / Real.sqrt (finrank ℝ E * η))) := by\n    rcases (norm_nonneg (y - η • gradient V x - x)).eq_or_lt with h0 | h0\n    · have h0' : residual y x = 0 := h0.symm\n      exact ⟨0, h0'.trans_le (Real.sqrt_nonneg _), by simp [h0']⟩\n    · have hd : 0 < finrank ℝ E := finrank_pos_iff_exists_ne_zero.2 ⟨_, norm_pos_iff.1 h0⟩\n      have hs : 0 < Real.sqrt (finrank ℝ E * η) := Real.sqrt_pos.2 (by positivity)\n      obtain ⟨n, hn, hn'⟩ := first_small h0.le hs\n      exact ⟨n, (hdecay y x n).trans hn, hn'⟩\n  have hstepc (n : ℕ) : Continuous fun a : E × E => (step a.1)^[n] a.2 := by\n    induction n with\n    | zero => exact continuous_snd\n    | succ n ih =>\n      simp only [Function.iterate_succ_apply']\n      dsimp only [step] at ih ⊢\n      fun_prop\n  have hD (n : ℕ) : MeasurableSet\n      {a : E × E | residual a.1 ((step a.1)^[n] a.2) ≤ Real.sqrt (finrank ℝ E * η)} := by\n    refine measurableSet_le (Continuous.measurable ?_) measurable_const\n    dsimp only [residual]\n    exact ((continuous_fst.sub ((hgc.comp (hstepc n)).const_smul η)).sub (hstepc n)).norm\n  refine ⟨fun y x => ⟨hgrad y x, by rw [hgrad]; exact hres y x⟩, hdecay, fun y x => ?_,\n    measurable_at_first hD (F := fun n _ => n) fun _ => measurable_const,\n    measurable_at_first hD (F := fun n a => (step a.1)^[n] a.2) fun n => (hstepc n).measurable⟩\n  obtain ⟨n, hn, hn'⟩ := hfind y x\n  refine ⟨Nat.sInf_mem (s := {n | residual y ((step y)^[n] x) ≤ Real.sqrt (finrank ℝ E * η)}) ⟨n, hn⟩,\n    le_trans ?_ hn'⟩\n  have : stop y x ≤ n := Nat.sInf_le hn\n  have : (stop y x : ℝ) ≤ n := by exact_mod_cast this\n  linarith\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/FirstOrderProx.lean",
+            "source_raw_sha256": "c72e30c74531c121f9a32449411ae4bbb84cace2ec7a6bbc69ac87176bc5680c",
+            "exact_code_raw_sha256": "9d35fb6e590e9211e50dbb3512ab48634a56e07c171631606cd7b2cc3fc9fb94",
+            "start_line": 132,
+            "end_line": 161
+          }
+        }
+      ],
+      "lean_proof": "Write the residual as a gradient norm, apply the contraction of gradient descent to two consecutive iterates, and count the steps.",
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.FirstOrderProx.first_small"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.GradientDescentOptimalStep.optimal_gradient_step",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one"
+      ],
+      "mathlib_dependencies": [
+        "Nat.sInf_mem",
+        "Nat.sInf_le",
+        "Function.iterate_succ_apply'",
+        "Real.exp_one_lt_d9"
+      ]
+    }
+  ]
+}

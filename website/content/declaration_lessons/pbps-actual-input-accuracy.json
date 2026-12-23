@@ -1,0 +1,117 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Accuracy of the implemented PBPS engine from a nearby input law",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualInputAccuracy.actual_input_accuracy",
+      "sources": [
+        {
+          "label": "Smoothed Picard HMC, proof of Theorem 1.3",
+          "url": "https://arxiv.org/html/2609.06906v1#S7.SS2",
+          "scope": "Data processing and final accuracy in §7.2."
+        },
+        {
+          "label": "Proximal BPS, Corollary 4.4",
+          "url": "https://arxiv.org/html/2609.06905v1#S4.Thmtheorem4",
+          "scope": "The optimized step size, actual randomized program and its guarantee from a warm start."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualInputAccuracy"
+      ],
+      "statement": "Appending the Gaussian initialization and the independent transition draws to a starting position defines a single Markov kernel for the implemented PBPS output. If the actual and proxy laws differ by at most δ on every event, and the proxy has order-two divergence at most Δ, then the actual output differs from the target by at most ε + δ on every event.",
+      "formula": "\\mathrm{TV}(aK,pK)\\le\\delta,\\qquad \\mathrm{TV}(aK,\\mu)\\le\\varepsilon+\\delta.",
+      "assumptions": [
+        "On a nonzero finite-dimensional real Euclidean space, let \\(V\\in C^2\\) with \\(0<\\alpha I\\preceq\\nabla^2V\\preceq\\beta I\\) and \\(\\mu(dx)\\propto e^{-V(x)}dx\\).",
+        "Let \\(a,p\\) be probability laws with \\(\\mathrm{TV}(a,p)\\le\\delta\\) and \\(D_2(p\\Vert\\mu)\\le\\Delta\\), where \\(\\Delta\\ge1\\) and \\(0<\\varepsilon<1/4\\).",
+        "Use the optimized PBPS step size, horizon, cap and proximal budget of Corollary 4.4. The position is drawn from the chosen input and augmented with an independent standard Gaussian. Every transition uses fresh randomness."
+      ],
+      "lean_statement": "The existential kernel represents the displayed output pushforward at every probability law. Only the proxy is tested for divergence.",
+      "steps": [
+        {
+          "title": "Represent the fresh random inputs",
+          "text": "Appending a draw from a fixed probability law is a Markov kernel on the input. Apply this once for the initial Gaussian and once for the sequence of random inputs used by all PBPS transitions.",
+          "formula": "\\nu\\mapsto\\nu\\otimes\\gamma\\mapsto(\\nu\\otimes\\gamma)\\otimes W.",
+          "detail": "The identity kernel retains the current input. A constant kernel supplies the independent draw. The measure composition equals the ordinary product.",
+          "lean": "private theorem append_independent {X W : Type*} [MeasurableSpace X] [MeasurableSpace W]\n    (ν : Measure X) [IsProbabilityMeasure ν] (tape : Measure W) [IsProbabilityMeasure tape] :\n    (Kernel.id ×ₖ Kernel.const X tape) ∘ₘ ν = ν.prod tape :=\n  (Measure.compProd_eq_comp_prod ν (Kernel.const X tape)).symm.trans Measure.compProd_const\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 11,
+            "end_line": 15,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "5bc067953e57f38a6bf30415beea8154fcf1fe3dc220199cf5ce59305ce03bfb"
+          }
+        },
+        {
+          "title": "Check that the transition tape has mass one",
+          "text": "Corollary 4.4 gives mass one to the full path law under the proxy. In the library, an infinite product with a nonprobability factor would be the zero measure, contradicting that path mass.",
+          "formula": "W=\\mathrm{noise}^{\\otimes\\mathbb N},\\qquad W(\\Omega)=1.",
+          "detail": "This justifies the Markov normalization even though the program selects its noise using the parameter-dependent cap.",
+          "lean": "  have prob : IsProbabilityMeasure noise := by\n    by_contra h\n    have hn : ¬ ∀ _ : ℕ, IsProbabilityMeasure noise := fun f => h (f 0)\n    have hz : (Measure.infinitePi fun _ : ℕ => noise) = 0 := by\n      rw [Measure.infinitePi, dif_neg hn]\n    have mass := valid.measure_univ\n    rw [hz, Measure.prod_zero, Measure.coe_zero, Pi.zero_apply] at mass\n    exact zero_ne_one mass\n  let tape := Measure.infinitePi fun _ : ℕ => noise\n  let : IsProbabilityMeasure tape := by dsimp only [tape]; infer_instance\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 26,
+            "end_line": 35,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "79e50cf8873970a780903979aafb82f554e7e3a9397639324023dcff5e1bc15d"
+          }
+        },
+        {
+          "title": "Read the same output for every start",
+          "text": "Compose the two randomizations with the measurable final-position function. This constructs one kernel, and changing the starting law changes only its leftmost measure factor.",
+          "formula": "\\nu K=\\mathrm{out}_{\\#}((\\nu\\otimes\\gamma)\\otimes W).",
+          "detail": "The identity is proved simultaneously for all starting probability measures by associativity of kernel composition.",
+          "lean": "  let augment : Kernel X (X × G) := Kernel.id ×ₖ Kernel.const X γ\n  let randomize : Kernel (X × G) ((X × G) × (ℕ → W)) := Kernel.id ×ₖ Kernel.const _ tape\n  refine ⟨Kernel.deterministic out hm ∘ₖ (randomize ∘ₖ augment), inferInstance, ?_⟩\n  intro ν hν\n  rw [← Measure.comp_assoc, ← Measure.comp_assoc, Measure.deterministic_comp_eq_map]\n  rw [show augment ∘ₘ ν = ν.prod γ from append_independent ν γ,\n    show randomize ∘ₘ (ν.prod γ) = (ν.prod γ).prod tape from append_independent _ tape]\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 36,
+            "end_line": 43,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "030e01bab382cb2c1ec1191d7afa2c397268a9d4bad507d653ba868d0b1f8c55"
+          }
+        },
+        {
+          "title": "Apply the implemented warm theorem to the proxy",
+          "text": "Use the step size and the exact output of Corollary 4.4 at the proxy law. This supplies the measurability of the output, the probability path law and its eventwise accuracy.",
+          "formula": "\\mathrm{TV}(pK,\\mu)\\le\\varepsilon.",
+          "detail": "Lean applies the warm condition at the proxy and obtains a kernel for this explicit output and its fresh tape.",
+          "lean": "  have certified := OptimizedComplexity.optimized_gradient_complexity hα hαβ hV hH hΔ hε hε' proxy\n  extract_lets at certified\n  obtain ⟨-, -, hP, hout, -, -, -, htarget, -, -⟩ := certified warm\n  have γprob : IsProbabilityMeasure γ := by dsimp only [γ]; infer_instance\n  obtain ⟨engine, markov, law⟩ := common_engine proxy γ noise hP output hout\n  refine ⟨engine, markov, law, ?_⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 155,
+            "end_line": 160,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "fba4d7a20734d84be1a607d2e732b62461715b10fe5f01e2301f671c3dabc9c6"
+          }
+        },
+        {
+          "title": "Transfer accuracy to the actual run",
+          "text": "For every measurable event, the kernel contraction bounds the difference between the two output probabilities by δ. Adding the error of the proxy run yields the final estimate.",
+          "formula": "|aK(A)-\\mu(A)|\\le |aK(A)-pK(A)|+|pK(A)-\\mu(A)|\\le\\delta+\\varepsilon.",
+          "detail": "The regression uses the paper’s divergence bound one quarter and PBPS warm parameter one. With equal error budgets the output has at most twice the single budget.",
+          "lean": "  intro A hA\n  have contraction := TechnicalLemmas.Probability.KernelTotalVariation.abs_real_comp_sub_le\n    actual proxy engine near A hA\n  have accuracy : |(engine ∘ₘ proxy).real A - μ.real A| ≤ ε := by\n    rw [law proxy, measureReal_def, Measure.map_apply hout hA]\n    exact htarget A hA\n  refine ⟨contraction, ?_⟩\n  calc\n    _ ≤ |(engine ∘ₘ actual).real A - (engine ∘ₘ proxy).real A| +\n        |(engine ∘ₘ proxy).real A - μ.real A| := abs_sub_le _ _ _\n    _ ≤ δ + ε := add_le_add contraction accuracy\n    _ = _ := add_comm _ _\n\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualInputAccuracy.lean",
+            "start_line": 161,
+            "end_line": 173,
+            "source_raw_sha256": "aa98ec9a0500f6d9d51e327630bd0cb59043f2334c69b01d9f07d019fa6ae3dc",
+            "exact_code_raw_sha256": "59fb38af2e38ee801510c6e0aa1ecf4ec4b1d14d983472a0474bee5c75e40b3a"
+          }
+        }
+      ],
+      "boundary": "The conclusion bounds output probabilities for any pair of input laws satisfying the displayed conditions. Construction of the SPHMC output and its proxy, and the expectation of the query count under the actual input, require separate proofs.",
+      "lean_proof": "Construct the physical output kernel, compare its two inputs, and add the warm output error.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.OptimizedComplexity.optimized_gradient_complexity",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.KernelTotalVariation.abs_real_comp_sub_le"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.compProd_eq_comp_prod",
+        "MeasureTheory.Measure.compProd_const",
+        "MeasureTheory.Measure.comp_assoc"
+      ]
+    }
+  ]
+}

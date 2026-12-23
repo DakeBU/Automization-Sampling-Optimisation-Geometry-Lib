@@ -1,0 +1,301 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-301d5045019c9b9a",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "zhouhj1214",
+    "blind_decoder": "independent-mathematical-decoder-z5-b3a6",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "anchor": "Section 4.3, proof of Theorem 4.3: the union bound (4.17) along the ideal trajectory and the query count (4.18).",
+    "original_text": "In the proof of Theorem 4.3, the implementable chain runs T steps with fresh independent random choices in every step. It is compared with an ideal chain with the laws ν_k = ν₀𝒦^k. At step k, started from the ideal law, the solver fails with probability at most a, and the approximate draw and the capped half-turn differ from their ideal versions with probability at most a each. The couplings are constructed along the ideal trajectory. A union bound gives P{X̂ ≠ X_T^id} ≤ Σ_{k<T}(three mismatch probabilities) ≤ 3Ta (4.17), and this bounds the total variation distance between the laws of the two outputs. For the query count the proof says that early termination can only help. It adds the expected numbers of queries of the single steps, E N ≤ T[Q_prox + K_RGO + (1−ρ)(1+πλ̄_impl)] (4.18).",
+    "text_sha256": "74cb0528225028a40c32fd4e6379e65cbd062603ee09f48d0e0f1bc7c330ab38"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.randomized_program_comparison",
+    "file": "AutoSamplingTheory/TechnicalLemmas/Probability/RandomizedProgram.lean",
+    "statement": "theorem anonymous_target {X S Ω : Type*} [MeasurableSpace X] [MeasurableSpace S]\n    [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] {F : S → Ω → S}\n    (hF : Measurable fun a : S × Ω => F a.1 a.2) {cost : S → Ω → ℝ≥0∞}\n    (hcost : Measurable fun a : S × Ω => cost a.1 a.2) {e : X → S} (he : Measurable e)\n    (ν : ℕ → Measure X) [IsProbabilityMeasure (ν 0)] (δ : ℝ≥0∞) (T : ℕ)\n    (hstep : ∀ k < T, ∀ g : S → ℝ≥0∞, Measurable g → (∀ s, g s ≤ 1) →\n      ∫⁻ x, ∫⁻ w, g (F (e x) w) ∂Q ∂ν k ≤ (∫⁻ x, g (e x) ∂ν (k + 1)) + δ) :\n    let P : Measure (ℕ → Ω) := Measure.infinitePi (fun _ : ℕ => Q)\n    let state : S → (ℕ → Ω) → ℕ → S := fun s ω k => Nat.rec s (fun i z => F z (ω i)) k\n    (∀ k : ℕ, Measurable fun a : S × (ℕ → Ω) => state a.1 a.2 k) ∧\n    (∀ k ≤ T, ∀ g : S → ℝ≥0∞, Measurable g → (∀ s, g s ≤ 1) →\n      ∫⁻ x, ∫⁻ ω, g (state (e x) ω k) ∂P ∂ν 0 ≤ (∫⁻ x, g (e x) ∂ν k) + k * δ) ∧\n    ∀ (a M : ℝ≥0∞) (h : S → ℝ≥0∞), Measurable h → (∀ s, h s ≤ 1) →\n      (∀ s, ∫⁻ w, cost s w ∂Q ≤ a + M * h s) →\n      ∫⁻ x, ∫⁻ ω, ∑ k ∈ Finset.range T, cost (state (e x) ω k) (ω k) ∂P ∂ν 0 ≤\n        ∑ k ∈ Finset.range T, (a + M * ((∫⁻ x, h (e x) ∂ν k) + k * δ))",
+    "statement_sha256": "e3f3768166774c88f040ccb2f6e71fc5d59261c06e3e54a1a5ec7ebb30152696",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "SETTING\n\nX, S and Ω are arbitrary measurable spaces; no topology and no countability or standard-Borel property is assumed. ℕ = {0, 1, 2, …}. Products, and the space Ω^ℕ of sequences ω = (ω_0, ω_1, ω_2, …) with all ω_i ∈ Ω, carry the product σ-algebra. The interval [0,∞] carries its Borel σ-algebra. All integrands, integrals and constants below have values in [0,∞], so an integral may be +∞, and 0·∞ = 0. A condition \"for all s ∈ S\" is required at every point, not only almost everywhere.\n\nDATA\n\n• Q is a probability measure on Ω.\n• F assigns to every s ∈ S and w ∈ Ω a point F(s,w) ∈ S, and the map (s,w) ↦ F(s,w) is measurable from S × Ω to S.\n• cost assigns to every s ∈ S and w ∈ Ω a value cost(s,w) ∈ [0,∞], and the map (s,w) ↦ cost(s,w) is measurable on S × Ω.\n• e : X → S is a measurable map.\n• ν_0, ν_1, ν_2, … is a sequence of measures on X. Only ν_0 is assumed to be a probability measure. No separate assumption is made about the total mass of ν_k for k ≥ 1: it need not be 1, and it may be infinite.\n• δ ∈ [0,∞] and T ∈ ℕ are arbitrary; δ = ∞ and T = 0 are allowed.\n\nHYPOTHESIS ON ONE STEP\n\nFor every k ∈ ℕ with k < T and for every measurable function g : S → [0,∞] with g(s) ≤ 1 for all s ∈ S,\n\n    ∫_X ( ∫_Ω g(F(e(x), w)) dQ(w) ) dν_k(x)  ≤  ∫_X g(e(x)) dν_{k+1}(x) + δ.\n\nTHE ITERATION\n\nLet P = Q ⊗ Q ⊗ Q ⊗ ⋯ be the product measure on Ω^ℕ; under P the coordinates ω_0, ω_1, ω_2, … are independent and each has law Q. For s ∈ S and ω ∈ Ω^ℕ define points state_k(s,ω) ∈ S by\n\n    state_0(s,ω) = s,    state_{k+1}(s,ω) = F( state_k(s,ω), ω_k )    for k = 0, 1, 2, …\n\nCONCLUSION\n\nUnder these assumptions all three of the following statements hold.\n\n(1) For every k ∈ ℕ, without the restriction k ≤ T, the map (s,ω) ↦ state_k(s,ω) is measurable from S × Ω^ℕ to S.\n\n(2) For every k ∈ ℕ with k ≤ T and for every measurable function g : S → [0,∞] with g(s) ≤ 1 for all s ∈ S,\n\n    ∫_X ( ∫_{Ω^ℕ} g( state_k(e(x), ω) ) dP(ω) ) dν_0(x)  ≤  ∫_X g(e(x)) dν_k(x) + k·δ.\n\n(3) Let a, M ∈ [0,∞] be arbitrary and let h : S → [0,∞] be any measurable function with h(s) ≤ 1 for all s ∈ S. If\n\n    ∫_Ω cost(s,w) dQ(w)  ≤  a + M·h(s)    for every s ∈ S,\n\nthen\n\n    ∫_X ( ∫_{Ω^ℕ} Σ_{k=0}^{T−1} cost( state_k(e(x), ω), ω_k ) dP(ω) ) dν_0(x)  ≤  Σ_{k=0}^{T−1} ( a + M·( ∫_X h(e(x)) dν_k(x) + k·δ ) ).\n\nBoth sums run over k ∈ {0, …, T−1}; for T = 0 they are empty and equal 0.\n\nINTERPRETATION (added by the decoder; not part of the literal statement)\n\n(a) Draw x from ν_0 and, independently of x, draw ω_0, ω_1, … independently from Q. Put Y_k = state_k(e(x), ω). Then Y_0 = e(x) and Y_{k+1} = F(Y_k, ω_k), so (Y_k) is a Markov chain on S with the same transition rule in every step. The step from time k to time k+1 uses the random input ω_k, while Y_k depends only on x and ω_0, …, ω_{k−1}; hence Y_k and ω_k are independent. The left sides of (2) and (3) are the expectations of g(Y_k) and of Σ_{k=0}^{T−1} cost(Y_k, ω_k).\n\n(b) Write e_*ν_k for the image of ν_k under e. The measures ν_k live on X, not on S, but every integral in the statement depends on ν_k only through the measure e_*ν_k on S. The hypothesis says: starting from the measure e_*ν_k, one step of the iteration produces a measure on S that is dominated by e_*ν_{k+1} up to the additive error δ, when tested against all measurable functions with values in [0,1]. For the indicator function of a measurable set A ⊆ S it reads ∫_X Q{w : F(e(x),w) ∈ A} dν_k(x) ≤ ν_{k+1}(e⁻¹(A)) + δ. For g = 1 it gives ν_k(X) ≤ ν_{k+1}(X) + δ. The bound is one-sided. If ν_k and ν_{k+1} are both probability measures, which the statement does not assume for indices ≥ 1, then one may also use 1 − g in place of g, and the condition for this k is equivalent to the following: the law after one step from e_*ν_k and the law e_*ν_{k+1} differ by at most δ on every measurable set A ⊆ S, that is, their total variation distance (the largest such difference) is at most δ.\n\n(c) Statement (2) says that the one-step errors add up: the law of Y_k is dominated by e_*ν_k in the same one-sided sense, with error k·δ. For example, Pr(Y_k ∈ A) ≤ ν_k(e⁻¹(A)) + k·δ for every measurable A ⊆ S. For k = 0 the two sides of (2) are equal.\n\n(d) In (3) the k-th summand on the left belongs to the step from time k to time k+1. It is evaluated at the state before this step and at the same random input ω_k that this step uses. There are T terms, for the steps that produce Y_1, …, Y_T, and no term for the final state Y_T. The assumption in (3) bounds the mean of cost(s, ·) under Q for each fixed point s of S, also for points outside e(X) and points that the iteration never reaches. The conclusion bounds the expected sum of the costs over the first T steps. Its right side can be rewritten as T·a + M·Σ_{k=0}^{T−1} ∫_X h(e(x)) dν_k(x) + M·δ·T(T−1)/2.\n\n(e) Limiting cases that the statement allows. If T = 0, the hypothesis is empty, (2) concerns only k = 0, and (3) reads 0 ≤ 0. If δ = ∞, the hypothesis always holds and (2) is trivial for k ≥ 1. The constants a and M may be ∞, and the right side of (3) may be infinite. The names \"state\" and \"cost\" are only labels: cost is an arbitrary jointly measurable function with values in [0,∞].",
+    "text_sha256": "185a526394ba4f72068b1a5d954865c7d947f6f47bed30ac7f1bb50168197d35",
+    "decoder": "independent-mathematical-decoder-z5-b3a6",
+    "decoder_packet_sha256": "baa24a2a5198ec05be9960a61a17da5969b055032efbe6403a2c9dbef835fd1a",
+    "decoder_run_sha256": "be1af1826dcda8519055761d39c998cd0132362db17b6229f5c7ff9e12a33131",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "7c465be3e84856a85bfbfff1968bc95121b35315e9cc6c930231651768fc6157",
+  "candidate_publication_context": {
+    "file": "12c192c69a4d0476ca615aa5806eae7ae4149cad8c274a5c7daa6bf2676f72aa",
+    "current_lean_module": "import AutoSamplingTheory.TechnicalLemmas.Probability.PoissonThinning\n\n/-!\n# Comparing a randomized program with a Markov chain\n\nA program keeps a state. In each step it applies a fixed measurable map to the state and to a fresh\nrandom input, and it pays a cost. The states of a Markov chain are embedded in the states of the\nprogram. Suppose that, whenever the program starts a step from the law `ν_k` of the chain at time `k`,\nthe law of its next state exceeds the law `ν_{k+1}` by at most `δ` on every test function between zero\nand one. Then after `k` steps the law of the state exceeds `ν_k` by at most `k δ`. The same comparison\nbounds the expected total cost by the cost along the chain.\n\nThis is the union bound (4.17) and the query count (4.18) in the proof of Theorem 4.3 of\narXiv:2609.06905v1. No coupling of the whole trajectories has to be constructed.\n-/\n\nnamespace AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram\n\nopen MeasureTheory ProbabilityTheory\nopen scoped ENNReal\nopen private peel_first from\n  AutoSamplingTheory.TechnicalLemmas.Probability.PoissonThinning\nnoncomputable section\n\nvariable {S Ω : Type*} [MeasurableSpace S] [MeasurableSpace Ω]\n\n/-- The state after `k` steps. -/\nprivate def run (F : S → Ω → S) (s : S) (ω : ℕ → Ω) (k : ℕ) : S :=\n  Nat.rec s (fun i z => F z (ω i)) k\n\nomit [MeasurableSpace S] [MeasurableSpace Ω] in\nprivate theorem run_succ' (F : S → Ω → S) (s : S) (ω : ℕ → Ω) (k : ℕ) :\n    run F s ω (k + 1) = run F (F s (ω 0)) (fun i => ω (i + 1)) k := by\n  induction k with\n  | zero => rfl\n  | succ k ih =>\n    change F (run F s ω (k + 1)) (ω (k + 1)) = F (run F (F s (ω 0)) (fun i => ω (i + 1)) k) (ω (k + 1))\n    rw [ih]\n\nprivate theorem measurable_run {F : S → Ω → S} (hF : Measurable fun a : S × Ω => F a.1 a.2) (k : ℕ) :\n    Measurable fun a : S × (ℕ → Ω) => run F a.1 a.2 k := by\n  induction k with\n  | zero => exact measurable_fst\n  | succ k ih => exact hF.comp (ih.prodMk ((measurable_pi_apply k).comp measurable_snd))\n\n/-- Averaging over the first input separately. -/\nprivate theorem average_succ (Q : Measure Ω) [IsProbabilityMeasure Q] {F : S → Ω → S}\n    (hF : Measurable fun a : S × Ω => F a.1 a.2) {g : S → ℝ≥0∞} (hg : Measurable g) (k : ℕ) (s : S) :\n    ∫⁻ ω, g (run F s ω (k + 1)) ∂Measure.infinitePi (fun _ : ℕ => Q) =\n      ∫⁻ w, ∫⁻ ω, g (run F (F s w) ω k) ∂Measure.infinitePi (fun _ : ℕ => Q) ∂Q := by\n  simp only [run_succ']\n  exact peel_first Q (F := fun w ω => g (run F (F s w) ω k))\n    (hg.comp ((measurable_run hF k).comp\n      ((hF.comp (measurable_const.prodMk measurable_fst)).prodMk measurable_snd)))\n\n/-- The cost of step `k` has the mean cost at the state at time `k` as its average. -/\nprivate theorem average_cost (Q : Measure Ω) [IsProbabilityMeasure Q] {F : S → Ω → S}\n    (hF : Measurable fun a : S × Ω => F a.1 a.2) {cost : S → Ω → ℝ≥0∞}\n    (hcost : Measurable fun a : S × Ω => cost a.1 a.2) (k : ℕ) (s : S) :\n    ∫⁻ ω, cost (run F s ω k) (ω k) ∂Measure.infinitePi (fun _ : ℕ => Q) =\n      ∫⁻ ω, ∫⁻ w, cost (run F s ω k) w ∂Q ∂Measure.infinitePi (fun _ : ℕ => Q) := by\n  have hC : Measurable fun s => ∫⁻ w, cost s w ∂Q := hcost.lintegral_prod_right'\n  induction k generalizing s with\n  | zero =>\n    have h := peel_first Q (F := fun w _ => cost s w)\n      (hcost.comp (measurable_const.prodMk measurable_fst))\n    refine Eq.trans h ?_\n    change ∫⁻ w, ∫⁻ _, cost s w ∂Measure.infinitePi (fun _ : ℕ => Q) ∂Q =\n      ∫⁻ _, ∫⁻ w, cost s w ∂Q ∂Measure.infinitePi (fun _ : ℕ => Q)\n    simp\n  | succ k ih =>\n    rw [average_succ Q hF hC]\n    simp only [run_succ']\n    have h := peel_first Q (F := fun w ω => cost (run F (F s w) ω k) (ω k))\n      (hcost.comp (((measurable_run hF k).comp\n        ((hF.comp (measurable_const.prodMk measurable_fst)).prodMk measurable_snd)).prodMk\n          ((measurable_pi_apply k).comp measurable_snd)))\n    rw [h]\n    exact lintegral_congr fun w => ih (F s w)\n\n/-- **Comparing a randomized program with a sequence of laws.** The program starts in the state\n`e x` with `x` distributed by `ν 0`, and applies `F` with a fresh input in every step. If one step from\n`ν k` overshoots `ν (k + 1)` by at most `δ` on every test function between zero and one, then the state\nafter `k` steps overshoots `ν k` by at most `k δ`. The expected total cost is bounded in the same\nway. -/\ntheorem randomized_program_comparison {X S Ω : Type*} [MeasurableSpace X] [MeasurableSpace S]\n    [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] {F : S → Ω → S}\n    (hF : Measurable fun a : S × Ω => F a.1 a.2) {cost : S → Ω → ℝ≥0∞}\n    (hcost : Measurable fun a : S × Ω => cost a.1 a.2) {e : X → S} (he : Measurable e)\n    (ν : ℕ → Measure X) [IsProbabilityMeasure (ν 0)] (δ : ℝ≥0∞) (T : ℕ)\n    (hstep : ∀ k < T, ∀ g : S → ℝ≥0∞, Measurable g → (∀ s, g s ≤ 1) →\n      ∫⁻ x, ∫⁻ w, g (F (e x) w) ∂Q ∂ν k ≤ (∫⁻ x, g (e x) ∂ν (k + 1)) + δ) :\n    let P : Measure (ℕ → Ω) := Measure.infinitePi (fun _ : ℕ => Q)\n    let state : S → (ℕ → Ω) → ℕ → S := fun s ω k => Nat.rec s (fun i z => F z (ω i)) k\n    (∀ k : ℕ, Measurable fun a : S × (ℕ → Ω) => state a.1 a.2 k) ∧\n    (∀ k ≤ T, ∀ g : S → ℝ≥0∞, Measurable g → (∀ s, g s ≤ 1) →\n      ∫⁻ x, ∫⁻ ω, g (state (e x) ω k) ∂P ∂ν 0 ≤ (∫⁻ x, g (e x) ∂ν k) + k * δ) ∧\n    ∀ (a M : ℝ≥0∞) (h : S → ℝ≥0∞), Measurable h → (∀ s, h s ≤ 1) →\n      (∀ s, ∫⁻ w, cost s w ∂Q ≤ a + M * h s) →\n      ∫⁻ x, ∫⁻ ω, ∑ k ∈ Finset.range T, cost (state (e x) ω k) (ω k) ∂P ∂ν 0 ≤\n        ∑ k ∈ Finset.range T, (a + M * ((∫⁻ x, h (e x) ∂ν k) + k * δ)) := by\n  intro P state\n  have hP : IsProbabilityMeasure P := by dsimp only [P]; infer_instance\n  have hA (g : S → ℝ≥0∞) (hg : Measurable g) (k : ℕ) :\n      Measurable fun s => ∫⁻ ω, g (run F s ω k) ∂P :=\n    (hg.comp (measurable_run hF k)).lintegral_prod_right'\n  have compare (g : S → ℝ≥0∞) (hg : Measurable g) (hg1 : ∀ s, g s ≤ 1) (k : ℕ) :\n      ∀ j, j + k ≤ T → ∫⁻ x, ∫⁻ ω, g (run F (e x) ω k) ∂P ∂ν j ≤ (∫⁻ x, g (e x) ∂ν (j + k)) + k * δ := by\n    induction k with\n    | zero =>\n      intro j _\n      change ∫⁻ x, ∫⁻ _, g (e x) ∂P ∂ν j ≤ _\n      simp\n    | succ k ih =>\n      intro j hj\n      have h1 := hstep j (by omega) (fun s => ∫⁻ ω, g (run F s ω k) ∂P) (hA g hg k) fun s =>\n        (lintegral_mono (g := fun _ => 1) fun ω => hg1 _).trans_eq (by simp)\n      have h2 := ih (j + 1) (by omega)\n      calc ∫⁻ x, ∫⁻ ω, g (run F (e x) ω (k + 1)) ∂P ∂ν j\n          = ∫⁻ x, ∫⁻ w, ∫⁻ ω, g (run F (F (e x) w) ω k) ∂P ∂Q ∂ν j :=\n            lintegral_congr fun x => average_succ Q hF hg k (e x)\n        _ ≤ _ := h1\n        _ ≤ (∫⁻ x, g (e x) ∂ν (j + 1 + k)) + k * δ + δ := by gcongr\n        _ = _ := by rw [show j + 1 + k = j + (k + 1) by omega]; push_cast; ring\n  refine ⟨fun k => measurable_run hF k, fun k hk g hg hg1 => ?_, fun a M h hh hh1 hc => ?_⟩\n  · have := compare g hg hg1 k 0 (by omega)\n    rwa [zero_add] at this\n  · have hm (k : ℕ) : Measurable fun b : S × (ℕ → Ω) => cost (run F b.1 b.2 k) (b.2 k) :=\n      hcost.comp ((measurable_run hF k).prodMk ((measurable_pi_apply k).comp measurable_snd))\n    calc ∫⁻ x, ∫⁻ ω, ∑ k ∈ Finset.range T, cost (run F (e x) ω k) (ω k) ∂P ∂ν 0\n        = ∑ k ∈ Finset.range T, ∫⁻ x, ∫⁻ ω, cost (run F (e x) ω k) (ω k) ∂P ∂ν 0 := by\n          have h1 (x : X) : ∫⁻ ω, ∑ k ∈ Finset.range T, cost (run F (e x) ω k) (ω k) ∂P =\n              ∑ k ∈ Finset.range T, ∫⁻ ω, cost (run F (e x) ω k) (ω k) ∂P :=\n            lintegral_finsetSum _ fun k _ => (hm k).comp (measurable_const.prodMk measurable_id)\n          have h2 (k : ℕ) : Measurable fun x => ∫⁻ ω, cost (run F (e x) ω k) (ω k) ∂P :=\n            (hm k).lintegral_prod_right'.comp he\n          simp only [h1]\n          exact lintegral_finsetSum _ fun k _ => h2 k\n      _ ≤ _ := Finset.sum_le_sum fun k hk => ?_\n    have hk' : k ≤ T := (Finset.mem_range.1 hk).le\n    calc ∫⁻ x, ∫⁻ ω, cost (run F (e x) ω k) (ω k) ∂P ∂ν 0\n        = ∫⁻ x, ∫⁻ ω, ∫⁻ w, cost (run F (e x) ω k) w ∂Q ∂P ∂ν 0 :=\n          lintegral_congr fun x => average_cost Q hF hcost k (e x)\n      _ ≤ ∫⁻ x, ∫⁻ ω, a + M * h (run F (e x) ω k) ∂P ∂ν 0 :=\n          lintegral_mono fun x => lintegral_mono fun ω => hc _\n      _ = a + M * ∫⁻ x, ∫⁻ ω, h (run F (e x) ω k) ∂P ∂ν 0 := by\n          have h1 (x : X) : Measurable fun ω => h (run F (e x) ω k) :=\n            hh.comp ((measurable_run hF k).comp (measurable_const.prodMk measurable_id))\n          have h2 (x : X) : ∫⁻ ω, a + M * h (run F (e x) ω k) ∂P =\n              a + M * ∫⁻ ω, h (run F (e x) ω k) ∂P := by\n            rw [lintegral_add_left measurable_const, lintegral_const_mul _ (h1 x)]\n            simp\n          have h3 : Measurable fun x => ∫⁻ ω, h (run F (e x) ω k) ∂P := (hA h hh k).comp he\n          simp only [h2]\n          rw [lintegral_add_left measurable_const, lintegral_const_mul _ h3]\n          simp\n      _ ≤ _ := by\n          have := compare h hh hh1 k 0 (by omega)\n          rw [zero_add] at this\n          gcongr\n\nend\nend AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#S4.SS3.SSS0.Px1.p5",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Section 4.3, proof of Theorem 4.3: the union bound (4.17) along the ideal trajectory and the query count (4.18)."
+    },
+    "statement": "A program keeps a state. In each step it updates the state with a fresh independent input and pays a cost. Compare it with laws \\(\\nu_0,\\dots,\\nu_T\\), for example the laws of an ideal chain. Suppose that one step of the program from \\(\\nu_k\\) exceeds \\(\\nu_{k+1}\\) by at most \\(\\delta\\) on every test function with values in \\([0,1]\\). Then after \\(k\\) steps the program exceeds \\(\\nu_k\\) by at most \\(k\\delta\\). The expected total cost obeys a similar bound.",
+    "formulae": [
+      {
+        "label": "Law of the state after k steps and expected total cost of T steps",
+        "tex": "\\begin{aligned}\\mathbb E\\,g(S_k)&\\le\\int g(e(x))\\,\\nu_k(dx)+k\\delta\\qquad(k\\le T),\\\\ \\mathbb E\\sum_{k<T}c(S_k,W_k)&\\le\\sum_{k<T}\\Bigl[a+M\\Bigl(\\int h(e(x))\\,\\nu_k(dx)+k\\delta\\Bigr)\\Bigr].\\end{aligned}"
+      }
+    ],
+    "assumptions": [
+      "The state space \\(S\\), the input space and a space \\(X\\) are measurable spaces. The inputs \\(W_0,W_1,\\dots\\) are independent with the same law. The program computes \\(S_{k+1}=F(S_k,W_k)\\), and the step \\(k\\) costs \\(c(S_k,W_k)\\ge0\\). Both \\(F\\) and \\(c\\) are measurable.",
+      "A measurable map \\(e:X\\to S\\) embeds the points of \\(X\\) in the states. The law \\(\\nu_0\\) is a probability law on \\(X\\), and \\(\\nu_1,\\dots,\\nu_T\\) are measures on \\(X\\). The program starts at \\(S_0=e(x)\\) with \\(x\\sim\\nu_0\\).",
+      "For every \\(k<T\\) and every measurable \\(g:S\\to[0,1]\\) assume \\(\\int\\mathbb E\\,g(F(e(x),W))\\,\\nu_k(dx)\\le\\int g(e(x))\\,\\nu_{k+1}(dx)+\\delta\\).",
+      "For the cost assume that \\(\\mathbb E\\,c(s,W)\\le a+M\\,h(s)\\) for every state \\(s\\), with numbers \\(a,M\\ge0\\) and a measurable \\(h:S\\to[0,1]\\)."
+    ],
+    "obligations": [
+      {
+        "id": "program-comparison",
+        "label": "Add the errors and the costs of the single steps over a whole run of the program."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "Comparing a randomized program with a Markov chain",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.randomized_program_comparison",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.E17",
+          "label": "(4.17)",
+          "scope": "The union bound over the steps of the chain."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.E18",
+          "label": "(4.18)",
+          "scope": "The expected number of gradient queries of all steps."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.SS3.SSS0.Px1.p5",
+          "label": "Section 4.3, proof of Theorem 4.3",
+          "scope": "The comparison of the implementable chain with the ideal chain."
+        }
+      ],
+      "tests": [
+        "lake build Tests.RandomizedProgram"
+      ],
+      "assumptions": [
+        "The state space \\(S\\), the input space and a space \\(X\\) are measurable spaces. The inputs \\(W_0,W_1,\\dots\\) are independent with the same law. The program computes \\(S_{k+1}=F(S_k,W_k)\\), and the step \\(k\\) costs \\(c(S_k,W_k)\\ge0\\). Both \\(F\\) and \\(c\\) are measurable.",
+        "A measurable map \\(e:X\\to S\\) embeds the points of \\(X\\) in the states. The law \\(\\nu_0\\) is a probability law on \\(X\\), and \\(\\nu_1,\\dots,\\nu_T\\) are measures on \\(X\\). The program starts at \\(S_0=e(x)\\) with \\(x\\sim\\nu_0\\).",
+        "For every \\(k<T\\) and every measurable \\(g:S\\to[0,1]\\) assume \\(\\int\\mathbb E\\,g(F(e(x),W))\\,\\nu_k(dx)\\le\\int g(e(x))\\,\\nu_{k+1}(dx)+\\delta\\).",
+        "For the cost assume that \\(\\mathbb E\\,c(s,W)\\le a+M\\,h(s)\\) for every state \\(s\\), with numbers \\(a,M\\ge0\\) and a measurable \\(h:S\\to[0,1]\\)."
+      ],
+      "statement": "A program keeps a state. In each step it updates the state with a fresh independent input and pays a cost. Compare it with laws \\(\\nu_0,\\dots,\\nu_T\\), for example the laws of an ideal chain. Suppose that one step of the program from \\(\\nu_k\\) exceeds \\(\\nu_{k+1}\\) by at most \\(\\delta\\) on every test function with values in \\([0,1]\\). Then after \\(k\\) steps the program exceeds \\(\\nu_k\\) by at most \\(k\\delta\\). The expected total cost obeys a similar bound.",
+      "lean_statement": "Q is the law of one input and P the law of the sequence of independent inputs. state s ω k is the state after k steps from s with the input sequence ω. hstep is the one-step estimate, written with integrals of functions with values in [0,∞]. The conclusions are: the state is jointly measurable in the start and in the inputs; the bound for test functions; and the bound for the expected total cost, for all a, M and h that bound the mean cost of one step.",
+      "formula": "\\begin{aligned}\\mathbb E\\,g(S_k)&\\le\\int g(e(x))\\,\\nu_k(dx)+k\\delta\\qquad(k\\le T),\\\\ \\mathbb E\\sum_{k<T}c(S_k,W_k)&\\le\\sum_{k<T}\\Bigl[a+M\\Bigl(\\int h(e(x))\\,\\nu_k(dx)+k\\delta\\Bigr)\\Bigr].\\end{aligned}",
+      "steps": [
+        {
+          "title": "Separate the first input",
+          "text": "The state after \\(k+1\\) steps is the state after \\(k\\) steps of a program that starts at \\(F(s,W_0)\\) and uses the inputs \\(W_1,W_2,\\dots\\). These inputs are independent of \\(W_0\\) and have the same joint law as the whole sequence. Write \\(P_kg(s)\\) for the mean of \\(g\\) after \\(k\\) steps from the state \\(s\\).",
+          "formula": "P_{k+1}g(s)=\\mathbb E\\,P_kg\\bigl(F(s,W)\\bigr).",
+          "detail": "run F s ω k is the state after k steps for the input sequence ω. The splitting of the sequence is the lemma peel_first of the entry on Poisson thinning.",
+          "lean": "omit [MeasurableSpace S] [MeasurableSpace Ω] in\nprivate theorem run_succ' (F : S → Ω → S) (s : S) (ω : ℕ → Ω) (k : ℕ) :\n    run F s ω (k + 1) = run F (F s (ω 0)) (fun i => ω (i + 1)) k := by\n  induction k with\n  | zero => rfl\n  | succ k ih =>\n    change F (run F s ω (k + 1)) (ω (k + 1)) = F (run F (F s (ω 0)) (fun i => ω (i + 1)) k) (ω (k + 1))\n    rw [ih]\n\nprivate theorem measurable_run {F : S → Ω → S} (hF : Measurable fun a : S × Ω => F a.1 a.2) (k : ℕ) :\n    Measurable fun a : S × (ℕ → Ω) => run F a.1 a.2 k := by\n  induction k with\n  | zero => exact measurable_fst\n  | succ k ih => exact hF.comp (ih.prodMk ((measurable_pi_apply k).comp measurable_snd))\n\n/-- Averaging over the first input separately. -/\nprivate theorem average_succ (Q : Measure Ω) [IsProbabilityMeasure Q] {F : S → Ω → S}\n    (hF : Measurable fun a : S × Ω => F a.1 a.2) {g : S → ℝ≥0∞} (hg : Measurable g) (k : ℕ) (s : S) :\n    ∫⁻ ω, g (run F s ω (k + 1)) ∂Measure.infinitePi (fun _ : ℕ => Q) =\n      ∫⁻ w, ∫⁻ ω, g (run F (F s w) ω k) ∂Measure.infinitePi (fun _ : ℕ => Q) ∂Q := by\n  simp only [run_succ']\n  exact peel_first Q (F := fun w ω => g (run F (F s w) ω k))\n    (hg.comp ((measurable_run hF k).comp\n      ((hF.comp (measurable_const.prodMk measurable_fst)).prodMk measurable_snd)))\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/RandomizedProgram.lean",
+            "source_raw_sha256": "12c192c69a4d0476ca615aa5806eae7ae4149cad8c274a5c7daa6bf2676f72aa",
+            "exact_code_raw_sha256": "8f98d94d04b320aaed414ae36f17ec7a3be1c5f6bea7da3a08c4b9d16b95a7f3",
+            "start_line": 31,
+            "end_line": 54
+          }
+        },
+        {
+          "title": "Add the errors",
+          "text": "Let \\(0\\le g\\le1\\). Then \\(0\\le P_kg\\le1\\), so \\(P_kg\\) is an admissible test function for the first step. Use the assumption at the step \\(j\\) for \\(P_kg\\), and then the induction hypothesis from \\(\\nu_{j+1}\\).",
+          "formula": "\\int P_{k+1}g(e(x))\\,\\nu_j(dx)\\le\\int P_kg(e(x))\\,\\nu_{j+1}(dx)+\\delta\\le\\int g(e(x))\\,\\nu_{j+k+1}(dx)+(k+1)\\delta.",
+          "detail": "The induction runs over k for all starting indices j with j + k ≤ T.",
+          "lean": "  have compare (g : S → ℝ≥0∞) (hg : Measurable g) (hg1 : ∀ s, g s ≤ 1) (k : ℕ) :\n      ∀ j, j + k ≤ T → ∫⁻ x, ∫⁻ ω, g (run F (e x) ω k) ∂P ∂ν j ≤ (∫⁻ x, g (e x) ∂ν (j + k)) + k * δ := by\n    induction k with\n    | zero =>\n      intro j _\n      change ∫⁻ x, ∫⁻ _, g (e x) ∂P ∂ν j ≤ _\n      simp\n    | succ k ih =>\n      intro j hj\n      have h1 := hstep j (by omega) (fun s => ∫⁻ ω, g (run F s ω k) ∂P) (hA g hg k) fun s =>\n        (lintegral_mono (g := fun _ => 1) fun ω => hg1 _).trans_eq (by simp)\n      have h2 := ih (j + 1) (by omega)\n      calc ∫⁻ x, ∫⁻ ω, g (run F (e x) ω (k + 1)) ∂P ∂ν j\n          = ∫⁻ x, ∫⁻ w, ∫⁻ ω, g (run F (F (e x) w) ω k) ∂P ∂Q ∂ν j :=\n            lintegral_congr fun x => average_succ Q hF hg k (e x)\n        _ ≤ _ := h1\n        _ ≤ (∫⁻ x, g (e x) ∂ν (j + 1 + k)) + k * δ + δ := by gcongr\n        _ = _ := by rw [show j + 1 + k = j + (k + 1) by omega]; push_cast; ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/RandomizedProgram.lean",
+            "source_raw_sha256": "12c192c69a4d0476ca615aa5806eae7ae4149cad8c274a5c7daa6bf2676f72aa",
+            "exact_code_raw_sha256": "4997849387644bf1749ce9ad4ab8a49f22c764445c2a443f81dcd48ffaab83c1",
+            "start_line": 107,
+            "end_line": 124
+          }
+        },
+        {
+          "title": "The mean cost of one step",
+          "text": "The input \\(W_k\\) is independent of the state \\(S_k\\). So the mean cost of the step \\(k\\) is the mean of \\(\\bar c(S_k)\\), where \\(\\bar c(s)=\\mathbb E\\,c(s,W)\\).",
+          "formula": "\\mathbb E\\,c(S_k,W_k)=\\mathbb E\\,\\bar c(S_k).",
+          "detail": "An induction over k with the separation of the first input.",
+          "lean": "/-- The cost of step `k` has the mean cost at the state at time `k` as its average. -/\nprivate theorem average_cost (Q : Measure Ω) [IsProbabilityMeasure Q] {F : S → Ω → S}\n    (hF : Measurable fun a : S × Ω => F a.1 a.2) {cost : S → Ω → ℝ≥0∞}\n    (hcost : Measurable fun a : S × Ω => cost a.1 a.2) (k : ℕ) (s : S) :\n    ∫⁻ ω, cost (run F s ω k) (ω k) ∂Measure.infinitePi (fun _ : ℕ => Q) =\n      ∫⁻ ω, ∫⁻ w, cost (run F s ω k) w ∂Q ∂Measure.infinitePi (fun _ : ℕ => Q) := by\n  have hC : Measurable fun s => ∫⁻ w, cost s w ∂Q := hcost.lintegral_prod_right'\n  induction k generalizing s with\n  | zero =>\n    have h := peel_first Q (F := fun w _ => cost s w)\n      (hcost.comp (measurable_const.prodMk measurable_fst))\n    refine Eq.trans h ?_\n    change ∫⁻ w, ∫⁻ _, cost s w ∂Measure.infinitePi (fun _ : ℕ => Q) ∂Q =\n      ∫⁻ _, ∫⁻ w, cost s w ∂Q ∂Measure.infinitePi (fun _ : ℕ => Q)\n    simp\n  | succ k ih =>\n    rw [average_succ Q hF hC]\n    simp only [run_succ']\n    have h := peel_first Q (F := fun w ω => cost (run F (F s w) ω k) (ω k))\n      (hcost.comp (((measurable_run hF k).comp\n        ((hF.comp (measurable_const.prodMk measurable_fst)).prodMk measurable_snd)).prodMk\n          ((measurable_pi_apply k).comp measurable_snd)))\n    rw [h]\n    exact lintegral_congr fun w => ih (F s w)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/RandomizedProgram.lean",
+            "source_raw_sha256": "12c192c69a4d0476ca615aa5806eae7ae4149cad8c274a5c7daa6bf2676f72aa",
+            "exact_code_raw_sha256": "7c8dd1e22076cc646d409091aafc2315c8c71269f73fc79fc23cac575de13b89",
+            "start_line": 56,
+            "end_line": 79
+          }
+        },
+        {
+          "title": "Sum the costs",
+          "text": "Use \\(\\bar c\\le a+Mh\\) and the first conclusion for the test function \\(h\\), and add over the steps.",
+          "formula": "\\mathbb E\\,\\bar c(S_k)\\le a+M\\,\\mathbb E\\,h(S_k)\\le a+M\\Bigl(\\int h(e(x))\\,\\nu_k(dx)+k\\delta\\Bigr).",
+          "detail": "Sums and integrals of nonnegative functions can be exchanged.",
+          "lean": "  refine ⟨fun k => measurable_run hF k, fun k hk g hg hg1 => ?_, fun a M h hh hh1 hc => ?_⟩\n  · have := compare g hg hg1 k 0 (by omega)\n    rwa [zero_add] at this\n  · have hm (k : ℕ) : Measurable fun b : S × (ℕ → Ω) => cost (run F b.1 b.2 k) (b.2 k) :=\n      hcost.comp ((measurable_run hF k).prodMk ((measurable_pi_apply k).comp measurable_snd))\n    calc ∫⁻ x, ∫⁻ ω, ∑ k ∈ Finset.range T, cost (run F (e x) ω k) (ω k) ∂P ∂ν 0\n        = ∑ k ∈ Finset.range T, ∫⁻ x, ∫⁻ ω, cost (run F (e x) ω k) (ω k) ∂P ∂ν 0 := by\n          have h1 (x : X) : ∫⁻ ω, ∑ k ∈ Finset.range T, cost (run F (e x) ω k) (ω k) ∂P =\n              ∑ k ∈ Finset.range T, ∫⁻ ω, cost (run F (e x) ω k) (ω k) ∂P :=\n            lintegral_finsetSum _ fun k _ => (hm k).comp (measurable_const.prodMk measurable_id)\n          have h2 (k : ℕ) : Measurable fun x => ∫⁻ ω, cost (run F (e x) ω k) (ω k) ∂P :=\n            (hm k).lintegral_prod_right'.comp he\n          simp only [h1]\n          exact lintegral_finsetSum _ fun k _ => h2 k\n      _ ≤ _ := Finset.sum_le_sum fun k hk => ?_\n    have hk' : k ≤ T := (Finset.mem_range.1 hk).le\n    calc ∫⁻ x, ∫⁻ ω, cost (run F (e x) ω k) (ω k) ∂P ∂ν 0\n        = ∫⁻ x, ∫⁻ ω, ∫⁻ w, cost (run F (e x) ω k) w ∂Q ∂P ∂ν 0 :=\n          lintegral_congr fun x => average_cost Q hF hcost k (e x)\n      _ ≤ ∫⁻ x, ∫⁻ ω, a + M * h (run F (e x) ω k) ∂P ∂ν 0 :=\n          lintegral_mono fun x => lintegral_mono fun ω => hc _\n      _ = a + M * ∫⁻ x, ∫⁻ ω, h (run F (e x) ω k) ∂P ∂ν 0 := by\n          have h1 (x : X) : Measurable fun ω => h (run F (e x) ω k) :=\n            hh.comp ((measurable_run hF k).comp (measurable_const.prodMk measurable_id))\n          have h2 (x : X) : ∫⁻ ω, a + M * h (run F (e x) ω k) ∂P =\n              a + M * ∫⁻ ω, h (run F (e x) ω k) ∂P := by\n            rw [lintegral_add_left measurable_const, lintegral_const_mul _ (h1 x)]\n            simp\n          have h3 : Measurable fun x => ∫⁻ ω, h (run F (e x) ω k) ∂P := (hA h hh k).comp he\n          simp only [h2]\n          rw [lintegral_add_left measurable_const, lintegral_const_mul _ h3]\n          simp\n      _ ≤ _ := by\n          have := compare h hh hh1 k 0 (by omega)\n          rw [zero_add] at this\n          gcongr\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/RandomizedProgram.lean",
+            "source_raw_sha256": "12c192c69a4d0476ca615aa5806eae7ae4149cad8c274a5c7daa6bf2676f72aa",
+            "exact_code_raw_sha256": "ef116632203c0736abae6050419e0f114f09914a9c61ced692733479705d0da4",
+            "start_line": 125,
+            "end_line": 160
+          }
+        }
+      ],
+      "lean_proof": "Separate the first input of the sequence, add the one-step errors by induction, and average the cost over the next input.",
+      "helpers": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.run",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.run_succ'",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.measurable_run",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.average_succ",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.average_cost"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.PoissonThinning.peel_first"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.infinitePi",
+        "MeasureTheory.lintegral_finsetSum",
+        "Measurable.lintegral_prod_right'",
+        "MeasureTheory.lintegral_add_left"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.randomized_program_comparison",
+      "role": "proof-edge",
+      "supports": [
+        "program-comparison"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Construct the couplings along the ideal trajectory. A union bound gives P{X̂ ≠ X_T^id} ≤ Σ_k (mismatch probabilities), (4.17).",
+        "lean": "If one step from ν_k exceeds ν_{k+1} by at most δ on all test functions with values in [0,1], then k steps exceed ν_k by at most kδ."
+      },
+      {
+        "source": "E N ≤ T[Q_prox + K_RGO + (1−ρ)(1+πλ̄)], (4.18), because early termination can only help.",
+        "lean": "The expected total cost is at most the sum of a + M(∫h∘e dν_k + kδ)."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "ea40aed95e9731a04e7f68a4f0e55134bc8c63357dbbb64e11d21bd6554579d8"
+}

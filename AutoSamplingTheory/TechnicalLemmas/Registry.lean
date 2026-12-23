@@ -155,6 +155,8 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy
 import AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound
+import AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients
+import AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -199,6 +201,26 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.upperSpectralGradients"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralGradients.actual_upper_spectral_gradient_bounds"
+    upstreamDecl := "Both gradient estimates in (C.28)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.3, Both gradient estimates in (C.28)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "spectral subspace", "conditional mean", "defect root"]
+    saldUse := "The source applies (B.13) twice on the actual upper spectral subspace in Proposition C.5."
+    note := "For T the conditional observation mean and Γ its positive defect root, construct the closed upper subspace as ker(|T−I/2|−(T−I/2)). Its orthogonal complement carries the opposite sign, and threshold eigenvectors belong to the kernel. Every w in that subspace has a closed gradient, as does (I−T)w. Their √η-weighted norms are bounded by ‖Γw‖ and (2/3)‖Γ³w‖."
+  },
+  {
+    key := "pbps.upperSpectralInterpolation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.UpperSpectralInterpolation.actual_upper_spectral_interpolation"
+    upstreamDecl := "Proposition C.5, inequality (C.14)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.3, Proposition C.5, inequality (C.14)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "spectral subspace", "conditional mean", "defect root"]
+    saldUse := "Proposition B.2 applies this interpolation bound after changing variables with the polar isometry."
+    note := "The actual joint half-turn residual satisfies ‖(I+H_⊥⊥)U_⊥P w‖² ≤ 64‖Γw‖‖Γ³w‖ on the sharp [1/2,1] range for βη ≤ 1/64. Both estimates (C.28) and the half-turn estimate use the same marginal and the same closed gradient. The regression transports the result to the joint macroscopic subspace."
+  },
   {
     key := "pbps.halfTurnGradientBound"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound.actual_half_turn_gradient_bound"

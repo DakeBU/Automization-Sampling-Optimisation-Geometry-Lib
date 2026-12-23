@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "The distance to the mode of a strongly log-concave law",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.StrongLogConcaveNormTail.distance_to_critical_point",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.E16",
+          "label": "Display (4.16)",
+          "scope": "The tails of ‖X − x⋆‖ for X ~ μ and of ‖Z‖ for a standard Gaussian vector Z."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A4.E7",
+          "label": "Gaussian concentration (D.7)",
+          "scope": "The inequality for Lipschitz functions, which the source applies to the distance from x⋆."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S4.SS3.SSS0.Px1.p4",
+          "label": "Proof of Theorem 4.3, paragraph before (4.16)",
+          "scope": "The second-moment bound α E‖X − x⋆‖² ≤ d, which the source uses for the mean of the distance."
+        }
+      ],
+      "tests": [
+        "lake build Tests.StrongLogConcaveNormTail"
+      ],
+      "assumptions": [
+        "The space has finite dimension \\(d\\ge0\\). Let \\(m>0\\), and let \\(W\\) be differentiable and \\(m\\)-strongly convex: the function \\(W-\\tfrac m2\\|\\cdot\\|^2\\) is convex. If \\(W\\in C^2\\), this says \\(\\nabla^2W\\succeq mI\\).",
+        "Let \\(\\nabla W(p)=0\\). Strong convexity makes \\(p\\) the unique minimizer of \\(W\\), so \\(p\\) is the mode of the law."
+      ],
+      "statement": "Let \\(X\\) have a density proportional to \\(e^{-W}\\) on a \\(d\\)-dimensional Euclidean space, where \\(W\\) is \\(m\\)-strongly convex, and let \\(p\\) be the critical point of \\(W\\). The exponential moments of \\(\\|X-p\\|^2\\) are at most those of \\(\\|G\\|^2\\) for a Gaussian vector \\(G\\) with mean zero and covariance \\(m^{-1}I\\). For every \\(u\\ge0\\), the distance \\(\\|X-p\\|\\) exceeds \\(\\sqrt{d/m}+\\sqrt{2u/m}\\) with probability at most \\(e^{-u}\\).",
+      "lean_statement": "volume.tilted (fun x => -W x) is the law with density proportional to exp(−W). StrongConvexOn Set.univ m W is strong convexity on the whole space, and finrank ℝ E is the dimension d. The exponential moment is an integral with values in [0,∞], so the first bound includes that it is finite. μ.real is the probability of an event as a real number.",
+      "formula": "\\begin{aligned}\\mathbb E\\,e^{\\frac s2\\|X-p\\|^2}&\\le\\Bigl(1-\\frac sm\\Bigr)^{-d/2}&&(0\\le s<m),\\\\\\mathbb P\\Bigl\\{\\|X-p\\|>\\sqrt{\\tfrac dm}+\\sqrt{\\tfrac{2u}m}\\Bigr\\}&\\le e^{-u}&&(u\\ge0).\\end{aligned}",
+      "boundary": "These are the two norm tails used in (4.16): W = V and m = α give the first, and W(x) = ‖x‖²/2 and m = 1 give the second. For the first tail the source combines a second-moment bound with the concentration inequality (D.7) for the function ‖· − x⋆‖, and for the second it uses the Gaussian norm tail. The proof here is direct and does not use (D.7). The inequalities (D.6) and (D.7) for general functions are not proved, and the residual R(X,Y) of (4.16) is not treated here.",
+      "steps": [
+        {
+          "title": "Dilate the potential",
+          "text": "Let \\(r\\ge1\\) and move the point \\(p+z\\) to \\(p+rz\\). Strong convexity gives a quadratic lower bound from the tangent at \\(p+z\\). Since \\(\\nabla W(p)=0\\), it also gives \\(\\langle\\nabla W(p+z),z\\rangle\\ge m\\|z\\|^2\\). Add the two bounds.",
+          "formula": "\\begin{aligned}W(p+rz)&\\ge W(p+z)+(r-1)\\langle\\nabla W(p+z),z\\rangle+\\tfrac m2(r-1)^2\\|z\\|^2\\\\&\\ge W(p+z)+\\tfrac m2(r^2-1)\\|z\\|^2.\\end{aligned}",
+          "detail": "For W(x) = (m/2)‖x − p‖² plus a constant, both inequalities are equalities.",
+          "lean": "/-- Moving away from the critical point by the factor `r ≥ 1` raises an `m`-strongly convex\npotential at least as much as the quadratic `m ‖z‖² / 2`. -/\nprivate theorem potential_dilation {W : E → ℝ} {m r : ℝ} {p : E} (hW : Differentiable ℝ W)\n    (hsc : StrongConvexOn Set.univ m W) (hp : gradient W p = 0) (hr : 1 ≤ r) (z : E) :\n    W (p + z) + m / 2 * (r ^ 2 - 1) * ‖z‖ ^ 2 ≤ W (p + r • z) := by\n  have hg := fun (x : E) (_ : x ∈ Set.univ) => (hW x).hasGradientAt\n  have h₁ := Analysis.StrongConvexFirstOrder.firstOrder_lower_bound_of_strongConvexOn hsc hg\n    (x := p + z) (y := p + r • z) (Set.mem_univ _) (Set.mem_univ _)\n  have h₂ := Analysis.StrongConvexFirstOrder.gradient_inner_lower_bound_of_strongConvexOn hsc hg\n    (x := p) (y := p + z) (Set.mem_univ _) (Set.mem_univ _)\n  have hd : p + r • z - (p + z) = (r - 1) • z := by rw [sub_smul, one_smul]; abel\n  rw [hd, inner_smul_right, norm_smul, Real.norm_of_nonneg (by linarith), mul_pow] at h₁\n  rw [hp, sub_zero, add_sub_cancel_left] at h₂\n  have h₃ := mul_le_mul_of_nonneg_left h₂ (by linarith : 0 ≤ r - 1)\n  nlinarith [h₁, h₃]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/StrongLogConcaveNormTail.lean",
+            "source_raw_sha256": "b6a13d61676452e6faaf0d250eebe6431d4c389e49c7aa487342e6df77a2f980",
+            "exact_code_raw_sha256": "71663faeeb55895a73fb5da25ddd482e58d101aa331829a3989eda4a5a5d70e2",
+            "start_line": 30,
+            "end_line": 44
+          }
+        },
+        {
+          "title": "Exponential moments of the squared distance",
+          "text": "For \\(0\\le s<m\\) put \\(r=(1-s/m)^{-1/2}\\), so that \\(sr^2=m(r^2-1)\\). Substitute \\(x=p+rz\\), which multiplies the volume by \\(r^d\\). By the first step the exponent \\(\\tfrac s2r^2\\|z\\|^2-W(p+rz)\\) is at most \\(-W(p+z)\\). The remaining integral is the normalizing constant.",
+          "formula": "\\begin{aligned}\\int e^{\\frac s2\\|x-p\\|^2-W(x)}\\,dx&=r^d\\int e^{\\frac s2r^2\\|z\\|^2-W(p+rz)}\\,dz\\\\&\\le r^d\\int e^{-W(p+z)}\\,dz=r^d\\int e^{-W(x)}\\,dx.\\end{aligned}",
+          "detail": "In the code C is the normalizing constant, G the density, and F the density times the exponential.",
+          "lean": "/-- Exponential moments of the squared distance to the critical point: at most those of a centred\nGaussian vector with covariance `m⁻¹ I`. -/\nprivate theorem exp_sq_dist_le {W : E → ℝ} {m s : ℝ} {p : E} (hW : Differentiable ℝ W)\n    (hsc : StrongConvexOn Set.univ m W) (hp : gradient W p = 0) (hs : 0 ≤ s) (hsm : s < m) :\n    ∫⁻ x, ENNReal.ofReal (Real.exp (s / 2 * ‖x - p‖ ^ 2))\n        ∂(volume : Measure E).tilted (fun x => -W x) ≤\n      ENNReal.ofReal ((Real.sqrt (1 - s / m))⁻¹ ^ finrank ℝ E) := by\n  have hm : 0 < m := hs.trans_lt hsm\n  have hs' : 0 < 1 - s / m := by rw [sub_pos, div_lt_one hm]; exact hsm\n  let r := (Real.sqrt (1 - s / m))⁻¹\n  have hr₀ : 0 < r := inv_pos.mpr (Real.sqrt_pos.mpr hs')\n  have hr : 1 ≤ r := one_le_inv_iff₀.mpr ⟨Real.sqrt_pos.mpr hs',\n    Real.sqrt_le_one.mpr (by linarith [div_nonneg hs hm.le])⟩\n  have hrs : s * r ^ 2 = m * (r ^ 2 - 1) := by\n    have h : r ^ 2 * (1 - s / m) = 1 := by\n      rw [inv_pow, Real.sq_sqrt hs'.le, inv_mul_cancel₀ hs'.ne']\n    field_simp at h\n    linarith\n  let w : E → ℝ := fun x => -W x\n  have hw : Measurable w := hW.continuous.measurable.neg\n  have : IsProbabilityMeasure ((volume : Measure E).tilted w) := isProbabilityMeasure_tilted\n    (Analysis.StrongConvexGibbsIntegrability.integrable_exp_neg_of_strongConvexOn hm hW hsc)\n  let C := ∫ x, Real.exp (w x)\n  let F : E → ℝ≥0∞ := fun x =>\n    ENNReal.ofReal (Real.exp (w x) / C) * ENNReal.ofReal (Real.exp (s / 2 * ‖x - p‖ ^ 2))\n  let G : E → ℝ≥0∞ := fun x => ENNReal.ofReal (Real.exp (w x) / C)\n  have hF : Measurable F := by fun_prop\n  have hC : 0 ≤ C := integral_nonneg fun _ => (Real.exp_pos _).le\n  have hG : ∫⁻ x, G x = 1 := by\n    have h := measure_univ (μ := (volume : Measure E).tilted w)\n    rwa [tilted_apply' _ _ MeasurableSet.univ, setLIntegral_univ] at h\n  have hpoint (z : E) : F (p + r • z) ≤ G (p + z) := by\n    dsimp only [F, G]\n    rw [← ENNReal.ofReal_mul (by positivity), div_mul_eq_mul_div, ← Real.exp_add]\n    refine ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right (Real.exp_le_exp.mpr ?_) hC)\n    have h := potential_dilation hW hsc hp hr z\n    rw [add_sub_cancel_left, norm_smul, Real.norm_of_nonneg hr₀.le, mul_pow]\n    dsimp only [w]\n    nlinarith [congrArg (fun a => a / 2 * ‖z‖ ^ 2) hrs]\n  have hscale : ∫⁻ z, F (p + z) = ENNReal.ofReal (r ^ finrank ℝ E) * ∫⁻ z, F (p + r • z) := by\n    have h := lintegral_map (μ := (volume : Measure E)) (f := fun z => F (p + z))\n      (hF.comp (measurable_const_add p)) (measurable_const_smul r)\n    rw [Measure.map_addHaar_smul volume hr₀.ne', lintegral_smul_measure, smul_eq_mul,\n      abs_of_nonneg (by positivity)] at h\n    rw [← h, ← mul_assoc, ← ENNReal.ofReal_mul (by positivity), mul_inv_cancel₀ (by positivity),\n      ENNReal.ofReal_one, one_mul]\n  calc ∫⁻ x, ENNReal.ofReal (Real.exp (s / 2 * ‖x - p‖ ^ 2)) ∂(volume : Measure E).tilted w\n      = ∫⁻ x, F x := lintegral_tilted _ _\n    _ = ∫⁻ z, F (p + z) := (lintegral_add_left_eq_self F p).symm\n    _ = ENNReal.ofReal (r ^ finrank ℝ E) * ∫⁻ z, F (p + r • z) := hscale\n    _ ≤ ENNReal.ofReal (r ^ finrank ℝ E) * ∫⁻ z, G (p + z) := by gcongr with z; exact hpoint z\n    _ = ENNReal.ofReal (r ^ finrank ℝ E) := by\n        rw [lintegral_add_left_eq_self G p, hG, mul_one]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/StrongLogConcaveNormTail.lean",
+            "source_raw_sha256": "b6a13d61676452e6faaf0d250eebe6431d4c389e49c7aa487342e6df77a2f980",
+            "exact_code_raw_sha256": "6299cf23e9022160ec4b45c71dac3bae9d1f764ff2aa989615c7fcbea0a969b9",
+            "start_line": 46,
+            "end_line": 98
+          }
+        },
+        {
+          "title": "Chernoff's inequality",
+          "text": "Write \\(a=\\sqrt d\\), \\(t=\\sqrt{2u}\\) and \\(R=(a+t)/\\sqrt m\\), which is the threshold. Take \\(s=mt/(a+t)\\). Then \\(1-s/m=(1+t/a)^{-1}\\), and \\(1+v\\le e^v\\) bounds the moment by \\(e^{at/2}\\). Markov's inequality divides it by \\(e^{sR^2/2}=e^{t(a+t)/2}\\).",
+          "formula": "\\mathbb P\\{\\|X-p\\|>R\\}\\le\\Bigl(1+\\frac ta\\Bigr)^{d/2}e^{-t(a+t)/2}\\le e^{at/2-t(a+t)/2}=e^{-t^2/2}=e^{-u}.",
+          "detail": "Dimension zero is treated first: there the distance is zero and the event is empty.",
+          "lean": "/-- The distance to the critical point exceeds `√(d/m) + √(2u/m)` with probability at most\n`exp (-u)`. -/\nprivate theorem norm_tail {W : E → ℝ} {m u : ℝ} {p : E} (hm : 0 < m) (hW : Differentiable ℝ W)\n    (hsc : StrongConvexOn Set.univ m W) (hp : gradient W p = 0) (hu : 0 ≤ u) :\n    (volume : Measure E).tilted (fun x => -W x)\n        {x | Real.sqrt (finrank ℝ E / m) + Real.sqrt (2 * u / m) < ‖x - p‖} ≤\n      ENNReal.ofReal (Real.exp (-u)) := by\n  let μ := (volume : Measure E).tilted (fun x => -W x)\n  change μ _ ≤ _\n  rcases Nat.eq_zero_or_pos (finrank ℝ E) with hd | hd\n  · have := finrank_zero_iff.mp hd\n    have h : {x : E | Real.sqrt (finrank ℝ E / m) + Real.sqrt (2 * u / m) < ‖x - p‖} = ∅ := by\n      ext x\n      simp only [Set.mem_ofPred_eq, Set.mem_empty_iff_false, iff_false, not_lt]\n      rw [Subsingleton.elim x p, sub_self, norm_zero]\n      positivity\n    rw [h, measure_empty]\n    exact zero_le\n  have hd' : (0 : ℝ) < finrank ℝ E := by exact_mod_cast hd\n  set a := Real.sqrt (finrank ℝ E) with ha\n  set t := Real.sqrt (2 * u) with ht\n  have ha₀ : 0 < a := Real.sqrt_pos.mpr hd'\n  have ht₀ : 0 ≤ t := Real.sqrt_nonneg _\n  have ha2 : a ^ 2 = finrank ℝ E := Real.sq_sqrt hd'.le\n  have ht2 : t ^ 2 = 2 * u := Real.sq_sqrt (by positivity)\n  have hsum : 0 < a + t := by positivity\n  let s := m * (t / (a + t))\n  have hs : 0 ≤ s := by positivity\n  have hsm : s < m := by\n    have h : t / (a + t) < 1 := (div_lt_one hsum).mpr (by linarith)\n    exact (mul_lt_mul_of_pos_left h hm).trans_eq (mul_one m)\n  have hR : Real.sqrt (finrank ℝ E / m) + Real.sqrt (2 * u / m) = (a + t) / Real.sqrt m := by\n    rw [Real.sqrt_div' _ hm.le, Real.sqrt_div' _ hm.le, add_div]\n  have hsR : s / 2 * ((a + t) / Real.sqrt m) ^ 2 = t * (a + t) / 2 := by\n    rw [div_pow, Real.sq_sqrt hm.le]\n    dsimp only [s]\n    field_simp\n  have hmoment := exp_sq_dist_le hW hsc hp hs hsm\n  have hfactor : (Real.sqrt (1 - s / m))⁻¹ ^ finrank ℝ E ≤ Real.exp (a * t / 2) := by\n    have h₁ : 1 - s / m = (1 + t / a)⁻¹ := by\n      dsimp only [s]\n      field_simp\n      ring\n    have h₂ : Real.sqrt (1 + t / a) ≤ Real.exp (t / a / 2) := by\n      rw [Real.sqrt_le_left (Real.exp_pos _).le, ← Real.exp_nat_mul]\n      calc 1 + t / a = t / a + 1 := add_comm _ _\n        _ ≤ Real.exp (t / a) := Real.add_one_le_exp _\n        _ = Real.exp ((2 : ℕ) * (t / a / 2)) := by push_cast; ring_nf\n    rw [h₁, Real.sqrt_inv, inv_inv]\n    calc Real.sqrt (1 + t / a) ^ finrank ℝ E ≤ Real.exp (t / a / 2) ^ finrank ℝ E := by gcongr\n      _ = Real.exp (a * t / 2) := by\n          rw [← Real.exp_nat_mul, ← ha2]\n          congr 1\n          field_simp\n  have hf : Measurable fun x : E => ENNReal.ofReal (Real.exp (s / 2 * ‖x - p‖ ^ 2)) := by fun_prop\n  have hsub : {x : E | Real.sqrt (finrank ℝ E / m) + Real.sqrt (2 * u / m) < ‖x - p‖} ⊆\n      {x | ENNReal.ofReal (Real.exp (t * (a + t) / 2)) ≤\n        ENNReal.ofReal (Real.exp (s / 2 * ‖x - p‖ ^ 2))} := by\n    intro x hx\n    rw [Set.mem_ofPred_eq, hR] at hx\n    refine ENNReal.ofReal_le_ofReal (Real.exp_le_exp.mpr ?_)\n    rw [← hsR]\n    gcongr\n  have hmarkov := mul_meas_ge_le_lintegral (μ := μ) hf (ENNReal.ofReal (Real.exp (t * (a + t) / 2)))\n  have hprod : ENNReal.ofReal (Real.exp (t * (a + t) / 2)) * μ {x : E |\n      Real.sqrt (finrank ℝ E / m) + Real.sqrt (2 * u / m) < ‖x - p‖} ≤\n      ENNReal.ofReal (Real.exp (a * t / 2)) :=\n    ((mul_le_mul_right (measure_mono hsub) _).trans hmarkov).trans\n      (hmoment.trans (ENNReal.ofReal_le_ofReal hfactor))\n  have hinv : ENNReal.ofReal (Real.exp (-u)) * ENNReal.ofReal (Real.exp (t * (a + t) / 2)) =\n      ENNReal.ofReal (Real.exp (a * t / 2)) := by\n    rw [← ENNReal.ofReal_mul (Real.exp_pos _).le, ← Real.exp_add]\n    congr 2\n    nlinarith\n  rw [← hinv, mul_comm] at hprod\n  exact (ENNReal.mul_le_mul_iff_left (ENNReal.ofReal_pos.mpr (Real.exp_pos _)).ne'\n    ENNReal.ofReal_ne_top).mp hprod\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/StrongLogConcaveNormTail.lean",
+            "source_raw_sha256": "b6a13d61676452e6faaf0d250eebe6431d4c389e49c7aa487342e6df77a2f980",
+            "exact_code_raw_sha256": "8d4d717330048deabc4e782ec13e2ed0f8e3e7d627799e2cd86e1a51671f43ad",
+            "start_line": 100,
+            "end_line": 176
+          }
+        },
+        {
+          "title": "Collect the two bounds",
+          "text": "The function \\(e^{-W}\\) is integrable because \\(W\\) grows at least quadratically, so the law is a probability law. The second and the third step are the two claims.",
+          "formula": "0<\\int e^{-W(x)}\\,dx<\\infty.",
+          "detail": "The probability of the event is a real number in the final statement.",
+          "lean": "/-- A law with an `m`-strongly convex potential, seen from the critical point `p` of the potential:\nthe exponential moments of `‖X - p‖²` are at most the Gaussian ones, and `‖X - p‖` exceeds\n`√(d/m) + √(2u/m)` with probability at most `exp (-u)`. -/\ntheorem distance_to_critical_point\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {W : E → ℝ} {m : ℝ} {p : E} (hm : 0 < m)\n    (hW : Differentiable ℝ W) (hsc : StrongConvexOn Set.univ m W) (hp : gradient W p = 0) :\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -W x)\n    IsProbabilityMeasure μ ∧\n      (∀ s : ℝ, 0 ≤ s → s < m → ∫⁻ x, ENNReal.ofReal (Real.exp (s / 2 * ‖x - p‖ ^ 2)) ∂μ ≤\n        ENNReal.ofReal ((Real.sqrt (1 - s / m))⁻¹ ^ finrank ℝ E)) ∧\n      ∀ u : ℝ, 0 ≤ u →\n        μ.real {x | Real.sqrt (finrank ℝ E / m) + Real.sqrt (2 * u / m) < ‖x - p‖} ≤\n          Real.exp (-u) := by\n  intro μ\n  refine ⟨isProbabilityMeasure_tilted\n    (Analysis.StrongConvexGibbsIntegrability.integrable_exp_neg_of_strongConvexOn hm hW hsc),\n    fun s hs hsm => exp_sq_dist_le hW hsc hp hs hsm, fun u hu => ?_⟩\n  exact ENNReal.toReal_le_of_le_ofReal (Real.exp_pos _).le (norm_tail hm hW hsc hp hu)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/TechnicalLemmas/Probability/StrongLogConcaveNormTail.lean",
+            "source_raw_sha256": "b6a13d61676452e6faaf0d250eebe6431d4c389e49c7aa487342e6df77a2f980",
+            "exact_code_raw_sha256": "5e50ff868bf12a5447a14bbf3896c1a4612fdf38e9c6da845841e58c449d164c",
+            "start_line": 180,
+            "end_line": 199
+          }
+        }
+      ],
+      "lean_proof": "Compare the potential at p+z and at p+rz, change variables, and apply Markov's inequality with one choice of the exponent.",
+      "helpers": [
+        "AutoSamplingTheory.TechnicalLemmas.Probability.StrongLogConcaveNormTail.potential_dilation",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.StrongLogConcaveNormTail.exp_sq_dist_le",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.StrongLogConcaveNormTail.norm_tail"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.StrongConvexFirstOrder.firstOrder_lower_bound_of_strongConvexOn",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.StrongConvexFirstOrder.gradient_inner_lower_bound_of_strongConvexOn",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.StrongConvexGibbsIntegrability.integrable_exp_neg_of_strongConvexOn"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.map_addHaar_smul",
+        "MeasureTheory.lintegral_tilted",
+        "MeasureTheory.isProbabilityMeasure_tilted",
+        "MeasureTheory.mul_meas_ge_le_lintegral",
+        "Real.add_one_le_exp"
+      ]
+    }
+  ]
+}

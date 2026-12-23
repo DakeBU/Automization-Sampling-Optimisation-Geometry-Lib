@@ -348,6 +348,37 @@ import Tests.ProximalBPSMacroscopicDerivativeFormula
 import Tests.ProximalBPSConditionalAffineApproximation
 import Tests.ProximalBPSConditionalAffineEnergy
 import Tests.ProximalBPSHalfTurnGradientBound
+import Tests.ProximalBPSUpperSpectralGradients
+import Tests.ProximalBPSUpperSpectralInterpolation
+import Tests.MaximalCoupling
+import Tests.OrderTwoDataProcessing
+import Tests.PoissonThinning
+import Tests.ProximalBPSActualOneStepCorrector
+import Tests.ProximalBPSActualUpdateComponents
+import Tests.ProximalBPSCappedHalfTurn
+import Tests.ProximalBPSCenteredUpperPolar
+import Tests.ProximalBPSChiSquareConvergence
+import Tests.ProximalBPSComplementaryPolar
+import Tests.ProximalBPSEventRateTail
+import Tests.ProximalBPSFirstOrderProx
+import Tests.ProximalBPSGlobalHalfTurnBound
+import Tests.ProximalBPSHalfTurnMarkov
+import Tests.ProximalBPSHalfTurnSemigroup
+import Tests.ProximalBPSImplementableSampler
+import Tests.ProximalBPSJointLawGeometry
+import Tests.ProximalBPSLyapunovDecay
+import Tests.ProximalBPSMacroscopicCoercivity
+import Tests.ProximalBPSOperatorResolventIntegral
+import Tests.ProximalBPSPointwiseResolventBound
+import Tests.ProximalBPSPositiveOperatorComparison
+import Tests.ProximalBPSResolventRatioEnvelope
+import Tests.ProximalBPSResolventRatioIntegral
+import Tests.ProximalBPSRestrictedGaussianOracle
+import Tests.ProximalBPSSandwichedInverseLogBound
+import Tests.ProximalBPSStationaryBounceCount
+import Tests.ProximalBPSTwoSidedCovariance
+import Tests.RandomizedProgram
+import Tests.StrongLogConcaveNormTail
 
 import Tests.GaussianComplexityBlockFamily
 import Tests.GaussianComplexityDeterminantCancellation
@@ -400,6 +431,9 @@ import Tests.StdGaussianQuadraticMGF
 import Tests.SlcLsiBaselineShell
 import Tests.SlcLsiReferenceShell
 import Tests.LowerBoundsGradientSpanDistance
+import Tests.ProximalBPSActualInputAccuracy
+import Tests.ProximalBPSCarlsonInterval
+import Tests.ProximalBPSActualInputCost
 import Tests.OrderedHeatBath
 
 /-!

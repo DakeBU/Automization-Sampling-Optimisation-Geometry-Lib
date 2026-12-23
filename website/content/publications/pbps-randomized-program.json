@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "items": [
+    {
+      "id": "pbps-randomized-program",
+      "library": "pbps",
+      "chapter": "pbps-01",
+      "chapter_path": "example-cases/samplewiki/companions/proximal-bouncy-particle.html",
+      "title": "Comparing a randomized program with a Markov chain",
+      "source": {
+        "wording_status": "faithful paraphrase",
+        "url": "https://arxiv.org/html/2609.06905v1#S4.SS3.SSS0.Px1.p5",
+        "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+        "edition": "arXiv:2609.06905v1",
+        "anchor": "Section 4.3, proof of Theorem 4.3: the union bound (4.17) along the ideal trajectory and the query count (4.18)."
+      },
+      "statement": "A program keeps a state. In each step it updates the state with a fresh independent input and pays a cost. Compare it with laws \\(\\nu_0,\\dots,\\nu_T\\), for example the laws of an ideal chain. Suppose that one step of the program from \\(\\nu_k\\) exceeds \\(\\nu_{k+1}\\) by at most \\(\\delta\\) on every test function with values in \\([0,1]\\). Then after \\(k\\) steps the program exceeds \\(\\nu_k\\) by at most \\(k\\delta\\). The expected total cost obeys a similar bound.",
+      "assumptions": [
+        "The state space \\(S\\), the input space and a space \\(X\\) are measurable spaces. The inputs \\(W_0,W_1,\\dots\\) are independent with the same law. The program computes \\(S_{k+1}=F(S_k,W_k)\\), and the step \\(k\\) costs \\(c(S_k,W_k)\\ge0\\). Both \\(F\\) and \\(c\\) are measurable.",
+        "A measurable map \\(e:X\\to S\\) embeds the points of \\(X\\) in the states. The law \\(\\nu_0\\) is a probability law on \\(X\\), and \\(\\nu_1,\\dots,\\nu_T\\) are measures on \\(X\\). The program starts at \\(S_0=e(x)\\) with \\(x\\sim\\nu_0\\).",
+        "For every \\(k<T\\) and every measurable \\(g:S\\to[0,1]\\) assume \\(\\int\\mathbb E\\,g(F(e(x),W))\\,\\nu_k(dx)\\le\\int g(e(x))\\,\\nu_{k+1}(dx)+\\delta\\).",
+        "For the cost assume that \\(\\mathbb E\\,c(s,W)\\le a+M\\,h(s)\\) for every state \\(s\\), with numbers \\(a,M\\ge0\\) and a measurable \\(h:S\\to[0,1]\\)."
+      ],
+      "formulae": [
+        {
+          "label": "Law of the state after k steps and expected total cost of T steps",
+          "tex": "\\begin{aligned}\\mathbb E\\,g(S_k)&\\le\\int g(e(x))\\,\\nu_k(dx)+k\\delta\\qquad(k\\le T),\\\\ \\mathbb E\\sum_{k<T}c(S_k,W_k)&\\le\\sum_{k<T}\\Bigl[a+M\\Bigl(\\int h(e(x))\\,\\nu_k(dx)+k\\delta\\Bigr)\\Bigr].\\end{aligned}"
+        }
+      ],
+      "obligations": [
+        {
+          "id": "program-comparison",
+          "label": "Add the errors and the costs of the single steps over a whole run of the program."
+        }
+      ],
+      "bindings": [
+        {
+          "role": "proof-edge",
+          "audit_id": "ASTIS-RT-20261215-RandomizedProgramComparison",
+          "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.RandomizedProgram.randomized_program_comparison",
+          "cell": "ASTIS-SHARED-randomized-program-comparison",
+          "boundary": "The theorem compares laws. It does not construct a coupling of the two trajectories. The bound for test functions is one-sided; for probability laws the complement gives the other side. The one-step estimate and the bound on the mean cost are assumptions here. They are proved for the sampler in the entry on Theorem 4.3.",
+          "supports": [
+            "program-comparison"
+          ],
+          "assumption_deltas": [
+            {
+              "source": "Construct the couplings along the ideal trajectory. A union bound gives P{X̂ ≠ X_T^id} ≤ Σ_k (mismatch probabilities), (4.17).",
+              "lean": "If one step from ν_k exceeds ν_{k+1} by at most δ on all test functions with values in [0,1], then k steps exceed ν_k by at most kδ.",
+              "classification": "generalization",
+              "reason": "Couplings of the single steps give the assumption. The conclusion bounds the total variation distance of the final laws, which is what the source derives from (4.17)."
+            },
+            {
+              "source": "E N ≤ T[Q_prox + K_RGO + (1−ρ)(1+πλ̄)], (4.18), because early termination can only help.",
+              "lean": "The expected total cost is at most the sum of a + M(∫h∘e dν_k + kδ).",
+              "classification": "generalization",
+              "reason": "a bounds the mean cost of a regular step, and Mh the additional cost in exceptional states. With h = 0 this is the sum of the step costs."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,129 @@
+{
+  "semantic_slots": {
+    "objects": {
+      "original": "Probability measures P and Q, TV(P,Q) = sup_A |P(A) − Q(A)|, couplings (X,Y) of P and Q, and the event X ≠ Y.",
+      "reconstructed": "Two simulations with a common parameter s. Their inputs ω₁ and ω₂ have the laws P₁(s) and P₂(s), and their outputs are f₁(s,ω₁) and f₂(s,ω₂). A coupling Γ(s) of the two input laws, the event that the outputs differ, and the supremum over A of the difference of the two output laws, where negative differences count as zero.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 148–156. With a constant parameter and simulations that return their input, the outputs are X and Y themselves. My scratch file LitD.lean derives the sentence of Section 2.3 in this way (section_2_3)."
+    },
+    "domains": {
+      "original": "Probability measures. The laws of the paper live on ℝ^d and on products of such spaces.",
+      "reconstructed": "Standard Borel spaces for the outputs and the two inputs, and an arbitrary measurable space for the parameter.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 148–150. ℝ^d and countable products of such spaces are standard Borel. On these spaces the event that two points differ is measurable (Lean lines 232–233)."
+    },
+    "quantifiers": {
+      "original": "Every coupling satisfies TV(P,Q) ≤ P{X ≠ Y}, and some coupling attains equality.",
+      "reconstructed": "There is one measurable family Γ. For every s equality holds. For every s and every measure ρ with the two marginals, the outputs differ under ρ at least as often as under Γ(s).",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 152–156. Γ is chosen before s, and there is no exceptional set of parameters. For a single parameter value these are the two halves of the paper's sentence."
+    },
+    "assumptions": {
+      "original": "P and Q are probability measures. A coupling is a law with these two marginals.",
+      "reconstructed": "P₁ and P₂ are Markov kernels, f₁ and f₂ are jointly measurable, and ρ is a measure with the marginals P₁(s) and P₂(s).",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 149–151 and 155. A measure with these marginals has mass one, so ρ is a coupling in the sense of the paper, and the minimality clause is correct as stated."
+    },
+    "conclusion": {
+      "original": "TV(P,Q) ≤ P{X ≠ Y} for every coupling, with equality for a maximal coupling.",
+      "reconstructed": "The outputs differ under Γ(s) with probability equal to the supremum over A of the difference of the two output laws, where negative differences count as zero. This probability is at most the one under ρ.",
+      "relation": "equivalent",
+      "evidence": "Lean lines 153–156. The supremum is the total variation distance: passing from A to its complement changes the sign of the difference, because both laws have mass one. I proved this in LitD.lean (sup_eq_TV)."
+    },
+    "scopes": {
+      "original": "A general fact that Section 2.3 states without proof. Proposition 4.2(i) couples the final positions of two processes with the same start and the same reference point.",
+      "reconstructed": "The statement holds for every parameter. It couples the random inputs of the two simulations, not only their outputs.",
+      "relation": "explicit-elaboration",
+      "evidence": "Lean lines 152–156. The Lean proof of Proposition 4.2 uses the theorem with the start, the reference point and the momentum in the parameter (CappedHalfTurn.lean, lines 449–463)."
+    },
+    "constant_dependencies": {
+      "original": "No constant occurs.",
+      "reconstructed": "No constant occurs. Γ depends only on the two input laws and the two output maps.",
+      "relation": "same",
+      "evidence": "Lean lines 148–156; first paragraph of Section 2.3."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "quantifiers",
+      "severity": "informational",
+      "description": "The paper does not speak about a parameter. The measurable dependence on s makes the Lean statement stronger than the sentence of Section 2.3. The slot is labelled explicit-elaboration because the sentence is the case of a constant parameter, so nothing of the source is lost.",
+      "evidence": "Lean lines 152–156; section_2_3 in LitD.lean; first row of the publication file."
+    },
+    {
+      "slot": "scopes",
+      "severity": "informational",
+      "description": "The publication file says that the proof of Proposition 4.2 averages over the parameter and needs the measurable dependence. This is true for the Lean proof. The paper's own proof does not use a maximal coupling. It runs the ideal and the capped process with a common Poisson random measure.",
+      "evidence": "Appendix A.3, proof of Proposition 4.2, part (i); CappedHalfTurn.lean, lines 449–463; reason in the first row of the publication file."
+    },
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "Lean assumes standard Borel spaces. The sentence of the paper names no space. The condition covers laws on ℝ^d and on countable products of such spaces, and the paper needs no others. Some condition of this kind belongs to the notion itself: on a general measurable space the event X ≠ Y need not be measurable.",
+      "evidence": "Lean lines 149–150 and 232–233; third row of the publication file."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "Lean writes the total variation distance as a supremum of one-sided differences. That this equals sup_A |P(A) − Q(A)| is not part of the Lean statement. The reader text says so and gives the reason.",
+      "evidence": "Lean line 154; boundary of the lesson; sup_eq_TV in LitD.lean."
+    },
+    {
+      "slot": "objects",
+      "severity": "informational",
+      "description": "In the reader text the letter ρ has two meanings. In the assumptions, in the formula and in the fifth step it is an arbitrary coupling. In the first step it is the sum Q₁ + Q₂ of the two output laws. The mathematics is correct in both places.",
+      "evidence": "First and fifth step of the lesson; Lean lines 35 and 155."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "repairs": [],
+  "reviewer": "independent-source-lean-verifier-s41-7c2e",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "verified_commit": "2f05b436ebd8ce4ab3453c378b2878534aa33e52",
+  "review_evidence": "I checked commit 2f05b436ebd8ce4ab3453c378b2878534aa33e52. The commit received a new identifier during my review. I compared its old and its new form: only identifiers quoted in record files differ, and the folders AutoSamplingTheory, Tests, website and tools, the four review packets and the decoder files are identical. I read the Lean file (304 lines), its test, the lesson, the publication record, the packet, and the decoder's input and result. In the paper (HTML version of arXiv:2609.06905v1, SHA-256 bad65aa5121181f6dca3bf5fdb198f641dc3d6961fc49c9b2b0b1406c1f3c48e) I read (1.1), Sections 2.2, 2.3 and 4, and the proof of Proposition 4.2 in Appendix A.3. The source text in the packet is an accurate paraphrase. The reconstruction follows from the Lean statement and the definition context, and I found no sign that the source steered it. I recomputed the digests of the packet, the source text, the statement, the reconstruction and the decoder's run, and the digest that binds the reader texts to the commit. All agree. The statement in the packet is Lean lines 148–156 with another name. The six Lean excerpts of the lesson equal the cited lines byte for byte. Every helper and every library theorem that the lesson names is used by the proof. I checked the steps of the reader text by hand. The Lean file and its test compile with exit code 0 and without warnings, and the axioms are propext, Classical.choice and Quot.sound. I also built the 216 project files that the four entries of this batch and their tests need. I took the sources from the commit, wrote the output to a scratch folder and did not use the project's own build products; Mathlib was used as installed. All 216 files compiled, and no log reports a use of sorry. The kernel checker leanchecker accepted all 216 modules and rejected a false control theorem. From the reviewed theorem alone I derived both halves of the sentence in Section 2.3, with the total variation distance defined as in the paper (scratch file LitD.lean, the same three axioms). I also tried 1,500 random pairs of laws on sets with at most five points. The one-sided supremum, the total variation distance and 1 − Σ min(P,Q) agreed up to rounding. I judged the present version on its own. When I compared the two forms of the commit, the output also showed the beginning of the evidence paragraph of the earlier review of this entry. It said what that reviewer had read. I saw no verdict, finding or remark of that review, and I did not open its file. My session automatically loaded the contributor instructions of the repository and an index of notes that has a few lines about this project. I opened none of these notes. Neither the instructions nor the index influenced the review.",
+  "focused_gate": {
+    "toolchain": "leanprover/lean4:v4.33.0 (Lean commit d8b18978322de05a8f3dba51ef03cf5461676c17) with Mathlib v4.33.0 (db584cd6d46c92f209a44c0f1c829460d327499d)",
+    "commands": [
+      {
+        "command": "lake env lean AutoSamplingTheory/TechnicalLemmas/Probability/MaximalCoupling.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lake env lean Tests/MaximalCoupling.lean",
+        "exit_code": 0
+      },
+      {
+        "command": "lean --root=SRC SRC/FILE -o OUT/FILE.olean -i OUT/FILE.ilean, for each of the 216 project files in the import closure of the four reviewed modules of this batch and their tests; sources taken from the commit, output in a scratch folder, the project's own build products not on the search path",
+        "exit_code": 0
+      },
+      {
+        "command": "leanchecker MODULE, for each of these 216 modules",
+        "exit_code": 0
+      },
+      {
+        "command": "lean LitD.lean (the reviewer's scratch file: the sentence of Section 2.3, and the one-sided supremum as total variation distance; SHA-256 a195214f50d9464b02b26f5d8fc204867ca6ff84b8aedee5e792f8dc47a3e67d), against the modules built in this way",
+        "exit_code": 0
+      },
+      {
+        "command": "lean Deps.lean (the reviewer's scratch file: every helper and library theorem named in the four lessons occurs in the proofs; SHA-256 642cad2a003c562d9860331968d04687bc1d8921f8644102af56f162179f9339), against the same modules",
+        "exit_code": 0
+      }
+    ],
+    "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+    ]
+  },
+  "fake_closure_scan": {
+    "method": "The pattern of forbidden_pattern_hits() in tools/astis.py, applied to the 1,317 Lean files that the commit has under AutoSamplingTheory and Tests. Outside comments and strings it finds sorry, admit, declarations by axiom, constant or postulate, 'Prop := True' and ':= trivial'. There is no hit. On the 216 project files that this batch needs I also searched for sorryAx, native_decide, implemented_by, unsafe, opaque, extern, csimp, macros, elaborators, run_cmd, notation, debug options and set_option. This second search found options for heartbeats, recursion depth, automatic implicit variables, linters, diagnostics and definitional unfolding, one local notation, and one local hypothesis with the name constant. In the two files listed here it finds nothing. #print axioms shows no further axiom.",
+    "files": [
+      "AutoSamplingTheory/TechnicalLemmas/Probability/MaximalCoupling.lean",
+      "Tests/MaximalCoupling.lean"
+    ],
+    "hits": []
+  },
+  "reviewer_packet_sha256": "2239ccc08b96bfa3c2a3127b48e8da3611603083c4940543d24e35ec617c8f95",
+  "review_run_sha256": "43871dfa55eff34fbcf6017efa0c5b818fc6d5aeee5d897214ee3771572f1269"
+}

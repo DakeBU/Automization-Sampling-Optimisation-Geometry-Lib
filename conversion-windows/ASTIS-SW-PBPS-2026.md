@@ -38,6 +38,10 @@ For Lemmas C.1 and C.6 the Sobolev domain is the closure of the gradient on smoo
 
 At source revision `885268496`, Lean 4.33.0 rebuilt all 25 numbered results and their regressions from the pinned archive. The run used the cached external packages, compiled all 340 packaged project modules afresh, and passed all 4,222 Lake jobs. The ZIP has SHA-256 `df55f0118636a4e47b7a662bf7c15fa104c7d1d4b211f51e6aca66f581d28e51`. Desktop and mobile acceptance of the deployed revision remains open. [Download the verified replay ZIP](https://raw.githubusercontent.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/3459f29e7b02464bcc366c71ea9698520c9fb50e/research-wiki/paper-contributions/PBPS/numbered-results-885268496.zip) · [Read the clean replay receipt](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/3459f29e7b02464bcc366c71ea9698520c9fb50e/research-wiki/paper-contributions/PBPS/numbered-results-clean-replay.json)
 
+## Lemma D.3 with a continuous Hessian
+
+Independent review verified the sharp two-sided covariance bound for a $C^2$ potential, including its application to $V_y(x)=V(x)+\|x-y\|^2/(2\eta)$ in Proposition 2.1. Standalone Lemma D.3 remains open in Lean for everywhere twice differentiable potentials with bounded, possibly discontinuous Hessian. The example $W(x)=x^2+\varepsilon\chi(x)x^4\sin(1/x)$, with a smooth cutoff and sufficiently small positive $\varepsilon$, satisfies $1\le W''\le3$ and exhibits the gap. [Example and outstanding formal statement](../research-wiki/paper-contributions/PBPS/two-sided-covariance-source-gap.md) · [Independent review](../runs/semantic-roundtrip/ASTIS-REVIEW-result-20261223-two-sided-covariance.json)
+
 ## Proposition C.5 on the upper spectral subspace (2026-12-08)
 
 Let \(T\) be the conditional mean of the reflected observation, let \(\Gamma=(I-T^2)^{1/2}\), and let \(D\) be the microscopic block of the conditional half-turn at time \(\pi\). For \(\beta\eta\le1/64\), put \(b=\mathsf U_{\perp\mathsf P}w\). Every \(w\) in the closed spectral range for \([1/2,1]\) satisfies

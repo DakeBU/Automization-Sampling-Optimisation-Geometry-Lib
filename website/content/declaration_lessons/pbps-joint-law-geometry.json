@@ -1,0 +1,212 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Proposition 2.1. Geometry of the joint law",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.JointLawGeometry.joint_law_geometry",
+      "sources": [
+        {
+          "label": "Proposition 2.1",
+          "url": "https://arxiv.org/html/2609.06905v1#S2.Thmtheorem1",
+          "scope": "Geometry of the joint law in (2.6), parts (i)–(iii)."
+        },
+        {
+          "label": "Global curvature assumptions",
+          "url": "https://arxiv.org/html/2609.06905v1#S1.E1",
+          "scope": "Twice continuously differentiable potential with uniform positive lower and finite upper Hessian bounds."
+        },
+        {
+          "label": "Gaussian augmentation",
+          "url": "https://arxiv.org/html/2609.06905v1#S2.SS2",
+          "scope": "Step size and the joint and conditional laws in (2.6)–(2.9)."
+        },
+        {
+          "label": "Poincaré inequality",
+          "url": "https://arxiv.org/html/2609.06905v1#A4.E6",
+          "scope": "Variance control for a strongly log-concave law."
+        },
+        {
+          "label": "Lemma D.3",
+          "url": "https://arxiv.org/html/2609.06905v1#A4.Thmtheorem3",
+          "scope": "Two-sided covariance bounds for the C² conditional potential."
+        },
+        {
+          "label": "Marginal curvature identity",
+          "url": "https://arxiv.org/html/2609.06905v1#A4.E10",
+          "scope": "The Hessian of the marginal potential equals a scalar identity minus scaled conditional covariance."
+        },
+        {
+          "label": "Lean statement and proof",
+          "url": "https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/494d3a12f5c93cbe60114bf3bd7c5411e721bfda/AutoSamplingTheory/ExampleCases/ProximalBPS/JointLawGeometry.lean#L251",
+          "scope": "Complete formal proposition."
+        },
+        {
+          "label": "Gaussian and reflection regressions",
+          "url": "https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/494d3a12f5c93cbe60114bf3bd7c5411e721bfda/Tests/ProximalBPSJointLawGeometry.lean#L39",
+          "scope": "Equality of both curvature and covariance bounds, and symmetry of the joint pair."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSJointLawGeometry"
+      ],
+      "statement": "For every observation \\(y\\), the probability measure \\(q_y(dx)\\propto e^{-V_y(x)}dx\\) is a version of the conditional position law. Its Hessian, Poincaré constant and covariance satisfy the bounds below. The marginal law of \\(Y\\) has potential \\(U(y)=-\\log\\int_E e^{-V_y(x)}dx\\), up to an additive constant. Its Hessian has the displayed bounds. Finally the reflection \\(S(x,y)=(x,2x-y)\\) is an involution preserving \\(J\\).",
+      "assumptions": [
+        "Let \\(E\\) be a finite-dimensional real Euclidean space with its Borel sets and Lebesgue measure. Assume \\(V\\in C^2(E)\\) and \\(0<\\alpha I\\preceq D^2V(x)\\preceq\\beta I\\) at every point. Choose \\(0<\\eta\\leq 1/\\beta\\).",
+        "Draw \\(X\\sim\\mu(dx)\\propto e^{-V(x)}dx\\) and independently \\(Z\\sim N(0,I)\\). Set \\(Y=X+\\sqrt\\eta Z\\), let \\(J\\) be the law of \\((X,Y)\\), let \\(J_Y\\) be its second marginal and put \\(V_y(x)=V(x)+\\|x-y\\|^2/(2\\eta)\\)."
+      ],
+      "formula": "\\begin{gathered}\nm=\\alpha+\\eta^{-1},\\quad M=\\beta+\\eta^{-1},\\qquad m I\\preceq D^2 V_y\\preceq M I,\\qquad M/m=(1+\\beta\\eta)/(1+\\alpha\\eta)\\le 2,\\\\\n\\operatorname{Var}_{q_y}(f)\\le m^{-1}\\!\\int\\|\\nabla f\\|^2dq_y\\quad (f\\in C^1),\\qquad M^{-1}I\\preceq\\operatorname{Cov}_{q_y}(X)\\preceq m^{-1}I,\\\\\n\\frac{\\alpha}{1+\\alpha\\eta} I\\preceq D^2U(y)\\preceq \\frac{\\beta}{1+\\beta\\eta} I,\\qquad S^2=\\mathrm{id},\\quad S_\\#J=J .\n\\end{gathered}",
+      "lean_statement": "The two tilted measures and log-partition function in the header define the conditional and its marginal potential from the same joint probability law. Matrix inequalities are expressed as inequalities in every direction. The variance bound uses nonnegative extended integrals. Finite gradient energy implies a finite ordinary mean and variance; infinite energy gives the extended inequality with Lean’s total integral convention.",
+      "lean_proof": "Normalize the augmentation, disintegrate it, bound conditional variances and differentiate the Gaussian convolution. The sign change of the auxiliary Gaussian leaves the joint law invariant.",
+      "steps": [
+        {
+          "title": "Normalize the augmented law",
+          "text": "Strong convexity gives a positive finite partition function for \\(e^{-V}\\). Conditional on a position \\(x\\), adding \\(\\sqrt\\eta Z\\) supplies the Gaussian density centered at \\(x\\). Multiplying by the target density gives the joint law used throughout the proof.",
+          "formula": "J(dx,dy)=\\frac{e^{-V_y(x)}}{Z_V(2\\pi\\eta)^{d/2}}\\,dx\\,dy.",
+          "detail": "The density calculation identifies the normalized tilt with the pushforward of the independent position and Gaussian. It also gives the joint law mass one.",
+          "lean": "  have hi : Integrable (fun x => Real.exp (-V x)) :=\n    TechnicalLemmas.Analysis.StrongConvexGibbsIntegrability.integrable_exp_neg_of_strongConvexOn hα\n      (hV.differentiable (by norm_num))\n      (TechnicalLemmas.Analysis.HessianStrongConvexity.strongConvexOn_univ_of_fderiv2_lower hV\n        fun z v => (hH z v).1)\n  have hμ : IsProbabilityMeasure μ := isProbabilityMeasure_tilted hi\n  set ZV : ℝ := ∫ x, Real.exp (-V x) with hZV\n  have hZ : 0 < ZV := integral_exp_pos hi\n  -- The joint law is the law of the pair `(X, X + √η Z)`.\n  obtain ⟨-, hjP, hjd⟩ := GibbsAugmentation.normalized_augmentation_density hα hV\n    (fun x v => (hH x v).1) hη\n  have hjoint : Measure.map (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod (stdGaussian E)) =\n      joint := by\n    refine eq_tilted_of_density (by dsimp only [Vy]; fun_prop)\n      (k := ((Real.sqrt (2 * Real.pi * η))⁻¹) ^ finrank ℝ E / ZV) (by positivity) ?_\n    refine hjd.trans ?_\n    congr 1; funext z\n    dsimp only [Vy]\n    rw [norm_sub_rev z.2 z.1, neg_add, ← sub_eq_add_neg]\n  have hjoint' : IsProbabilityMeasure joint := hjoint ▸ hjP\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/JointLawGeometry.lean",
+            "start_line": 292,
+            "end_line": 311,
+            "source_raw_sha256": "f5cdd3bc9ef408d57375a7eb22337e057d45cf09728eedcda57860b93fb3f9eb",
+            "exact_code_raw_sha256": "58b192cff72bbae3c92a02316fa0f2297a42901bcc794c9e4ab450215e50d92c"
+          }
+        },
+        {
+          "title": "Recover the conditional law for each observation",
+          "text": "At fixed \\(y\\), only \\(e^{-V_y(x)}\\) depends on \\(x\\). Normalizing it gives \\(q_y\\). Tilting the target law by the observation likelihood gives the same measure, because the two exponents add. The Gaussian conditional kernel makes this choice measurable in \\(y\\).",
+          "formula": "J(dx,dy)=J_Y(dy)q_y(dx),\\qquad q_y(dx)=\\frac{e^{-V_y(x)}dx}{\\int e^{-V_y(u)}du}.",
+          "detail": "Lean swaps the two coordinates before writing the marginal–kernel product. The kernel evaluation equals q for every y.",
+          "lean": "  have hRq (y : E) : μ.tilted (fun x => -‖x - y‖ ^ 2 / (2 * η)) = q y := by\n    dsimp only [μ, q, Vy]\n    rw [tilted_tilted hi]\n    congr 1; funext x; simp only [Pi.add_apply]; ring\n  have hqP (y : E) : IsProbabilityMeasure (q y) := isProbabilityMeasure_tilted (hqi y)\n  -- The conditional laws form a disintegration of the joint law.\n  have hker : ∃ R : Kernel E E, IsMarkovKernel R ∧ (∀ y, R y = q y) ∧\n      joint.map Prod.swap = joint.snd ⊗ₘ R := by\n    obtain ⟨R, hR, hRy, hRc⟩ :=\n      TechnicalLemmas.Probability.GaussianConditionalKernel.exists_tilted_isCondKernel μ hη\n    refine ⟨R, hR, fun y => (hRy y).trans (hRq y), ?_⟩\n    rw [hjoint] at hRc\n    have h1 := hRc.disintegrate\n    have h2 : (joint.map Prod.swap).fst = joint.snd := by\n      rw [Measure.fst, Measure.snd, Measure.map_map measurable_fst measurable_swap]; rfl\n    rw [h2] at h1; exact h1.symm\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/JointLawGeometry.lean",
+            "start_line": 326,
+            "end_line": 341,
+            "source_raw_sha256": "f5cdd3bc9ef408d57375a7eb22337e057d45cf09728eedcda57860b93fb3f9eb",
+            "exact_code_raw_sha256": "19f9d560289007b4be62ac1ee6fa64aa5119ecb7703f4b570a1439f1c75e12fb"
+          }
+        },
+        {
+          "title": "Compute the conditional curvature",
+          "text": "The second derivative of the quadratic term in any direction \\(v\\) equals \\(\\eta^{-1}\\|v\\|^2\\). Adding this to the bounds on \\(D^2V\\) gives the interval \\([m,M]\\). Multiplying numerator and denominator of \\(M/m\\) by \\(\\eta\\) gives the displayed condition number bound, since \\(\\beta\\eta\\le1\\).",
+          "formula": "D^2 V_y(x)[v,v]=D^2V(x)[v,v]+\\eta^{-1}\\|v\\|^2,\\qquad M/m\\le2.",
+          "detail": "The same derivative calculation proves continuous second differentiability for each y. The explicit C² premise of the Lean covariance lemma is therefore available here.",
+          "lean": "  obtain ⟨hWc, hWH⟩ : (∀ y, ContDiff ℝ 2 (Vy y)) ∧ ∀ y x v : E, fderiv ℝ (fderiv ℝ (Vy y)) x v v =\n      fderiv ℝ (fderiv ℝ V) x v v + η⁻¹ * ‖v‖ ^ 2 :=\n    ⟨fun y => (conditional_hessian hV η y).1, fun y => (conditional_hessian hV η y).2⟩\n  have hWb (y x v : E) : (α + η⁻¹) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ (Vy y)) x v v ∧\n      fderiv ℝ (fderiv ℝ (Vy y)) x v v ≤ (β + η⁻¹) * ‖v‖ ^ 2 := by\n    rw [hWH]; constructor <;> nlinarith [hH x v]\n  have hma : 0 < (α : ℝ) + η⁻¹ := by positivity\n  have hcov (y : E) := TwoSidedCovariance.two_sided_covariance hma (hWc y) (hWb y)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/JointLawGeometry.lean",
+            "start_line": 313,
+            "end_line": 320,
+            "source_raw_sha256": "f5cdd3bc9ef408d57375a7eb22337e057d45cf09728eedcda57860b93fb3f9eb",
+            "exact_code_raw_sha256": "fd1f83449095bbe1b463cc2f115e9ba3bbeb29c7ec50d9293a5d58ba51218725"
+          }
+        },
+        {
+          "title": "Apply the Poincaré bound to bounded truncations",
+          "text": "For finite gradient energy, take \\(f_n=(n+1)\\arctan(f/(n+1))\\). Each truncation is bounded and \\(C^1\\). Its scalar derivative with respect to \\(f\\) has magnitude at most one, so its gradient energy is bounded by that of \\(f\\). Apply the Gibbs Poincaré inequality with lower curvature \\(m\\).",
+          "formula": "\\operatorname{Var}_{q_y}(f_n)\\le m^{-1}\\int\\|\\nabla f_n\\|^2 dq_y\\le m^{-1}\\int\\|\\nabla f\\|^2 dq_y.",
+          "detail": "Boundedness provides square integrability of the test. The preceding derivative estimate gives square integrability of its gradient.",
+          "lean": "  have hFG (n : ℕ) : MemLp (gradient (F n)) 2 ν :=\n    hgL.mono (TechnicalLemmas.Analysis.Calculus.Gradient.continuous_gradient_of_contDiff_one\n      (hFc n)).aestronglyMeasurable (Filter.Eventually.of_forall fun x => hFg n x)\n  have hP := TechnicalLemmas.FunctionalInequalities.GibbsC1Poincare.gibbs_c1_variance_poincare\n    W hW hi (integral_exp_pos hi) m M hm hmM (fun z v => (hH z v).1) (fun z v => (hH z v).2)\n  have hvar (n : ℕ) : ∫ x, (F n x - ∫ x', F n x' ∂ν) ^ 2 ∂ν ≤ m⁻¹ * ∫ x, ‖gradient f x‖ ^ 2 ∂ν := by\n    have h1 : m * ∫ x, (F n x - ∫ x', F n x' ∂ν) ^ 2 ∂ν ≤ ∫ x, ‖gradient (F n) x‖ ^ 2 ∂ν :=\n      (hP (F n) (hFc n) (hFL n) (hFG n)).2\n    have h2 : ∫ x, ‖gradient (F n) x‖ ^ 2 ∂ν ≤ ∫ x, ‖gradient f x‖ ^ 2 ∂ν :=\n      integral_mono (hFG n).integrable_norm_pow' hgi fun x => by\n        have := hFg n x; dsimp only; gcongr\n    rw [← div_eq_inv_mul, le_div_iff₀ hm, mul_comm]\n    exact h1.trans h2\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/JointLawGeometry.lean",
+            "start_line": 127,
+            "end_line": 139,
+            "source_raw_sha256": "f5cdd3bc9ef408d57375a7eb22337e057d45cf09728eedcda57860b93fb3f9eb",
+            "exact_code_raw_sha256": "c86d111f8f5c073215d76627b01fc536920cb8f1dc8fd391f970163dcd9f8b76"
+          }
+        },
+        {
+          "title": "Remove the truncation",
+          "text": "For independent \\(X,X^{\\prime}\\sim q_y\\), the squared difference of two copies has expectation twice the variance. Fatou’s lemma bounds this quantity for \\(f\\) by the same limit bound. Integrating first over one copy gives a point \\(x^{\\prime}\\) with \\(f-f(x^{\\prime})\\in L^2(q_y)\\), hence \\(f\\in L^2(q_y)\\). Recover the ordinary mean and variance. When the energy is infinite the extended inequality holds immediately.",
+          "formula": "\\mathbb E\\lvert f(X)-f(X^{\\prime})\\rvert^2\\le\\liminf_n\\mathbb E\\lvert f_n(X)-f_n(X^{\\prime})\\rvert^2\\le 2m^{-1}\\mathbb E\\|\\nabla f(X)\\|^2.",
+          "detail": "Lean applies Fatou to nonnegative squared differences on the product probability space; the finite-energy case then has a finite mean.",
+          "lean": "  -- Fatou's lemma for the squared differences of two independent copies.\n  let G : ℕ → E × E → ENNReal := fun n p => ENNReal.ofReal ((F n p.1 - F n p.2) ^ 2)\n  have hfat : ∫⁻ p : E × E, ENNReal.ofReal ((f p.1 - f p.2) ^ 2) ∂ν.prod ν ≤\n      ENNReal.ofReal (2 * (m⁻¹ * ∫ x, ‖gradient f x‖ ^ 2 ∂ν)) := by\n    have hlim (p : E × E) : Filter.Tendsto (fun n => G n p) Filter.atTop\n        (nhds (ENNReal.ofReal ((f p.1 - f p.2) ^ 2))) :=\n      ENNReal.tendsto_ofReal (((tendsto_arctan_trunc (f p.1)).sub (tendsto_arctan_trunc (f p.2))).pow 2)\n    calc ∫⁻ p : E × E, ENNReal.ofReal ((f p.1 - f p.2) ^ 2) ∂ν.prod ν\n        = ∫⁻ p : E × E, Filter.liminf (fun n => G n p) Filter.atTop ∂ν.prod ν :=\n          lintegral_congr fun p => (hlim p).liminf_eq.symm\n      _ ≤ Filter.liminf (fun n => ∫⁻ p : E × E, G n p ∂ν.prod ν) Filter.atTop := by\n          refine lintegral_liminf_le fun n => ?_\n          have := (hFc n).continuous.measurable\n          exact ENNReal.measurable_ofReal.comp\n            (((this.comp measurable_fst).sub (this.comp measurable_snd)).pow_const 2)\n      _ ≤ ENNReal.ofReal (2 * (m⁻¹ * ∫ x, ‖gradient f x‖ ^ 2 ∂ν)) := by\n          refine Filter.liminf_le_of_le ⟨0, Filter.Eventually.of_forall fun n => bot_le⟩ fun b hb => ?_\n          obtain ⟨n, hn⟩ := hb.exists\n          refine hn.trans ?_\n          change ∫⁻ p : E × E, ENNReal.ofReal ((F n p.1 - F n p.2) ^ 2) ∂ν.prod ν ≤ _\n          rw [pair_square (hFL n)]\n          exact ENNReal.ofReal_le_ofReal (by linarith [hvar n])\n  have hfm : Measurable f := hf.continuous.measurable\n  -- Hence the function is square-integrable.\n  have hfL : MemLp f 2 ν := by\n    have h1 : ∫⁻ x', ∫⁻ x, ENNReal.ofReal ((f x - f x') ^ 2) ∂ν ∂ν ≠ ⊤ := by\n      rw [← lintegral_prod_symm' (fun p : E × E => ENNReal.ofReal ((f p.1 - f p.2) ^ 2))\n        (by fun_prop)]\n      exact ne_top_of_le_ne_top ENNReal.ofReal_ne_top hfat\n    obtain ⟨x', hx'⟩ := (ae_lt_top (by fun_prop) h1).exists\n    have h2 : MemLp (fun x => f x - f x') 2 ν := by\n      rw [memLp_two_iff_integrable_sq (by fun_prop)]\n      exact ⟨by fun_prop, by\n        rw [hasFiniteIntegral_iff_ofReal (Filter.Eventually.of_forall fun x => sq_nonneg _)]\n        exact hx'⟩\n    have h3 : f = (fun x => f x - f x') + fun _ => f x' := by funext x; simp\n    rw [h3]; exact h2.add (memLp_const (f x'))\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/JointLawGeometry.lean",
+            "start_line": 140,
+            "end_line": 176,
+            "source_raw_sha256": "f5cdd3bc9ef408d57375a7eb22337e057d45cf09728eedcda57860b93fb3f9eb",
+            "exact_code_raw_sha256": "237bb48d3a27fd4e066c6605ff339fba4240199b4ee8ea6286a6d51ad808daac"
+          }
+        },
+        {
+          "title": "Bound the directional covariance",
+          "text": "Apply the two-sided Gibbs covariance estimate to \\(V_y\\), whose Hessian lies between \\(mI\\) and \\(MI\\). The directional variance is the integral of the squared centered linear functional. The two bounds are reciprocals of the opposite curvature endpoints.",
+          "formula": "\\frac{\\eta\\|v\\|^2}{1+\\beta\\eta}\\le\\int\\langle v,x-\\mathbb E_{q_y}X\\rangle^2dq_y(x)\\le\\frac{\\eta\\|v\\|^2}{1+\\alpha\\eta}.",
+          "detail": "The conditional position has finite second moment. The final substitutions rewrite the covariance and condition-number estimates in the paper’s parameters.",
+          "lean": "  refine ⟨hjoint', hjoint.symm, hker, fun y => ⟨hqP y, hWc y, hWb y, fun f hf => ?_, (hcov y).2.1,\n    fun v => ?_⟩, ?_, ?_, ?_, ?_, fun y v => ?_, ?_⟩\n  · have h := poincare_all hma (add_le_add (by exact_mod_cast hαβ) le_rfl) (hWc y) (hWb y) (hqi y) hf\n    rwa [hαi] at h\n  · have h := (hcov y).2.2 v\n    rwa [hαi, hβi] at h\n  · rw [div_eq_div_iff hma.ne' haη.ne']; field_simp; ring\n  · rw [div_le_iff₀ haη]; nlinarith [mul_pos hα hη]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/JointLawGeometry.lean",
+            "start_line": 383,
+            "end_line": 390,
+            "source_raw_sha256": "f5cdd3bc9ef408d57375a7eb22337e057d45cf09728eedcda57860b93fb3f9eb",
+            "exact_code_raw_sha256": "981562d5eda3dab4b076718d70aa147ecfce4bc2e1afc1832361a9925d1c69b9"
+          }
+        },
+        {
+          "title": "Differentiate the Gaussian marginal",
+          "text": "Integrating the joint density over \\(x\\) gives a Gaussian convolution. Its strictly positive mass makes the negative logarithm well-defined and twice continuously differentiable. Differentiating once gives \\(\\nabla U(y)=(y-\\mathbb E_{q_y}X)/\\eta\\). Differentiating again subtracts the conditional covariance.",
+          "formula": "D^2 U(y)[v,v]=\\eta^{-1}\\|v\\|^2-\\eta^{-2}\\operatorname{Var}_{q_y}(\\langle v,X\\rangle).",
+          "detail": "The derivative lemma for Gaussian convolutions differentiates this normalized tilt; the code identifies its covariance form with the integral used above.",
+          "lean": "  have hUf : U = fun y => -Real.log (ZV * ∫ x, Real.exp (-‖y - x‖ ^ 2 / (2 * η)) ∂μ) := funext hUe\n  obtain ⟨-, -, hUH⟩ :=\n    TechnicalLemmas.Measure.GaussianConvolutionRegularity.gaussian_convolution_derivatives μ hη hZ\n  have hcb (y v : E) : covarianceBilin (q y) v v = ∫ x, inner ℝ v (x - mean y) ^ 2 ∂q y := by\n    have hX : MemLp (fun x : E => x) 2 (q y) := (hcov y).2.1\n    have hm : ∫ x, inner ℝ v x ∂q y = inner ℝ v (mean y) :=\n      integral_inner (𝕜 := ℝ) (hX.integrable (by norm_num)) v\n    rw [covarianceBilin_self hX, variance_eq_integral (by fun_prop), hm]\n    simp only [inner_sub_right]\n  have hUb (y v : E) : fderiv ℝ (fderiv ℝ U) y v v =\n      ‖v‖ ^ 2 / η - (∫ x, inner ℝ v (x - mean y) ^ 2 ∂q y) / η ^ 2 := by\n    rw [hUf, hUH y v v, real_inner_self_eq_norm_sq]\n    change ‖v‖ ^ 2 / η - covarianceBilin (μ.tilted fun x => -‖x - y‖ ^ 2 / (2 * η)) v v / η ^ 2 = _\n    rw [hRq, hcb]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/JointLawGeometry.lean",
+            "start_line": 351,
+            "end_line": 364,
+            "source_raw_sha256": "f5cdd3bc9ef408d57375a7eb22337e057d45cf09728eedcda57860b93fb3f9eb",
+            "exact_code_raw_sha256": "3b27b0e1b19204c006f33da5a6d02db459a2a8d68b4b77f1b5e29ef61a8230d8"
+          }
+        },
+        {
+          "title": "Read off both marginal curvature bounds",
+          "text": "The coefficient of the covariance in the Hessian identity is negative. Insert its upper bound to obtain the lower curvature bound and its lower bound to obtain the upper curvature bound. The additive normalization of the marginal potential has zero Hessian.",
+          "formula": "\\eta^{-1}-\\frac{\\eta^{-1}}{1+\\alpha\\eta}=\\frac{\\alpha}{1+\\alpha\\eta},\\qquad\\eta^{-1}-\\frac{\\eta^{-1}}{1+\\beta\\eta}=\\frac{\\beta}{1+\\beta\\eta}.",
+          "detail": "The proof substitutes the directional variances with the correct order. The preceding density calculation identifies U as a potential of the same second marginal.",
+          "lean": "  · have h := (hcov y).2.2 v\n    rw [hαi, hβi] at h\n    rw [hUb]\n    have e1 : (α : ℝ) / (1 + α * η) * ‖v‖ ^ 2 = ‖v‖ ^ 2 / η - η / (1 + α * η) * ‖v‖ ^ 2 / η ^ 2 := by\n      field_simp; ring\n    have e2 : (β : ℝ) / (1 + β * η) * ‖v‖ ^ 2 = ‖v‖ ^ 2 / η - η / (1 + β * η) * ‖v‖ ^ 2 / η ^ 2 := by\n      field_simp; ring\n    rw [e1, e2]\n    have hη2 : 0 < η ^ 2 := by positivity\n    constructor\n    · exact sub_le_sub_left ((div_le_div_iff_of_pos_right hη2).2 h.2) _\n    · exact sub_le_sub_left ((div_le_div_iff_of_pos_right hη2).2 h.1) _\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/JointLawGeometry.lean",
+            "start_line": 393,
+            "end_line": 404,
+            "source_raw_sha256": "f5cdd3bc9ef408d57375a7eb22337e057d45cf09728eedcda57860b93fb3f9eb",
+            "exact_code_raw_sha256": "8c6afe7c1ccea93a00f500fd5a28b7652a774b83a27a2d983e206424421d949e"
+          }
+        },
+        {
+          "title": "Reflect the Gaussian increment",
+          "text": "Write \\(Y=X+\\sqrt\\eta Z\\). Reflecting \\(Y\\) about \\(X\\) sends the increment \\(Z\\) to \\(-Z\\). A centered standard Gaussian is invariant under negation and independent of \\(X\\), so the law of the pair is invariant. Applying the reflection twice fixes both coordinates.",
+          "formula": "S(X,X+\\sqrt\\eta Z)=(X,X-\\sqrt\\eta Z),\\qquad S(S(x,y))=(x,y).",
+          "detail": "The pushforward calculation uses the measurable maps and sign invariance of the Gaussian product. The proposition transports this equality to J using its first identification.",
+          "lean": "  let Φ : E × E → E × E := fun p => (p.1, p.1 + Real.sqrt η • p.2)\n  let R : E × E → E × E := fun p => (p.1, (2 : ℝ) • p.1 - p.2)\n  let S : E × E → E × E := Prod.map id (fun z => -z)\n  have hΦ : Measurable Φ := by fun_prop\n  have hR : Measurable R := by fun_prop\n  have hS : Measurable S := by fun_prop\n  have hneg : Measure.map (fun z : E => -z) (stdGaussian E) = stdGaussian E := by\n    simpa using (stdGaussian_map (LinearIsometryEquiv.neg ℝ (E := E)))\n  have hprod : Measure.map S (μ.prod (stdGaussian E)) = μ.prod (stdGaussian E) := by\n    dsimp [S]\n    rw [← Measure.map_prod_map μ (stdGaussian E) measurable_id (by fun_prop),\n      hneg, Measure.map_id]\n  have hcomp : R ∘ Φ = Φ ∘ S := by\n    funext p\n    apply Prod.ext\n    · rfl\n    · dsimp [R, Φ, S]\n      simp only [smul_neg, two_smul]\n      abel\n  constructor\n  · intro p\n    apply Prod.ext\n    · rfl\n    · exact sub_sub_cancel ((2 : ℝ) • p.1) p.2\n  · change Measure.map R (Measure.map Φ (μ.prod (stdGaussian E))) =\n      Measure.map Φ (μ.prod (stdGaussian E))\n    rw [Measure.map_map hR hΦ, hcomp, ← Measure.map_map hΦ hS, hprod]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/GaussianReflection.lean",
+            "start_line": 41,
+            "end_line": 67,
+            "source_raw_sha256": "6f927d287a37c8d4de13ab4e34ead24cf1fb609880424611c99c4f22a92e32bb",
+            "exact_code_raw_sha256": "689c165e386f0bf2efc497d9e58f5a37804c513d8c96c5b146fbd9795a3ddb94"
+          }
+        }
+      ],
+      "helpers": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.JointLawGeometry.poincare_all",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.JointLawGeometry.pair_square",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.JointLawGeometry.conditional_hessian",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.JointLawGeometry.eq_tilted_of_density"
+      ],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.GibbsAugmentation.normalized_augmentation_density",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.TwoSidedCovariance.two_sided_covariance",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.GaussianReflection.reflection_preserves_augmentation",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.GaussianConditionalKernel.exists_tilted_isCondKernel",
+        "AutoSamplingTheory.TechnicalLemmas.FunctionalInequalities.GibbsC1Poincare.gibbs_c1_variance_poincare",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.GaussianConvolutionRegularity.gaussian_convolution_derivatives",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.GaussianConvolutionRegularity.gaussian_convolution_potential_c2"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.map_map",
+        "MeasureTheory.lintegral_liminf_le",
+        "ProbabilityTheory.covarianceBilin_self"
+      ],
+      "boundary": "The reflection acts on the two coordinates of the joint law. The proposition identifies a conditional distribution at every observation and controls its geometry. Simulation of a draw from that law has a separate implementation and query analysis."
+    }
+  ]
+}

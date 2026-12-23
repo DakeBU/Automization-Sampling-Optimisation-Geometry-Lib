@@ -1,0 +1,406 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-c74575a9a0f11a3d",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "zhouhj1214",
+    "blind_decoder": "/root/decode_b1_1b8",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "anchor": "Appendix B, Lemma B.1, (B.12)–(B.15); proof in Appendix C.1, (C.1)–(C.7).",
+    "original_text": "Under the standing Hessian bounds and βη ≤ 1 the compression of the reflection maps every square-integrable macroscopic function into H¹. Four times η times its squared gradient norm is at most the loss of squared norm of the function under the compression. This loss equals both the squared positive-defect-root norm and the squared norm of the microscopic component of the reflection. On the mean-zero macroscopic subspace the compression has operator norm at most (1−αη)/(1+αη) and lower quadratic-form bound minus one half times the identity. The positive defect root is bounded below there by the identity times 2√(αη)/(1+αη). This constant equals √(1−ρ²) and is at least √(αη)/2.",
+    "text_sha256": "cd1eafa1ee2eb64ba3fdc07dcb5eca57c7a0bf7a6f4296369443b76df3154678"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicCoercivity.uniform_macroscopic_coercivity",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicCoercivity.lean",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let joint : Measure (E × E) := Measure.map (fun z => (z.1, z.1 + Real.sqrt η • z.2))\n      (((volume : Measure E).tilted fun x => -V x).prod (stdGaussian E))\n    let ν : Measure E := joint.snd\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η))\n    let ρ : ℝ := (1 - α * η) / (1 + α * η)\n    let γ : ℝ := Real.sqrt (1 - ρ ^ 2)\n    γ = 2 * Real.sqrt (α * η) / (1 + α * η) ∧ 1 / 2 * Real.sqrt (α * η) ≤ γ ∧\n    ∃ (I : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 joint) (P U : Lp ℝ 2 joint →L[ℝ] Lp ℝ 2 joint)\n      (T Γ : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν),\n      (∀ f : Lp ℝ 2 ν, I f =ᵐ[joint] fun z => f z.2) ∧\n      (∀ g : Lp ℝ 2 joint, P g =ᵐ[joint] fun z => ∫ x, g (x, z.2) ∂q z.2) ∧\n      (∀ g : Lp ℝ 2 joint, U g =ᵐ[joint] fun z => g (z.1, (2 : ℝ) • z.1 - z.2)) ∧\n      I ∘L T = P ∘L U ∘L P ∘L I ∧ Γ.IsPositive ∧ Γ ∘L Γ = 1 - T ∘L T ∧\n      (∀ f : Lp ℝ 2 ν, ∃ G : Lp E 2 ν,\n        (LocallyIntegrable (T f) ∧ LocallyIntegrable G ∧\n          ∀ ψ : E → ℝ, ContDiff ℝ 1 ψ → HasCompactSupport ψ → ∀ v : E,\n            ∫ y, ψ y * inner ℝ (G y) v = -∫ y, T f y * fderiv ℝ ψ y v) ∧\n        (∃ φ : ℕ → E → ℝ, (∀ n, ContDiff ℝ ∞ (φ n) ∧ HasCompactSupport (φ n)) ∧\n          Tendsto (fun n => eLpNorm (fun y => φ n y - T f y) 2 ν) atTop (𝓝 0) ∧\n          Tendsto (fun n => eLpNorm (fun y => gradient (φ n) y - G y) 2 ν) atTop (𝓝 0)) ∧\n        4 * η * ‖G‖ ^ 2 ≤ ‖f‖ ^ 2 - ‖T f‖ ^ 2 ∧ ‖f‖ ^ 2 - ‖T f‖ ^ 2 = ‖Γ f‖ ^ 2 ∧\n        ‖Γ f‖ ^ 2 = ‖((1 - P) ∘L U ∘L P ∘L I) f‖ ^ 2) ∧\n      ∀ f : Lp ℝ 2 ν, ∫ y, f y ∂ν = 0 →\n        ∫ y, T f y ∂ν = 0 ∧ ∫ y, Γ f y ∂ν = 0 ∧ ‖T f‖ ≤ ρ * ‖f‖ ∧\n        -(1 / 2) * ‖f‖ ^ 2 ≤ inner ℝ f (T f) ∧ γ * ‖f‖ ^ 2 ≤ inner ℝ f (Γ f)",
+    "statement_sha256": "1b80641d432e403c75785f455b26c60ebfd4f731eb5428356d3c682dc69a412f",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "Let E be a finite-dimensional real inner product space with its norm and Borel measurable structure. Take V:E→ℝ of class C², nonnegative real α,β with 0<α≤β, and real η>0 with βη≤1. Assume that α‖v‖²≤D²V(x)[v,v]≤β‖v‖² for every x,v∈E. Let X have the volume tilt with density proportional to exp(−V), and let Z be an independent standard Gaussian on E. Write J for the law of (X,X+√η Z) and ν for its second marginal. For each y∈E let q_y be the volume tilt with density proportional to exp(−V(x)−‖x−y‖²/(2η)). Define ρ=(1−αη)/(1+αη) and γ=√(1−ρ²). Then γ=2√(αη)/(1+αη) and γ≥√(αη)/2.\n\nWrite H=L²(ν;ℝ) and K=L²(J;ℝ). There exist bounded real-linear operators I:H→K, P,U:K→K and T,Γ:H→H with the following properties. For each f∈H, (If)(x,y)=f(y) for J-almost every (x,y). For each g∈K, (Pg)(x,y)=∫g(a,y)q_y(da) and (Ug)(x,y)=g(x,2x−y) for J-almost every (x,y). The operator identity IT=PUPI holds. The operator Γ is symmetric and positive semidefinite, and Γ²=Id_H−T².\n\nFor each f∈H there exists G∈L²(ν;E) such that Tf and G are locally integrable for volume and, for every compactly supported C¹ function ψ:E→ℝ and every v∈E, ∫ψ(y)⟨G(y),v⟩dy=−∫(Tf)(y)Dψ(y)[v]dy. There is a sequence (φ_n) indexed by the natural numbers of smooth compactly supported real functions on E for which φ_n→Tf and ∇φ_n→G in the respective L²(ν) norms. Furthermore,\n4η‖G‖²≤‖f‖²−‖Tf‖²=‖Γf‖²=‖(Id_K−P)UPIf‖²,\nwhere the last norm is in K.\n\nFor every f∈H with ∫f dν=0, one has ∫Tf dν=∫Γf dν=0, ‖Tf‖≤ρ‖f‖, ⟨f,Tf⟩≥−‖f‖²/2, and ⟨f,Γf⟩≥γ‖f‖², with the norms and inner products in H.",
+    "text_sha256": "9cee16521da5baea5c5fd784e9e99c371ace67dced5b675852692704fe459d01",
+    "decoder": "/root/decode_b1_1b8",
+    "decoder_packet_sha256": "f2a46ccb880ba4a21e272c17256a8362a7fec8e01c314686053688ba82be1d3a",
+    "decoder_run_sha256": "7d2295b4cdfb2a22dabd8e591b57df1d9d0daf1630e639f086168d81c7053a6b",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "5e14e279cf7562ed3cce40d99b65377cfc41ece8add4eabe702f66bf7919a3d9",
+  "candidate_publication_context": {
+    "file": "f0ea0e2400a79955ec9fbcf31b989cf424e379ee077123e4e4e264760af7edfb",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.CenteredRootOrderInverse\nimport AutoSamplingTheory.ExampleCases.ProximalBPS.JointLawGeometry\nimport AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound\nimport AutoSamplingTheory.TechnicalLemmas.FunctionalInequalities.WeightedGradientDistribution\nimport AutoSamplingTheory.TechnicalLemmas.Measure.L2RealSquareRootUnique\n\n/-!\n# Uniform macroscopic coercivity\n\nLemma B.1 of arXiv:2609.06905v1 as one statement about the operators of Appendix B. The estimates come\nfrom earlier modules: the gradient bound (B.13), the lower bound in (B.14) and the spectral gap (B.15).\nThis file identifies the conditional expectation (B.1) with integration against the conditional law of\nProposition 2.1, shows that the gradient in (B.13) is the weak gradient and a limit of gradients of\nsmooth compactly supported functions, and joins the parts for one family of operators.\n-/\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicCoercivity\n\nopen MeasureTheory ProbabilityTheory InnerProductSpace Filter Topology\nopen scoped NNReal ENNReal ContDiff\nnoncomputable section\n\n/-- The conditional expectation given the second coordinate is integration against the conditional law. -/\nprivate theorem condExp_formula {X Y : Type*} [MeasurableSpace X] [StandardBorelSpace X] [Nonempty X]\n    [MeasurableSpace Y] {m : Measure (X × Y)} [IsProbabilityMeasure m] {R : Kernel Y X} [IsMarkovKernel R]\n    (hR : m.map Prod.swap = m.snd ⊗ₘ R) (g : Lp ℝ 2 m) :\n    ((condExpL2 ℝ ℝ measurable_snd.comap_le g : lpMeas ℝ ℝ _ 2 m) : X × Y → ℝ) =ᵐ[m]\n      fun z => ∫ x, g (x, z.2) ∂R z.2 := by\n  have hg : Integrable g m := (Lp.memLp g).integrable (by norm_num)\n  have h1 : ((condExpL2 ℝ ℝ measurable_snd.comap_le g : lpMeas ℝ ℝ _ 2 m) : X × Y → ℝ) =ᵐ[m]\n      m[g | MeasurableSpace.comap Prod.snd inferInstance] := by\n    have h := (Lp.memLp g).condExpL2_ae_eq_condExp (𝕜 := ℝ) measurable_snd.comap_le\n    rwa [Lp.toLp_coeFn] at h\n  have h2 := condExp_prod_ae_eq_integral_condDistrib (μ := m) (X := Prod.snd) (Y := Prod.fst)\n    (f := fun p : Y × X => g (p.2, p.1)) measurable_snd measurable_fst.aemeasurable\n    ((Lp.stronglyMeasurable g).comp_measurable measurable_swap) hg\n  have h3 : condDistrib Prod.fst Prod.snd m =ᵐ[m.map Prod.snd] R :=\n    condDistrib_ae_eq_of_measure_eq_compProd Prod.snd measurable_fst.aemeasurable hR\n  filter_upwards [h1, h2, ae_of_ae_map measurable_snd.aemeasurable h3] with z h1 h2 h3\n  rw [h1, h2, h3]\n\n/-- A pair in the closed graph of the gradient on smooth compactly supported functions consists of a\nfunction and its weak gradient. Both are limits in `L²` of smooth functions and their gradients. -/\nprivate theorem weak_gradient {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E] {W : E → ℝ} (hW : ContDiff ℝ 1 W)\n    (hI : Integrable fun x => Real.exp (-W x)) {ν : Measure E}\n    (hν : ν = (volume : Measure E).tilted fun x => -W x) {D : Lp ℝ 2 ν →ₗ.[ℝ] Lp E 2 ν}\n    (hD : D.IsClosable) (hgraph : ∀ (u : Lp ℝ 2 ν) (G : Lp E 2 ν), (u, G) ∈ D.graph ↔\n      ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ u =ᵐ[ν] φ ∧ G =ᵐ[ν] gradient φ)\n    {u : Lp ℝ 2 ν} {G : Lp E 2 ν} (h : (u, G) ∈ D.closure.graph) :\n    (LocallyIntegrable u ∧ LocallyIntegrable G ∧\n      ∀ ψ : E → ℝ, ContDiff ℝ 1 ψ → HasCompactSupport ψ → ∀ v : E,\n        ∫ y, ψ y * inner ℝ (G y) v = -∫ y, u y * fderiv ℝ ψ y v) ∧\n    ∃ φ : ℕ → E → ℝ, (∀ n, ContDiff ℝ ∞ (φ n) ∧ HasCompactSupport (φ n)) ∧\n      Tendsto (fun n => eLpNorm (fun y => φ n y - u y) 2 ν) atTop (𝓝 0) ∧\n      Tendsto (fun n => eLpNorm (fun y => gradient (φ n) y - G y) 2 ν) atTop (𝓝 0) := by\n  constructor\n  · subst hν\n    obtain ⟨h1, h2, h3⟩ := TechnicalLemmas.FunctionalInequalities.WeightedGradientDistribution.closed_gradient_distributional\n      W hW hI D hD hgraph u G h\n    exact ⟨h1, h2, fun ψ hψ hc v => (h3 ψ hψ hc v).2.2⟩\n  · have hs : (u, G) ∈ closure (D.graph : Set (Lp ℝ 2 ν × Lp E 2 ν)) := by\n      have h' := h\n      rw [← hD.graph_closure_eq_closure_graph] at h'\n      exact h'\n    obtain ⟨p, hp, hlim⟩ := mem_closure_iff_seq_limit.1 hs\n    have hp' (n : ℕ) : ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧\n        (p n).1 =ᵐ[ν] φ ∧ (p n).2 =ᵐ[ν] gradient φ := (hgraph (p n).1 (p n).2).1 (hp n)\n    choose φ hφ hc h1 h2 using hp'\n    have hl1 : Tendsto (fun n => (p n).1) atTop (𝓝 u) := (continuous_fst.tendsto _).comp hlim\n    have hl2 : Tendsto (fun n => (p n).2) atTop (𝓝 G) := (continuous_snd.tendsto _).comp hlim\n    refine ⟨φ, fun n => ⟨hφ n, hc n⟩, ?_, ?_⟩\n    · refine ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hl1).congr fun n => eLpNorm_congr_ae ?_\n      filter_upwards [h1 n] with y hy\n      rw [Pi.sub_apply, hy]\n    · refine ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hl2).congr fun n => eLpNorm_congr_ae ?_\n      filter_upwards [h2 n] with y hy\n      rw [Pi.sub_apply, hy]\n\n/-- A lower bound for an operator on a subspace, transported by an isometry. -/\nprivate theorem lower_bound_of_restriction {X Y : Type*} [NormedAddCommGroup X] [InnerProductSpace ℝ X]\n    [NormedAddCommGroup Y] [InnerProductSpace ℝ Y] (e : X ≃ₗᵢ[ℝ] Y) (Γ : X →L[ℝ] X) (H : Submodule ℝ Y)\n    {Γ₀ : H →L[ℝ] H} {γ : ℝ} (h : ∀ f : H, (Γ₀ f : Y) = e (Γ (e.symm f)))\n    (pos : (Γ₀ - γ • (1 : H →L[ℝ] H)).IsPositive) {f : X} (hf : e f ∈ H) :\n    γ * ‖f‖ ^ 2 ≤ inner ℝ f (Γ f) := by\n  have h1 := pos.inner_nonneg_left ⟨e f, hf⟩\n  rw [sub_apply, inner_sub_left, smul_apply, real_inner_smul_left, one_apply_eq_self, Submodule.coe_inner,\n    Submodule.coe_inner, h, e.symm_apply_apply, e.inner_map_map, e.inner_map_map, real_inner_self_eq_norm_sq,\n    real_inner_comm] at h1\n  linarith\n\nset_option maxHeartbeats 1600000 in\nset_option maxRecDepth 12000 in\n/-- Lemma B.1. `joint` is the law of `(X, Y)` and `ν` the law of `Y`. The map `I` identifies `L²(ν)` with\nthe functions of `y` in `L²(joint)`, `P` is the conditional expectation (B.1), `U` the reflection (B.4),\n`T` the operator `U_PP` and `Γ` the square root (B.10). The conclusions are the remark on `γ` after\n(B.12); part (1), where `G` is the weak gradient of `T f` and the last equality is for `U_⊥P f`; and\npart (2) with its consequence (B.15) on functions with mean zero. -/\ntheorem uniform_macroscopic_coercivity\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let joint : Measure (E × E) := Measure.map (fun z => (z.1, z.1 + Real.sqrt η • z.2))\n      (((volume : Measure E).tilted fun x => -V x).prod (stdGaussian E))\n    let ν : Measure E := joint.snd\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η))\n    let ρ : ℝ := (1 - α * η) / (1 + α * η)\n    let γ : ℝ := Real.sqrt (1 - ρ ^ 2)\n    γ = 2 * Real.sqrt (α * η) / (1 + α * η) ∧ 1 / 2 * Real.sqrt (α * η) ≤ γ ∧\n    ∃ (I : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 joint) (P U : Lp ℝ 2 joint →L[ℝ] Lp ℝ 2 joint)\n      (T Γ : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν),\n      (∀ f : Lp ℝ 2 ν, I f =ᵐ[joint] fun z => f z.2) ∧\n      (∀ g : Lp ℝ 2 joint, P g =ᵐ[joint] fun z => ∫ x, g (x, z.2) ∂q z.2) ∧\n      (∀ g : Lp ℝ 2 joint, U g =ᵐ[joint] fun z => g (z.1, (2 : ℝ) • z.1 - z.2)) ∧\n      I ∘L T = P ∘L U ∘L P ∘L I ∧ Γ.IsPositive ∧ Γ ∘L Γ = 1 - T ∘L T ∧\n      (∀ f : Lp ℝ 2 ν, ∃ G : Lp E 2 ν,\n        (LocallyIntegrable (T f) ∧ LocallyIntegrable G ∧\n          ∀ ψ : E → ℝ, ContDiff ℝ 1 ψ → HasCompactSupport ψ → ∀ v : E,\n            ∫ y, ψ y * inner ℝ (G y) v = -∫ y, T f y * fderiv ℝ ψ y v) ∧\n        (∃ φ : ℕ → E → ℝ, (∀ n, ContDiff ℝ ∞ (φ n) ∧ HasCompactSupport (φ n)) ∧\n          Tendsto (fun n => eLpNorm (fun y => φ n y - T f y) 2 ν) atTop (𝓝 0) ∧\n          Tendsto (fun n => eLpNorm (fun y => gradient (φ n) y - G y) 2 ν) atTop (𝓝 0)) ∧\n        4 * η * ‖G‖ ^ 2 ≤ ‖f‖ ^ 2 - ‖T f‖ ^ 2 ∧ ‖f‖ ^ 2 - ‖T f‖ ^ 2 = ‖Γ f‖ ^ 2 ∧\n        ‖Γ f‖ ^ 2 = ‖((1 - P) ∘L U ∘L P ∘L I) f‖ ^ 2) ∧\n      ∀ f : Lp ℝ 2 ν, ∫ y, f y ∂ν = 0 →\n        ∫ y, T f y ∂ν = 0 ∧ ∫ y, Γ f y ∂ν = 0 ∧ ‖T f‖ ≤ ρ * ‖f‖ ∧\n        -(1 / 2) * ‖f‖ ^ 2 ≤ inner ℝ f (T f) ∧ γ * ‖f‖ ^ 2 ≤ inner ℝ f (Γ f) := by\n  intro joint ν q ρ γ\n  have ha : 0 < (α : ℝ) * η := mul_pos hα hη\n  have ha1 : (α : ℝ) * η ≤ 1 :=\n    (mul_le_mul_of_nonneg_right (by exact_mod_cast hαβ) hη.le).trans hβη\n  have hd : 0 < 1 + (α : ℝ) * η := by positivity\n  have hρ : 0 ≤ ρ := div_nonneg (sub_nonneg.2 ha1) hd.le\n  have hγ : γ = 2 * Real.sqrt (α * η) / (1 + α * η) := by\n    refine (Real.sqrt_eq_iff_eq_sq ?_ (by positivity)).2 ?_\n    · rw [sub_nonneg]\n      exact pow_le_one₀ hρ ((div_le_one hd).2 (by linarith))\n    · simp only [ρ, div_pow, mul_pow, Real.sq_sqrt ha.le]\n      field_simp\n      ring\n  have hγ' : 1 / 2 * Real.sqrt (α * η) ≤ γ := by\n    rw [hγ, le_div_iff₀ hd]\n    nlinarith [Real.sqrt_nonneg ((α : ℝ) * η)]\n  refine ⟨hγ, hγ', ?_⟩\n  obtain ⟨-, hj, ⟨R, hR, hRq, hdis⟩, -, -, -, hsnd, hUc, -, -, -⟩ :=\n    JointLawGeometry.joint_law_geometry hα hαβ hV hH hη hβη\n  rw [hj] at hdis hsnd\n  obtain ⟨-, hJ, hν, S, -, hS, -, -, -, U, hU, -, -, I, hI, T, hT⟩ :=\n    L2MacroscopicMean.actual_macroscopic_l2_mean hα hαβ hV hH hη hβη\n  obtain ⟨-, D, -, hD, -, hDg, T', K, hK⟩ := RoughMeanGradient.actual_rough_mean_gradient hα hαβ hV hH hη hβη\n  have hlow := MacroscopicLowerBound.actual_macroscopic_lower_bound hα hαβ hV hH hη hβη\n  obtain ⟨-, -, -, -, -, S₁, -, hS₁, -, -, -, e, he, -, -, -, -, T₁, hT₁s, hT₁, -, -, -, -, Γ, hΓ, hΓ2, -, -, -,\n    o, ho, hTo, hoi, hcen, hΓo, -, Γ₀, hΓ₀, -, horder, -⟩ :=\n    CenteredRootOrderInverse.actual_centered_root_order_inverse hα hαβ hV hH hη hβη\n  have hJ' : IsProbabilityMeasure joint := hJ\n  have hν' : IsProbabilityMeasure ν := hν\n  let P : Lp ℝ 2 joint →L[ℝ] Lp ℝ 2 joint :=\n    (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 joint).subtypeL ∘L\n      condExpL2 ℝ ℝ measurable_snd.comap_le\n  -- The facts on the operators, in the form of the statement.\n  have hT' : ∀ f : Lp ℝ 2 ν, P (I f) = I f ∧ I (T f) = P (U (P (I f))) ∧\n      T f =ᵐ[ν] (fun y => ∫ x, f x ∂S y) ∧\n      ‖U (P (I f)) - P (U (P (I f)))‖ ^ 2 = ‖f‖ ^ 2 - ‖T f‖ ^ 2 := fun f => by\n    obtain ⟨h1, h2, -, h4, -, -, -, h8⟩ := hT f\n    exact ⟨h1, h2, h4, h8⟩\n  have eS : ∀ y, S y = S₁ y := fun y => (hS y).trans (hS₁ y).symm\n  have eT : T' = T := ContinuousLinearMap.ext fun f => Lp.ext <|\n    (hK f).2.2.1.trans (((hT' f).2.2.1.trans (ae_of_all _ fun y => by simp only [hS])).symm)\n  have eT₁ : T₁ = T := ContinuousLinearMap.ext fun f => Lp.ext <|\n    (hT₁ f).2.1.trans (((hT' f).2.2.1.trans (ae_of_all _ fun y => by simp only [eS])).symm)\n  subst eT eT₁\n  have hΓ2' : ∀ f : Lp ℝ 2 ν, Γ (Γ f) = f - T₁ (T₁ f) := fun f =>\n    congrArg (fun A : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν => A f) hΓ2\n  have hΓn : ∀ f : Lp ℝ 2 ν, ‖Γ f‖ ^ 2 = ‖f‖ ^ 2 - ‖T₁ f‖ ^ 2 := fun f => by\n    have h1 : inner ℝ (Γ f) (Γ f) = inner ℝ (Γ (Γ f)) f := (hΓ.isSymmetric (Γ f) f).symm\n    have h2 : inner ℝ (T₁ (T₁ f)) f = inner ℝ (T₁ f) (T₁ f) := hT₁s.isSymmetric (T₁ f) f\n    rw [← real_inner_self_eq_norm_sq, h1, hΓ2', inner_sub_left, h2, real_inner_self_eq_norm_sq,\n      real_inner_self_eq_norm_sq]\n  have hoΓ : Γ o = 0 := by\n    have h : e (Γ (e.symm (e o))) = 0 := hΓo\n    rw [e.symm_apply_apply] at h\n    exact (map_eq_zero_iff e e.injective).1 h\n  have hmT : ∀ f : Lp ℝ 2 ν, ∫ y, T₁ f y ∂ν = ∫ y, f y ∂ν := fun f => (hT₁ f).2.2\n  have hmΓ : ∀ f : Lp ℝ 2 ν, ∫ y, Γ f y ∂ν = 0 := fun f => by\n    have h : inner ℝ (Γ o) f = inner ℝ o (Γ f) := hΓ.isSymmetric o f\n    rw [← hoi, ← h, hoΓ, inner_zero_left]\n  have hgap : ∀ f : Lp ℝ 2 ν, ∫ y, f y ∂ν = 0 → γ * ‖f‖ ^ 2 ≤ inner ℝ f (Γ f) := fun f hf => by\n    rw [hγ]\n    exact lower_bound_of_restriction e Γ _ hΓ₀ horder ((hcen (e f)).2 (by rw [e.symm_apply_apply]; exact hf))\n  have hcontr : ∀ f : Lp ℝ 2 ν, ∫ y, f y ∂ν = 0 → ‖T₁ f‖ ≤ ρ * ‖f‖ := fun f hf => by\n    have h1 : γ * ‖f‖ ^ 2 ≤ ‖f‖ * ‖Γ f‖ := (hgap f hf).trans (real_inner_le_norm _ _)\n    have h2 : γ * ‖f‖ ≤ ‖Γ f‖ := by\n      rcases (norm_nonneg f).eq_or_lt with h | h\n      · rw [← h, mul_zero]; exact norm_nonneg _\n      · refine le_of_mul_le_mul_left ?_ h\n        linarith\n    have h3 : (γ * ‖f‖) ^ 2 ≤ ‖Γ f‖ ^ 2 := pow_le_pow_left₀ (by positivity) h2 2\n    have h4 : γ ^ 2 = 1 - ρ ^ 2 := Real.sq_sqrt (by\n      rw [sub_nonneg]; exact pow_le_one₀ hρ ((div_le_one hd).2 (by linarith)))\n    rw [hΓn, mul_pow, h4] at h3\n    refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2\n    nlinarith\n  let W : E → ℝ := fun y => -Real.log (∫ x, Real.exp (-(V x + ‖x - y‖ ^ 2 / (2 * η))))\n  have hνW : ν = (volume : Measure E).tilted fun y => -W y := hsnd\n  have hWi : Integrable fun y => Real.exp (-W y) := by\n    by_contra h\n    exact IsProbabilityMeasure.ne_zero ν (hνW.trans (tilted_of_not_integrable h))\n  have hP : ∀ g : Lp ℝ 2 joint, P g =ᵐ[joint] fun z => ∫ x, g (x, z.2) ∂q z.2 := fun g =>\n    (condExp_formula hdis g).trans (ae_of_all _ fun z => by simp only [hRq]; rfl)\n  have hlow' : ∀ f : Lp ℝ 2 ν, -(1 / 2) * ‖f‖ ^ 2 ≤ inner ℝ f (T₁ f) :=\n    (hlow T₁ fun u => (hT' u).2.2.1.trans (ae_of_all _ fun y => by simp only [hS])).2\n  refine ⟨I.toContinuousLinearMap, P, U.toContinuousLinearMap, T₁, Γ, hI, hP, hU,\n    ContinuousLinearMap.ext fun f => (hT' f).2.1, hΓ, hΓ2, fun f => ?_, fun f hf =>\n      ⟨(hmT f).trans hf, hmΓ f, hcontr f hf, hlow' f, hgap f hf⟩⟩\n  obtain ⟨hgr, -, -, -, -, hb⟩ := hK f\n  obtain ⟨h1, h2⟩ := weak_gradient (hUc.of_le (by norm_num)) hWi hνW hD hDg hgr\n  exact ⟨K f, h1, h2, hb, (hΓn f).symm, (hΓn f).trans (hT' f).2.2.2.symm⟩\n\nend\nend AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicCoercivity\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A2.Thmtheorem1",
+      "edition": "arXiv:2609.06905v1",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "anchor": "Appendix B, Lemma B.1, (B.12)–(B.15); proof in Appendix C.1, (C.1)–(C.7)."
+    },
+    "statement": "For every \\(f\\in L^2(\\nu)\\) we have \\(Tf\\in H^1(\\nu)\\) and the gradient estimate below. On the centered subspace, both \\(T\\) and \\(\\Gamma\\) preserve centering and satisfy the three bounds in the second line. Norms on the observation space use \\(\\nu\\); the norm of the microscopic component uses \\(J\\).",
+    "formulae": [
+      {
+        "label": "Gradient and centered spectral estimates",
+        "tex": "\\begin{gathered}4\\eta\\|\\nabla Tf\\|^2\\le\\|f\\|^2-\\|Tf\\|^2=\\|\\Gamma f\\|^2=\\|(1-P)UPIf\\|^2,\\\\\\|Tf\\|\\le\\rho\\|f\\|,\\qquad\\langle f,Tf\\rangle\\ge-\\tfrac12\\|f\\|^2,\\qquad\\langle f,\\Gamma f\\rangle\\ge\\gamma\\|f\\|^2\\quad(\\nu f=0).\\end{gathered}"
+      }
+    ],
+    "assumptions": [
+      "Let \\(V\\in C^2(\\mathbb R^d)\\), \\(0<\\alpha\\le\\beta\\), and assume \\(\\alpha I\\preceq D^2 V(x)\\preceq\\beta I\\) everywhere. Take \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\). The formal statement works in a finite-dimensional real inner-product Borel space.",
+      "Independently draw \\(X\\sim\\mu(dx)\\propto e^{-V(x)}dx\\) and \\(Z\\sim N(0,I)\\). Put \\(Y_\\pm=X\\pm\\sqrt\\eta Z\\), \\(J=\\mathcal L(X,Y_+)\\), \\(\\nu=\\mathcal L(Y_+)\\) and \\(q_y(dx)\\propto\\exp[-V(x)-\\|x-y\\|^2/(2\\eta)]dx\\).",
+      "Lift an observation function by \\(If(x,y)=f(y)\\). On real \\(L^2(J)\\), let \\(Pg(x,y)=\\int g(u,y)q_y(du)\\) and \\(Ug(x,y)=g(x,2x-y)\\). The compression \\(T\\) and positive square root \\(\\Gamma\\) on \\(L^2(\\nu)\\) satisfy \\(IT=PUPI\\) and \\(\\Gamma=(1-T^2)^{1/2}\\).",
+      "Put \\(a=\\alpha\\eta\\), \\(\\rho=(1-a)/(1+a)\\), and \\(\\gamma=\\sqrt{1-\\rho^2}=2\\sqrt a/(1+a)\\ge\\sqrt a/2\\). Write \\(\\nu f=\\int f\\,d\\nu\\)."
+    ],
+    "obligations": [
+      {
+        "id": "uniform-macroscopic-coercivity",
+        "label": "Identify the reflected conditional mean and prove (B.12)–(B.15) for this operator."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "Lemma B.1. Uniform macroscopic coercivity",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicCoercivity.uniform_macroscopic_coercivity",
+      "sources": [
+        {
+          "label": "Lemma B.1",
+          "url": "https://arxiv.org/html/2609.06905v1#A2.Thmtheorem1",
+          "scope": "Regularity, contraction and the macroscopic gap."
+        },
+        {
+          "label": "Proposition 2.1",
+          "url": "https://arxiv.org/html/2609.06905v1#S2.Thmtheorem1",
+          "scope": "Conditional position law and marginal curvature."
+        },
+        {
+          "label": "Appendix B",
+          "url": "https://arxiv.org/html/2609.06905v1#A2",
+          "scope": "Projection, reflection and defect root."
+        },
+        {
+          "label": "Proof of Lemma B.1",
+          "url": "https://arxiv.org/html/2609.06905v1#A3.SS1",
+          "scope": "Differentiation of the normalized conditional density, Poincaré inequalities and spectral bounds."
+        },
+        {
+          "label": "Frozen theorem",
+          "url": "https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/f4768f57573e7cc78ca5ced691b5f74c54d838da/AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicCoercivity.lean#L99",
+          "scope": "Simultaneous bounds for the same operators."
+        },
+        {
+          "label": "Geometric decay test",
+          "url": "https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/f4768f57573e7cc78ca5ced691b5f74c54d838da/Tests/ProximalBPSMacroscopicCoercivity.lean#L20",
+          "scope": "Iteration of the centered contraction."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSMacroscopicCoercivity"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2(\\mathbb R^d)\\), \\(0<\\alpha\\le\\beta\\), and assume \\(\\alpha I\\preceq D^2 V(x)\\preceq\\beta I\\) everywhere. Take \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\). The formal statement works in a finite-dimensional real inner-product Borel space.",
+        "Independently draw \\(X\\sim\\mu(dx)\\propto e^{-V(x)}dx\\) and \\(Z\\sim N(0,I)\\). Put \\(Y_\\pm=X\\pm\\sqrt\\eta Z\\), \\(J=\\mathcal L(X,Y_+)\\), \\(\\nu=\\mathcal L(Y_+)\\) and \\(q_y(dx)\\propto\\exp[-V(x)-\\|x-y\\|^2/(2\\eta)]dx\\).",
+        "Lift an observation function by \\(If(x,y)=f(y)\\). On real \\(L^2(J)\\), let \\(Pg(x,y)=\\int g(u,y)q_y(du)\\) and \\(Ug(x,y)=g(x,2x-y)\\). The compression \\(T\\) and positive square root \\(\\Gamma\\) on \\(L^2(\\nu)\\) satisfy \\(IT=PUPI\\) and \\(\\Gamma=(1-T^2)^{1/2}\\).",
+        "Put \\(a=\\alpha\\eta\\), \\(\\rho=(1-a)/(1+a)\\), and \\(\\gamma=\\sqrt{1-\\rho^2}=2\\sqrt a/(1+a)\\ge\\sqrt a/2\\). Write \\(\\nu f=\\int f\\,d\\nu\\)."
+      ],
+      "statement": "For every \\(f\\in L^2(\\nu)\\) we have \\(Tf\\in H^1(\\nu)\\) and the gradient estimate below. On the centered subspace, both \\(T\\) and \\(\\Gamma\\) preserve centering and satisfy the three bounds in the second line. Norms on the observation space use \\(\\nu\\); the norm of the microscopic component uses \\(J\\).",
+      "formula": "\\begin{gathered}4\\eta\\|\\nabla Tf\\|^2\\le\\|f\\|^2-\\|Tf\\|^2=\\|\\Gamma f\\|^2=\\|(1-P)UPIf\\|^2,\\\\\\|Tf\\|\\le\\rho\\|f\\|,\\qquad\\langle f,Tf\\rangle\\ge-\\tfrac12\\|f\\|^2,\\qquad\\langle f,\\Gamma f\\rangle\\ge\\gamma\\|f\\|^2\\quad(\\nu f=0).\\end{gathered}",
+      "lean_statement": "The inputs determine the joint law and the two position laws. The maps are specified by their actions almost everywhere, compression, positivity and square. The output Tf has a distributional gradient and a sequence approximating it in the weighted graph. Pointwise norm and quadratic-form inequalities quantify over the centered restriction.",
+      "steps": [
+        {
+          "title": "Identify the conditional mean",
+          "text": "Condition on \\(Y_+=y\\). Draw \\(X\\) from \\(q_y\\) and reflect \\(y\\) about \\(X\\) to get \\(Y_-\\). Thus the gradient and spectral arguments must use the same conditional kernel.",
+          "formula": "Tf(y)=\\mathbb E[f(Y_-)\\mid Y_+=y]=\\int f(2x-y)q_y(dx).",
+          "detail": "The code compares three realizations through their almost-everywhere conditional integral. Equality as bounded operators follows from equality on each L² input.",
+          "lean": "  have hT' : ∀ f : Lp ℝ 2 ν, P (I f) = I f ∧ I (T f) = P (U (P (I f))) ∧\n      T f =ᵐ[ν] (fun y => ∫ x, f x ∂S y) ∧\n      ‖U (P (I f)) - P (U (P (I f)))‖ ^ 2 = ‖f‖ ^ 2 - ‖T f‖ ^ 2 := fun f => by\n    obtain ⟨h1, h2, -, h4, -, -, -, h8⟩ := hT f\n    exact ⟨h1, h2, h4, h8⟩\n  have eS : ∀ y, S y = S₁ y := fun y => (hS y).trans (hS₁ y).symm\n  have eT : T' = T := ContinuousLinearMap.ext fun f => Lp.ext <|\n    (hK f).2.2.1.trans (((hT' f).2.2.1.trans (ae_of_all _ fun y => by simp only [hS])).symm)\n  have eT₁ : T₁ = T := ContinuousLinearMap.ext fun f => Lp.ext <|\n    (hT₁ f).2.1.trans (((hT' f).2.2.1.trans (ae_of_all _ fun y => by simp only [eS])).symm)\n  subst eT eT₁\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicCoercivity.lean",
+            "start_line": 166,
+            "end_line": 176,
+            "source_raw_sha256": "f0ea0e2400a79955ec9fbcf31b989cf424e379ee077123e4e4e264760af7edfb",
+            "exact_code_raw_sha256": "cb7a2e1ce0d7076ade30874db3a61d888091b7be94262011e61059e7e7610487"
+          }
+        },
+        {
+          "title": "Differentiate the normalized conditional density",
+          "text": "For smooth compactly supported \\(f\\), differentiating the conditional density proportional to \\(\\exp[-V((y+u)/2)-\\|y-u\\|^2/(8\\eta)]\\) gives \\(\\nabla Tf=\\operatorname{Cov}(f,s_y\\mid y)\\), where \\(s_y(u)=-\\nabla V((y+u)/2)/2-(y-u)/(4\\eta)\\). The conditional curvature is at least \\((\\alpha+\\eta^{-1})/4\\) and \\(\\|D_us_y\\|\\le(\\eta^{-1}-\\alpha)/4\\). Conditional Poincaré bounds the score variance in each unit direction. Conditional Cauchy–Schwarz then gives",
+          "formula": "\\|\\nabla Tf(y)\\|^2\\le\\frac{(\\eta^{-1}-\\alpha)^2}{4(\\alpha+\\eta^{-1})}\\operatorname{Var}(f(Y_-)\\mid Y_+=y).",
+          "detail": "Lean tests the covariance in the gradient direction and applies the Hilbert-space inequality to the two centered L² functions.",
+          "lean": "  have hcs := real_inner_mul_inner_self_le (hXc2.toLp Xc) (hYc2.toLp Yc)\r\n  rw [hpair Xc Yc hXc2 hYc2, hpair Xc Xc hXc2 hXc2,\r\n    hpair Yc Yc hYc2 hYc2] at hcs\r\n  have hcov : ProbabilityTheory.covariance f Y (S y) = ‖G‖^2 := by\r\n    rw [covariance_eq_sub hf2 hY2]\r\n    have hg := congrArg (fun L : E →L[ℝ] ℝ => L G) hfd.fderiv\r\n    have hgG : fderiv ℝ (fun z => ∫ u, f u ∂S z) y G = ‖G‖^2 := by\r\n      rw [← inner_gradient_left, real_inner_self_eq_norm_sq]\r\n    rw [hgG] at hg\r\n    simp only [sub_apply, smul_apply,\r\n      smul_eq_mul, ContinuousLinearMap.integral_apply hfsI G,\r\n      ContinuousLinearMap.integral_apply hsI G] at hg\r\n    exact hg.symm\r\n  have hnorm : (‖G‖^2)^2 ≤\r\n      AutoSamplingTheory.TechnicalLemmas.FunctionalInequalities.Poincare.variance (S y) f *\r\n      AutoSamplingTheory.TechnicalLemmas.FunctionalInequalities.Poincare.variance (S y) Y := by\r\n    have he : (∫ u, Xc u * Yc u ∂S y) = ‖G‖^2 := hcov\r\n    rw [he] at hcs\r\n    simpa only [← pow_two, Xc, Yc,\r\n      AutoSamplingTheory.TechnicalLemmas.FunctionalInequalities.Poincare.variance] using hcs\r\n  have hbound := hnorm.trans (mul_le_mul_of_nonneg_left hYvar\r\n    (AutoSamplingTheory.TechnicalLemmas.FunctionalInequalities.Poincare.variance_nonneg))\r\n  change ‖G‖^2 ≤ _\r\n  by_cases hz : ‖G‖^2 = 0\r\n  · rw [hz]\r\n    exact mul_nonneg (by positivity)\r\n      AutoSamplingTheory.TechnicalLemmas.FunctionalInequalities.Poincare.variance_nonneg\r\n  · have hp : 0 < ‖G‖^2 := lt_of_le_of_ne (sq_nonneg _) (Ne.symm hz)\r\n    apply (mul_le_mul_iff_right₀ hp).mp\r\n    simpa only [pow_two, mul_assoc, mul_comm, mul_left_comm] using hbound\r\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ConditionalGradientVariance.lean",
+            "start_line": 84,
+            "end_line": 113,
+            "source_raw_sha256": "23b6a5966811006be399a3be654074b4947f30aa059b5207babddd8dec50aa8e",
+            "exact_code_raw_sha256": "ed2c8868ebcdc5731552bd78a12e71bf85c8e35f3814433ae6a1d9c9f9c9b8de"
+          }
+        },
+        {
+          "title": "Integrate and extend the gradient estimate",
+          "text": "The expected conditional variance is \\(\\|f\\|^2-\\|Tf\\|^2\\) because both observations have law \\(\\nu\\). The integrated estimate makes the gradient map bounded on a dense core. Its continuous extension preserves the estimate and the closed gradient graph.",
+          "formula": "\\eta\\|\\nabla Tf\\|^2\\le\\frac{(1-a)^2}{4(1+a)}(\\|f\\|^2-\\|Tf\\|^2).",
+          "detail": "K is the bounded extension. Graph closedness and density apply to the pair (Tf,Kf) for every square-integrable input.",
+          "lean": "  let K : Lp ℝ 2 ν →L[ℝ] Lp E 2 ν := D.extendOfNorm G.domain.subtype\r\n  have hKcore (u : G.domain) : K u = D u :=\r\n    LinearMap.extendOfNorm_eq hRange ⟨Real.sqrt (c/η),hNormBound⟩ u\r\n  have hPairAll (u : Lp ℝ 2 ν) : (T u,K u) ∈ G.closure.graph := by\r\n    exact hDense.induction (P := fun v => (T v,K v) ∈ G.closure.graph)\r\n      (fun v hv => by rw [hKcore ⟨v,hv⟩]; exact hDpair ⟨v,hv⟩)\r\n      (hClosed.preimage (T.continuous.prodMk K.continuous)) u\r\n  have hSharpAll (u : Lp ℝ 2 ν) :\r\n      η*‖K u‖^2 ≤ c*(‖u‖^2-‖T u‖^2) := by\r\n    exact hDense.induction (P := fun v => η*‖K v‖^2 ≤ c*(‖v‖^2-‖T v‖^2))\r\n      (fun v hv => by rw [hKcore ⟨v,hv⟩]; exact hDsharp ⟨v,hv⟩)\r\n      (isClosed_le (by fun_prop) (by fun_prop)) u\r\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/RoughMeanGradient.lean",
+            "start_line": 153,
+            "end_line": 164,
+            "source_raw_sha256": "d50c11c58e04d6bc79900313e79d58c771a2ea8292788319a852f1fe85ba5a50",
+            "exact_code_raw_sha256": "d02e18f54a2c7e9ef5fb6bed5a33d22544fce5f166e5c9389ca252d8c9abf3d0"
+          }
+        },
+        {
+          "title": "Read the gradient in its weak sense",
+          "text": "The marginal density is positive and continuously differentiable. For each output the closed gradient graph gives the distributional identity below for all compactly supported C¹ tests and directions. It also gives smooth compactly supported approximants for the output and its gradient.",
+          "formula": "\\int\\psi\\langle G,v\\rangle\\,dy=-\\int Tf\\,D\\psi[v]\\,dy,\\qquad(\\phi_n,\\nabla\\phi_n)\\to(Tf,G)\\text{ in }L^2(\\nu)\\times L^2(\\nu;E).",
+          "detail": "The weak identity uses Lebesgue volume. The convergence uses the marginal ν. Both properties are conclusions for each Tf.",
+          "lean": "  constructor\n  · subst hν\n    obtain ⟨h1, h2, h3⟩ := TechnicalLemmas.FunctionalInequalities.WeightedGradientDistribution.closed_gradient_distributional\n      W hW hI D hD hgraph u G h\n    exact ⟨h1, h2, fun ψ hψ hc v => (h3 ψ hψ hc v).2.2⟩\n  · have hs : (u, G) ∈ closure (D.graph : Set (Lp ℝ 2 ν × Lp E 2 ν)) := by\n      have h' := h\n      rw [← hD.graph_closure_eq_closure_graph] at h'\n      exact h'\n    obtain ⟨p, hp, hlim⟩ := mem_closure_iff_seq_limit.1 hs\n    have hp' (n : ℕ) : ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧\n        (p n).1 =ᵐ[ν] φ ∧ (p n).2 =ᵐ[ν] gradient φ := (hgraph (p n).1 (p n).2).1 (hp n)\n    choose φ hφ hc h1 h2 using hp'\n    have hl1 : Tendsto (fun n => (p n).1) atTop (𝓝 u) := (continuous_fst.tendsto _).comp hlim\n    have hl2 : Tendsto (fun n => (p n).2) atTop (𝓝 G) := (continuous_snd.tendsto _).comp hlim\n    refine ⟨φ, fun n => ⟨hφ n, hc n⟩, ?_, ?_⟩\n    · refine ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hl1).congr fun n => eLpNorm_congr_ae ?_\n      filter_upwards [h1 n] with y hy\n      rw [Pi.sub_apply, hy]\n    · refine ((Lp.tendsto_Lp_iff_tendsto_eLpNorm' _ _).1 hl2).congr fun n => eLpNorm_congr_ae ?_\n      filter_upwards [h2 n] with y hy\n      rw [Pi.sub_apply, hy]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicCoercivity.lean",
+            "start_line": 57,
+            "end_line": 78,
+            "source_raw_sha256": "f0ea0e2400a79955ec9fbcf31b989cf424e379ee077123e4e4e264760af7edfb",
+            "exact_code_raw_sha256": "2bbb601acb72a1919cae431f91eb3b14c49d09ac1c94b2b57e9d1f480fa87a3c"
+          }
+        },
+        {
+          "title": "Compute the microscopic defect",
+          "text": "The reflection is isometric and P is an orthogonal projection. Pythagoras identifies the norm lost by compression. The positive square root and the symmetry of T give the same norm by an inner product. Since \\(0<a\\le1\\), the factor \\((1-a)^2/(1+a)\\) is at most one, which yields (B.13).",
+          "formula": "\\|(1-P)UPIf\\|^2=\\|f\\|^2-\\|Tf\\|^2=\\langle f,(1-T^2)f\\rangle=\\|\\Gamma f\\|^2.",
+          "detail": "Lean evaluates the operator square on f and moves each symmetric factor across the inner product.",
+          "lean": "  have hΓ2' : ∀ f : Lp ℝ 2 ν, Γ (Γ f) = f - T₁ (T₁ f) := fun f =>\n    congrArg (fun A : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν => A f) hΓ2\n  have hΓn : ∀ f : Lp ℝ 2 ν, ‖Γ f‖ ^ 2 = ‖f‖ ^ 2 - ‖T₁ f‖ ^ 2 := fun f => by\n    have h1 : inner ℝ (Γ f) (Γ f) = inner ℝ (Γ (Γ f)) f := (hΓ.isSymmetric (Γ f) f).symm\n    have h2 : inner ℝ (T₁ (T₁ f)) f = inner ℝ (T₁ f) (T₁ f) := hT₁s.isSymmetric (T₁ f) f\n    rw [← real_inner_self_eq_norm_sq, h1, hΓ2', inner_sub_left, h2, real_inner_self_eq_norm_sq,\n      real_inner_self_eq_norm_sq]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicCoercivity.lean",
+            "start_line": 177,
+            "end_line": 183,
+            "source_raw_sha256": "f0ea0e2400a79955ec9fbcf31b989cf424e379ee077123e4e4e264760af7edfb",
+            "exact_code_raw_sha256": "25b0ce73da56a0e3cbda05e7582653016a26290eb302f15b54699c4ae13fec2b"
+          }
+        },
+        {
+          "title": "Apply marginal Poincaré to the centered compression",
+          "text": "Stationarity gives \\(\\nu Tf=0\\) whenever \\(\\nu f=0\\). The marginal Poincaré inequality therefore gives \\(\\|Tf\\|^2\\le(\\alpha^{-1}+\\eta)\\|\\nabla Tf\\|^2\\). Substitution into the sharper gradient estimate and the identity \\(4a+(1-a)^2=(1+a)^2\\) yield the contraction.",
+          "formula": "4a\\|Tf\\|^2\\le(1-a)^2(\\|f\\|^2-\\|Tf\\|^2),\\qquad\\|Tf\\|\\le\\rho\\|f\\|.",
+          "detail": "Lean applies Poincaré in the closed gradient domain and takes square roots of the resulting inequality with its positive denominator.",
+          "lean": "  have hCon (u : Lp ℝ 2 ν) (hu : (∫ y,u y ∂ν)=0) : ‖T u‖ ≤ ρ*‖u‖ := by\n    obtain ⟨hPair,_,_,_,hSharp,_⟩ := hRough u\n    let z : G.closure.domain := ⟨T u,G.closure.mem_domain_of_mem_graph hPair⟩\n    have hz : (∫ x,(z : Lp ℝ 2 ν) x ∂ν)=0 := (hAll u).2.2.trans hu\n    have hK : G.closure z=K u := G.closure.mem_graph_snd_inj (G.closure.mem_graph z) hPair rfl\n    have hC3 := hPI z hz\n    change ((α : ℝ)/(1+(α : ℝ)*η))*‖T u‖^2 ≤ ‖G.closure z‖^2 at hC3\n    rw [hK] at hC3\n    have hP : (α : ℝ)*‖T u‖^2 ≤ (1+(α : ℝ)*η)*‖K u‖^2 := by\n      calc\n        _ ≤ ‖K u‖^2*(1+(α : ℝ)*η) :=\n          (div_le_iff₀ hd).mp (by simpa only [div_mul_eq_mul_div] using hC3)\n        _ = _ := mul_comm _ _\n    have hs : η*‖K u‖^2 ≤\n        ((1-(α : ℝ)*η)^2*(‖u‖^2-‖T u‖^2))/(4*(1+(α : ℝ)*η)) := by\n      simpa only [div_mul_eq_mul_div] using hSharp\n    have hs' := (le_div_iff₀ (show 0<4*(1+(α : ℝ)*η) from by positivity)).mp hs\n    have hSharp' : 4*(1+(α : ℝ)*η)*η*‖K u‖^2 ≤\n        (1-(α : ℝ)*η)^2*(‖u‖^2-‖T u‖^2) := by nlinarith [hs']\n    have hSq : (1+(α : ℝ)*η)^2*‖T u‖^2 ≤ (1-(α : ℝ)*η)^2*‖u‖^2 := by\n      nlinarith [mul_le_mul_of_nonneg_left hP (show 0≤4*η from by positivity)]\n    have hSq' : ‖T u‖^2 ≤ (ρ*‖u‖)^2 := by\n      dsimp [ρ]\n      rw [mul_pow,div_pow,div_mul_eq_mul_div]\n      apply (le_div_iff₀ (sq_pos_of_pos hd)).2\n      nlinarith [hSq]\n    exact (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hρ (norm_nonneg _))).mp hSq'\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredRootOrderInverse.lean",
+            "start_line": 177,
+            "end_line": 203,
+            "source_raw_sha256": "3c4f72ef44868fe2ebca6842192ee4a9cea1db4527ae29dccdec691004e6daa6",
+            "exact_code_raw_sha256": "f4c47488e0a8c9616b53637f141c6a804f55fe8315bc36cd32e1e89cdfe213cd"
+          }
+        },
+        {
+          "title": "Estimate the Dirichlet form using the Gaussian pair",
+          "text": "Exchangeability gives \\(2\\langle g,(1-T)g\\rangle=\\mathbb E[(g(Y_+)-g(Y_-))^2]\\). For fixed X the difference is odd in the Gaussian Z. Its derivative in Z is \\(\\sqrt\\eta[\\nabla g(Y_+)+\\nabla g(Y_-)]\\). Conditional Gaussian Poincaré and averaging over X give (C.6). Extend from smooth functions in graph norm and take \\(g=Tf\\).",
+          "formula": "\\langle g,(1-T)g\\rangle\\le2\\eta\\|\\nabla g\\|^2,\\qquad\\langle Tf,(1-T)Tf\\rangle\\le\\tfrac12(\\|f\\|^2-\\|Tf\\|^2).",
+          "detail": "The code closes the Dirichlet bound on the graph and substitutes the gradient estimate at the actual compressed function.",
+          "lean": "  have closed (u : Lp ℝ 2 ν) (v : Lp E 2 ν) (h : (u, v) ∈ G.closure.graph) :\n      inner ℝ u (u - T u) ≤ 2 * η * ‖v‖ ^ 2 := by\n    rw [← hClosable.graph_closure_eq_closure_graph] at h\n    have hc : IsClosed {p : Lp ℝ 2 ν × Lp E 2 ν |\n        inner ℝ p.1 (p.1 - T p.1) ≤ 2 * η * ‖p.2‖ ^ 2} :=\n      isClosed_le (by fun_prop) (by fun_prop)\n    exact closure_minimal (s := (G.graph : Set (Lp ℝ 2 ν × Lp E 2 ν)))\n      (fun p hp => smooth p.1 p.2 hp) hc h\n  refine ⟨fun G₁ hG₁ => ?_, fun u => lower_half_of_dirichlet T hsa hcontr (fun x => ?_) u⟩\n  · rw [eG G₁ hG₁]\n    exact closed\n  · have b := hTK x\n    rw [eT'] at b\n    have c := closed (T x) (K x) b.1\n    linarith [b.2.2.2.2.2]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicLowerBound.lean",
+            "start_line": 386,
+            "end_line": 400,
+            "source_raw_sha256": "052dd7ade76c1d1c029d92f5ce83b19f12c2e21a42a854c73325568fe3aa6001",
+            "exact_code_raw_sha256": "8240b250496e4e98b2dd04f3d39f31120a00b133b343ed4a92c7d9e6e6648c79"
+          }
+        },
+        {
+          "title": "Exclude the negative spectral tail",
+          "text": "The preceding inequality gives the positive operator \\((1-T)^2(1+2T)\\). The spectral theorem then gives \\((1-\\lambda)^2(1+2\\lambda)\\ge0\\) at every spectral value of T. Any \\(\\lambda<-1/2\\) violates that inequality. Lean derives the lower quadratic-form bound directly by adding nonnegative squared norms to the Dirichlet and contraction estimates.",
+          "formula": "\\operatorname{Spec}(T)\\subseteq[-1/2,1],\\qquad\\langle f,Tf\\rangle\\ge-\\tfrac12\\|f\\|^2.",
+          "detail": "The final positive linear combination eliminates the inner products involving T²f and leaves exactly the desired lower bound.",
+          "lean": "private theorem lower_half_of_dirichlet {H : Type*} [NormedAddCommGroup H]\n    [InnerProductSpace ℝ H] (T : H →L[ℝ] H)\n    (hsa : ∀ x y, inner ℝ (T x) y = inner ℝ x (T y)) (hcontr : ∀ x, ‖T x‖ ≤ ‖x‖)\n    (hQ : ∀ x, 2 * inner ℝ (T x) (T x - T (T x)) ≤ ‖x‖ ^ 2 - ‖T x‖ ^ 2) (f : H) :\n    -(1 / 2) * ‖f‖ ^ 2 ≤ inner ℝ f (T f) := by\n  set a := T f with ha\n  set b := T a with hb\n  have hfb : inner ℝ f b = inner ℝ a a := (hsa f a).symm\n  have hbf : inner ℝ b f = inner ℝ a a := by rw [real_inner_comm, hfb]\n  have haf : inner ℝ a f = inner ℝ f a := real_inner_comm _ _\n  have hba : inner ℝ b a = inner ℝ a b := real_inner_comm _ _\n  have q := hQ f\n  rw [← ha, ← hb, inner_sub_right, ← real_inner_self_eq_norm_sq,\n    ← real_inner_self_eq_norm_sq] at q\n  have c2 : ‖T (f + (2 : ℝ) • a)‖ ^ 2 ≤ ‖f + (2 : ℝ) • a‖ ^ 2 :=\n    pow_le_pow_left₀ (norm_nonneg _) (hcontr _) 2\n  rw [map_add, map_smul, ← ha, ← hb, ← real_inner_self_eq_norm_sq,\n    ← real_inner_self_eq_norm_sq] at c2\n  simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,\n    haf, hba] at c2\n  have w0 : 0 ≤ inner ℝ (f + (2 : ℝ) • a) (f + (2 : ℝ) • a) := real_inner_self_nonneg\n  simp only [inner_add_left, inner_add_right, real_inner_smul_left, real_inner_smul_right,\n    haf] at w0\n  have v0 : 0 ≤ inner ℝ ((2 : ℝ) • (a + (2 : ℝ) • b) - (8 / 9 : ℝ) • (f + (2 : ℝ) • a))\n      ((2 : ℝ) • (a + (2 : ℝ) • b) - (8 / 9 : ℝ) • (f + (2 : ℝ) • a)) := real_inner_self_nonneg\n  simp only [inner_add_left, inner_add_right, inner_sub_left, inner_sub_right,\n    real_inner_smul_left, real_inner_smul_right, hfb, hbf, haf, hba] at v0\n  rw [← real_inner_self_eq_norm_sq]\n  linear_combination (2 / 9) * q + (1 / 32) * v0 + (83 / 648) * w0 + (1 / 8) * c2\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicLowerBound.lean",
+            "start_line": 19,
+            "end_line": 47,
+            "source_raw_sha256": "052dd7ade76c1d1c029d92f5ce83b19f12c2e21a42a854c73325568fe3aa6001",
+            "exact_code_raw_sha256": "4f62ccab052186271e1d9af7248e1443faa38faeb3c61534d273ef741c1176d5"
+          }
+        },
+        {
+          "title": "Take the positive root on the centered subspace",
+          "text": "Let Q project onto the centered functions. Constants are in the kernel of Γ. On centered inputs the contraction gives \\(\\Gamma^2\\succeq(1-\\rho^2)1\\). Monotonicity of the positive square root yields the gap. Substitution of \\(a\\) gives the value in (B.12).",
+          "formula": "\\Gamma^2\\succeq\\gamma^2 Q,\\qquad \\Gamma\\succeq\\gamma Q,\\qquad\\gamma=\\frac{2\\sqrt a}{1+a}\\ge\\frac{\\sqrt a}{2}.",
+          "detail": "Using Q puts both squares on the same full space. Lean applies the positive square-root order theorem before transporting this bound to the centered restriction.",
+          "lean": "  have hSquare : (Γ*Γ-(γ • Q)*(γ • Q)).IsPositive := by\n    apply (ContinuousLinearMap.isPositive_iff' _).mpr\n    refine ⟨(by simpa only [pow_two] using (hΓ.isSelfAdjoint.pow 2).sub ((hQpos.smul_of_nonneg hγ.le).isSelfAdjoint.pow 2)),?_⟩\n    intro u\n    have hc := hCon (Q u) (by rw [← hq,hQmean])\n    have hcSq : ‖T (Q u)‖^2 ≤ (ρ*‖Q u‖)^2 :=\n      (sq_le_sq₀ (norm_nonneg _) (mul_nonneg hρ (norm_nonneg _))).mpr hc\n    have he : inner ℝ ((Γ*Γ) u) u=‖Γ u‖^2 := by\n      change inner ℝ (Γ (Γ u)) u=_\n      have hs : inner ℝ (Γ (Γ u)) u=inner ℝ (Γ u) (Γ u) := hΓ.inner_left_eq_inner_right (Γ u) u\n      rw [hs,real_inner_self_eq_norm_sq]\n    have hm : (γ • Q)*(γ • Q)=(γ*γ) • Q := by\n      rw [smul_mul_smul_comm,hQsq]\n    rw [ContinuousLinearMap.sub_apply,inner_sub_left,he,hm,\n      ContinuousLinearMap.smul_apply,inner_smul_left,hQinner]\n    rw [← hΓQ u,hΓEnergy,← pow_two γ,hγSq]\n    simp only [starRingEnd_apply,star_trivial]\n    nlinarith only [hcSq]\n  have hOrder : (Γ-γ • Q).IsPositive :=\n    AutoSamplingTheory.TechnicalLemmas.Measure.L2RealSquareOrder.positive_square_order\n      ν (γ • Q) Γ (hQpos.smul_of_nonneg hγ.le) hΓ hSquare\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/CenteredRootOrderInverse.lean",
+            "start_line": 230,
+            "end_line": 250,
+            "source_raw_sha256": "3c4f72ef44868fe2ebca6842192ee4a9cea1db4527ae29dccdec691004e6daa6",
+            "exact_code_raw_sha256": "5e6e3702a8ade3e91dec7909b70c027f519945d52ca675820eec234e4980569c"
+          }
+        },
+        {
+          "title": "Return all bounds for the same operators",
+          "text": "The conditional projection is integration against \\(q_y\\). The theorem joins the distributional and graph-norm statements with all three centered estimates. Iterating the contraction gives the named geometric-decay test because T preserves centering at every step.",
+          "formula": "\\nu f=0\\quad\\Longrightarrow\\quad \\nu T^nf=0,\\qquad\\|T^nf\\|\\le\\rho^n\\|f\\|.",
+          "detail": "This final Lean block identifies the conditional expectation and lower spectral bound, then supplies the weak gradient and microscopic norm identity at each f. The named test derives the iterate bound from these conclusions.",
+          "lean": "  have hP : ∀ g : Lp ℝ 2 joint, P g =ᵐ[joint] fun z => ∫ x, g (x, z.2) ∂q z.2 := fun g =>\n    (condExp_formula hdis g).trans (ae_of_all _ fun z => by simp only [hRq]; rfl)\n  have hlow' : ∀ f : Lp ℝ 2 ν, -(1 / 2) * ‖f‖ ^ 2 ≤ inner ℝ f (T₁ f) :=\n    (hlow T₁ fun u => (hT' u).2.2.1.trans (ae_of_all _ fun y => by simp only [hS])).2\n  refine ⟨I.toContinuousLinearMap, P, U.toContinuousLinearMap, T₁, Γ, hI, hP, hU,\n    ContinuousLinearMap.ext fun f => (hT' f).2.1, hΓ, hΓ2, fun f => ?_, fun f hf =>\n      ⟨(hmT f).trans hf, hmΓ f, hcontr f hf, hlow' f, hgap f hf⟩⟩\n  obtain ⟨hgr, -, -, -, -, hb⟩ := hK f\n  obtain ⟨h1, h2⟩ := weak_gradient (hUc.of_le (by norm_num)) hWi hνW hD hDg hgr\n  exact ⟨K f, h1, h2, hb, (hΓn f).symm, (hΓn f).trans (hT' f).2.2.2.symm⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/MacroscopicCoercivity.lean",
+            "start_line": 213,
+            "end_line": 222,
+            "source_raw_sha256": "f0ea0e2400a79955ec9fbcf31b989cf424e379ee077123e4e4e264760af7edfb",
+            "exact_code_raw_sha256": "a389f7d6476a9fa691ba49f67fae6ff0e5e874d05fcc7d2d029eceb1e69fe192"
+          }
+        }
+      ],
+      "lean_proof": "Match the conditional kernels, realize the gradient of their common compression on the rough domain, and apply its centered and lower spectral bounds.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.JointLawGeometry.joint_law_geometry",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.L2MacroscopicMean.actual_macroscopic_l2_mean",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.RoughMeanGradient.actual_rough_mean_gradient",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound.actual_macroscopic_lower_bound",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.CenteredRootOrderInverse.actual_centered_root_order_inverse",
+        "AutoSamplingTheory.TechnicalLemmas.FunctionalInequalities.WeightedGradientDistribution.closed_gradient_distributional"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Lp.tendsto_Lp_iff_tendsto_eLpNorm'",
+        "MeasureTheory.eLpNorm_congr_ae",
+        "ProbabilityTheory.condExp_prod_ae_eq_integral_condDistrib"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicCoercivity.uniform_macroscopic_coercivity",
+      "role": "proof-edge",
+      "supports": [
+        "uniform-macroscopic-coercivity"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Euclidean setting (1.1), η>0 and βη≤1.",
+        "lean": "A finite-dimensional real inner-product Borel space, a C² potential, 0<α≤β, both Hessian bounds and the same step-size interval."
+      },
+      {
+        "source": "P is conditional expectation, U is reflection, and T is the macroscopic compression.",
+        "lean": "The joint and conditional Gibbs laws define P, U acts by (x,2x−y), and IT=PUPI."
+      },
+      {
+        "source": "For every square-integrable f its image Tf belongs to H¹ and satisfies (B.13).",
+        "lean": "For each f there is a locally integrable distributional gradient in weighted L², with an approximating sequence of compactly supported smooth functions and their gradients."
+      },
+      {
+        "source": "Centered bounds (B.14)–(B.15) with the constants in (B.12).",
+        "lean": "Both T and Γ preserve centering, and the norm and quadratic-form inequalities hold for every centered f."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "1ecc80134a056a005467d18cf64c7cca7c7c6a66019a3ee8a093e0db40887beb"
+}

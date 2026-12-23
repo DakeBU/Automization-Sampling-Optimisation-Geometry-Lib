@@ -432,6 +432,7 @@ import Tests.SlcLsiBaselineShell
 import Tests.SlcLsiReferenceShell
 import Tests.LowerBoundsGradientSpanDistance
 import Tests.ProximalBPSActualInputAccuracy
+import Tests.ProximalBPSCarlsonInterval
 import Tests.ProximalBPSActualInputCost
 import Tests.OrderedHeatBath
 

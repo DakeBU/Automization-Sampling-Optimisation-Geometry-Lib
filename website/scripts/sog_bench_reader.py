@@ -14,6 +14,7 @@ import source_lineage
 import sog_bench as bench
 import sog_bench_graph_review as graph_review
 import bench_portals
+import proof_finder
 
 ROOT = Path(__file__).resolve().parents[2]
 HUB = 'benchmarks/samplingoptimisationgeometrybench/'
@@ -373,7 +374,7 @@ def local_navigation(tail: str) -> str:
     links = [('index.html', 'Overview'), ('curriculum/index.html', 'Browse tasks'),
              ('training/index.html', 'Train'), ('evaluation/index.html', 'Evaluate'),
              ('experts/index.html', 'Expert review')]
-    return '<nav class="sog-local-nav" aria-label="Bench workflow"><a href="'+prefix+'index.html">Bench overview</a><details class="sog-tools"><summary>Tools</summary>' + ''.join(
+    return '<nav class="sog-local-nav" aria-label="Bench workflow"><a href="'+prefix+'index.html">Bench overview</a><a href="'+prefix+'proof-finder/index.html">Find a proof</a><details class="sog-tools"><summary>Tools</summary>' + ''.join(
         '<a href="' + prefix + path + '"' + (' aria-current="page"' if tail == path else '') + '>' + label + '</a>'
         for path, label in links) + '</details></nav>'
 
@@ -854,6 +855,8 @@ def enrich_site(output: Path) -> None:
         for filename, content in bench_portals.collection_assets(target/'downloads',cores,collection).items():
             (folder/filename).write_bytes(content)
     shutil.copyfile(ROOT / 'website/static/sog-bench.css', output / 'assets/sog-bench.css')
+    for asset in ('proof-finder.js', 'proof-finder.css'):
+        shutil.copyfile(ROOT / 'website/static' / asset, output / 'assets' / asset)
     pages = [('index.html', bench_portals.configuration()['display_name'], home(cores))]
     pages += [(c['id']+'/index.html', c['name'], bench_portals.collection_page(cores,c))
               for c in bench_portals.configuration()['collections']]
@@ -874,11 +877,16 @@ def enrich_site(output: Path) -> None:
     pages += [(g['id'] + '.html', g['title'], graph_page(g, graph_ids)) for g in graphs]
     graph_index=graph_index_page(graphs)
     pages.append(('graph-json/index.html', 'Structured graph QA', graph_index))
+    pages.extend(proof_finder.pages(known, graph_ids, HUB, MARKER))
     for tail, title, body in pages:
         rel = HUB + tail
         text = astis_site.page(title, rel, local_navigation(tail) + body)
         text = source_lineage.canonical_shell(text, rel, output)
         text = text.replace('</head>', '<link rel="stylesheet" href="' + astis_site.relative_prefix(rel) + 'assets/sog-bench.css"></head>')
+        if tail.startswith('proof-finder/'):
+            assets = astis_site.relative_prefix(rel) + 'assets/'
+            text = text.replace('</head>', f'<link rel="stylesheet" href="{assets}proof-finder.css">'
+                                f'<script defer src="{assets}proof-finder.js"></script></head>')
         astis_site.write_page(output, rel, text)
     # A quiet, independent entry point: no links to unrelated libraries/projects.
     for path in output.rglob('*.html'):
@@ -971,7 +979,13 @@ def validate_site(output: Path) -> list[str]:
         errors.append('Bench requires the canonical Lean graph')
     policy = bench.curriculum.curriculum()
     graphs = bench.curriculum.graph_items()
+    guides = proof_finder.pages(known, ids, HUB, MARKER)
+    for asset in ('proof-finder.js', 'proof-finder.css'):
+        path = output / 'assets' / asset
+        if not path.is_file() or path.read_bytes() != (ROOT / 'website/static' / asset).read_bytes():
+            errors.append('Missing or stale proof-finder asset: ' + asset)
     extra = ['curriculum/index.html', 'graph-json/index.html', 'evaluation/index.html', 'evaluation/guide.html', 'training/index.html', 'training/guide.html', 'experts/index.html', 'textbook-exercises/index.html',
+             *(tail for tail, _, _ in guides),
              *(c['id']+'/index.html' for c in bench_portals.configuration()['collections']),
              *('domains/' + d + '.html' for d in policy['domains']),
              *('levels/' + l + '.html' for l in policy['levels']), *(g['id'] + '.html' for g in graphs)]
@@ -985,6 +999,7 @@ def validate_site(output: Path) -> list[str]:
         if not path.is_file() or MARKER not in path.read_text(encoding='utf-8'):
             errors.append('Missing Bench reader: ' + rel)
     current_pages = {'index.html': home(cores), 'evaluation/index.html': evaluation_page(),
+                     **{tail: body for tail, _, body in guides},
                      'evaluation/guide.html': evaluation_guide(),
                      **{c['id']+'/index.html': bench_portals.collection_page(cores,c) for c in bench_portals.configuration()['collections']},
                      'training/index.html': training_page(), 'training/guide.html': training_guide(), 'experts/index.html': experts_page(cores, ids, known),

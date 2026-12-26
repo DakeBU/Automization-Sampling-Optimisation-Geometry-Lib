@@ -23,7 +23,18 @@ runs:
         elif [[ -z "$MATHLIB_CACHE_GET_URL" ]]; then
           unset MATHLIB_CACHE_GET_URL
         fi
-        lake exe cache get
+        for attempt in 1 2 3; do
+          if lake exe cache get; then
+            exit 0
+          else
+            cache_status=$?
+          fi
+          if (( attempt < 3 )); then
+            echo "Mathlib cache fetch attempt $attempt failed (exit $cache_status). Retrying on this runner."
+            sleep 5
+          fi
+        done
+        exit "$cache_status"
     - name: Save the Lake dependency cache
       if: steps.lake-cache.outputs.cache-hit != 'true'
       uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5

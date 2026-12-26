@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Where one reflected step loses ordinary squared norm",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy.actual_one_step_energy",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E18",
+          "label": "Appendix B.3, (B.18)",
+          "scope": "Ordinary energy loss on the centered Hilbert space in the range 0<ρ≤1/2."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E7",
+          "label": "Appendix B.1, (B.2)–(B.7)",
+          "scope": "Orthogonal splitting, compression of the half-turn and observable factorization."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#S3.E11",
+          "label": "Section 3, (3.11)",
+          "scope": "The reflected PBPS step on the augmented state."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualOneStepEnergy"
+      ],
+      "assumptions": [
+        "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\).",
+        "Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\) and a state-independent \\(0<\\rho<1\\). The conditional position law is \\(q_y(du)\\propto e^{-V(u)-\\|u-y\\|^2/(2\\eta)}du\\). Algorithm 1 draws the reference from this law and the momentum from the standard Gaussian independently. Appendix A.1 constructs the event times with independent unit exponential clocks in (A.1)–(A.2).",
+        "In the paragraph containing (B.18), \\(0<\\rho\\leq 1/2\\) and \\(f\\in L^2_0(J)\\), so \\(\\int f\\,dJ=0\\)."
+      ],
+      "statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\) for \\(X\\) with density proportional to \\(e^{-V}\\) and independent standard Gaussian \\(G\\). On real \\(L^2(J)\\), let \\(P\\) be conditional expectation given the second coordinate and \\(Q=I-P\\). Let \\(H\\) be the actual conditional time-\\(\\pi\\) half-turn on joint observables, \\(D=QHQ\\) its microscopic block extended by zero, and \\(C\\) the observable of the reflected transition (3.11). For each centered \\(f\\) and \\(0<\\rho\\leq 1/2\\), its ordinary squared-norm change in one step is exactly the change in its microscopic squared norm before reflection. It satisfies the two inequalities in (B.18).",
+      "lean_statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\) for \\(X\\) with density proportional to \\(e^{-V}\\) and independent standard Gaussian \\(G\\). On real \\(L^2(J)\\), let \\(P\\) be conditional expectation given the second coordinate and \\(Q=I-P\\). Let \\(H\\) be the actual conditional time-\\(\\pi\\) half-turn on joint observables, \\(D=QHQ\\) its microscopic block extended by zero, and \\(C\\) the observable of the reflected transition (3.11). For every \\(f\\in L^2(J)\\) and \\(0<\\rho<1\\), the following identity and both inequalities hold. The Lean statement also identifies the position endpoint law of the previously constructed path, its reflected mixture row, and the almost-everywhere integral actions of the two operators on every square-integrable representative.",
+      "formula": "\\begin{aligned}\\|Cf\\|^2-\\|f\\|^2&=(1-\\rho)^2\\|D(Qf)\\|^2-\\|Qf\\|^2\\\\ &\\leq-\\rho(2-\\rho)\\|Qf\\|^2\\leq-\\rho\\|Qf\\|^2.\\end{aligned}",
+      "boundary": "For a purely macroscopic input, \\(Qf=0\\) makes the ordinary squared norms equal after one step. The modified-energy argument for Theorem 3.5 still requires control of the transfer between macroscopic and microscopic components. The implemented sampler’s accuracy and expected query cost remain open.",
+      "steps": [
+        {
+          "title": "Use the observable of the actual transition",
+          "text": "At the reflected auxiliary coordinate, (3.11) draws a new position either from the conditional Gibbs law or from the time-\\(\\pi\\) endpoint law of the simulated half-turn. Its observable first forms the conditional mixture and then pulls it back along reflection. The previously proved (B.7) identifies the surviving operators.",
+          "formula": "C=U[P+(1-\\rho)D],\\qquad D=QHQ.",
+          "detail": "The declaration selects the previously verified event-driven path, then extracts the endpoint and full transition kernels together. In Lean the symbol H is the position kernel, A is its lifted half-turn operator, and C integrates each square-integrable observable against the actual reflected step.",
+          "lean": "  intro Z q γ clocks tπ μ J projY Q\n  have parent := ActualMicroscopicBlock.actual_microscopic_block hα hαβ hV hH hη hβη ρ hρpos hρlt\n  let : IsProbabilityMeasure J := parent.2.choose\n  obtain ⟨_, _, _, _, _, _, _, H, hHk, _, hHlaw, _, _, _, K, hK, hKi, hKlaw,\n    _, _, _, _, A, _, _, hA, _, _, U, _, _, _, _, C, _, hC, _, _, _, _, _,\n    _, _, _, _, hblock, hmic, _⟩ := parent.2.choose_spec.choose_spec\n  refine ⟨H, K, A, C, hHk, hK, hKi, hHlaw, hKlaw, fun f hf => (hA f hf).2,\n    fun f hf => (hC f hf).2, ?_⟩\n  intro D f\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepEnergy.lean",
+            "source_raw_sha256": "16f2a939a45a8d922d41e28f785984d127aba2662e91dd8fc6288891cd536d8d",
+            "exact_code_raw_sha256": "d3f0738c74f03dc95f0670444ddfeddf3f3ee2d2b43a8c25622bc1782385e5c4",
+            "start_line": 53,
+            "end_line": 61
+          }
+        },
+        {
+          "title": "Split the input into orthogonal components",
+          "text": "Conditional expectation is the orthogonal projection onto functions of the second coordinate. Write \\(f=Pf+Qf\\). Since \\(P^2=P\\), \\(P(Qf)=0\\). For every \\(v\\) in the kernel of \\(P\\), one has \\(\\langle Pf,v\\rangle=\\langle f,Pv\\rangle=0\\). Pythagoras gives the input norm.",
+          "formula": "\\|f\\|^2=\\|Pf\\|^2+\\|Qf\\|^2.",
+          "detail": "Lean recognizes the conditional expectation as the orthogonal projection onto a closed subspace of L². It proves idempotence of Q on Qf and applies Pythagoras after checking the inner product vanishes.",
+          "lean": "  have hp : IsSelfAdjoint projY ∧ projY ∘L projY = projY := by\n    let m : MeasurableSpace (E × E) := MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)\n    let _ : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    let : Fact (m ≤ Prod.instMeasurableSpace) := ⟨measurable_snd.comap_le⟩\n    exact ⟨isSelfAdjoint_starProjection (lpMeas ℝ ℝ m 2 J),\n      (lpMeas ℝ ℝ m 2 J).isIdempotentElem_starProjection⟩\n  have hPP : projY (projY f) = projY f := congrArg (fun L : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J => L f) hp.2\n  have hPQ : projY (Q f) = 0 := by simp [Q, hPP]\n  have hQQ : Q (Q f) = Q f := by\n    change Q f - projY (Q f) = Q f\n    rw [hPQ, sub_zero]\n  have hsplit : projY f + Q f = f := by\n    change projY f + (f - projY f) = f\n    abel\n  have orth (v : Lp ℝ 2 J) (hv : projY v = 0) : ⟪projY f, v⟫_ℝ = 0 := by\n    have hi := projY.adjoint_inner_left v f\n    simpa only [hp.1.adjoint_eq, hv, inner_zero_right] using hi\n  have pyth (u v : Lp ℝ 2 J) (h : ⟪u, v⟫_ℝ = 0) :\n      ‖u + v‖ ^ 2 = ‖u‖ ^ 2 + ‖v‖ ^ 2 := by\n    simpa only [pow_two] using norm_add_sq_eq_norm_sq_add_norm_sq_real h\n  have hf : ‖f‖ ^ 2 = ‖projY f‖ ^ 2 + ‖Q f‖ ^ 2 := by\n    exact (congrArg (fun v : Lp ℝ 2 J => ‖v‖ ^ 2) hsplit.symm).trans\n      (pyth _ _ (orth (Q f) hPQ))\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepEnergy.lean",
+            "source_raw_sha256": "16f2a939a45a8d922d41e28f785984d127aba2662e91dd8fc6288891cd536d8d",
+            "exact_code_raw_sha256": "2ef8388462e9efbf7404fa0e1bbb1b90480d08587d87c736137086f5771178f9",
+            "start_line": 62,
+            "end_line": 84
+          }
+        },
+        {
+          "title": "Compute the output norm before reflection",
+          "text": "The microscopic block sends \\(Qf\\) into \\(\\ker P\\) and \\(D(Qf)=Df\\). Thus the two terms presented to reflection are orthogonal. Pullback along reflection preserves the norm, so a second application of Pythagoras gives the output norm.",
+          "formula": "\\begin{aligned}Cf&=U\\bigl(Pf+(1-\\rho)D(Qf)\\bigr),\\\\\\|Cf\\|^2&=\\|Pf\\|^2+(1-\\rho)^2\\|D(Qf)\\|^2.\\end{aligned}",
+          "detail": "The proof applies the verified microscopic result to Qf, where its zero-conditional-mean hypothesis holds. It proves orthogonality before applying the isometry. The two components of the input need not remain fixed under the reflection.",
+          "lean": "  obtain ⟨hclosed, hDq, hnorm, _⟩ := hmic (Q f) hPQ\n  have hDmic : projY (D (Q f)) = 0 := by rw [hDq]; exact hclosed\n  have hDQ : D (Q f) = D f := by\n    change Q (A (Q (Q f))) = Q (A (Q f))\n    rw [hQQ]\n  have hact : C f = U (projY f + (1 - ρ) • D (Q f)) := by rw [hblock, hDQ]; rfl\n  have hout : ‖C f‖ ^ 2 = ‖projY f‖ ^ 2 + (1 - ρ) ^ 2 * ‖D (Q f)‖ ^ 2 := by\n    rw [hact, U.norm_map, pyth]\n    · rw [norm_smul, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hρlt.le), mul_pow]\n    · rw [real_inner_smul_right, orth _ hDmic, mul_zero]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepEnergy.lean",
+            "source_raw_sha256": "16f2a939a45a8d922d41e28f785984d127aba2662e91dd8fc6288891cd536d8d",
+            "exact_code_raw_sha256": "81c31815ad551aa9d2bbeef4870fa6b3ad429379fb31f82bc151f5cbef8a2307",
+            "start_line": 85,
+            "end_line": 94
+          }
+        },
+        {
+          "title": "Subtract and bound the microscopic term",
+          "text": "Subtract the input identity from the output identity. The macroscopic squared norms cancel. The half-turn contraction gives \\(\\|D(Qf)\\|\\leq\\|Qf\\|\\); multiplying its squared inequality by \\((1-\\rho)^2\\) yields the first bound. The second follows from \\(\\rho(1-\\rho)\\geq0\\).",
+          "formula": "(1-\\rho)^2-1=-\\rho(2-\\rho),\\qquad -\\rho(2-\\rho)\\leq-\\rho.",
+          "detail": "The exact difference precedes both inequalities in Lean. The final multiplication by the nonnegative number ‖Qf‖² preserves the order. For Pf=f the regression test substitutes Qf=0 and obtains equality of the two ordinary squared norms.",
+          "lean": "  have he : ‖C f‖ ^ 2 - ‖f‖ ^ 2 = (1 - ρ) ^ 2 * ‖D (Q f)‖ ^ 2 - ‖Q f‖ ^ 2 := by\n    rw [hf, hout]\n    ring\n  refine ⟨he, ?_, ?_⟩\n  · rw [he]\n    calc\n      _ ≤ (1 - ρ) ^ 2 * ‖Q f‖ ^ 2 - ‖Q f‖ ^ 2 :=\n        sub_le_sub_right (mul_le_mul_of_nonneg_left\n          (pow_le_pow_left₀ (norm_nonneg _) hnorm 2) (sq_nonneg (1 - ρ))) _\n      _ = _ := by ring\n  · apply mul_le_mul_of_nonneg_right _ (sq_nonneg _)\n    nlinarith [mul_nonneg hρpos.le (sub_nonneg.mpr hρlt.le)]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualOneStepEnergy.lean",
+            "source_raw_sha256": "16f2a939a45a8d922d41e28f785984d127aba2662e91dd8fc6288891cd536d8d",
+            "exact_code_raw_sha256": "2f70d7573889eb63091f950bcd400f7850ea0b755885a3f506862ed62c28f973",
+            "start_line": 95,
+            "end_line": 106
+          }
+        }
+      ],
+      "lean_proof": "Use the actual block factorization, apply Pythagoras before and after the conditional mixture, and then bound the microscopic term with the half-turn contraction.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block"
+      ],
+      "mathlib_dependencies": [
+        "isSelfAdjoint_starProjection",
+        "Submodule.isIdempotentElem_starProjection",
+        "ContinuousLinearMap.adjoint_inner_left",
+        "norm_add_sq_eq_norm_sq_add_norm_sq_real",
+        "LinearIsometry.norm_map",
+        "pow_le_pow_left₀"
+      ]
+    }
+  ]
+}

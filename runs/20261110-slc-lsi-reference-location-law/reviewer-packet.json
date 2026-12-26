@@ -1,0 +1,278 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-ca1a6830a5e81481",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "/root",
+    "blind_decoder": "/root/anonymous_20261110_m",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "slc-lsi-complexity-2026",
+    "anchor": "§7.3 Eq. (71) and the reference initial-point law following it",
+    "original_text": "Faithful scoped restatement of §7.3 Eq. (71) and the reference initial-point law after it. Fix a positive integer dimension n, finite depth h, and deterministic weights β_i. Use the actual angular polynomials, literal radial cutoffs and zero-extended fields H_i from Eq. (13)–(16). Let μ_n be the original ordered standard Gaussian coefficient measure, and γ_n the spatial Gaussian with covariance (2/3)I. Write L(Ξ,x)=exp(−∑_i β_i H_i^Ξ(x)), m(x)=∫_Ξ L(Ξ,x)dμ_n, and M=∫_x m(x)dγ_n, the same positive finite normalizer as Eq. (70). The joint measure Q with density L/M against μ_n×γ_n is a probability. Its pushforward by the second, spatial, coordinate has density m/M against γ_n. No conditional law, shifted tensor representation, shell tail, nonlinear target comparison or lower bound is asserted.",
+    "text_sha256": "c4c7774988d1b533d9192bfded57e18656a8db11c5e4c4135dd6c8fc83a3f119"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd",
+    "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceLocationLaw.lean",
+    "statement": "let g := fun (n : ℕ+) (h : ℕ) (i : Fin (h + 1))\n    (p : {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    (u : Fin (h - i.val + 1) → EuclideanSpace ℝ (Fin n.val))\n    (ξ : EuclideanSpace ℝ\n      ((Fin p.val × (Σ j : Fin (h - i.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)) ↦\n  let S : ℕ := ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n  let a : ℝ := 1 / ((p.val : ℝ) ^ 4 * (S : ℝ) ^ 2 *\n    Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S)))\n  Real.sqrt n.val * a * ∑ c, ξ c * ∏ s, u s.2.1 (c s)\n;\n∀ (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ),\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, g n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let w := fun z : Ω × X ↦ Real.exp (-(∑ i : L, β i * H z.2 z.1 i))\n    let m := fun x : X ↦ ∫ ξ, w (ξ, x) ∂μ\n    let M := ∫ x, m x ∂γ\n    let Q := (μ.prod γ).withDensity (fun z ↦ ENNReal.ofReal (w z / M))\n    IsProbabilityMeasure Q ∧\n      Q.map Prod.snd = γ.withDensity (fun x ↦ ENNReal.ofReal (m x / M))",
+    "statement_sha256": "77f4b886eb456aea2e46433f8f1a466db569ebeb97493d7254774972fbfab822",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "For every positive integer n, every integer h >= 0, and every real vector beta = (beta_i)_{i=0}^h, define the following objects. Write [m] = {0,...,m-1}. Set L = [h+1], X = (R^n)^L, K = 2^(64(h+1)), D = 2^(74(h+1)), and P = {p in N : p is even and 4 <= p <= K}. For i in L put T_i = [h-i+1] and S_i = sum_{j in T_i} D^j. For each (i,p) in L x P put I_{i,p} = [p] x {(j,k) : j in T_i, k in [D^j]} and C_{i,p} = {c : I_{i,p} -> [n]}. Let E_{i,p} = R^{C_{i,p}} and let Omega = R^{disjoint union of C_{i,p} over (i,p) in L x P}, with the usual Euclidean structures. Write xi_{i,p} in E_{i,p} for the corresponding coordinate block of xi in Omega.\n\nFor each i in L and p in P define a_{i,p} = 1/(p^4 S_i^2 sqrt((h-i+1) log(2 K S_i))). For u = (u_j)_{j in T_i} in (R^n)^{T_i} and eta in E_{i,p}, set G_{i,p}(u,eta) = sqrt(n) a_{i,p} sum_{c in C_{i,p}} eta_c prod_{s in I_{i,p}} (u_{j(s)})_{c(s)}, where j(s) is the j in s = (a,(j,k)). Here log is the natural logarithm and sqrt is the nonnegative square root.\n\nLet F(t) = exp(-1/t) for t > 0 and F(t) = 0 for t <= 0. For real r set chi(r) = [F(r-13/20)/(F(r-13/20)+F(7/10-r))] [F(1-r)/(F(1-r)+F(r-19/20))]. For x in X define H_i(x,xi) to be zero if x_{i+j} = 0 for some j in T_i. Otherwise put u_j = x_{i+j}/||x_{i+j}|| for j in T_i and set H_i(x,xi) = (prod_{j in T_i} chi(||x_{i+j}||/sqrt(n))) sum_{p in P} G_{i,p}(u,xi_{i,p}).\n\nLet mu be the centered Gaussian with identity covariance on Omega, and let gamma on X be the product over i in L and k in [n] of the centered one-dimensional Gaussians of variance 2/3, identifying their coordinate arrays with X without rescaling. On Omega x X define w(xi,x) = exp(-sum_{i in L} beta_i H_i(x,xi)). Define m(x) = integral_Omega w(xi,x) dmu(xi) and M = integral_X m(x) dgamma(x), using real-valued Bochner integrals. Write [t]_+ for max(t,0) as an extended nonnegative real. Define Q = (mu x gamma).withDensity((xi,x) -> [w(xi,x)/M]_+), where the base measure is the product measure.\n\nThen Q is a probability measure on Omega x X and its pushforward by (xi,x) -> x is exactly gamma.withDensity(x -> [m(x)/M]_+).",
+    "text_sha256": "a9a01b8b7413ca6402d868ae44471c6793297928662d8acdd64f087cc4995861",
+    "decoder": "/root/anonymous_20261110_m",
+    "decoder_packet_sha256": "9f75550e3def0e8b02e6d89423d6d4d7af9401a69a24f70b25e51ffd0a52e1d5",
+    "decoder_run_sha256": "b423787062df1cf22f0ff7fd37307f79445f139dfce8bfb8bd859bbf3dd92894",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "6ebadcb3cc65cdfd5239bb2586c5724887022684f980eb9b2ca2e9044d3d9538",
+  "candidate_publication_context": {
+    "file": "784c0dc7c04447091e48917be5736bd281bc7cf0d60522f33d01eabf2bf2e815",
+    "current_lean_module": "/-\nCopyright (c) 2026 Samplinglib contributors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\n-/\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment\nimport AutoSamplingTheory.TechnicalLemmas.Measure.RadonNikodym\n\nopen MeasureTheory ProbabilityTheory\nopen scoped BigOperators Classical\nopen AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree\n\n/-!\n# The joint reference probability and its position marginal\n\nZhou–Suzuki, arXiv:2611.05813v1 (CC BY 4.0), Eq. (71) and the subsequent\nreference initial-point law. This is the literal linear tilt of the two\nGaussians, not the nonlinear target law or a conditional coefficient law.\n-/\n\nnamespace AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw\n\nopen JointLinearMoment SpatialMoment WeightedRadialMGF\nopen AutoSamplingTheory.TechnicalLemmas.Measure.RadonNikodym\n\n/-- The actual Eq. (71) joint density has mass one and the exact spatial\nmarginal is its coefficient integral divided by the same normalizer. -/\ntheorem referenceLaw_isProbabilityMeasure_map_snd (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let w := fun z : Ω × X ↦ Real.exp (-(∑ i : L, β i * H z.2 z.1 i))\n    let m := fun x : X ↦ ∫ ξ, w (ξ, x) ∂μ\n    let M := ∫ x, m x ∂γ\n    let Q := (μ.prod γ).withDensity (fun z ↦ ENNReal.ofReal (w z / M))\n    IsProbabilityMeasure Q ∧\n      Q.map Prod.snd = γ.withDensity (fun x ↦ ENNReal.ofReal (m x / M)) := by\n  intro L X P B C E degree χ tail c field Ω H μ γ w m M Q\n  have hJoint := linearWeight_joint_integrable_integral_eq n h β\n  have hw : Measurable w := hJoint.1\n  have hwInt : Integrable w (μ.prod γ) := hJoint.2.1\n  have hIntegral : (∫ z, w z ∂(μ.prod γ)) = M := hJoint.2.2.1\n  have hMone : 1 ≤ M := (linearMoment_spatialEnvelope n h β).2.2.2.2.2.1.1\n  have hMpos : 0 < M := zero_lt_one.trans_le hMone\n  have hNonneg (z : Ω × X) : 0 ≤ w z / M :=\n    div_nonneg (Real.exp_pos _).le hMpos.le\n  let d := fun z : Ω × X ↦ ENNReal.ofReal (w z / M)\n  have hd : Measurable d := ENNReal.measurable_ofReal.comp (hw.div_const M)\n  have hMass : (∫⁻ z, d z ∂(μ.prod γ)) = 1 := by\n    change (∫⁻ z, ENNReal.ofReal (w z / M) ∂(μ.prod γ)) = 1\n    rw [← ofReal_integral_eq_lintegral_ofReal (hwInt.div_const M)\n      (Filter.Eventually.of_forall hNonneg), integral_div, hIntegral, div_self hMpos.ne',\n      ENNReal.ofReal_one]\n  have hProb : IsProbabilityMeasure Q :=\n    isProbabilityMeasure_withDensity_of_lintegral_eq_one (μ.prod γ) d hMass\n  have hCoeff (x : X) : Integrable (fun ξ ↦ w (ξ, x)) μ :=\n    (weightedRadialLevels_gaussian_mgf n h β x).2.1\n  have hSlice (x : X) : (∫⁻ ξ, d (ξ, x) ∂μ) = ENNReal.ofReal (m x / M) := by\n    change (∫⁻ ξ, ENNReal.ofReal (w (ξ, x) / M) ∂μ) = ENNReal.ofReal (m x / M)\n    rw [← ofReal_integral_eq_lintegral_ofReal ((hCoeff x).div_const M)\n      (Filter.Eventually.of_forall fun ξ ↦ hNonneg (ξ, x)), integral_div]\n  let ν : Measure (EuclideanSpace ℝ (Fin n.val)) :=\n    (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n  let _ : IsProbabilityMeasure ν :=\n    Measure.isProbabilityMeasure_map (WithLp.measurable_toLp 2 (Fin n.val → ℝ)).aemeasurable\n  let _ : IsProbabilityMeasure γ :=\n    show IsProbabilityMeasure (Measure.pi fun _ : L ↦ ν) from inferInstance\n  refine ⟨hProb, ?_⟩\n  ext s hs\n  rw [Measure.map_apply measurable_snd hs,\n    show (Prod.snd ⁻¹' s : Set (Ω × X)) = Set.univ ×ˢ s by\n      ext z\n      simp]\n  change ((μ.prod γ).withDensity d) (Set.univ ×ˢ s) =\n    (γ.withDensity fun x ↦ ENNReal.ofReal (m x / M)) s\n  rw [withDensity_apply d (MeasurableSet.univ.prod hs), withDensity_apply _ hs]\n  calc\n    (∫⁻ z in Set.univ ×ˢ s, d z ∂(μ.prod γ)) = ∫⁻ x in s, ∫⁻ ξ, d (ξ, x) ∂μ ∂γ := by\n      simpa only [Measure.restrict_univ] using\n        setLIntegral_prod_symm (μ := μ) (ν := γ) (s := Set.univ) (t := s) d hd.aemeasurable\n    _ = ∫⁻ x in s, ENNReal.ofReal (m x / M) ∂γ := lintegral_congr hSlice\n\nend AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "id": "slc-lsi-complexity-2026",
+      "url": "https://arxiv.org/html/2611.05813v1#S7.E71",
+      "anchor": "§7.3 Eq. (71) and the reference initial-point law following it",
+      "edition": "arXiv:2611.05813v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Huanjian Zhou and Taiji Suzuki, CC BY 4.0. Samplinglib supplies the mass-one and measurable-event arguments."
+    },
+    "statement": "The joint reference density in Eq. (71), the actual linear weight divided by its normalizer, defines a probability measure on coefficients and positions. Its position marginal has density given by the coefficient expectation divided by that same normalizer, against the original spatial reference Gaussian.",
+    "formulae": [
+      {
+        "label": "Actual normalized reference and exact spatial projection",
+        "tex": "\\begin{gathered}\nL(\\Xi,x)=\\exp\\!\\left(-\\sum_i\\beta_iH_i^\\Xi(x)\\right),\n\\qquad m(x)=\\int L(\\Xi,x)\\,d\\mu_n(\\Xi),\\\\\nM=\\int m(x)\\,d\\gamma_n(x),\\qquad\nQ(d\\Xi,dx)=\\frac{L(\\Xi,x)}{M}\\,\\mu_n(d\\Xi)\\gamma_n(dx),\\\\\nQ(\\Omega\\times X)=1,\\qquad\n(\\operatorname{pr}_X)_\\# Q(dx)=\\frac{m(x)}{M}\\,\\gamma_n(dx).\n\\end{gathered}"
+      }
+    ],
+    "assumptions": [
+      "The dimension is a positive integer, the depth is finite and nonnegative, and the weights are deterministic reals. The isolated identity specializes the paper's chosen positive weights and dimension regime without extending its admissible family.",
+      "The original coefficient law is the standard Gaussian on all ordered tensor coordinates. The spatial law has independent centered coordinates of variance 2/3 packed into Euclidean blocks.",
+      "The linear exponential is formed from the literal angular and radial fields with zero-block extension. The same M is used in both densities. Its strict positivity and the necessary integrability are derived; no positive shell mass or conditional-law hypothesis is imposed."
+    ],
+    "obligations": [
+      {
+        "id": "actual-normalizer",
+        "label": "Use the literal coefficient and location Gaussian model, exact linear weight and strictly positive shared normalizer"
+      },
+      {
+        "id": "joint-probability",
+        "label": "Prove the joint density has mass one"
+      },
+      {
+        "id": "position-marginal",
+        "label": "Identify its location pushforward via every measurable location set"
+      }
+    ],
+    "lesson": {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd",
+      "title": "The reference joint probability and its position marginal",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E71",
+          "label": "Zhou–Suzuki, Eq. (71) and the reference initial-point law",
+          "scope": "Probability normalization and the exact spatial marginal, not the intervening conditional Gaussian calculation."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E70",
+          "label": "Eq. (70)",
+          "scope": "Actual linear exponential and common product normalizer."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.E51",
+          "label": "Eq. (51) and the spatial envelope",
+          "scope": "Fixed-position coefficient integrability and strict positivity of M."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiReferenceLocationLaw"
+      ],
+      "assumptions": [
+        "The dimension is a positive integer, the depth is finite and nonnegative, and the weights are deterministic reals. The isolated identity specializes the paper's chosen positive weights and dimension regime without extending its admissible family.",
+        "The original coefficient law is the standard Gaussian on all ordered tensor coordinates. The spatial law has independent centered coordinates of variance 2/3 packed into Euclidean blocks.",
+        "The linear exponential is formed from the literal angular and radial fields with zero-block extension. The same M is used in both densities. Its strict positivity and the necessary integrability are derived; no positive shell mass or conditional-law hypothesis is imposed."
+      ],
+      "statement": "The joint reference density in Eq. (71), the actual linear weight divided by its normalizer, defines a probability measure on coefficients and positions. Its position marginal has density given by the coefficient expectation divided by that same normalizer, against the original spatial reference Gaussian.",
+      "formula": "\\begin{gathered}\nL(\\Xi,x)=\\exp\\!\\left(-\\sum_i\\beta_iH_i^\\Xi(x)\\right),\n\\qquad m(x)=\\int L(\\Xi,x)\\,d\\mu_n(\\Xi),\\\\\nM=\\int m(x)\\,d\\gamma_n(x),\\qquad\nQ(d\\Xi,dx)=\\frac{L(\\Xi,x)}{M}\\,\\mu_n(d\\Xi)\\gamma_n(dx),\\\\\nQ(\\Omega\\times X)=1,\\qquad\n(\\operatorname{pr}_X)_\\# Q(dx)=\\frac{m(x)}{M}\\,\\gamma_n(dx).\n\\end{gathered}",
+      "reader_note": "Normalizing the joint measure does not by itself identify the marginal. The projection statement is proved by evaluating on every measurable location event.",
+      "steps": [
+        {
+          "title": "Use the same positive normalizer",
+          "text": "The weight is positive at each coefficient–position pair. Eq. (70)'s exchange proves that its integral over the product equals the spatial integral of m. The spatial envelope already bounds that integral below by one, so division by M is legal and does not change the sign of the density.",
+          "formula": "\\begin{gathered}\nL(\\Xi,x)>0,\\qquad\n\\int L\\,d(\\mu_n\\otimes\\gamma_n)=M,\\qquad 1\\le M.\n\\end{gathered}",
+          "lean": "linearWeight_joint_integrable_integral_eq supplies measurability, integrability and the product integral. linearMoment_spatialEnvelope supplies 1 ≤ M; Real.exp_pos and div_nonneg establish the normalized density's sign."
+        },
+        {
+          "title": "Verify mass one as a measure statement",
+          "text": "The normalized weight is a measurable nonnegative density. Its real integral is the product integral of L divided by M. Since it is integrable and nonnegative, its nonnegative extended-real integral equals the same real value. Thus the measure with this density has mass one.",
+          "formula": "\\begin{gathered}\nQ(\\Omega\\times X)=\\int\\frac{L}{M}\\,d(\\mu_n\\otimes\\gamma_n)\n=\\frac{1}{M}\\int L\\,d(\\mu_n\\otimes\\gamma_n)=1.\n\\end{gathered}",
+          "lean": "Integrable.div_const and ofReal_integral_eq_lintegral_ofReal justify passing to the nonnegative density integral. The shared RadonNikodym mass-one theorem then gives IsProbabilityMeasure."
+        },
+        {
+          "title": "Integrate out coefficients on a measurable location event",
+          "text": "For a measurable position event, its inverse image under projection is the full coefficient space times that event. Apply Tonelli to the restricted nonnegative density. At each position, the inner coefficient integral is finite by Eq. (51) and equals m(x)/M. Agreement on all measurable position sets proves the equality of measures.",
+          "formula": "\\begin{gathered}\n(\\operatorname{pr}_X)_\\#Q(A)=Q(\\Omega\\times A),\\\\\nQ(\\Omega\\times A)=\n\\int_A\\left(\\int_\\Omega \\frac{L(\\Xi,x)}{M}\\,d\\mu_n(\\Xi)\\right)d\\gamma_n(x)\n=\\int_A\\frac{m(x)}{M}\\,d\\gamma_n(x).\n\\end{gathered}",
+          "lean": "Measure.map_apply and withDensity_apply reduce the claim to a set integral. setLIntegral_prod_symm is Tonelli on the rectangle, and the MGF theorem supplies the integrable coefficient section needed to convert its integral."
+        }
+      ],
+      "lean_statement": "The let-bindings specify the exact two Gaussians, source fields, M and withDensity joint measure. The result is a mass-one instance and a measure equality for map Prod.snd, not an equality of densities only almost everywhere without a measure.",
+      "lean_proof": "Derive the positive finite normalizer from existing lemmas, normalize the actual nonnegative density, and identify the projected measure by extensionality on measurable sets.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree.angularDegreeComponent",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment.linearWeight_joint_integrable_integral_eq",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF.weightedRadialLevels_gaussian_mgf",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.RadonNikodym.isProbabilityMeasure_withDensity_of_lintegral_eq_one"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.map_apply",
+        "MeasureTheory.withDensity_apply",
+        "MeasureTheory.setLIntegral_prod_symm",
+        "MeasureTheory.ofReal_integral_eq_lintegral_ofReal",
+        "MeasureTheory.integral_div",
+        "MeasureTheory.Integrable.div_const"
+      ],
+      "dependency_notes": "The genuine compiled parents supply three distinct mathematical ingredients: the actual joint integral, positivity of the spatial normalizer, and every integrable coefficient section. Tonelli and the mass-one criterion are reused, not redeclared."
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd",
+      "role": "proof-edge",
+      "supports": [
+        "actual-normalizer",
+        "joint-probability",
+        "position-marginal"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "The hard family uses prescribed depth and positive deterministic weights.",
+        "lean": "The finite normalization identity holds for positive dimension, natural depth and deterministic real weights."
+      },
+      {
+        "source": "Eq. (71) divides the original product law's linear weight by the Eq. (70) normalizer.",
+        "lean": "Use the equivalent location-outer integral M and ENNReal.ofReal of the nonnegative normalized weight."
+      },
+      {
+        "source": "The reference initial-point marginal has density m(x)/M against γ_n.",
+        "lean": "Prove equality of the second-coordinate pushforward with the density measure."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "ca8414c654a89ec7020fb08212ba09476c54e8d8f523c54f118190f451d2608a"
+}

@@ -1,0 +1,125 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "Integrating affine position through every bounce",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution.actual_affine_position_evolution",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Thmtheorem3",
+          "label": "Lemma C.3, first integrated affine equation",
+          "scope": "The source uses an energy cutoff and Dynkin’s formula, then solves the two-component integrated system."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.SS1",
+          "label": "Appendix A.1, physical construction",
+          "scope": "Translated harmonic flights, integrated hazard thresholds, event records and position-preserving momentum reflection."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.SS2",
+          "label": "Appendix C.2, normalized conditional position",
+          "scope": "Normalization about the auxiliary coordinate and the conditional-mean centering of the affine observable."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualAffinePositionEvolution"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2(\\mathbb R^d)\\) with \\(\\alpha I\\preceq\\nabla^2 V(x)\\preceq\\beta I\\), \\(0<\\alpha\\leq\\beta\\). Fix \\(0<\\eta\\leq1/\\beta\\), \\(y\\), a normalized reference \\(\\widetilde w\\), and an affine direction \\(a\\). The physical reference is \\(x_{\\mathrm{ref}}=y+\\sqrt\\eta\\widetilde w\\).",
+        "The fixed-reference dynamics use harmonic flights, the integrated bounce intensity and independent unit exponential thresholds. The current momentum reflects at a bounce and the current position is preserved. The initial physical phase \\(z_0=(x_0,p_0)\\) may be arbitrary."
+      ],
+      "statement": "Let \\(Z_t=(X_t,P_t)\\) denote the physical process, \\(W_t=(X_t-y)/\\sqrt\\eta\\), and \\(\\ell_{a,y}(w)=\\langle a,w-\\bar w_y\\rangle\\), where \\(\\bar w_y\\) is the mean of the normalized Gibbs conditional position. Let \\(T_t\\) denote expectation along this fixed-reference process. In the proof of Lemma C.3 the first integrated equation gives the change of \\(T_t\\ell_{a,y}\\) as the time integral of \\(T_s\\langle a,p\\rangle\\) in the stationary phase \\(L^2\\) space. The trajectory identity below is a proof ingredient for this equation.",
+      "lean_statement": "Let \\(Z_t=(X_t,P_t)\\) denote the physical process, \\(W_t=(X_t-y)/\\sqrt\\eta\\), and \\(\\ell_{a,y}(w)=\\langle a,w-\\bar w_y\\rangle\\), where \\(\\bar w_y\\) is the mean of the normalized Gibbs conditional position. Let \\(T_t\\) denote expectation along this fixed-reference process. For each fixed \\(y,\\widetilde w,z_0\\), on one event of full clock probability, every finite \\(T\\) belongs to a live interval \\([u_n,u_{n+1})\\) of the actual event recursion. For all directions \\(a\\) the physical momentum observable is integrable on \\([0,T]\\), and its time integral equals the change in the normalized affine position.",
+      "formula": "\\ell_{a,y}(W_T)-\\ell_{a,y}(W_0)=\\int_0^T\\langle a,P_s\\rangle\\,ds\\qquad\\big(u_n\\leq T<u_{n+1}\\big).",
+      "boundary": "The compiled identity is for a single trajectory, almost surely in its clocks. The first \\(L^2\\) operator equation still needs the exchange of clock expectation with time integration and identification of the resulting representatives. The second integrated equation for momentum, the Duhamel formula and its specialization (C.12) remain open.",
+      "steps": [
+        {
+          "title": "Select the actual flight containing the observation time",
+          "text": "Fix the auxiliary coordinate, reference and initial phase. The positive-part exponential clocks and the cumulative hazard determine each successive jump. Almost surely these jumps do not accumulate at finite time. On that single event, every observation time has a last live record \\((u_n,z_n)\\), and the constructed phase is a harmonic flight from this record.",
+          "formula": "u_n\\leq T<u_{n+1},\\qquad Z_T=\\Phi_{T-u_n}(z_n).",
+          "detail": "The chosen Z comes from the existing theorem for the physical phase operators. Its interpolation property uses the same literal event times and records. The separate full-time cover is applied before the horizon or direction is selected.",
+          "lean": "  classical\n  intro P ε c Φ S rate Λ τ next record eventTime Z y wRef z₀ xRef μy wbar\n  have hproc := (ActualL2StrongContinuity.actual_l2_strong_continuity hα hαβ hV hH hη hβη).choose_spec.2.1\n  have harc (sample : ℕ → ℝ) (t : ℝ≥0) (n : ℕ) (u : ℝ≥0) (z : E × E)\n      (hr : record y xRef z₀ (ε sample) n = Sum.inl (u,z))\n      (hut : u ≤ t) (ht : (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n+1)) :\n      Z y xRef z₀ t sample = Φ y xRef ((t-u : ℝ≥0) : ℝ) z := by\n    apply hproc y xRef z₀ sample t n (u,z) _ hr\n    constructor\n    · change eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0)\n      simp only [eventTime, hr, Sum.elim_inl, WithTop.coe_le_coe]\n      exact hut\n    · exact ht\n  obtain ⟨_, _, hzero, _, _, hderiv, _⟩ :=\n    ActualHarmonicFlow.actual_harmonic_flow_laws hα hαβ hV hH hη hβη\n  have hcover := ActualPhysicalTimeCover.actual_fixed_reference_physical_time_cover\n    hα hαβ hV hH hη hβη y xRef z₀\n  filter_upwards [hcover] with sample hs\n  intro T\n  obtain ⟨n, hn, _⟩ := hs.1 T\n  obtain ⟨⟨u,z⟩, ⟨hr,hu,_⟩, _⟩ := hs.2 T n hn.1 hn.2\n  refine ⟨n,u,z,hr,hu,hn.2,?_⟩\n  intro a phase pos\n  let v := fun t : ℝ => inner ℝ a (phase t).2\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionEvolution.lean",
+            "source_raw_sha256": "3148bffda9c6bdc5c86f0d694598cc36b6c23442975f66ef3331696de6eabfdd",
+            "exact_code_raw_sha256": "cc9a22ec8259d6bdf5d949fd1770cb0a763b63167a4b5cd8b7d9e0d249c58ac2",
+            "start_line": 70,
+            "end_line": 93
+          }
+        },
+        {
+          "title": "Differentiate the normalized position on one flight",
+          "text": "On a flight starting at time \\(b\\), its physical position has derivative \\(\\sqrt\\eta P_s\\). Translation by \\(y\\) and subtraction of the fixed conditional mean do not affect that derivative. Division by \\(\\sqrt\\eta\\) and evaluation in direction \\(a\\) produce the momentum observable. The latter is continuous on the harmonic flight.",
+          "formula": "\\frac{d}{ds}\\ell_{a,y}\\!\\left(\\frac{\\Phi_{s-b}(z)_1-y}{\\sqrt\\eta}\\right)=\\langle a,\\Phi_{s-b}(z)_2\\rangle.",
+          "detail": "Lean takes the previously proved derivative of the actual harmonic flow, shifts the time argument, scales the position and applies the continuous linear functional given by inner product with a.",
+          "lean": "  have flight (j : ℕ) (b t : ℝ≥0) (q : E × E)\n      (hb : record y xRef z₀ (ε sample) j = Sum.inl (b,q))\n      (hbt : b ≤ t) (hnext : (t : WithTop ℝ≥0) ≤ eventTime y xRef z₀ (ε sample) (j+1)) :\n      IntervalIntegrable v volume (b : ℝ) (t : ℝ) ∧\n      pos (Φ y xRef ((t : ℝ) - b) q).1 - pos q.1 = ∫ s in (b : ℝ)..(t : ℝ), v s := by\n    let f := fun s : ℝ => Φ y xRef (s-b) q\n    let vf := fun s : ℝ => inner ℝ a (f s).2\n    have hd (s : ℝ) : HasDerivAt (fun r => pos (f r).1) (vf s) s := by\n      have hx : HasDerivAt (fun r => (f r).1) (Real.sqrt η • (f s).2) s :=\n        HasDerivAt.comp_sub_const s (b : ℝ) (hderiv y xRef (s-b) q).1\n      have hw := ((hx.sub_const y).const_smul (Real.sqrt η)⁻¹).sub_const wbar\n      have hh := (innerSL ℝ a).hasFDerivAt.comp_hasDerivAt s hw\n      convert hh using 1 <;> first\n        | rfl\n        | simp [vf, smul_smul, (Real.sqrt_pos.mpr hη).ne']\n    have hc : Continuous vf := by dsimp [vf, f, Φ]; fun_prop\n    have hi := hc.intervalIntegrable (b : ℝ) (t : ℝ) (μ := volume)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionEvolution.lean",
+            "source_raw_sha256": "3148bffda9c6bdc5c86f0d694598cc36b6c23442975f66ef3331696de6eabfdd",
+            "exact_code_raw_sha256": "5328774dfd4d72c374b831dd34941d7aaa207b3f752cf38fc7315190a0f20528",
+            "start_line": 94,
+            "end_line": 110
+          }
+        },
+        {
+          "title": "Integrate up to and including a collision time",
+          "text": "Throughout the open interior of a live flight, its harmonic momentum equals the actual momentum. At the right endpoint the recorded momentum may already have reflected. A singleton has zero Lebesgue measure, so both momentum functions have the same time integral and interval integrability. Apply the fundamental theorem of calculus to the smooth flight.",
+          "formula": "\\int_b^t\\langle a,P_s\\rangle\\,ds=\\ell_{a,y}\\!\\left(\\frac{\\Phi_{t-b}(z)_1-y}{\\sqrt\\eta}\\right)-\\ell_{a,y}\\!\\left(\\frac{z_1-y}{\\sqrt\\eta}\\right).",
+          "detail": "The proof restricts Lebesgue measure to the integration interval, removes the right endpoint, and invokes the actual arc formula at each remaining time. The equality of integrals follows from almost-everywhere equality.",
+          "lean": "    have hae : vf =ᵐ[volume.restrict (Set.uIoc (b : ℝ) (t : ℝ))] v := by\n      filter_upwards [ae_restrict_mem measurableSet_uIoc,\n        (Set.countable_singleton (t : ℝ)).ae_notMem (volume.restrict (Set.uIoc (b : ℝ) (t : ℝ)))] with s hst hne\n      rw [Set.uIoc_of_le (show (b : ℝ) ≤ (t : ℝ) from hbt)] at hst\n      have hs0 : 0 ≤ s := b.coe_nonneg.trans hst.1.le\n      have hco := Real.coe_toNNReal s hs0\n      have hbs : b ≤ s.toNNReal := by exact_mod_cast (hst.1.le.trans_eq hco.symm)\n      have hst' : s.toNNReal < t := by\n        exact_mod_cast (hco.trans_lt (lt_of_le_of_ne hst.2 hne))\n      have hpath := harc sample s.toNNReal j b q hb hbs ((WithTop.coe_lt_coe.mpr hst').trans_le hnext)\n      rw [NNReal.coe_sub hbs, hco] at hpath\n      exact congrArg (fun z : E × E => inner ℝ a z.2) hpath.symm\n    refine ⟨hi.congr_ae hae, ?_⟩\n    rw [← intervalIntegral.integral_congr_ae_restrict hae,\n      intervalIntegral.integral_eq_sub_of_hasDerivAt (fun s _ => hd s) hi]\n    simp only [f, sub_self]\n    rw [show Φ y xRef 0 q = q from hzero y xRef q]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionEvolution.lean",
+            "source_raw_sha256": "3148bffda9c6bdc5c86f0d694598cc36b6c23442975f66ef3331696de6eabfdd",
+            "exact_code_raw_sha256": "5b05f7e2167ccc2d69d38a1c16df667c54c5f89afffc22bd072a6dc0c6b7ce01",
+            "start_line": 111,
+            "end_line": 127
+          }
+        },
+        {
+          "title": "Pass from one live event record to the next",
+          "text": "At event zero the integral and the position increment both vanish. If the next record is live, the previous record must be live and its waiting time must be finite. The recursion advances by that waiting time and then applies its bounce. Because the bounce preserves the position, the endpoint of the previous flight and the initial position of the new record agree. Add the two adjacent integrals.",
+          "formula": "\\begin{aligned}u_{j+1}&=u_j+\\tau_j,\\qquad (z_{j+1})_1=(\\Phi_{\\tau_j}(z_j))_1,\\\\ \\int_0^{u_{j+1}}\\langle a,P_s\\rangle\\,ds&=\\int_0^{u_j}\\langle a,P_s\\rangle\\,ds+\\int_{u_j}^{u_{j+1}}\\langle a,P_s\\rangle\\,ds.\\end{aligned}",
+          "detail": "The induction is over the physical event index. An inactive predecessor remains inactive by the recurrence. On a finite jump the proof reads the timestamp and position directly from the recorded reflected phase.",
+          "lean": "  have completed (j : ℕ) : ∀ b : ℝ≥0, ∀ q : E × E,\n      record y xRef z₀ (ε sample) j = Sum.inl (b,q) →\n      IntervalIntegrable v volume 0 (b : ℝ) ∧\n      pos q.1 - pos z₀.1 = ∫ s in (0 : ℝ)..(b : ℝ), v s := by\n    induction j with\n    | zero =>\n      intro b q hb\n      change Sum.inl (0,z₀) = (Sum.inl (b,q) : (ℝ≥0 × (E × E)) ⊕ Unit) at hb\n      cases hb\n      simp\n    | succ j ih =>\n      intro b q hb\n      have hrnext := hb\n      cases hprev : record y xRef z₀ (ε sample) j with\n      | inr dead =>\n        change next y xRef _ (record y xRef z₀ (ε sample) j) = _ at hb\n        simp [hprev,next] at hb\n      | inl prev =>\n        obtain ⟨b₀,q₀⟩ := prev\n        obtain ⟨ip,ep⟩ := ih b₀ q₀ hprev\n        change next y xRef _ (record y xRef z₀ (ε sample) j) = _ at hb\n        rw [hprev] at hb\n        dsimp only [next] at hb\n        split at hb\n        · contradiction\n        · have he := Sum.inl.inj hb\n          have he' := congrArg Prod.fst he\n          have hp := congrArg (fun q : ℝ≥0 × (E × E) => q.2.1) he\n          dsimp only at he' hp\n          let wait := (τ y xRef q₀ (ε sample j)).untopD 0\n          change b₀ + wait = b at he'\n          change (Φ y xRef (wait : ℝ) q₀).1 = q.1 at hp\n          have hb₀ : b₀ ≤ b := he' ▸ le_add_of_nonneg_right (show 0 ≤ wait from bot_le)\n          have ht : (b : WithTop ℝ≥0) ≤ eventTime y xRef z₀ (ε sample) (j+1) := by\n            change _ ≤ (record y xRef z₀ (ε sample) (j+1)).elim _ _\n            rw [hrnext]\n            exact le_rfl\n          obtain ⟨iflight,eflight⟩ := flight j b₀ b q₀ hprev hb₀ ht\n          have hdelta : (b : ℝ) - b₀ = (wait : ℝ) := by rw [← he', NNReal.coe_add]; ring\n          rw [hdelta, hp] at eflight\n          refine ⟨ip.trans iflight, ?_⟩\n          rw [← intervalIntegral.integral_add_adjacent_intervals ip iflight, ← ep, ← eflight]\n          ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionEvolution.lean",
+            "source_raw_sha256": "3148bffda9c6bdc5c86f0d694598cc36b6c23442975f66ef3331696de6eabfdd",
+            "exact_code_raw_sha256": "7a9d7ee81e99ce7aa64e5182e3ec7147075a1ff4442b3846c4d99d1f4b839377",
+            "start_line": 128,
+            "end_line": 170
+          }
+        },
+        {
+          "title": "Append the last partial flight",
+          "text": "Sum the completed flights up to \\(u_n\\), then append the flight from \\(u_n\\) to \\(T\\). At \\(T=u_n\\) this last interval has length zero. If the next waiting time is infinite, every finite \\(T\\) on that flight is still covered. The affine position at \\(u_n\\) cancels and the actual endpoint gives the desired difference.",
+          "formula": "\\ell_{a,y}(W_T)-\\ell_{a,y}(W_0)=\\int_0^T\\langle a,P_s\\rangle\\,ds\\qquad\\big(u_n\\leq T<u_{n+1}\\big).",
+          "detail": "Lean uses the same covering record for the endpoint and for both pieces of the integral. The regression test subtracts the identity at two observation times on the common clock event, including reversed intervals.",
+          "lean": "  obtain ⟨ip,ep⟩ := completed n u z hr\n  obtain ⟨iflight,eflight⟩ := flight n u T z hr hu hn.2.le\n  have hend := harc sample T n u z hr hu hn.2\n  rw [NNReal.coe_sub hu] at hend\n  change IntervalIntegrable v volume 0 (T : ℝ) ∧\n    pos (Z y xRef z₀ (T : ℝ).toNNReal sample).1 - pos z₀.1 =\n      ∫ s in (0 : ℝ)..(T : ℝ), v s\n  refine ⟨ip.trans iflight, ?_⟩\n  rw [Real.toNNReal_coe, hend, ← intervalIntegral.integral_add_adjacent_intervals ip iflight,\n    ← ep, ← eflight]\n  ring\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffinePositionEvolution.lean",
+            "source_raw_sha256": "3148bffda9c6bdc5c86f0d694598cc36b6c23442975f66ef3331696de6eabfdd",
+            "exact_code_raw_sha256": "74d29f6d9259767be09c022af2d13c27ea0a2257142631a1e4509b5e8f9ef3da",
+            "start_line": 171,
+            "end_line": 181
+          }
+        }
+      ],
+      "lean_proof": "Integrate the smooth harmonic position derivative on each live flight, connect consecutive endpoints using the literal bounce, and append the final partial flight of the same physical process.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2StrongContinuity.actual_l2_strong_continuity",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualHarmonicFlow.actual_harmonic_flow_laws",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualPhysicalTimeCover.actual_fixed_reference_physical_time_cover"
+      ],
+      "mathlib_dependencies": [
+        "HasDerivAt.comp_sub_const",
+        "ContinuousLinearMap.hasFDerivAt",
+        "intervalIntegral.integral_eq_sub_of_hasDerivAt",
+        "intervalIntegral.integral_congr_ae_restrict",
+        "IntervalIntegrable.trans",
+        "intervalIntegral.integral_add_adjacent_intervals"
+      ]
+    }
+  ]
+}

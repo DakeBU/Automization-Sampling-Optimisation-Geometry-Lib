@@ -13,6 +13,7 @@ from pathlib import Path
 from urllib.parse import urlencode
 
 import astis_site
+import gaussian_paper_reader
 import source_lineage
 import samplewiki_navigation
 from samplewiki_reader_contract import formula_html, href_from
@@ -45,6 +46,9 @@ def validate_data(model=None):
         raise ValueError("Companion cases must have unique ids and remain planned")
     if set(m["execution"]["targets"]) != {r["id"] for r in m["cases"]}:
         raise ValueError("Execution targets must list every companion source case exactly once")
+    composition_hosts = [row for row in m["cases"] if row.get("include_composition")]
+    if len(composition_hosts) != 1:
+        raise ValueError("The shared composition theorem needs one paper workspace")
     sources = m["sources"]
     for row in rows:
         if not set(row["source_ids"]) <= sources.keys():
@@ -258,16 +262,21 @@ def lean_step_fold(step):
         f'<li><code>{escape(name)}</code></li>' for name in declarations
     )
     note = escape(step.get("support_note", "Only the listed reusable edge is compiled; source-specific adapters remain separate."))
+    link = ("../../../proofs/source-" + escape(step["support_item"]) + ".html"
+            if step.get("support_item") else "#gaussian-cloud-kernel-hybrid-telescope")
     return (
         '<details class="companion-lean"><summary>Lean support — compiled reusable edge</summary>'
         f'<p>{note}</p><ul>{links}</ul>'
-        '<p><a href="#gaussian-cloud-kernel-hybrid-telescope">Read the statement, mathematical proof and folded Lean source below ↓</a></p></details>'
+        f'<p><a href="{link}">Read the statement, mathematical proof and folded Lean source</a></p></details>'
     )
 
 
 def theorem_html(m, row, thm):
+    workspace = row
+    if row["id"] == m["composition"]["id"]:
+        workspace = next(case for case in m["cases"] if case.get("include_composition"))
     workspace_base = {
-        "workspace": row["id"],
+        "workspace": workspace["id"],
         "theorem": thm["id"],
     }
     step_fragments = []
@@ -353,7 +362,7 @@ def comparison_html(row):
         parents[edge["consumer"]].append(labels[edge["parent"]])
     nodes = "".join(
         f'<li id="source-{escape(node["id"])}"><h4>{escape(node["label"])}</h4>'
-        f'<p>Source: {escape(node["anchor"])}. Lean: open.</p>'
+        f'<p>Source: {escape(node["anchor"])}.</p>'
         f'<p>Source inputs: {escape("; ".join(parents[node["id"]]) or "source definition or background obligation")}</p></li>'
         for node in outline["nodes"]
     )
@@ -370,12 +379,12 @@ def nav(rel):
     return f'<nav class="reader-breadcrumb"><a href="{href_from(rel, samplewiki_navigation.PAPER_HOME)}">SampleWiki</a></nav>'
 
 
-def write(output, rel, title, body):
+def write(output, rel, title, body, *, description=None):
     styles = "".join(f'<link rel="stylesheet" href="{href_from(rel, "assets/" + name)}">'
                      for name in ("samplewiki-math-reader.css", "samplewiki-companions.css", samplewiki_navigation.STYLE_NAME))
     styles += f'<script defer src="{href_from(rel, "assets/" + samplewiki_navigation.SCRIPT_NAME)}"></script>'
     page = astis_site.page(title, rel, '<article class="companion-reader">' + nav(rel) + body + '</article>',
-                           active="SampleWiki", description=title + "; source-pinned proof route, local Lean work open.", extra_head=styles)
+                           active="SampleWiki", description=description or title + "; source-pinned proof route, local Lean work open.", extra_head=styles)
     page = source_lineage.canonical_shell(page, rel, output)
     page = samplewiki_navigation.inject_paper_directory(page, rel)
     if rel == HOME:
@@ -475,6 +484,11 @@ def gaussian_cloud_ledger_svg():
     return "\n".join(out) + "</svg>"
 
 
+def milestone_link(row):
+    return (f'<p><a href="../../../progress/milestones.html#{escape(row["slug"])}">'
+            'Milestones and iteration history</a></p>')
+
+
 def enrich_site(output):
     m = load(); validate_data(m)
     samplewiki_navigation.install_style(output)
@@ -486,9 +500,25 @@ def enrich_site(output):
     (assets / 'samplewiki-proof-delta.svg').write_text(proof_delta_svg(delta_model), encoding='utf-8')
     rows = [*m["cases"], m["composition"]]
     for row in rows:
-        body = (f'<header class="paper-reader-header"><h1>{escape(row.get("reader_label", row["title"]))}</h1>'
-                f'<p class="paper-subtitle">{escape(row.get("reader_summary", row["role"]))}</p>'
-                '<p class="companion-status">Main paper results remain open in Lean. Verified building blocks are listed separately below.</p></header>')
+        if row['id'] == gaussian_paper_reader.CASE:
+            source = m['sources'][row['source_ids'][0]]
+            body = gaussian_paper_reader.render(row, source, comparison_html(row), reader_prose)
+            write(output, BASE + row['slug'] + '.html', source['title'], body + milestone_link(row),
+                  description=row['reader_summary'])
+            continue
+        title = row['title']
+        if header := row.get('paper_header'):
+            source = m['sources'][row['source_ids'][0]]
+            title = source['title']
+            body = (f'<header class="paper-reader-header"><h1>{escape(title)}</h1>'
+                    f'<p>{escape(", ".join(source["authors"]))}</p>'
+                    f'<p class="paper-subtitle"><strong>{escape(header["question"])}</strong></p>'
+                    f'<p>{reader_prose(header["contribution"])}</p>'
+                    f'<p class="companion-status">{escape(header["lean_scope"])}</p></header>')
+        else:
+            body = (f'<header class="paper-reader-header"><h1>{escape(row.get("reader_label", row["title"]))}</h1>'
+                    f'<p class="paper-subtitle">{escape(row.get("reader_summary", row["role"]))}</p>'
+                    '<p class="companion-status">Main paper results remain open in Lean. Verified building blocks are listed separately below.</p></header>')
         body += (f'<nav class="paper-reading-nav" aria-label="Reading depth"><a href="#paper-main-results">1. Statements</a>'
                  f'<a href="#{escape(row["theorems"][0]["id"])}-proof">2. Proof route</a>'
                  '<a href="#paper-lean-progress">3. Verified work</a></nav>')
@@ -504,10 +534,13 @@ def enrich_site(output):
         if row.get("bookkeeping"):
             body += ('<details class="paper-section-ledger"><summary>Section 6: follow the recursive calls and accumulated errors</summary>'
                      + bookkeeping_html(row['bookkeeping']) + '</details>')
-        if len(row['theorems']) > 1:
+        further = [theorem_html(m, row, t) for t in row['theorems'][1:]]
+        if row.get('include_composition'):
+            combination = m['composition']
+            further.extend(theorem_html(m, combination, t) for t in combination['theorems'])
+        if further:
             body += ('<details class="paper-supporting-statements"><summary>Further source statements · '
-                     + str(len(row['theorems']) - 1) + '</summary>'
-                     + ''.join(theorem_html(m, row, t) for t in row['theorems'][1:]) + '</details>')
+                     + str(len(further)) + '</summary>' + ''.join(further) + '</details>')
         body += '</section>'
         body += ('<section id="paper-lean-progress" data-paper-publications="pending"><h2>3. Verified work</h2>'
                  '<p>No declaration-level publication is attached to this page yet. A source proof route is not a Lean verification.</p></section>')
@@ -515,7 +548,7 @@ def enrich_site(output):
                  + comparison_html(row)
                  + '<p><a href="proof-technology.html">Reusable prerequisites</a> · '
                  '<a href="proof-delta.html">What changes in the proof?</a></p></details>')
-        write(output, BASE + row['slug'] + '.html', row['title'], body)
+        write(output, BASE + row['slug'] + '.html', title, body + milestone_link(row))
     body = ('<header class="paper-reader-header"><h1>SampleWiki</h1>'
             '<p>The research directory has one home; papers and research problems are not separate libraries.</p></header>'
             f'<p><a href="{href_from(HOME, samplewiki_navigation.PAPER_HOME)}">Open SampleWiki →</a></p>')
@@ -635,6 +668,9 @@ def validate_site(output):
     for row in [*m['cases'], m['composition']]:
         path = output / (BASE + row['slug'] + '.html')
         text = path.read_text(encoding='utf-8') if path.exists() else ''
+        if row['id'] == gaussian_paper_reader.CASE:
+            errors.extend(gaussian_paper_reader.check(text, row))
+            continue
         expected_step_folds = 0
         for t in row['theorems']:
             expected_step_folds += sum(1 for s in t['steps'] if not s.get('compiled_support'))

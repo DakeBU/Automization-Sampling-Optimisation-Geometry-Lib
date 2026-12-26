@@ -13,6 +13,47 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parents[2]
 
 
+def check_spectral_example(page):
+    card = page.locator('#spectral')
+    card.locator(':scope > summary').click()
+    assert card.locator('mjx-container').count() and not card.locator('mjx-merror, [data-mjx-error]').count()
+    assert card.locator('pre:visible').count() == 0
+    for title, code in [('Exact Lean: isReversible_iff_isSelfAdjoint_markovL2Op',
+                         'theorem isReversible_iff_isSelfAdjoint_markovL2Op'),
+                        ('Lean: the Samplinglib heat bath meets the PaperLib criterion',
+                         '(randomScan_isReversible π).invariant')]:
+        toggle = card.get_by_text(title, exact=True)
+        toggle.click()
+        assert code in card.locator('pre:visible').inner_text()
+        assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
+        toggle.click()
+    card.locator(':scope > summary').click()
+
+
+def check_path_law_examples(page):
+    for id_, theorem in [('drift-tail', 'prob_ge_le'), ('step-moments', 'smallStepMoments_symmetric_step'),
+                         ('return-visits', 'markovChain_ae_frequently_mem_of_uniform_reach'),
+                         ('path-safety', 'finiteHorizonSafetyProb_const_ge_of_barrier'),
+                         ('step-variance', 'norman_variance_bound'), ('density-contraction', 'eLpNorm_rnDeriv_comp_le')]:
+        card = page.locator('#' + id_)
+        card.locator(':scope > summary').click()
+        assert card.locator('mjx-container').count() and not card.locator('mjx-merror, [data-mjx-error]').count()
+        assert card.locator('pre:visible').count() == 0
+        toggle = card.get_by_text('Exact Lean: ' + theorem, exact=True)
+        toggle.click()
+        assert 'theorem ' + theorem in card.locator('pre:visible').inner_text()
+        toggle.click()
+        if id_ == 'drift-tail':
+            card.get_by_text('Lean: check the drift hypotheses and apply the tail bound', exact=True).click()
+            assert 'K.HasGeometricDrift' in card.locator('pre:visible').inner_text()
+        elif id_ in ('path-safety', 'density-contraction'):
+            card.get_by_text('Lean: apply this to the actual kernel', exact=True).click()
+            expected = 'Kernel.deterministic' if id_ == 'path-safety' else 'randomScan_isReversible'
+            assert expected in card.locator('pre:visible').inner_text()
+        assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
+        card.locator(':scope > summary').click()
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--root', type=Path, default=ROOT / '_site')
@@ -45,6 +86,27 @@ def main() -> None:
                     assert page.locator('[data-resource-navigation="true"]').count() == 1
                     assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), rel
                     checked.append(rel)
+                page.goto(base + 'resources/paperlib-markov.html')
+                page.locator('summary', has_text='Why does the backward flux match?').click()
+                page.evaluate('() => MathJax.startup.promise')
+                assert page.locator('#reverse details[open] mjx-container').count() > 0
+                page.get_by_text('Exact Lean: flux', exact=True).click()
+                assert 'theorem flux' in page.locator('#reverse pre:visible').inner_text()
+                for suffix, name in (('DriftAnalysis/SymWalkSurvival', 'symWalkSurv_lower_bound'),
+                                     ('DriftAnalysis/NegativeDriftMGF', 'condExp_exp_mul_abs_le_of_tail_bound')):
+                    module = page.locator('#imports > details').filter(has=page.locator('summary', has_text=suffix))
+                    module.locator(':scope > summary').click()
+                    assert module.locator('mjx-container').count() and not module.locator('mjx-merror').count()
+                    assert module.locator('pre:visible').count() == 0
+                    module.get_by_text('Exact Lean: ' + name, exact=True).click()
+                    assert 'theorem ' + name in module.locator('pre:visible').inner_text()
+                    module.locator(':scope > summary').click()
+                check_spectral_example(page)
+                check_path_law_examples(page)
+                page.locator('summary', has_text='213 upstream modules').click()
+                page.get_by_label('Module or topic').fill('UniformHitting')
+                assert page.locator('[data-resource-entry]:visible').count() == 1
+                assert page.request.get(base + 'resources/data/paperlib-markov-source.zip').status == 200
                 page.goto(base + 'resources/forum/algorithms.html')
                 page.evaluate('() => MathJax.startup.promise')
                 assert page.locator('mjx-container').count() > 0
@@ -68,12 +130,15 @@ def main() -> None:
                 page.evaluate('() => MathJax.startup.promise')
                 assert page.locator('mjx-container').count() > 0
                 assert page.locator('mjx-merror, [data-mjx-error]').count() == 0
-                for name in ('index', 'optimisation', 'sampling', 'geometry', 'forum/algorithms'):
+                for name in ('index', 'optimisation', 'sampling', 'geometry', 'forum/algorithms', 'paperlib-markov'):
                     page.set_viewport_size({'width': 412, 'height': 915})
                     page.goto(base + 'resources/' + name + '.html')
                     page.evaluate('() => MathJax.startup.promise')
                     page.wait_for_timeout(400)
                     assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1'), name
+                    if name == 'paperlib-markov':
+                        check_spectral_example(page)
+                        check_path_law_examples(page)
                     page.screenshot(path=str(args.evidence / (name.replace('/', '-') + '-mobile.png')), full_page=True)
                 page.set_viewport_size({'width': 1440, 'height': 1000})
                 page.goto(base + 'resources/index.html')

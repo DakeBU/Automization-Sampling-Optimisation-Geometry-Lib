@@ -1,0 +1,92 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "§7.3 Lemma 7.2 proof, the reference initial-point law paragraph after Eq. (71), the displayed baseline shell estimate and the finite reference consequence. The source schedule and o(1) are excluded from this finite calculation.",
+  "namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell",
+  "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceShell.lean",
+  "signature": "theorem referenceLocation_measureReal_compl_shell_le (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let w := fun z : Ω × X ↦ Real.exp (-(∑ i : L, β i * H z.2 z.1 i))\n    let m := fun x : X ↦ ∫ ξ, w (ξ, x) ∂μ\n    let M := ∫ x, m x ∂γ\n    let Q := (μ.prod γ).withDensity (fun z ↦ ENNReal.ofReal (w z / M))\n    let refLoc := Q.map Prod.snd\n    let R : Set X := {x | ∀ j : L, ‖x j‖ / Real.sqrt n.val ∈ Set.Icc (3 / 4 : ℝ) (9 / 10)}\n    0 < γ.real R ∧\n      refLoc.real Rᶜ ≤ γ.real Rᶜ / γ.real R ∧\n      refLoc.real Rᶜ ≤ 2 * ((h : ℝ) + 1) * Real.exp (-(n.val : ℝ) / 150)",
+  "binder_audit": {
+    "SOURCE": [
+      "Positive n; h+1 blocks, baseline variance 2/3 and closed shell radii 3/4 and 9/10. The actual linear coefficient tilt and its position marginal are the Eq. (71) laws."
+    ],
+    "TYPING": [
+      "Finite Euclidean product Borel spaces; finite probability expressed by Measure.real."
+    ],
+    "STANDING": [
+      "The paper chooses depth and recursive weights as functions of n. This isolated finite bound works for arbitrary natural h and deterministic real weights β, since the envelope uses squares. It does not extend the asymptotic source schedule."
+    ],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Mass one, exact marginal, measurability, 0<γ(R) and positive normalizer, the shell plateau and global upper envelope, the baseline tail, exact ratio and the quantitative bound."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "body": "All lets up to Q are copied from the verified Eq. (71) statement. λ is Q.map Prod.snd, not an arbitrary withDensity probability. R is the source closed shell. Use the verified actual marginal equality inside the proof."
+  },
+  "source_regions": [
+    {
+      "id": "reference-position-law",
+      "locator": "§7.3 Eq. (70)–(71) and first sentence of reference initial-point law",
+      "status": "NODE",
+      "meaning": "The actual linear tilt has position law (m/𝔐)γ, with the same coefficient average m and normalizer."
+    },
+    {
+      "id": "shell-weight-envelope",
+      "locator": "Eq. (16) cutoff plateau, Definition 6.1 and §7.1 closed shell; §7.3 before Eq. (71) and reference initial-point paragraph",
+      "status": "NODE",
+      "meaning": "m≤m_* globally and equals m_* on the shell; consequently m_*γ(R)≤𝔐≤m_*."
+    },
+    {
+      "id": "baseline-shell",
+      "locator": "Definition 6.1 / §7.1 closed shell and §7.3 baseline paragraph after the ratio",
+      "status": "NODE",
+      "meaning": "S_j=(3/2)||x_j||² is chi-square with n degrees of freedom, and the normalized shell interval is [a0,b0]=[27/32,243/200]. For I(s)=(s−1−log s)/2 the two Chernoff tails give a union bound (h+1)(exp(−nI(a0))+exp(−nI(b0)))≤2(h+1)exp(−cn), where c is the minimum of the two positive rates."
+    },
+    {
+      "id": "denominator-positive",
+      "locator": "Denominator in §7.3 reference initial-point ratio",
+      "status": "SOURCE_GAP",
+      "meaning": "For the all-finite extension, derive positive shell mass directly from Gaussian full support and a nonempty open annulus in every block; no division by a totalized zero."
+    },
+    {
+      "id": "source-ratio",
+      "locator": "§7.3 end of first reference initial-point paragraph",
+      "status": "NODE",
+      "meaning": "Bounding the outside weighted integral by m_*γ(Rᶜ) and the denominator below by m_*γ(R) yields λ(Rᶜ)≤γ(Rᶜ)/γ(R)."
+    },
+    {
+      "id": "schedule-limit",
+      "locator": "§7.3 concluding o(1) of the reference initial-point paragraph",
+      "status": "EXCLUDED",
+      "reason": "The depth-growth schedule and explicit limit are separate from the exact finite measure comparison."
+    },
+    {
+      "id": "other-warm-steps",
+      "locator": "§7.3 conditional Gaussian coefficients and remaining normalization / TV comparison paragraphs",
+      "status": "EXCLUDED",
+      "reason": "No conditional coefficient shift or comparison to target or actual warm initialization."
+    }
+  ],
+  "source_edges": [
+    {
+      "parents": [
+        "reference-position-law",
+        "shell-weight-envelope",
+        "denominator-positive"
+      ],
+      "consumer": "source-ratio",
+      "use_site": "Reference initial-point law, normalize outside mass and divide by γ(R)>0."
+    }
+  ],
+  "alternative_implementation": "Lean uses the other side of the same envelope: 𝔐≤m_* implies the density is ≥1 on the shell. Thus λ(R)≥γ(R) and λ(Rᶜ)≤γ(Rᶜ), which implies the source ratio because 0<γ(R)≤1, and gives the companion Eq. (53) finite bound with explicit rate 1/150 directly. This reuse and stronger implementation step are not source edges in §7.3.",
+  "reuse_search": [
+    "Samplinglib verified actual Eq. (71) marginal, exact m envelope and plateau, and Eq. (53) on the same γ and R; no reference-shell estimate in the library or active cells.",
+    "Pinned Mathlib Gaussian absolute continuity, finite products of positive-open measures, measure complement identities, real/extended integral conversion for withDensity.",
+    "Live PR scope: #403 predecessor, #404/#405 Bench, #385 separate Gaussian affinity; no competing reference-shell result."
+  ],
+  "truth_boundary": "Reference position marginal only. No conditional coefficient shift, nonlinear target or actual initializer, joint comparison, query lower bound, or asymptotic schedule claim."
+}

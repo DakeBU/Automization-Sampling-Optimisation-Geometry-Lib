@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Probability.StdGaussianQuadraticMGF.integrable_exp_mul_norm_sq_and_integral_stdGaussian",
+      "title": "The exact squared-norm exponential moment of a standard Gaussian",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.E53",
+          "label": "Zhou–Suzuki, §6.2 before Eq. (53)",
+          "scope": "Shared standardized moment; the actual block scaling and tail are separate."
+        },
+        {
+          "url": "https://arxiv.org/html/2602.01338v1#A2.SS2",
+          "label": "High-accuracy sampling, Appendix B.2, Lemmas B.5–B.6",
+          "scope": "The smooth centered bound used by the SPHMC arc proof is a consequence, not the exact-moment statement."
+        }
+      ],
+      "tests": [
+        "lake build Tests.StdGaussianQuadraticMGF"
+      ],
+      "boundary": "Only the normalized standard-Gaussian moment. This is not a law for the paper's unscaled variance-2/3 block, a Chernoff tail, a shell probability, the warm-start comparison, or the SPHMC estimator bound.",
+      "assumptions": [
+        "The Gaussian is the actual standard Gaussian, with identity covariance; a general centered Gaussian is not assumed to satisfy this formula without scaling.",
+        "The real parameter t is strictly below 1/2 and may be negative. This ensures 1/2−t is positive in the scalar Gaussian integral.",
+        "The Borel measurable structure is the one induced by the norm topology. Dimension zero is allowed, with the empty product equal to one."
+      ],
+      "statement": "For a finite-dimensional real inner-product space E with its Borel structure, let Z have the standard Gaussian law on E. For every real t < 1/2, the variable exp(t‖Z‖²) is integrable and its expectation is (1−2t) raised to −dim(E)/2.",
+      "formula": "\\mathbb E e^{t\\|Z\\|^2}=(1-2t)^{-\\dim(E)/2},\\qquad e^{t\\|Z\\|^2}\\in L^1,\\quad t<\\tfrac12.",
+      "reader_note": "The same normalization supports opposite tail directions: a positive t controls large squared norms, while a negative t controls small ones. Neither tail estimate is part of this theorem.",
+      "steps": [
+        {
+          "title": "Integrate the weighted scalar Gaussian density",
+          "text": "For one standard normal coordinate, multiplying the density by the exponential changes the coefficient of the squared coordinate from 1/2 to 1/2−t. Because the new coefficient is positive, the weighted density is integrable. Evaluating its Gaussian integral leaves the reciprocal square root of 1−2t.",
+          "formula": "\\frac{1}{\\sqrt{2\\pi}}\\int_{\\mathbb R}e^{-(1/2-t)u^2}\\,du=\\frac{1}{\\sqrt{2\\pi}}\\sqrt{\\frac{\\pi}{1/2-t}}=\\frac{1}{\\sqrt{1-2t}}.",
+          "lean": "Rewrite the actual Gaussian as its density against Lebesgue measure. The scalar integrability proof uses the positive quadratic coefficient; integral_gaussian gives the exact integral."
+        },
+        {
+          "title": "Factor the exponential in orthonormal coordinates",
+          "text": "The standard Gaussian is obtained from independent standard coordinates in an orthonormal basis. Parseval's identity makes its squared norm the sum of their squares. The exponential of that finite sum is the product of the scalar exponentials, which are integrable under their corresponding factors.",
+          "formula": "\\left\\|\\sum_{i=1}^{d}u_i e_i\\right\\|^2=\\sum_{i=1}^{d}u_i^2,\\qquad e^{t\\sum_i u_i^2}=\\prod_{i=1}^{d}e^{t u_i^2}.",
+          "lean": "The measurable basis map realizes stdGaussian as a pushforward. Orthogonality and Real.exp_sum turn the exponential into an integrable product."
+        },
+        {
+          "title": "Multiply the scalar integrals",
+          "text": "Finite product integration now gives one copy of the scalar expectation per coordinate. The dimension is the number of basis vectors, and no extra condition is needed when there are none.",
+          "formula": "\\mathbb E\\prod_{i=1}^d e^{t U_i^2}=\\prod_{i=1}^d\\mathbb E e^{t U_i^2}=\\left(\\frac1{\\sqrt{1-2t}}\\right)^d.",
+          "lean": "integrable_map_measure transfers integrability to the actual Gaussian, and integral_map and integral_fintype_prod_eq_pow transfer and evaluate the integral."
+        }
+      ],
+      "lean_statement": "Both integrability and the real integral identity are returned. The right side uses a natural power of the reciprocal positive square root, with the exponent Module.finrank ℝ E.",
+      "lean_proof": "The positive one-dimensional Gaussian density calculation and finite independent product proof are in the shared module; there is no hidden distribution or moment hypothesis.",
+      "astis_dependencies": [],
+      "mathlib_dependencies": [
+        "ProbabilityTheory.stdGaussian",
+        "ProbabilityTheory.integral_gaussianReal_eq_integral_smul",
+        "integrable_exp_neg_mul_sq",
+        "integral_gaussian",
+        "MeasureTheory.Integrable.fintype_prod",
+        "MeasureTheory.integral_fintype_prod_eq_pow"
+      ],
+      "dependency_notes": "The density/product argument is adapted from the private SPHMC proof, not an import of an algorithm module. The actual call from the public SPHMC proof is a separate integration step; the downstream normalized block adapter is also separate."
+    }
+  ]
+}

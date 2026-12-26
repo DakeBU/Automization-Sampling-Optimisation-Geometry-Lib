@@ -1,0 +1,110 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "kind": "theorem",
+      "title": "The microscopic block of the reflected PBPS step",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E7",
+          "label": "Appendix B.1, second equality of (B.7)",
+          "scope": "The observable of the same reflected transition after the microscopic decomposition."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E6",
+          "label": "Appendix B.1, (B.1)–(B.3) and (B.6)",
+          "scope": "Conditional projection, block conventions, and the decomposition of the half-turn."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.E9",
+          "label": "Proposition A.2, (A.9)",
+          "scope": "The retained-coordinate half-turn induced by the endpoint law of Algorithm 1."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualMicroscopicBlock"
+      ],
+      "assumptions": [
+        "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\).",
+        "Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\) and a state-independent \\(0<\\rho<1\\). The conditional position law is \\(q_y(du)\\propto e^{-V(u)-\\|u-y\\|^2/(2\\eta)}du\\). Algorithm 1 draws the reference from this law and the momentum from the standard Gaussian independently. Appendix A.1 constructs the event times with independent unit exponential clocks in (A.1)–(A.2)."
+      ],
+      "statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\), where \\(X\\) has density proportional to \\(e^{-V}\\) and \\(G\\) is an independent standard Gaussian. On real \\(L^2(J)\\), let \\(P\\) be conditional expectation given the second coordinate, \\(H\\) the actual time-\\(\\pi\\) half-turn with this coordinate held fixed, and \\(U\\) pullback by \\((x,y)\\mapsto(x,2x-y)\\). Put \\(Q=I-P\\) and \\(D=QHQ\\). The half-turn satisfies \\(HP=PH=P\\). The operator \\(D=H-P\\) is self-adjoint, agrees with \\(H\\) on \\(\\ker P\\), and vanishes on \\(\\operatorname{ran}P\\). For the observable operator \\(C\\) induced by the reflected transition (3.11), the second factorization in (B.7) holds. If \\(Pf=0\\), then \\(P(Hf)=0\\), \\(\\|Df\\|\\leq\\|f\\|\\), and the following one-step bound holds.",
+      "lean_statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\), where \\(X\\) has density proportional to \\(e^{-V}\\) and \\(G\\) is an independent standard Gaussian. On real \\(L^2(J)\\), let \\(P\\) be conditional expectation given the second coordinate, \\(H\\) the actual time-\\(\\pi\\) half-turn with this coordinate held fixed, and \\(U\\) pullback by \\((x,y)\\mapsto(x,2x-y)\\). Put \\(Q=I-P\\) and \\(D=QHQ\\). The half-turn satisfies \\(HP=PH=P\\). The operator \\(D=H-P\\) is self-adjoint, agrees with \\(H\\) on \\(\\ker P\\), and vanishes on \\(\\operatorname{ran}P\\). For the observable operator \\(C\\) induced by the reflected transition (3.11), the second factorization in (B.7) holds. If \\(Pf=0\\), then \\(P(Hf)=0\\), \\(\\|Df\\|\\leq\\|f\\|\\), and the following one-step bound holds.",
+      "formula": "\\begin{aligned} C&=U[P+(1-\\rho)D],\\\\ Cf&=(1-\\rho)U(Hf),\\qquad \\|Cf\\|\\leq(1-\\rho)\\|f\\|\\quad(Pf=0).\\end{aligned}",
+      "boundary": "The factor \\(1-\\rho\\) applies to inputs with zero conditional mean given the second coordinate. Reflection can create a macroscopic component in the output. Theorem 3.5 still requires estimates that couple the two components and control repeated steps. Accuracy and expected work for the implemented sampler remain open.",
+      "steps": [
+        {
+          "title": "Keep the conditional mean fixed",
+          "text": "For each \\(f\\in L^2(J)\\), (B.1) gives the representative \\(b(x,y)=\\int f(u,y)\\,q_y(du)\\) of \\(Pf\\). With \\(y\\) fixed this function is constant as \\(x\\) varies. Integrating it against the time-\\(\\pi\\) endpoint law of the half-turn therefore returns its value for \\(J\\)-almost every starting pair.",
+          "formula": "(HPf)(x,y)=\\int b(u,y)\\,H_y(x,du)=b(x,y)=(Pf)(x,y)\\quad J\\text{-a.e.}",
+          "detail": "Lean first proves that the displayed representative belongs to the same square-integrable class as the projection. It then uses the actual half-turn integral formula on that representative. The last equality of classes follows from equality almost everywhere.",
+          "lean": "  have hAP : A ∘L projY = projY := by\n    ext f : 1\n    let b : E × E → ℝ := fun z => ∫ u, f (u, z.2) ∂q z.2\n    have hb : (projY f : E × E → ℝ) =ᵐ[J] b := hProj f\n    have hm : MemLp b 2 J := (memLp_congr_ae hb).mp (Lp.memLp _)\n    have he : hm.toLp b = projY f := Lp.ext (hm.coeFn_toLp.trans hb.symm)\n    have ha := (hA b hm).2\n    rw [he] at ha\n    apply Lp.ext\n    filter_upwards [ha, hb] with z hAz hPz\n    change A (projY f) z = projY f z\n    rw [hAz, hPz]\n    simp [b, measureReal_def]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean",
+            "source_raw_sha256": "3e06f992acab5555a6974f2067841ddeacf449e938a53e2ed99d21b25a7588dd",
+            "exact_code_raw_sha256": "66c395c8c42ea66f51ec68e976215d5d512a0fc07eb6c11845cb9b8941a18cf6",
+            "start_line": 162,
+            "end_line": 174
+          }
+        },
+        {
+          "title": "Take the adjoint of the projection identity",
+          "text": "Conditional expectation in real \\(L^2(J)\\) is the orthogonal projection onto the classes measurable in \\(y\\). It is self-adjoint and idempotent. The half-turn is self-adjoint by its conditional detailed balance. Taking adjoints of \\(HP=P\\) thus reverses the product.",
+          "formula": "P^*=P,\\qquad P^2=P,\\qquad PH=(HP)^*=P.",
+          "detail": "The projection is represented by conditional expectation into the closed subspace followed by its inclusion. The adjoint-of-composition lemma changes the order of exactly these two operators.",
+          "lean": "  have hp : IsSelfAdjoint projY ∧ projY ∘L projY = projY := by\n    let m : MeasurableSpace (E × E) := MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)\n    let _ : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    let : Fact (m ≤ Prod.instMeasurableSpace) := ⟨measurable_snd.comap_le⟩\n    exact ⟨isSelfAdjoint_starProjection (lpMeas ℝ ℝ m 2 J),\n      (lpMeas ℝ ℝ m 2 J).isIdempotentElem_starProjection⟩\n  have hPA : projY ∘L A = projY := by\n    have h := congrArg (fun L : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J => L.adjoint) hAP\n    simpa only [ContinuousLinearMap.adjoint_comp, hp.1.adjoint_eq, hAself.adjoint_eq] using h\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean",
+            "source_raw_sha256": "3e06f992acab5555a6974f2067841ddeacf449e938a53e2ed99d21b25a7588dd",
+            "exact_code_raw_sha256": "75daef93eebaab6f348158052fe54f6cdfaf6754ab5f5d98baaa68520dd23dbf",
+            "start_line": 175,
+            "end_line": 183
+          }
+        },
+        {
+          "title": "Identify the block and the full transition",
+          "text": "Expand \\((I-P)H(I-P)\\) and use both projection identities. On a vector in the range of \\(P\\), the right-hand \\(Q\\) gives zero. On a vector in its kernel, \\(P(Hf)=Pf=0\\), so the restriction equals \\(H\\). This proves the extension by zero. Substituting \\(H=P+D\\) in the conditional mixture gives the second equality of (B.7).",
+          "formula": "\\begin{aligned}D&=H-PH-HP+PHP=H-P,\\\\ \\rho P+(1-\\rho)H&=P+(1-\\rho)D.\\end{aligned}",
+          "detail": "The code expands the operator product without interchanging its factors. Self-adjointness of D follows from the difference H−P. The inherited observable formula keeps U on the left of the mixture.",
+          "lean": "  have hD : D = A - projY := by\n    change (1 - projY) * A * (1 - projY) = A - projY\n    change A * projY = projY at hAP\n    change projY * A = projY at hPA\n    have hPP : projY * projY = projY := hp.2\n    rw [sub_mul, one_mul, hPA, mul_sub, mul_one, sub_mul, hAP, hPP, sub_self, sub_zero]\n  have hblock : C = U.toContinuousLinearMap ∘L (projY + (1 - ρ) • D) := by\n    rw [hCB, hD]\n    congr 1\n    module\n  refine ⟨hAP, hPA, hD, hD ▸ hAself.sub hp.1, hblock, ?_, hdensity⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean",
+            "source_raw_sha256": "3e06f992acab5555a6974f2067841ddeacf449e938a53e2ed99d21b25a7588dd",
+            "exact_code_raw_sha256": "b1383bc3fdb92512844fd2e1457590667559cfabb8664e37fd62d47ae7b0c1b5",
+            "start_line": 184,
+            "end_line": 194
+          }
+        },
+        {
+          "title": "Estimate a microscopic input",
+          "text": "Take \\(f\\) with \\(Pf=0\\). The conditional mixture sends it to \\((1-\\rho)Hf\\). The last operation on observables is the isometric pullback \\(U\\), so the norm of the output equals the norm before this pullback. Use the contraction of \\(H\\) and \\(0<\\rho<1\\).",
+          "formula": "\\|Cf\\|=(1-\\rho)\\|Hf\\|\\leq(1-\\rho)\\|f\\|,\\qquad Pf=0.",
+          "detail": "Lean first applies PH=P to f and identifies Df with Hf. It then uses the operator norm of H and the norm-preserving identity for the actual reflection. In the code A denotes this half-turn H.",
+          "lean": "  intro f hf\n  have hclosed : projY (A f) = 0 := (congrArg (fun L : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J => L f) hPA).trans hf\n  have hDf : D f = A f := by simp [hD, hf]\n  have hn : ‖D f‖ ≤ ‖f‖ := by\n    rw [hDf]\n    exact (A.le_opNorm f).trans ((mul_le_mul_of_nonneg_right hAnorm (norm_nonneg f)).trans_eq (one_mul _))\n  refine ⟨hclosed, hDf, hn, ?_⟩\n  rw [hblock, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,\n    U.norm_map, add_apply, hf, zero_add, smul_apply,\n    norm_smul, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hρlt.le)]\n  exact mul_le_mul_of_nonneg_left hn (sub_nonneg.mpr hρlt.le)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean",
+            "source_raw_sha256": "3e06f992acab5555a6974f2067841ddeacf449e938a53e2ed99d21b25a7588dd",
+            "exact_code_raw_sha256": "b4057a8383f84220184ff926f14985eae407ccb3cb70490fb21e6183ae923b90",
+            "start_line": 195,
+            "end_line": 205
+          }
+        }
+      ],
+      "lean_proof": "Evaluate the half-turn on an explicit second-coordinate representative, take adjoints, expand the complementary compression, then use the isometry of reflection on microscopic inputs.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity.actual_one_step_density"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.memLp_congr_ae",
+        "MeasureTheory.Lp.ext",
+        "isSelfAdjoint_starProjection",
+        "Submodule.isIdempotentElem_starProjection",
+        "ContinuousLinearMap.adjoint_comp",
+        "ContinuousLinearMap.le_opNorm",
+        "LinearIsometry.norm_map"
+      ]
+    }
+  ]
+}

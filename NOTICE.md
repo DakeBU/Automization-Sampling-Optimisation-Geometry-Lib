@@ -1,5 +1,21 @@
 # Notices
 
+## PaperLib Markov-chain compatibility package
+
+The Markov-chain modules and original source archive in
+[`integrations/paperlib-markov`](integrations/paperlib-markov/README.md) come from
+[The PaperLib contributors, Google DeepMind formal-papers](https://github.com/google-deepmind/formal-papers/tree/e40841e338ca701766205118b02a9f4339ceef94/PaperLib/Probability/MarkovChain),
+Apache-2.0. See the [upstream license](integrations/paperlib-markov/upstream/LICENSE),
+[changed files](integrations/paperlib-markov/compatibility.json), and the separately
+attributed [partial time-reversal adaptation](proof-attempts/paperlib-markov/README.md).
+Unchanged files retain their upstream notices; adaptations identify the changes.
+Downstream users should preserve provenance and distribute the applicable license.
+No upstream endorsement or ASTIS ownership of these results is implied.
+
+The two DriftAnalysis modules use the [Tau Ceti contributors’ quadratic exponential bounds](https://github.com/TauCetiProject/TauCeti/blob/d91980bdc255e6e50506be147ad9bcb88eb9fcc0/TauCeti/Analysis/SpecialFunctions/Exp/QuadraticBound.lean).
+Their source is unchanged at the TauCeti revision in the PaperLib lock and
+retains its copyright notice and [separate Apache-2.0 license](integrations/paperlib-markov/support/LICENSE).
+
 ## Textbook and Blueprint website
 
 - Sinho Chewi, *Log-Concave Sampling*

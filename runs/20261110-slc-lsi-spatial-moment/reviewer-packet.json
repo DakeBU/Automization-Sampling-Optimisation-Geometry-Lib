@@ -1,0 +1,280 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-5155a4b652440209",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "/root",
+    "blind_decoder": "/root/anonymous_20261110_k",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "slc-lsi-complexity-2026",
+    "anchor": "§6.1 after Eq. (51) and Definition 6.1; §7 shell bound following Eq. (71)",
+    "original_text": "Faithful scoped restatement of the paragraph after Eq. (51) and the shell comparison after Eq. (71). With the actual degree tensors, literal radial factors C_i of Eq. (16), and zero-extended fields H_i^Ξ, fix a positive integer dimension n, finite depth h, and deterministic level weights β_i. For the original unconditioned coefficient Gaussian μ_n, define m(x)=E_{Ξ~μ_n} exp(−∑_i β_i H_i^Ξ(x)). With v_i=∑_p a_{i,p}², set m_*=exp((n/2)∑_i β_i² v_i). Let γ_n be the centered Gaussian of covariance (2/3)I on the (h+1)n spatial coordinates. Let R be the closed shell where every block has normalized radius in [3/4,9/10]. Then m is continuous and integrable under γ_n, R is measurable, 1≤m(x)≤m_* everywhere and m=m_* on R. The spatial integral M=∫m dγ_n satisfies 1≤M≤m_* and m_* γ_n(R)≤M. Continuity/integrability and M≥1 elaborate the stated range and integral bounds; the exact coefficients, fields and shell are unchanged. This does not exchange the integrals in Eq. (70), normalize Eq. (71), or prove a nonlinear mass or query bound.",
+    "text_sha256": "4347827f5c6aa57b07998f458122f99cf2983e6a475079aa5f64ee438152b023"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope",
+    "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/SpatialMoment.lean",
+    "statement": "let g := fun (n : ℕ+) (h : ℕ) (i : Fin (h + 1))\n    (p : {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    (u : Fin (h - i.val + 1) → EuclideanSpace ℝ (Fin n.val))\n    (ξ : EuclideanSpace ℝ\n      ((Fin p.val × (Σ j : Fin (h - i.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)) ↦\n  let S : ℕ := ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n  let a : ℝ := 1 / ((p.val : ℝ) ^ 4 * (S : ℝ) ^ 2 *\n    Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S)))\n  Real.sqrt n.val * a * ∑ c, ξ c * ∏ s, u s.2.1 (c s)\n;\n∀ (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ),\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, g n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let m := fun x : X ↦ ∫ ξ, Real.exp (-(∑ i : L, β i * H x ξ i)) ∂μ\n    let mStar := Real.exp ((n.val : ℝ) * (∑ i : L, β i ^ 2 * ∑ p : P, (a i p) ^ 2) / 2)\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let R : Set X := {x | ∀ j : L, ‖x j‖ / Real.sqrt n.val ∈ Set.Icc (3 / 4 : ℝ) (9 / 10)}\n    let M := ∫ x, m x ∂γ\n    Continuous m ∧ Integrable m γ ∧ MeasurableSet R ∧\n      (∀ x, m x ∈ Set.Icc (1 : ℝ) mStar) ∧ Set.EqOn m (fun _ ↦ mStar) R ∧\n      M ∈ Set.Icc (1 : ℝ) mStar ∧ mStar * γ.real R ≤ M",
+    "statement_sha256": "0aaf654c00b5fd9838070a323be738f531677368d2f7b3de826dec5c52f176b1",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "For every positive integer n, every nonnegative integer h, and every real family β = (β_i)_{i∈L}, where L = {0,…,h}, make the following definitions. Write [m] = {0,…,m−1}, let U = 2^{64(h+1)} and Q = 2^{74(h+1)}, and let P = {p∈ℕ : p is even and 4 ≤ p ≤ U}. The block-input space is X = (ℝ^n)^L.\n\nFor each i∈L put d_i = h−i+1, T_i = {(j,t) : j∈[d_i], t∈[Q^j]}, and S_i = ∑_{j∈[d_i]} Q^j. For p∈P let D_{i,p} = [p] × T_i, C_{i,p} = {k : D_{i,p} → [n]}, E_{i,p} = ℝ^{C_{i,p}}, and\na_{i,p} = 1/(p^4 S_i^2 √(d_i log(2 U S_i))).\nFor a family u = (u_j)_{j∈[d_i]} of vectors in ℝ^n and z∈E_{i,p}, define the real scalar\ng_{i,p}(u,z) = √n a_{i,p} ∑_{k∈C_{i,p}} z_k ∏_{(r,(j,t))∈D_{i,p}} (u_j)_{k(r,(j,t))}.\nThe contraction also has parameters n and h, and log is the natural logarithm.\n\nLet ρ(t) = exp(−1/t) if t>0 and ρ(t) = 0 otherwise. Define\nχ(r) = [ρ(r−13/20)/(ρ(r−13/20)+ρ(7/10−r))] · [ρ(1−r)/(ρ(1−r)+ρ(r−19/20))].\nFor x∈X the tail at level i consists of x_{i+j}, j∈[d_i]. Put c_i(x) = ∏_{j∈[d_i]} χ(‖x_{i+j}‖₂/√n). Given a tuple z = (z_p)_{p∈P} with z_p∈E_{i,p}, define F_i(x,z) = 0 if any x_{i+j} is the zero vector; otherwise define\nF_i(x,z) = c_i(x) ∑_{p∈P} g_{i,p}((x_{i+j}/‖x_{i+j}‖₂)_{j∈[d_i]}, z_p).\n\nLet Ω be the real Euclidean space with coordinate set {(i,p,k) : i∈L, p∈P, k∈C_{i,p}}. For ξ∈Ω let ξ_{i,p} = (ξ_{i,p,k})_{k∈C_{i,p}} be its block in E_{i,p}, without rescaling. Set H_i(x,ξ) = F_i(x,(ξ_{i,p})_{p∈P}). Let μ be the centered standard Gaussian measure on Ω (identity covariance) and define\nm(x) = ∫_Ω exp(−∑_{i∈L} β_i H_i(x,ξ)) dμ(ξ),\nm_* = exp((n/2) ∑_{i∈L} β_i^2 ∑_{p∈P} a_{i,p}^2).\nOn X let γ be the independent product over the levels of the Gaussian measure on ℝ^n with independent centered real coordinates of variance 2/3. Define\nR = {x∈X : for every j∈L, 3/4 ≤ ‖x_j‖₂/√n ≤ 9/10},\nM = ∫_X m(x) dγ(x).\nBoth integrals are Bochner integrals.\n\nThen m is continuous on X in its product topology and integrable with respect to γ, and R is measurable. For every x∈X, 1 ≤ m(x) ≤ m_*, and for every x∈R, m(x) = m_*. Moreover, 1 ≤ M ≤ m_* and m_* γ(R) ≤ M, where γ(R) denotes the real value of the measure of R.",
+    "text_sha256": "95a488fefe64cfb17a16459cdf19c954d8e147dcbc25b80f350cbd76dc4da284",
+    "decoder": "/root/anonymous_20261110_k",
+    "decoder_packet_sha256": "d3df0dc81a275578b066e809e944e3b8a53e22b69b9611c34602378c673f00cc",
+    "decoder_run_sha256": "a5747c24a9841c4bc8efdabe01d6ce3512a706e93fe8021a98dc02dd8addb2ff",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "b586401832cc8848562993b609b61bab84ae9f061375604b1171abbce3811e6e",
+  "candidate_publication_context": {
+    "file": "7f59e924698b6e0e211da572a6a86269c15461a5dc4dafbe024f8c6d0ca0ca67",
+    "current_lean_module": "/-\nCopyright (c) 2026 Samplinglib contributors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\n-/\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF\n\nopen MeasureTheory ProbabilityTheory\nopen scoped BigOperators Classical\nopen AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree\n\n/-!\n# The actual spatial linear Gaussian moment\n\nZhou–Suzuki, arXiv:2611.05813v1 (CC BY 4.0), after Eq. (51), Definition 6.1,\nand the shell estimate for the spatial marginal after Eq. (71). The inner\nexpectation is under the original coefficient law. This module does not\ninterchange the integrals in Eq. (70) or construct the joint tilted law.\n-/\n\nnamespace AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment\n\nopen RadialEnvelope WeightedRadialMGF\n\n/-- The coefficient expectation has its bounded continuous spatial envelope.\nIts integral against the actual spatial Gaussian is positive and bounds\nthe contribution of the good shell. -/\ntheorem linearMoment_spatialEnvelope (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let m := fun x : X ↦ ∫ ξ, Real.exp (-(∑ i : L, β i * H x ξ i)) ∂μ\n    let mStar := Real.exp ((n.val : ℝ) * (∑ i : L, β i ^ 2 * ∑ p : P, (a i p) ^ 2) / 2)\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let R : Set X := {x | ∀ j : L, ‖x j‖ / Real.sqrt n.val ∈ Set.Icc (3 / 4 : ℝ) (9 / 10)}\n    let M := ∫ x, m x ∂γ\n    Continuous m ∧ Integrable m γ ∧ MeasurableSet R ∧\n      (∀ x, m x ∈ Set.Icc (1 : ℝ) mStar) ∧ Set.EqOn m (fun _ ↦ mStar) R ∧\n      M ∈ Set.Icc (1 : ℝ) mStar ∧ mStar * γ.real R ≤ M := by\n  intro L X P B C E degree S a χ tail c field Ω H μ m mStar γ R M\n  let v := fun i : L ↦ ∑ p : P, (a i p) ^ 2\n  let V := fun x : X ↦ (n.val : ℝ) * ∑ i : L, β i ^ 2 * (c x i) ^ 2 * v i\n  let Vstar := (n.val : ℝ) * ∑ i : L, β i ^ 2 * v i\n  have hmEq (x : X) : m x = Real.exp (V x / 2) :=\n    (weightedRadialLevels_gaussian_mgf n h β x).2.2\n  have hCutCont (i : L) : Continuous (fun x : X ↦ c x i) :=\n    (radialCutoff_continuous_mem_Icc_eq_one n h i).1\n  have hCutRange (x : X) (i : L) : c x i ∈ Set.Icc (0 : ℝ) 1 :=\n    (radialCutoff_continuous_mem_Icc_eq_one n h i).2.1 x\n  have hCutOne (x : X) (hx : x ∈ R) (i : L) : c x i = 1 := by\n    apply (radialCutoff_continuous_mem_Icc_eq_one n h i).2.2 x\n    intro j\n    have hj := hx ⟨i.val + j.val, by omega⟩\n    exact ⟨le_trans (by norm_num) hj.1, le_trans hj.2 (by norm_num)⟩\n  have hVcont : Continuous V := by\n    refine continuous_const.mul (continuous_finsetSum Finset.univ fun i _ ↦ ?_)\n    exact (continuous_const.mul ((hCutCont i).pow 2)).mul continuous_const\n  have hmCont : Continuous m := by\n    rw [show m = (fun x ↦ Real.exp (V x / 2)) from funext hmEq]\n    exact Real.continuous_exp.comp (hVcont.div_const 2)\n  have hn : 0 ≤ (n.val : ℝ) := Nat.cast_nonneg _\n  have hv (i : L) : 0 ≤ v i := Finset.sum_nonneg (fun p _ ↦ sq_nonneg (a i p))\n  have hV0 (x : X) : 0 ≤ V x :=\n    mul_nonneg hn (Finset.sum_nonneg fun i _ ↦\n      mul_nonneg (mul_nonneg (sq_nonneg _) (sq_nonneg _)) (hv i))\n  have hVle (x : X) : V x ≤ Vstar := by\n    apply mul_le_mul_of_nonneg_left _ hn\n    apply Finset.sum_le_sum\n    intro i _\n    have hc := hCutRange x i\n    have hc2 : (c x i) ^ 2 ≤ 1 := by\n      rw [pow_two]\n      exact mul_le_one₀ hc.2 hc.1 hc.2\n    calc\n      β i ^ 2 * (c x i) ^ 2 * v i ≤ β i ^ 2 * 1 * v i :=\n        mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hc2 (sq_nonneg _)) (hv i)\n      _ = β i ^ 2 * v i := by rw [mul_one]\n  have hmRange (x : X) : m x ∈ Set.Icc (1 : ℝ) mStar := by\n    rw [hmEq x]\n    refine ⟨?_, Real.exp_le_exp.mpr (div_le_div_of_nonneg_right (hVle x) (by norm_num))⟩\n    simpa only [Real.exp_zero] using\n      (Real.exp_le_exp.mpr (div_nonneg (hV0 x) (by norm_num : (0 : ℝ) ≤ 2)))\n  have hmShell : Set.EqOn m (fun _ ↦ mStar) R := by\n    intro x hx\n    have hvEq : V x = Vstar := by\n      apply congrArg ((n.val : ℝ) * ·)\n      refine Finset.sum_congr rfl (fun i _ ↦ ?_)\n      rw [hCutOne x hx i, one_pow, mul_one]\n    rw [hmEq x, hvEq]\n  have hR : MeasurableSet R := by\n    have hr (j : L) : Continuous (fun x : X ↦ ‖x j‖ / Real.sqrt n.val) :=\n      (continuous_apply j).norm.div_const _\n    rw [show R = ⋂ j : L,\n      (fun x : X ↦ ‖x j‖ / Real.sqrt n.val) ⁻¹' Set.Icc (3 / 4 : ℝ) (9 / 10) by\n      ext x\n      simp [R]]\n    exact MeasurableSet.iInter (fun j ↦ (hr j).measurable measurableSet_Icc)\n  let ν : Measure (EuclideanSpace ℝ (Fin n.val)) :=\n    (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n  let _ : IsProbabilityMeasure ν :=\n    Measure.isProbabilityMeasure_map (WithLp.measurable_toLp 2 (Fin n.val → ℝ)).aemeasurable\n  let _ : IsProbabilityMeasure γ :=\n    show IsProbabilityMeasure (Measure.pi fun _ : L ↦ ν) from inferInstance\n  have hmInt : Integrable m γ :=\n    Integrable.of_bound hmCont.aestronglyMeasurable mStar\n      (Filter.Eventually.of_forall fun x ↦ by\n        rw [Real.norm_of_nonneg (zero_le_one.trans (hmRange x).1)]\n        exact (hmRange x).2)\n  have hMRange : M ∈ Set.Icc (1 : ℝ) mStar := by\n    refine ⟨?_, ?_⟩\n    · simpa only [M, integral_const, probReal_univ, one_smul] using\n        integral_mono (integrable_const (μ := γ) (1 : ℝ)) hmInt (fun x ↦ (hmRange x).1)\n    · simpa only [M, integral_const, probReal_univ, one_smul] using\n        integral_mono hmInt (integrable_const (μ := γ) mStar) (fun x ↦ (hmRange x).2)\n  let g := R.indicator (fun _ : X ↦ mStar)\n  have hgInt : Integrable g γ := (integrable_const mStar).indicator hR\n  have hgLe (x : X) : g x ≤ m x := by\n    by_cases hx : x ∈ R\n    · simp only [g, Set.indicator_of_mem hx, hmShell hx, le_refl]\n    · simp only [g, Set.indicator_of_notMem hx]\n      exact zero_le_one.trans (hmRange x).1\n  have hShellM : mStar * γ.real R ≤ M := by\n    have h := integral_mono hgInt hmInt hgLe\n    rw [show (∫ x, g x ∂γ) = mStar * γ.real R by\n      simpa only [g, smul_eq_mul, mul_comm] using integral_indicator_const (μ := γ) mStar hR] at h\n    exact h\n  exact ⟨hmCont, hmInt, hR, hmRange, hmShell, hMRange, hShellM⟩\n\nend AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "id": "slc-lsi-complexity-2026",
+      "url": "https://arxiv.org/html/2611.05813v1#S6.E51",
+      "anchor": "§6.1 Definition 6.1 and immediately after Eq. (51); §7 shell comparison after Eq. (71)",
+      "edition": "arXiv:2611.05813v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Huanjian Zhou and Taiji Suzuki, CC BY 4.0. Samplinglib spells out the probability measure, integrability, and shell-indicator comparison."
+    },
+    "statement": "For the actual Gaussian coefficient fields, take the expectation of the linear exponential at each location. This gives a continuous function m, integrable under the reference spatial Gaussian with independent variance-two-thirds coordinates. The function is between one and the uncut exponential m-star, and equals m-star on the good shell. Its spatial integral M lies in the same interval and is at least m-star times the Gaussian probability of the shell.",
+    "formulae": [
+      {
+        "label": "Coefficient average, exact comparison constant, spatial law and shell",
+        "tex": "\\begin{gathered}\nm(x)=\\mathbb E_{\\Xi\\sim\\mu_n}\n\\exp\\!\\left(-\\sum_{i=0}^h\\beta_iH_i^\\Xi(x)\\right),\\\\\nv_i=\\sum_{p\\in\\mathcal P}a_{i,p}^2,\\qquad\nm_*=\\exp\\!\\left(\\frac n2\\sum_{i=0}^h\\beta_i^2v_i\\right),\\\\\n\\gamma_n=\\mathcal N\\bigl(0,(2/3)I_{(h+1)n}\\bigr),\\qquad\n\\mathcal R=\\{x:\\ 0.75\\le \\|x_j\\|/\\sqrt n\\le0.90\\ \\text{for all }j\\}.\n\\end{gathered}"
+      },
+      {
+        "label": "Spatial normalizer bounds",
+        "tex": "\\begin{gathered}1\\le m(x)\\le m_*,\\qquad x\\in\\mathcal R\\ \\Longrightarrow\\ m(x)=m_*,\\\\\nM=\\int m(x)\\,d\\gamma_n(x),\\qquad\n1\\le M\\le m_*,\\qquad\nm_*\\,\\gamma_n(\\mathcal R)\\le M.\\end{gathered}"
+      }
+    ],
+    "assumptions": [
+      "The dimension is positive and the depth is a nonnegative integer. Weights are deterministic real numbers. The source's chosen dimension, depth and positive weights specialize this finite identity; no extension of hard-family admissibility is claimed.",
+      "The linear weight uses the exact degree amplitudes, trailing-block cutoff and zero-extension of the radial fields, under the original unconditioned coefficient Gaussian.",
+      "The spatial measure is exactly the product of independent centered real Gaussians with variance 2/3, grouped into Euclidean blocks. The closed good shell uses all blocks and normalized radii between 0.75 and 0.90. No positive probability of that shell is assumed."
+    ],
+    "obligations": [
+      {
+        "id": "exact-coefficient-average",
+        "label": "Reuse the actual fixed-point exponential moment and exact cutoff bounds"
+      },
+      {
+        "id": "spatial-integrability",
+        "label": "Establish continuity and integrability under the exact Gaussian spatial probability"
+      },
+      {
+        "id": "shell-integral",
+        "label": "Evaluate the good-shell contribution and prove bounds on M"
+      }
+    ],
+    "lesson": {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope",
+      "title": "From the coefficient moment to the spatial Gaussian integral",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.E51",
+          "label": "Zhou–Suzuki, Eq. (51) and the next paragraph",
+          "scope": "Actual coefficient moment, cutoff bounds, shell equality and spatial integral."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.SS1",
+          "label": "Definition 6.1",
+          "scope": "All-block closed good shell; the energy event is separate."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E71",
+          "label": "§7 after Eq. (71)",
+          "scope": "Shell lower bound on the spatial normalizing integral. Joint normalization is not proved here."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiSpatialMoment"
+      ],
+      "assumptions": [
+        "The dimension is positive and the depth is a nonnegative integer. Weights are deterministic real numbers. The source's chosen dimension, depth and positive weights specialize this finite identity; no extension of hard-family admissibility is claimed.",
+        "The linear weight uses the exact degree amplitudes, trailing-block cutoff and zero-extension of the radial fields, under the original unconditioned coefficient Gaussian.",
+        "The spatial measure is exactly the product of independent centered real Gaussians with variance 2/3, grouped into Euclidean blocks. The closed good shell uses all blocks and normalized radii between 0.75 and 0.90. No positive probability of that shell is assumed."
+      ],
+      "statement": "For the actual Gaussian coefficient fields, take the expectation of the linear exponential at each location. This gives a continuous function m, integrable under the reference spatial Gaussian with independent variance-two-thirds coordinates. The function is between one and the uncut exponential m-star, and equals m-star on the good shell. Its spatial integral M lies in the same interval and is at least m-star times the Gaussian probability of the shell.",
+      "formula": "\\begin{gathered}1\\le m(x)\\le m_*,\\qquad x\\in\\mathcal R\\ \\Longrightarrow\\ m(x)=m_*,\\\\\nM=\\int m(x)\\,d\\gamma_n(x),\\qquad\n1\\le M\\le m_*,\\qquad\nm_*\\,\\gamma_n(\\mathcal R)\\le M.\\end{gathered}",
+      "reader_note": "The inner integral averages random coefficients at a fixed location. The outer integral here averages locations under the reference Gaussian. Reversing those two operations for the actual random field is a separate theorem.",
+      "steps": [
+        {
+          "title": "Evaluate the coefficient expectation at a fixed location",
+          "text": "The exact Gaussian moment replaces the inner expectation by an exponential involving only the deterministic cutoffs. Each cutoff is continuous and between zero and one. Since each coefficient weight in the variance is nonnegative, the exponent lies between zero and the exponent defining m-star. On the good shell, all the cutoffs are one, so the upper bound is an equality.",
+          "formula": "\\begin{gathered}\nm(x)=\\exp\\!\\left(\\frac n2\\sum_i\\beta_i^2 C_i(x)^2v_i\\right),\\\\\n0\\le C_i(x)^2\\le1,\\quad v_i\\ge0,\\quad\nx\\in\\mathcal R\\Rightarrow C_i(x)=1.\n\\end{gathered}",
+          "lean": "weightedRadialLevels_gaussian_mgf supplies the exact expectation. radialCutoff_continuous_mem_Icc_eq_one supplies the three cutoff facts, and Finset.sum_le_sum compares the variances."
+        },
+        {
+          "title": "Establish integrability under the actual reference law",
+          "text": "The exponential of a finite sum of continuous cutoff terms is continuous. The reference spatial measure has total mass one: packing independent one-dimensional Gaussians into Euclidean blocks preserves mass, and the finite block product is a probability measure. Boundedness now yields integrability. Integrating the constant lower and upper bounds preserves both bounds.",
+          "formula": "\\begin{gathered}\\gamma_n(\\text{whole space})=1,\\qquad\n\\lvert m(x)\\rvert\\le m_*,\\\\\n\\int 1\\,d\\gamma_n=1\\le \\int m\\,d\\gamma_n\n\\le \\int m_*\\,d\\gamma_n=m_*.\n\\end{gathered}",
+          "lean": "The proof builds the IsProbabilityMeasure instances for the packed block and its product, then uses Integrable.of_bound and integral_mono. The integral is not a totalized value substituted for a divergent integral."
+        },
+        {
+          "title": "Keep the full contribution of the good shell",
+          "text": "The shell is measurable because each radius is continuous and the interval is closed. Put the constant m-star on the shell and zero outside. This function is at most m everywhere: equality on the shell, and nonnegativity off it. Its integral is exactly the shell probability times m-star.",
+          "formula": "\\begin{gathered}\nm_*\\,\\mathbf 1_{\\mathcal R}(x)\\le m(x),\\\\\nm_*\\,\\gamma_n(\\mathcal R)=\n\\int m_*\\,\\mathbf 1_{\\mathcal R}\\,d\\gamma_n\\le M.\n\\end{gathered}",
+          "lean": "MeasurableSet.iInter handles the closed radius conditions. Integrable.indicator and integral_indicator_const evaluate the shell integral, and integral_mono proves the comparison."
+        }
+      ],
+      "lean_statement": "The local definitions are the actual coefficient carrier, scalar field, expectation, packed coordinate Gaussian and simultaneous shell. The conclusion bundles continuity, integrability, shell measurability and exact comparison facts so downstream use can obtain them without reproving normalization.",
+      "lean_proof": "Replace the pointwise expectation using Eq. (51), propagate cutoff facts through the variance, and integrate two constants and the shell indicator. No Fubini step occurs in the proof.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree.angularDegreeComponent",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope.radialCutoff_continuous_mem_Icc_eq_one",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF.weightedRadialLevels_gaussian_mgf"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.isProbabilityMeasure_map",
+        "WithLp.measurable_toLp",
+        "MeasureTheory.Integrable.of_bound",
+        "MeasureTheory.integral_mono",
+        "MeasureTheory.integral_indicator_const",
+        "continuous_finsetSum"
+      ],
+      "dependency_notes": "The literal deterministic cutoff and the fixed-location Gaussian moment are separate parents. The shell and probability-space comparisons are from Mathlib. The next joint-field measurability edge must be proved before identifying the normalizer with the opposite integration order."
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope",
+      "role": "proof-edge",
+      "supports": [
+        "exact-coefficient-average",
+        "spatial-integrability",
+        "shell-integral"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "The hard-family depth, positive dimension and weights are fixed by the paper's construction.",
+        "lean": "Any positive dimension, natural depth and deterministic real weights."
+      },
+      {
+        "source": "The reference spatial Gaussian has covariance (2/3)I. R is the closed shell of Definition 6.1.",
+        "lean": "Literal N(0,2/3) coordinate product packed into Euclidean blocks and a finite intersection of closed interval preimages."
+      },
+      {
+        "source": "After Eq. (51) M is the spatial integral of m, and the §7 proof uses its shell lower bound after identifying the corresponding normalizer.",
+        "lean": "Only the spatial integral of m; proves 1≤M and the shell bound, but not the joint normalization or order exchange."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "331f14d0dd53ced27343cb5284566c9eedb5f0f869c723c2f2d17e14596c5a3a"
+}

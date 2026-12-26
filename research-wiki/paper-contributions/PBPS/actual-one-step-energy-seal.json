@@ -1,0 +1,25 @@
+{
+  "version": 1,
+  "base_commit": "9df3faa2183a1658179972cf8203b96f3a7aee5c",
+  "source": "https://arxiv.org/html/2609.06905v1#A2.E18",
+  "source_anchor": "Appendix B.3, equation (B.18), using the second equality of (B.7), (B.2)–(B.3), and the half-turn contraction from Proposition A.2. Downstream combination with (B.31) for Theorem 3.5.",
+  "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy.actual_one_step_energy",
+  "exact_public_header": "theorem actual_one_step_energy\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1)\n    (ρ : ℝ) (hρpos : 0 < ρ) (hρlt : ρ < 1) :\n    let Z := (ActualMicroscopicBlock.actual_microscopic_block hα hαβ hV hH hη hβη\n      ρ hρpos hρlt).2.choose_spec.choose\n    let q := fun y : E => (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ := stdGaussian E\n    let clocks := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := Measure.map (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    let projY : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - projY\n    ∃ (H : Kernel (E × E) E) (K : Kernel (E × E) (E × E))\n      (A C : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J),\n      IsMarkovKernel H ∧ IsMarkovKernel K ∧ K.Invariant J ∧\n      (∀ y x : E, H (y, x) = Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => (Z y w.1.1 (x, w.1.2) tπ w.2).1)\n        (((q y).prod γ).prod clocks)) ∧\n      (∀ z : E × E, K z =\n        (ENNReal.ofReal ρ • q ((2 : ℝ) • z.1 - z.2) +\n          ENNReal.ofReal (1 - ρ) • H ((2 : ℝ) • z.1 - z.2, z.1)).prod\n          (Measure.dirac ((2 : ℝ) • z.1 - z.2))) ∧\n      (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n        (A (hf.toLp f) : E × E → ℝ) =ᵐ[J]\n          fun z => ∫ u, f (u, z.2) ∂H (z.2, z.1)) ∧\n      (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n        (C (hf.toLp f) : E × E → ℝ) =ᵐ[J] fun z => ∫ w, f w ∂K z) ∧\n      let D := Q ∘L A ∘L Q\n      ∀ f : Lp ℝ 2 J,\n        ‖C f‖ ^ 2 - ‖f‖ ^ 2 = (1 - ρ) ^ 2 * ‖D (Q f)‖ ^ 2 - ‖Q f‖ ^ 2 ∧\n        ‖C f‖ ^ 2 - ‖f‖ ^ 2 ≤ -(ρ * (2 - ρ)) * ‖Q f‖ ^ 2 ∧\n        -(ρ * (2 - ρ)) * ‖Q f‖ ^ 2 ≤ -ρ * ‖Q f‖ ^ 2",
+  "header_sha256": "2c98d0dcb1d1765b65712b62ed1e0570efe0a752bc4212565dea39deee9ec60a",
+  "digest_convention": "Exact UTF-8 header, LF, no terminal LF.",
+  "binder_audit": [
+    "TYPING: finite-dimensional real Hilbert Borel state; nonnegative curvature parameters.",
+    "STANDING: twice continuously differentiable potential, positive lower curvature and ordered two-sided Hessian bounds, positive scale with βη ≤ 1.",
+    "SOURCE: 0 < ρ < 1 indexes the simultaneous (3.11) algorithm witness. The half-turn operator itself uses H before mixing.",
+    "GENERALIZATION: B.3 states (B.18) on mean-zero L² and fixes 0<ρ≤1/2. This elementary identity and both bounds use only the full L² orthogonal splitting and 0<ρ<1. The theorem includes each case in the paper. No kinetic, spectral or corrector estimate is assumed."
+  ],
+  "definition_audit": "The path Z is the actual event-driven process witness selected from the previously checked microscopic theorem. On its almost-sure complete paths the construction gives the time-π endpoint, and the everywhere row H is the corresponding pushforward for each y,x. K has the literal (3.11) reflected mixture row. Both A and C are identified by the row integrals on every square-integrable representative. The ambient compression D=QAQ therefore uses the same H as K.",
+  "source_graph": [
+    "NODE (B.2)–(B.3) split f=Pf+Qf orthogonally.",
+    "NODE (B.6) and (B.7) give Cf=U[Pf+(1−ρ)D(Qf)]; D maps into ker(P) and U preserves norms.",
+    "NODE Orthogonality cancels the common squared norm of Pf when the two Pythagorean identities are subtracted.",
+    "NODE The contraction of the half-turn on ker(P) bounds the square of the remaining output. The scalar inequalities in (B.18) follow for 0<ρ<1.",
+    "EXCLUDED The modified-energy decay uses the additional corrector estimate (B.31). The ordinary energy alone cannot give strict decay on purely macroscopic vectors."
+  ],
+  "truth_boundary": "Equation (B.18) controls one step in the ordinary L² norm through the microscopic component. On purely macroscopic inputs it yields equality of norms. The modified energy and full Theorem 3.5 rate, implementation and expected cost remain open."
+}

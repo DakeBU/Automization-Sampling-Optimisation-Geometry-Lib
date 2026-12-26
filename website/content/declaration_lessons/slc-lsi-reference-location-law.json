@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "units": [
+    {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd",
+      "title": "The reference joint probability and its position marginal",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E71",
+          "label": "Zhou–Suzuki, Eq. (71) and the reference initial-point law",
+          "scope": "Probability normalization and the exact spatial marginal, not the intervening conditional Gaussian calculation."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E70",
+          "label": "Eq. (70)",
+          "scope": "Actual linear exponential and common product normalizer."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.E51",
+          "label": "Eq. (51) and the spatial envelope",
+          "scope": "Fixed-position coefficient integrability and strict positivity of M."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiReferenceLocationLaw"
+      ],
+      "boundary": "Joint reference probability and exact position marginal only. No conditional coefficient law, shell tail bound, nonlinear target or warmness comparison, algorithm semantics, or main lower bound.",
+      "assumptions": [
+        "The dimension is a positive integer, the depth is finite and nonnegative, and the weights are deterministic reals. The isolated identity specializes the paper's chosen positive weights and dimension regime without extending its admissible family.",
+        "The original coefficient law is the standard Gaussian on all ordered tensor coordinates. The spatial law has independent centered coordinates of variance 2/3 packed into Euclidean blocks.",
+        "The linear exponential is formed from the literal angular and radial fields with zero-block extension. The same M is used in both densities. Its strict positivity and the necessary integrability are derived; no positive shell mass or conditional-law hypothesis is imposed."
+      ],
+      "statement": "The joint reference density in Eq. (71), the actual linear weight divided by its normalizer, defines a probability measure on coefficients and positions. Its position marginal has density given by the coefficient expectation divided by that same normalizer, against the original spatial reference Gaussian.",
+      "formula": "\\begin{gathered}\nL(\\Xi,x)=\\exp\\!\\left(-\\sum_i\\beta_iH_i^\\Xi(x)\\right),\n\\qquad m(x)=\\int L(\\Xi,x)\\,d\\mu_n(\\Xi),\\\\\nM=\\int m(x)\\,d\\gamma_n(x),\\qquad\nQ(d\\Xi,dx)=\\frac{L(\\Xi,x)}{M}\\,\\mu_n(d\\Xi)\\gamma_n(dx),\\\\\nQ(\\Omega\\times X)=1,\\qquad\n(\\operatorname{pr}_X)_\\# Q(dx)=\\frac{m(x)}{M}\\,\\gamma_n(dx).\n\\end{gathered}",
+      "reader_note": "Normalizing the joint measure does not by itself identify the marginal. The projection statement is proved by evaluating on every measurable location event.",
+      "steps": [
+        {
+          "title": "Use the same positive normalizer",
+          "text": "The weight is positive at each coefficient–position pair. Eq. (70)'s exchange proves that its integral over the product equals the spatial integral of m. The spatial envelope already bounds that integral below by one, so division by M is legal and does not change the sign of the density.",
+          "formula": "\\begin{gathered}\nL(\\Xi,x)>0,\\qquad\n\\int L\\,d(\\mu_n\\otimes\\gamma_n)=M,\\qquad 1\\le M.\n\\end{gathered}",
+          "lean": "linearWeight_joint_integrable_integral_eq supplies measurability, integrability and the product integral. linearMoment_spatialEnvelope supplies 1 ≤ M; Real.exp_pos and div_nonneg establish the normalized density's sign."
+        },
+        {
+          "title": "Verify mass one as a measure statement",
+          "text": "The normalized weight is a measurable nonnegative density. Its real integral is the product integral of L divided by M. Since it is integrable and nonnegative, its nonnegative extended-real integral equals the same real value. Thus the measure with this density has mass one.",
+          "formula": "\\begin{gathered}\nQ(\\Omega\\times X)=\\int\\frac{L}{M}\\,d(\\mu_n\\otimes\\gamma_n)\n=\\frac{1}{M}\\int L\\,d(\\mu_n\\otimes\\gamma_n)=1.\n\\end{gathered}",
+          "lean": "Integrable.div_const and ofReal_integral_eq_lintegral_ofReal justify passing to the nonnegative density integral. The shared RadonNikodym mass-one theorem then gives IsProbabilityMeasure."
+        },
+        {
+          "title": "Integrate out coefficients on a measurable location event",
+          "text": "For a measurable position event, its inverse image under projection is the full coefficient space times that event. Apply Tonelli to the restricted nonnegative density. At each position, the inner coefficient integral is finite by Eq. (51) and equals m(x)/M. Agreement on all measurable position sets proves the equality of measures.",
+          "formula": "\\begin{gathered}\n(\\operatorname{pr}_X)_\\#Q(A)=Q(\\Omega\\times A),\\\\\nQ(\\Omega\\times A)=\n\\int_A\\left(\\int_\\Omega \\frac{L(\\Xi,x)}{M}\\,d\\mu_n(\\Xi)\\right)d\\gamma_n(x)\n=\\int_A\\frac{m(x)}{M}\\,d\\gamma_n(x).\n\\end{gathered}",
+          "lean": "Measure.map_apply and withDensity_apply reduce the claim to a set integral. setLIntegral_prod_symm is Tonelli on the rectangle, and the MGF theorem supplies the integrable coefficient section needed to convert its integral."
+        }
+      ],
+      "lean_statement": "The let-bindings specify the exact two Gaussians, source fields, M and withDensity joint measure. The result is a mass-one instance and a measure equality for map Prod.snd, not an equality of densities only almost everywhere without a measure.",
+      "lean_proof": "Derive the positive finite normalizer from existing lemmas, normalize the actual nonnegative density, and identify the projected measure by extensionality on measurable sets.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree.angularDegreeComponent",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment.linearWeight_joint_integrable_integral_eq",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF.weightedRadialLevels_gaussian_mgf",
+        "AutoSamplingTheory.TechnicalLemmas.Measure.RadonNikodym.isProbabilityMeasure_withDensity_of_lintegral_eq_one"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.map_apply",
+        "MeasureTheory.withDensity_apply",
+        "MeasureTheory.setLIntegral_prod_symm",
+        "MeasureTheory.ofReal_integral_eq_lintegral_ofReal",
+        "MeasureTheory.integral_div",
+        "MeasureTheory.Integrable.div_const"
+      ],
+      "dependency_notes": "The genuine compiled parents supply three distinct mathematical ingredients: the actual joint integral, positivity of the spatial normalizer, and every integrable coefficient section. Tonelli and the mass-one criterion are reused, not redeclared."
+    }
+  ]
+}

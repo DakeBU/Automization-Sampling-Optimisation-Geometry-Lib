@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "audit_id": "ASTIS-RT-20261110-StdGaussianQuadraticMGF",
+  "advance_id": "ASTIS-SA-20261110-StdGaussianQuadraticMGF",
+  "checked_commit": "1ae09ffda68bd24413b904ce9bfdf14d94ca8ccd",
+  "reviewer": "/root/std_gaussian_quadratic_compiler_source_review",
+  "independent_from_formalizer": true,
+  "independent_from_decoder": true,
+  "reviewer_packet_sha256": "76852ae963ffb0e74cec50e89245bf5ac784b57121616edd2eac2169d335c621",
+  "decision": "accepted",
+  "verdict": "equivalent-after-elaboration",
+  "semantic_slots": {
+    "objects": {
+      "original": "Squared norm of the standardized baseline Gaussian block Z = sqrt(3/2) x_j.",
+      "reconstructed": "Squared norm under stdGaussian E, the centered Gaussian with identity covariance.",
+      "relation": "equivalent",
+      "evidence": "The source block has independent N(0,2/3) coordinates; multiplying the block by sqrt(3/2) gives independent N(0,1) coordinates, and its squared norm becomes (3/2) times the original one."
+    },
+    "domains": {
+      "original": "A positive-dimensional real Euclidean block.",
+      "reconstructed": "Any finite-dimensional real inner-product space E with its Borel structure, including dimension zero.",
+      "relation": "explicit-elaboration",
+      "evidence": "Specializing E to EuclideanSpace ℝ (Fin n) recovers the source domain. The orthonormal product proof is coordinate independent and the dimension-zero empty product is one."
+    },
+    "quantifiers": {
+      "original": "For each applicable block and every real t strictly less than 1/2.",
+      "reconstructed": "Uniformly in E and for every real t strictly less than 1/2.",
+      "relation": "explicit-elaboration",
+      "evidence": "The parameter quantifier and strict cutoff are unchanged; the ambient-space quantifier generalizes the block. No positivity hypothesis on t is introduced."
+    },
+    "assumptions": {
+      "original": "The actual baseline block has independent centered Gaussian coordinates of variance 2/3 before normalization.",
+      "reconstructed": "The measure is actual stdGaussian E; E has finite-dimensional real inner-product and Borel structure; t < 1/2.",
+      "relation": "explicit-elaboration",
+      "evidence": "The product pushforward in stdGaussian supplies normalized independence and unit variance. The Borel structure is the usual one, and no extra probabilistic hypothesis is imposed on the normalized source block."
+    },
+    "conclusion": {
+      "original": "Finite expectation (1−2t)^(−n/2) for the standardized squared-norm exponential.",
+      "reconstructed": "Integrability and the exact real integral ((sqrt(1−2t))⁻¹)^d, where d = dim_R E.",
+      "relation": "equivalent",
+      "evidence": "The strictly positive base makes the powers equal when d = n; a finite expectation of the nonnegative measurable exponential is exactly integrability."
+    },
+    "scopes": {
+      "original": "The exact standardized MGF immediately before the exponential Markov steps and the Eq. (53) union bound.",
+      "reconstructed": "The exact standardized MGF only.",
+      "relation": "same",
+      "evidence": "This is a prerequisite, not a formal proof of the actual variance adapter, either tail, Eq. (53), the whole source lemma, or the SPHMC gradient-arc consumer."
+    },
+    "constant_dependencies": {
+      "original": "Only the block dimension n and real t; universal cutoff 1/2.",
+      "reconstructed": "Only the real dimension d and real t; universal cutoff 1/2.",
+      "relation": "same",
+      "evidence": "The Euclidean specialization has d = n. Standardization removes the variance; no tail or SPHMC constants enter the moment."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "domains",
+      "severity": "informational",
+      "description": "The Lean theorem generalizes the positive-dimensional Euclidean source to all finite-dimensional real inner-product spaces, including dimension zero.",
+      "evidence": "Orthonormal coordinates and the finite product formula work without a nonempty basis; specialization gives the source."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "The finite expectation is made explicit as a separate Integrable conjunct.",
+      "evidence": "The scalar density calculation proves integrability directly before passage to the finite product and basis pushforward."
+    }
+  ],
+  "repairs": [],
+  "review_evidence": {
+    "primary_anchor": "https://arxiv.org/html/2611.05813v1#S6.E53",
+    "primary_scope": "Section 6.2, exact standardized squared-norm MGF before Eq. (53). The positive and negative tail steps follow and are outside this review boundary.",
+    "secondary_anchor": "https://arxiv.org/html/2602.01338v1#A2.SS2",
+    "secondary_scope": "Lemma B.6 and Appendix D.1 Claim 1 use a bound. In the centered smooth case, scaling with t = λη ≤ 1/4 and −log(1−2t) ≤ 4t yields the bound; the shared declaration does not establish that consumer.",
+    "density_integrability": "Weighting the actual scalar standard Gaussian density changes the quadratic decay to 1/2−t > 0; the weighted density is integrable and its Gaussian integral yields the reciprocal positive square root.",
+    "parseval_product": "Parseval and exp of a finite sum factor the integrand; finite-product integration and the measurable basis pushforward transfer both conclusions.",
+    "boundary_checks": "The argument allows negative, zero, and positive t below 1/2; dimension zero has empty product one.",
+    "compiler_evidence": "runs/20261110-std-gaussian-quadratic-mgf/independent-compiler-evidence.json"
+  }
+}

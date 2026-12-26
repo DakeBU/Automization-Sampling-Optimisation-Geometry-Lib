@@ -36,6 +36,9 @@ import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegreeSum
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialLevel
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialLevels
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF
+import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment
+import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw
+import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell
 import AutoSamplingTheory.TechnicalLemmas.Analysis.Integrability
 import AutoSamplingTheory.TechnicalLemmas.Analysis.SubgradientMethod
 import AutoSamplingTheory.TechnicalLemmas.Analysis.GradientAECongruence
@@ -87,6 +90,7 @@ import AutoSamplingTheory.TechnicalLemmas.Measure.KantorovichDual
 import AutoSamplingTheory.TechnicalLemmas.Measure.Product
 import AutoSamplingTheory.TechnicalLemmas.Measure.RadonNikodym
 import AutoSamplingTheory.TechnicalLemmas.Probability.ConditionalKernel
+import AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence
 import AutoSamplingTheory.TechnicalLemmas.Probability.KernelHybridTelescope
 import AutoSamplingTheory.TechnicalLemmas.Probability.KernelInvariance
 import AutoSamplingTheory.TechnicalLemmas.Probability.KernelL2
@@ -130,6 +134,26 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2StrongContinuity
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualKernelL2Realization
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualHalfTurnReversibility
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedKernelInvariance
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy
+import AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn
+import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound
+import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation
+import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -174,6 +198,206 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.conditionalAffineEnergy"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy.actual_conditional_affine_energy"
+    upstreamDecl := "Energy bound for the conditional affine approximation, equation (C.18)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.3, Lemma C.6, second part: (C.18), with (C.19)–(C.27)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "microscopic component", "energy estimate", "conditional covariance", "closed gradient"]
+    saldUse := "The proof of Proposition C.5 uses this estimate twice: for the affine energy ∫ a_yᵀ(I − Σ_y)a_y dπ_η^Y and, through (C.17), for the mean square of the error. With the constants of this entry the two bounds are 3‖∇(I − U_PP)w‖‖∇w‖ and 12η‖∇(I − U_PP)w‖‖∇w‖, and the regression of this entry proves both. Proposition C.5 is on the route to Proposition B.2 (B.17) and Theorem 3.5."
+    note := "For βη ≤ 1/64 and w in the closed gradient domain, 𝓡 + ∫ a_yᵀ(I − Σ_y)a_y dπ_η^Y ≤ 3‖∇(I − U_PP)w‖‖∇w‖. The source states the estimate with unnamed universal constants c and C. Lemma C.4 is carried from the law of W to the conditional law of Y₋ and gives (C.21). The source states (C.21) without a derivation at that place, where it follows from I − Σ_y = η∇²U_η(y) and (2.13). On each fibre the gradient of (I − U_PP)w, taken from (C.8), is paired with ∇w(y) + a_y, and the cross terms are bounded by Young's inequality with fixed weights, where the source applies the Cauchy–Schwarz inequality after integration. Integration over y, (C.17) and (C.22) give the estimate. The inequality (I − U_PP)² ⪯ 3(I − U_PP²) before (C.22) is proved from self-adjointness, contraction and the lower bound −1/2, without the spectral theorem. The conclusion also states that a_yᵀ(I − Σ_y)a_y is nonnegative for every y and integrable."
+  },
+  {
+    key := "pbps.conditionalAffineApproximation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation.actual_conditional_affine_approximation"
+    upstreamDecl := "Conditional affine approximation, equations (C.15)–(C.17)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.3, Lemma C.6, first part: (C.15), (C.16) and (C.17)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "microscopic component", "affine approximation", "conditional Poincaré", "closed gradient"]
+    saldUse := "In the source, the proof of the energy estimate (C.18) uses (C.15), (C.16) and (C.17); the Lean proof of (C.18) takes from this theorem (C.16), (C.17) and the square integrability of a_y and of the error. The proof of Proposition C.5 decomposes U_⊥P w by (C.15), applies Proposition C.2 to the affine part, bounds the error term by (C.17) and bounds both resulting terms by (C.18), on the route to Proposition B.2 and Theorem 3.5."
+    note := "The conditional law of Y₋ given Y₊ = y satisfies the Poincaré inequality with constant 4η on C¹ functions that are square integrable together with their gradient. For a function of the closed gradient domain, approximating smooth functions converge in L² on almost every fibre along a subsequence, and the inequality passes to the limit for the function minus a linear function. With the coefficient a_y this bounds the mean square of the error under the conditional law, for almost every y, by 4η times the conditional variance of the gradient, and integration over y gives (C.16) and (C.17). The block P^⊥UP is identified with u(Y₋) − (U_PP u)(Y₊) for (C.15). The statement is written in the coordinate Y₋ instead of the coordinate W = (X − Y₊)/√η of the source, which equals (Y₋ − Y₊)/(2√η). The hypothesis βη ≤ 1 is the range η ∈ (0, 1/β] in which Section 2.2 introduces the scale; the first part of Lemma C.6 does not repeat it."
+  },
+  {
+    key := "pbps.macroscopicDerivativeFormula"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula.actual_macroscopic_derivative_formula"
+    upstreamDecl := "Derivative formula for U_PP, equation (C.8)"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.1, Lemma C.1 with (C.1), (C.8) and (C.9)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "macroscopic block", "conditional covariance", "integration by parts", "closed gradient"]
+    saldUse := "The proof of Lemma C.6 substitutes the decomposition of the conditional covariance that follows from (C.15) into this formula and obtains (C.19), the gradient of (I − U_PP)w, on the route to Proposition C.5 and Theorem 3.5."
+    note := "For smooth compactly supported functions the formula follows at every point from the representation (C.1), the integration by parts (C.9) against the conditional law and the vanishing conditional mean of the gradient of the conditional potential. For a function of the closed gradient domain, approximating smooth functions converge in L² on almost every fibre along a subsequence, and the three conditional integrals pass to the limit. The hypothesis βη ≤ 1 is the range η ∈ (0, 1/β] in which Section 2.2 introduces the scale; the statement of Lemma C.1 does not repeat it."
+  },
+  {
+    key := "pbps.macroscopicLowerBound"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound.actual_macroscopic_lower_bound"
+    upstreamDecl := "Uniform macroscopic coercivity, the lower bound for the macroscopic reflection"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix B.2, Lemma B.1 (B.14) and Appendix C.1, (C.5)–(C.7)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "macroscopic block", "Gaussian Poincaré", "closed gradient", "spectral lower bound"]
+    saldUse := "The proof of Lemma C.6 derives (I − U_PP)² ⪯ 3(I − U_PP²), the inequality displayed before (C.22), from this lower bound together with symmetry and contraction of U_PP. In the proof of Proposition B.2 the lower bound is what makes the spectral windows [1/2,1] and [−1/2,1/2) of U_PP cover the mean-zero macroscopic space. Both results are on the route to Theorem 3.5."
+    note := "The Gaussian Poincaré inequality applied to the difference of a function at two reflected points gives (C.6) for smooth compactly supported functions. The inequality defines a closed subset of the product of the two L² spaces and the gradient is closable, so (C.6) passes from the graph of the gradient to the graph of its closure. Applying (C.6) to g = U_PP f and using (B.13) gives (C.7). An explicit identity between nonnegative quadratic terms then gives the bound −1/2 on all of L² without spectral calculus."
+  },
+  {
+    key := "pbps.actualAffineHalfTurn"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineHalfTurn.actual_affine_half_turn"
+    upstreamDecl := "Weighted half-turn estimate for affine functions"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Proposition C.2 and (C.11)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "half-turn", "microscopic block", "affine observable", "hypocoercivity"]
+    saldUse := "Used in the proof of Proposition C.5, which gives Proposition B.2 (B.17). The proof of Lemma B.4 applies (B.17), and the proof of Theorem 3.5 invokes Lemma B.4."
+    note := "The forcing of Lemma C.3 has second moment eleven times the conditional gradient variance. The half-turn Duhamel identity and Jensen in the reference and momentum give the conditional bound with constant 88 when βη ≤ 1/2. Disintegration over the observation gives the bound on the microscopic block."
+  },
+  {
+    key := "pbps.conditionalGradientCovariance"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalGradientCovariance.conditional_gradient_covariance"
+    upstreamDecl := "Conditional gradient covariance in the normalized conditional law"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Lemma C.4 and (C.13)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional law", "covariance", "integration by parts", "Poincaré inequality"]
+    saldUse := "Controls the conditional gradient variance needed for the mean squared forcing in Proposition C.2."
+    note := "The normalized Gibbs score gives the mean. Integration by parts with linear and gradient test functions identifies the mixed covariance in arbitrary directions. Conditional Poincaré and the Hessian square bound control the gradient variance when βη ≤ 1/2."
+  },
+  {
+    key := "pbps.actualAffineDuhamel"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineDuhamel.actual_affine_duhamel"
+    upstreamDecl := "Affine Duhamel formula and its half-turn specialization in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Lemma C.3 and (C.12)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum", "Bochner integral"]
+    saldUse := "Identifies the half-turn error on affine observables used in the proof of Proposition C.2."
+    note := "Test the two stationary integral equations against real linear functionals. Integrating the derivative of a rotating linear combination solves the forced oscillator. Testing against every vector recovers the Hilbert-space identity. At time π the homogeneous position changes sign."
+  },
+  {
+    key := "pbps.actualAffineMomentumBochner"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumBochner.actual_affine_momentum_bochner"
+    upstreamDecl := "Second integrated equation of the stationary affine oscillator in the proof of Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, the second stationary integrated momentum equation in the proof of Lemma C.3"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum", "Bochner integral"]
+    saldUse := "Provides the stationary momentum equation for variation of constants on the same normalized operator as the affine position equation."
+    note := "The actual row expectation gives a jointly measurable representative of the force orbit. Its stationary norm is bounded by contractivity. The scalar fixed-start identity identifies its time integral with the endpoint momentum difference. The existing Bochner section lemma and the fixed fibre isometry finish the identification."
+  },
+  {
+    key := "pbps.actualAffineMomentumExpectation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation.actual_affine_momentum_expectation"
+    upstreamDecl := "Signed force and fixed-start scalar form of the second integrated momentum equation used in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, the second integrated equation in the proof of Lemma C.3, and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum", "expectation"]
+    saldUse := "Computes the mean directional momentum increment from every initial phase and identifies the forcing with the physical realization of the paper’s normalized function."
+    note := "The conserved initial energy bounds the reflection intensity and the magnitude of a projected jump. Both nonnegative marked sums have finite expectations. Subtraction, the trajectory balance and Fubini give the scalar time integral of the actual row expectations."
+  },
+  {
+    key := "pbps.actualMarkedBounceCompensator"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator.actual_marked_bounce_compensator"
+    upstreamDecl := "Marked bounce intensity used in the second equation of Lemma C.3 and the expected count of Proposition 3.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix A.1, Proposition 3.3 and Appendix C.2"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "compensator"]
+    saldUse := "Averages nonnegative marks on the incoming phases of the actual clock and specializes to the expected bounce count."
+    note := "The distribution of the next live event and the probability of surviving to a time on the same flight supply the two sides of the formula. Tonelli sums their nonnegative contributions. The positive and negative parts of a signed momentum jump still require finite integrals before subtraction."
+  },
+  {
+    key := "pbps.actualAffineMomentumEvolution"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution.actual_affine_momentum_evolution"
+    upstreamDecl := "Pathwise momentum balance underlying the second integrated equation in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "jump process", "fixed-reference dynamics", "momentum"]
+    saldUse := "Accounts for harmonic acceleration and signed reflection increments before taking clock expectation in the momentum equation of Lemma C.3."
+    note := "On each physical flight the derivative of momentum is the harmonic acceleration. At a bounce the record stores the reflected momentum. Summation over complete flights includes the reflection at the observation time. The final partial flight adds its continuous increment."
+  },
+  {
+    key := "pbps.actualAffinePositionBochner"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionBochner.actual_affine_position_bochner"
+    upstreamDecl := "First integrated affine position equation in the stationary Hilbert space of Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "Bochner integral", "fixed-reference dynamics", "affine observable"]
+    saldUse := "Identifies the normalized affine position increment in Lemma C.3 with the Bochner integral of the momentum orbit."
+    note := "Jointly measurable scalar sections and contractivity make the momentum orbit Bochner integrable. Pairing against arbitrary square-integrable observables identifies the integral, and inverse measure-preserving coordinate changes transport it to the normalized conditional phase space."
+  },
+  {
+    key := "pbps.actualAffinePositionExpectation"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionExpectation.actual_affine_position_expectation"
+    upstreamDecl := "Clock expectation of the first integrated position identity in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "Fubini", "fixed-reference dynamics", "affine observable"]
+    saldUse := "Identifies the expected affine position increment with the time integral of expected physical momentum."
+    note := "Conservation of the initial phase energy bounds the velocity for all finite times on a single full clock event. The product integrability gives scalar Fubini at each initial phase, and the actual position increment represents the resulting time integral in stationary phase L²."
+  },
+  {
+    key := "pbps.actualAffinePositionEvolution"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffinePositionEvolution.actual_affine_position_evolution"
+    upstreamDecl := "Pathwise position integral used by the first integrated equation in Lemma C.3"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2 and Appendix A.1"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "integrated intensity", "harmonic flight", "affine observable"]
+    saldUse := "Identifies the affine position increment with integrated momentum along the actual fixed-reference path."
+    note := "Each completed flight contributes its change in position. Reflection keeps the endpoint position fixed, so adjacent increments add through every bounce before the observation time."
+  },
+  {
+    key := "pbps.affineForcingL2"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.AffineForcingL2.affine_forcing_l2"
+    upstreamDecl := "Square integrability of the affine forcing and observables"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.2, Lemma C.3"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional Gaussian", "affine observable", "integrability"]
+    saldUse := "Provides the three L² inputs to Lemma C.3 on the standardized conditional phase space."
+    note := "For each fixed auxiliary position, reference and direction, the positive-part bounce forcing is dominated by a quadratic Gaussian momentum factor times a linear conditional position factor. The product combines the fourth momentum moment with the second position moment."
+  },
+  {
+    key := "pbps.actualOneStepEnergy"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepEnergy.actual_one_step_energy"
+    upstreamDecl := "Ordinary one-step dissipation for the reflected Proximal BPS operator"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix B.3, (B.18)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "hypocoercivity", "conditional expectation", "energy"]
+    saldUse := "The ordinary squared-norm term in Lemma B.4 for the ideal Markov step."
+    note := "Orthogonal splitting and reflection isometry identify the exact squared-norm change for every input. The dissipated energy is proportional to the squared norm of the conditional fluctuation. Purely macroscopic inputs preserve the ordinary norm over one step."
+  },
+  {
+    key := "pbps.actualMicroscopicBlock"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block"
+    upstreamDecl := "The conditional half-turn on the microscopic subspace"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix B.1, (B.6) and second equality of (B.7)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional expectation", "microscopic block", "orthogonal projection"]
+    saldUse := "The microscopic factor of the actual transition in the ordinary energy estimate (B.18)."
+    note := "Fixing the auxiliary coordinate makes the half-turn equal the identity on the range of its conditional projection. Self-adjointness kills the off-diagonal blocks. For an observable of conditional mean zero, the reflected mixture contracts its norm by at most 1−ρ times the input norm. Its output may have a macroscopic component."
+  },
+  {
+    key := "pbps.actualOneStepDensity"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity.actual_one_step_density"
+    upstreamDecl := "Forward density law of the actual reflected step"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Definition D.2 after (D.4), applied to (3.11)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "Markov kernel", "density evolution", "Hilbert adjoint"]
+    saldUse := "Relates the output law to the adjoint in the finite chi-squared regime of Theorem 3.5."
+    note := "For every absolutely continuous input probability with square-integrable density h under the augmented invariant law, the next density is C* h. Testing all measurable events identifies the actual output measure. Stationarity gives C* 1 = 1. The discrete convergence rate and the implemented algorithm’s accuracy and expected cost remain open."
+  },
+  {
+    key := "pbps.actualOneStepObservable"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepObservable.actual_one_step_observable"
+    upstreamDecl := "Observable operator of one reflected step"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, first equality of (B.7) and Definition D.2"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "kernel integral", "conditional expectation", "Hilbert adjoint"]
+    saldUse := "One-step observable factorization in the block argument for Theorem 3.5."
+    note := "The operator of the actual transition (3.11) is the reflected mixture of conditional expectation and the time-π half-turn. Its Hilbert adjoint has the reverse order. Each square-integrable representative has an almost-everywhere integrable row. The density-law identity, the microscopic-block rewrite and the rate remain open."
+  },
+  {
+    key := "pbps.actualAugmentedHalfTurnL2"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2"
+    upstreamDecl := "Joint half-turn on the augmented space"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Proposition A.2, equation (A.9)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "conditional kernel", "detailed balance", "L2"]
+    saldUse := "The joint half-turn factor in PBPS Appendix B."
+    note := "The actual conditional transition fixes the auxiliary coordinate. Its joint operator is a self-adjoint Markov contraction with the fibre integral formula on every real L² representative. The same path and transition enter the invariant reflected step. Its adjoint density evolution and the rate of Theorem 3.5 remain open."
+  },
   {
     key := "shared.euclidean-bilinear-coordinates-36480cba",
     localDecl := "AutoSamplingTheory.TechnicalLemmas.Analysis.EuclideanBilinearCoordinates.euclidean_bilinear_eq_sum_basis",
@@ -1647,6 +1871,16 @@ def analysisMemory : List LemmaMemoryEntry := [
 ]
 
 def gaussianMemory : List LemmaMemoryEntry := [
+  {
+    key := "shared.gaussian-potential-smooth",
+    localDecl := "AutoSamplingTheory.TechnicalLemmas.Probability.GaussianPolynomialPotentialSmooth.gaussian_polynomial_joint_potential_smooth_uniform_derivatives",
+    upstreamDecl := "standard_gaussian_polynomial_ridge_L2_smooth / gaussian_polynomial_joint_feature_gradient_representation / ContinuousLinearMap.norm_iteratedFDeriv_comp_left",
+    upstreamFile := "AutoSamplingTheory.TechnicalLemmas.Probability.GaussianPolynomialRidgeSmooth; AutoSamplingTheory.TechnicalLemmas.Probability.GaussianPolynomialFeatureGradient; Mathlib.Analysis.Calculus.ContDiff.Bounds",
+    status := LemmaMemoryStatus.formalizedLocal,
+    tags := ["probability", "gaussian", "polynomial", "smoothness", "shared"],
+    saldUse := "Uniform local spatial derivatives for actual sphere-averaged Gaussian statistical potentials",
+    note := "The literal joint-data potential is ambient C-infinity and each local derivative bound is uniform over all sphere probability laws. The label needs only L2; no independence, teacher relation, normalization or parity is added. The bound may depend on radius and derivative order. Time-dependent coefficient binding, uniqueness, marginal symmetry, centering and LSI remain separate."
+  },
   {
     key := "gaussian.lipschitz.sharp-standard-mgf"
     localDecl := "AutoSamplingTheory.TechnicalLemmas.Probability.GaussianLipschitzExponential.integral_exp_centered_le_stdGaussian_of_lipschitz"
@@ -6178,6 +6412,76 @@ def probabilityMemory : List LemmaMemoryEntry := [
     note := "Canonical compiled result with independent source-blind reconstruction and whole-module/source/reader review. The theorem returns an actual ambient gradient and its explicit normal-component projection. Intrinsic path-length and installed Riemannian-gradient/Wasserstein API identifications are separate.; No teacher/noise generative construction, general stochastic model, convergence theorem or primary-textbook chapter completion is certified.; Derivative witnesses, domination, feature means, residual budgets and scalar-potential identities are constructed inside the proof. Constants remain qualitative and may depend on the dimension."
   },
     {
+      key := "probability.slc-lsi-radial-envelope",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope.radialCutoff_continuous_mem_Icc_eq_one",
+      upstreamDecl := "Zhou–Suzuki, Eq. (16), footnote 2: the radial cutoff",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S4.E16",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["cutoff", "continuity", "plateau", "lower-bound"],
+      saldUse := "SpatialMoment uses the cutoff range and its exact plateau to identify the coefficient moment on the good shell.",
+      note := "The product is continuous and takes values in [0,1]; it is one on the closed trailing-block plateau. No differentiability or shell probability estimate."
+    },
+    {
+      key := "probability.slc-lsi-joint-linear-moment",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.JointLinearMoment.linearWeight_joint_integrable_integral_eq",
+      upstreamDecl := "Zhou–Suzuki, Eq. (70): product integral for the linear reference weight",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S7.E70",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "measurability", "Fubini", "lower-bound"],
+      saldUse := "Supplies the integrable density and exact normalizer for the joint reference law.",
+      note := "The Gaussian coefficient and spatial averages may be exchanged for the linear weight, including the zero-block branch. No claim about the nonlinear target weight."
+    },
+    {
+      key := "probability.std-gaussian-quadratic-mgf",
+      localDecl := "AutoSamplingTheory.TechnicalLemmas.Probability.StdGaussianQuadraticMGF.integrable_exp_mul_norm_sq_and_integral_stdGaussian",
+      upstreamDecl := "Squared-norm exponential moment of a standard finite-dimensional real Gaussian; used before Zhou–Suzuki Eq. (53)",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S6.E53",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "integrability", "exponential-moment"],
+      saldUse := "BaselineShell uses positive and negative tilts to estimate the two tails of a block norm.",
+      note := "For t < 1/2, including negative t and dimension zero. The input is the standard Gaussian, not the paper's variance-2/3 law."
+    },
+    {
+      key := "probability.slc-lsi-baseline-shell",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.BaselineShell.baselineGaussian_measureReal_compl_shell_le",
+      upstreamDecl := "Zhou–Suzuki Eq. (53): complement of the closed block-radius shell under the product baseline",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S6.E53",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "shell", "Chernoff", "lower-bound"],
+      saldUse := "ReferenceShell transports the bound on this same shell to the actual reference position marginal.",
+      note := "Positive block dimension, h+1 blocks, coordinate variance 2/3. The baseline estimate alone does not apply to a tilted law."
+    },
+    {
+      key := "probability.slc-lsi-reference-shell",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell.referenceLocation_measureReal_compl_shell_le",
+      upstreamDecl := "Zhou–Suzuki §7.3 after Eq. (71): the reference position stays in the typical shell",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S7.E71",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "shell", "density", "lower-bound"],
+      saldUse := "Controls the reference initial-position exception in the paper's warm-start localization.",
+      note := "Proves positive baseline shell mass, the source ratio, and a finite complement bound; not conditional coefficient concentration or the warm query theorem."
+    },
+    {
+      key := "probability.slc-lsi-reference-location-law",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd",
+      upstreamDecl := "Zhou–Suzuki, Eq. (71): the linear reference law and its position marginal",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S7.E71",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "density", "pushforward", "lower-bound"],
+      saldUse := "Gives the measure tested on position events in the warm-start reference experiment.",
+      note := "Normalizes by the actual positive M; proves the pushforward has density m/M. No conditional coefficient shift, shell concentration, or query bound."
+    },
+    {
+      key := "probability.slc-lsi-spatial-moment",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope",
+      upstreamDecl := "Zhou–Suzuki, after Eq. (51), Definition 6.1 and the shell comparison after Eq. (71)",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S6.E51",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "integrability", "shell", "lower-bound"],
+      saldUse := "Bounds the coefficient-first normalizer by integrating the exact pointwise moment under the spatial Gaussian.",
+      note := "The shell contributes its Gaussian probability times the full plateau value. No Fubini exchange, tilted joint law or query lower bound."
+    },
+    {
       key := "probability.slc-lsi-weighted-radial-mgf",
       localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF.weightedRadialLevels_gaussian_mgf",
       upstreamDecl := "Zhou-Suzuki arXiv:2611.05813v1 Eq51 and the weighted fixed-location variance calculation",
@@ -6326,6 +6630,16 @@ def probabilityMemory : List LemmaMemoryEntry := [
     tags := ["KERN", "MEAS", "reversibility", "disintegration", "PBPS", "MCMC", "shared"],
     saldUse := "Planned actual PBPS half-turn A.2/A.9 and general component-wise Gibbs adapters; no SALD completion",
     note := "For arbitrary measurable A,B, s-finite mu and s-finite measurable kernels R,F, lift mu-a.e. fiber reversibility under R(a) to detailed balance of deterministic-fst product F under mu compProd R. General measurable joint-set sections and nonnegative Tonelli avoid rectangle-only restrictions and finite-flux assumptions. Zero/empty/infinite-flux cases allowed; no Markov premise or invariance conclusion. Independent source/compiler review at63408b2af; accepted anonymous seven-slot audit ASTIS-RT-20261017-RetainedKernelReversibility, standard three axioms only. Actual SAME-H/R disintegration, swap transport, all-L2 half-turn, full-K operator, semigroup/restart, hypocoercivity, implementation/error/cap/cost, initialization/composition and full papers remain separate."
+  },
+  {
+    key := "probability.kernel.invariant-fibre-subsequence"
+    localDecl := "AutoSamplingTheory.TechnicalLemmas.Probability.KernelFibreSubsequence.invariant_kernel_fibre_subsequence"
+    upstreamDecl := "Convergence in L^p under a measure invariant for a kernel passes to almost every fibre along a subsequence; Samplinglib statement of a standard fact"
+    upstreamFile := "Mathlib db584cd6d46c92f209a44c0f1c829460d327499d Probability/Kernel/Invariance, Measure.lintegral_bind and lintegral_tsum"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["KERN", "MEAS", "Lp", "invariance", "subsequence", "PBPS", "shared"]
+    saldUse := "Used in the proofs of PBPS Lemma C.1 (C.8) and of the first part of Lemma C.6, before (C.17), where conditional integrals of limits in L²(π_η^Y) are taken on almost every fibre. No SALD use."
+    note := "For a measure μ with μκ = μ, an exponent 0 < p < ∞ and f_n → g in L^p(μ), one strictly increasing sequence n_k is such that, for μ-almost every y, every f_n and g belong to L^p(κ_y) and f_{n_k} → g in L^p(κ_y). Neither finiteness of μ nor total mass one of the fibres is assumed. The proof averages the p-th moments of the differences over the fibres by invariance and extracts a subsequence whose averaged moments are summable."
   },
   {
     key := "probability.kernel.invariant-l2-operator",
@@ -6649,6 +6963,16 @@ def variationalMemory : List LemmaMemoryEntry := [
 ]
 
 def geometryMemory : List LemmaMemoryEntry := [
+  {
+    key := "shared.sphere-antipodal-generator",
+    localDecl := "AutoSamplingTheory.TechnicalLemmas.Geometry.SphereAntipodalGenerator.sphere_differential_operators_comp_neg",
+    upstreamDecl := "fderiv_comp_smul / fderiv_neg / laplacian_eq_iteratedFDeriv_orthonormalBasis",
+    upstreamFile := "Mathlib.Analysis.Calculus.FDeriv.Equiv; Mathlib.Analysis.Calculus.FDeriv.Add; Mathlib.Analysis.InnerProductSpace.Laplacian",
+    status := LemmaMemoryStatus.formalizedLocal,
+    tags := ["geometry", "sphere", "reflection", "shared"],
+    saldUse := "Transport reflected ambient tests through the spherical differential expression",
+    note := "Bundled first-derivative reflection and commutation of the actual extrinsic sphere expression with negation. Total operators on arbitrary ambient functions; no smoothness or unit-point assertion is inferred. Classical generator applications separately supply C2 tests and unit points. No weak-evolution uniqueness, invariant-law or LSI conclusion is included."
+  },
   {
     key := "shared.sphere-ibp-sphere-product-tangential-integration-by-parts",
     localDecl := "AutoSamplingTheory.TechnicalLemmas.Geometry.SphereTangentialIntegration.sphere_product_tangential_integration_by_parts",

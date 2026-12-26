@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-0b094d300216284c",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let Z := (prior_witness hα hαβ hV hH hη hβη).choose\n    ∀ y wRef a : E, ∀ z₀ : E × E, ∀ T : ℝ≥0,\n      let r := y + Real.sqrt η • wRef\n      let Q := fun s : ℝ≥0 => Measure.map (Z y r z₀ s) P\n      let v := fun z : E × E => inner ℝ a z.2\n      let acc := fun z : E × E => inner ℝ a (-(Real.sqrt η)⁻¹ • (z.1-c y r))\n      let jump := fun z : E × E => inner ℝ a ((S r z).2-z.2)\n      let flowForce := fun z : E × E => acc z + jump z * rate r z\n      let normPos := fun x : E => (Real.sqrt η)⁻¹ • (x-y)\n      let μy := (volume : Measure E).tilted (fun x => -(V x + ‖x-y‖^2/(2*η)))\n      let wbar := ∫ w, w ∂(μy.map normPos)\n      let ℓ := fun w : E => inner ℝ a (w-wbar)\n      let g := fun w : E => Real.sqrt η • gradient V (y + Real.sqrt η • w)\n      let d := fun w : E => g w - g wRef\n      let k := fun (w p : E) => -inner ℝ a (wbar+g wRef) -\n        2 * (max (inner ℝ p (d w)) 0)^2 * (inner ℝ a (d w) / ‖d w‖^2)\n      let force := fun z : E × E => -ℓ (normPos z.1) + k (normPos z.1) z.2\n      let recAt := fun w j => record y r z₀ (ε w) j\n      let read := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim id (fun _ => (0,0))\n      let live := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim (fun _ => true) (fun _ => false)\n      let total := fun (sign : ℝ) (w : ℕ → ℝ) => ∑' j : ℕ,\n        let prev := read (recAt w j)\n        let after := read (recAt w (j+1))\n        if live (recAt w (j+1)) = true ∧ after.1 ≤ T then\n          ENNReal.ofReal (sign * jump (Φ y r ((after.1 : ℝ)-prev.1) prev.2))\n        else 0\n      (∀ z, flowForce z = force z) ∧\n      (∫⁻ w, total 1 w ∂P) < ⊤ ∧ (∫⁻ w, total (-1) w ∂P) < ⊤ ∧\n      Integrable (fun w => (total 1 w).toReal) P ∧\n      Integrable (fun w => (total (-1) w).toReal) P ∧\n      (∫ w, (total 1 w).toReal - (total (-1) w).toReal ∂P) =\n        (∫ s in (0 : ℝ)..(T : ℝ), ∫ z, jump z * rate r z ∂Q s.toNNReal) ∧\n      Integrable v (Q T) ∧ (∀ s : ℝ≥0, Integrable force (Q s)) ∧\n      IntervalIntegrable (fun s : ℝ => ∫ z, force z ∂Q s.toNNReal) volume 0 (T : ℝ) ∧\n      (∫ z, v z ∂Q T) - v z₀ = ∫ s in (0 : ℝ)..(T : ℝ), ∫ z, force z ∂Q s.toNNReal",
+    "statement_sha256": "0b094d300216284c5d6838f124df3eb2a1ca74da59712aac7306a89c618f4f0a",
+    "compiled": true,
+    "approved_definition_context": [
+      "prior_witness constructs a measurable physical trajectory on a fixed observation, reference, initial phase, nonnegative time and clock sample. Its chosen Z agrees on a live half-open interval with the displayed harmonic interpolation from its starting record, and uses the starting state as fallback if no interval is selected. At each fixed input the intervals cover all finite times almost surely.",
+      "An infinitePi of expMeasure 1 is the product of independent unit exponential clocks. Real.toNNReal takes the nonnegative part. A WithTop value may equal infinity. The hittingAfter value is the first nonnegative time at which cumulative integrated intensity minus a threshold reaches the closed set indicated, with infinity when the set is never reached.",
+      "Sum.inl stores an absolute nonnegative time and phase pair while Sum.inr is a stopped marker. Nat.rec applies the displayed update to successive raw clock coordinates. Real division is totalized by zero inverse at zero.",
+      "Measure.map is pushforward. A tilted measure is the normalized exponential tilt by its real exponent. ∫⁻ and ∑′ denote extended-nonnegative integration and a countable sum, respectively. ENNReal.ofReal takes the nonnegative part and ENNReal.toReal maps infinity to zero. A finite interval integral is a real Lebesgue integral with orientation."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "b3b761475577eb4cd34be8a7851205c5ce5bc1310bea97db9d3e50e269f9e8f5"
+}

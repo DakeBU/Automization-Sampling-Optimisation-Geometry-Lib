@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-0a3525a14bb9689d",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E))\n        2 J).subtypeL ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Λ := J.map (fun p : E × E => (p.2, (2 : ℝ) • p.1 - p.2))\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    ∀ G : Lp ℝ 2 ν →ₗ.[ℝ] Lp E 2 ν,\n      (∀ (u : Lp ℝ 2 ν) (v : Lp E 2 ν), (u, v) ∈ G.graph ↔\n        ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧\n          u =ᵐ[ν] φ ∧ v =ᵐ[ν] gradient φ) →\n      ∀ (u : Lp ℝ 2 ν) (v : Lp E 2 ν), (u, v) ∈ G.closure.graph →\n        let a := fun y : E => ∫ x, v x ∂S y\n        let m := fun y : E => ∫ x, x ∂S y\n        let ℓ := fun p : E × E => inner ℝ (a p.1) (p.2 - m p.1)\n        let e := fun p : E × E => u p.2 - (∫ x, u x ∂S p.1) - ℓ p\n        MemLp a 2 ν ∧ MemLp ℓ 2 Λ ∧ MemLp e 2 Λ ∧\n        (∀ U : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J,\n          (∀ g : Lp ℝ 2 J, (U g : E × E → ℝ) =ᵐ[J] fun p => g (p.1, (2 : ℝ) • p.1 - p.2)) →\n          ∀ M : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 J,\n            (∀ f : Lp ℝ 2 ν, (M f : E × E → ℝ) =ᵐ[J] fun p => f p.2) →\n            ((U (M u) - P (U (M u)) : Lp ℝ 2 J) : E × E → ℝ) =ᵐ[J]\n              fun p => ℓ (p.2, (2 : ℝ) • p.1 - p.2) + e (p.2, (2 : ℝ) • p.1 - p.2)) ∧\n        (∀ᵐ y ∂ν, Integrable (fun x => e (y, x)) (S y) ∧ ∫ x, e (y, x) ∂S y = 0) ∧\n        MemLp (fun p : E × E => v p.2 - a p.1) 2 Λ ∧\n        ∫ p, ‖v p.2 - a p.1‖ ^ 2 ∂Λ = ‖v‖ ^ 2 - ∫ y, ‖a y‖ ^ 2 ∂ν ∧\n        ∫ p, e p ^ 2 ∂Λ ≤ 4 * η * (‖v‖ ^ 2 - ∫ y, ‖a y‖ ^ 2 ∂ν)",
+    "statement_sha256": "0a3525a14bb9689dfe88fd06d197889b772f959f1351fe58dfdc61fd5c4239fd",
+    "compiled": true,
+    "approved_definition_context": [
+      "Finite-dimensional real inner-product Borel space with canonical volume, including rank zero; gradient is the real Hilbert gradient and fderiv the totalized Frechet derivative. The supplied C2 and Hessian assumptions are literal theorem binders.",
+      "Measure.tilted mu h is the probability-normalized exponential tilt: mu.withDensity(x -> ENNReal.ofReal(exp(h(x))/integral exp(h) dmu)); the integral is a totalized real integral. The let definition itself does not assert positivity or finiteness of that normalizer.",
+      "stdGaussian E is the centered identity-covariance Gaussian on E. Product measures use exactly the displayed coordinate order. Measure.map F m is the measurable-map pushforward. J.snd is the marginal of J on the second coordinate.",
+      "Lp ℝ 2 ν is the real Hilbert space of ν-almost-everywhere classes of square-integrable real functions, and Lp E 2 ν the same with values in E. The coercion of a class to a function is a representative, and =ᵐ[ν] is equality ν-almost everywhere. A →L[ℝ] B is a bounded real-linear map defined on all of A.",
+      "A →ₗ.[ℝ] B is a real-linear map defined on a linear subspace of A, its domain, with values in B. Its graph is the linear subspace of pairs (x, f x) with x in the domain. For a closable partial map, closure is the partial map whose graph is the topological closure of the graph in the product space; for a partial map that is not closable, closure is by definition the map itself. No closability is asserted by the notation.",
+      "ContDiff ℝ ∞ φ means that φ has continuous derivatives of every finite order; the index ∞ is the smooth one, not the analytic one. HasCompactSupport φ means that the closure of the set where φ is nonzero is compact. gradient φ is the map x ↦ ∇φ(x).",
+      "Integrable h m means that h is almost everywhere strongly measurable with respect to m and that the integral of the norm of h with respect to m is finite. The integral ∫ x, h x ∂m is a Bochner integral, totalized to zero when h is not integrable. For a real number c and a vector w, c • w is the scalar multiple of w by c.",
+      "MemLp h 2 m means that h is almost everywhere strongly measurable with respect to m and that the integral of the square of the norm of h with respect to m is finite. For a class v in Lp E 2 ν, ‖v‖ is its norm in that space, the square root of the integral of ‖v x‖^2 with respect to ν. inner ℝ a b is the real inner product of the vectors a and b, and 2 • x is the vector x multiplied by 2.",
+      "MeasurableSpace.comap Prod.snd inferInstance is the σ-algebra on E × E generated by the second coordinate map from the Borel σ-algebra of E. lpMeas ℝ ℝ m 2 J is the linear subspace of Lp ℝ 2 J consisting of the classes that have a representative which is strongly measurable with respect to the σ-algebra m. condExpL2 ℝ ℝ h is the orthogonal projection of Lp ℝ 2 J onto that subspace, as a bounded linear map with values in the subspace; its argument h is the proof that m is contained in the σ-algebra of E × E. subtypeL is the inclusion of the subspace into Lp ℝ 2 J, and ∘L is the composition of bounded linear maps.",
+      "All almost-everywhere assertions have exactly the displayed parameter scope. The literal let bindings define objects; their presence does not itself prove the properties suggested by their names. In the conclusion, u and v applied to a point denote the chosen representatives of these classes, and likewise g and f applied to a point in the hypotheses on U and M."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "bb004f4c8bcd15d99073c1a0bfb7d51a512f2c28b12e72564fa73c0b6b813056"
+}

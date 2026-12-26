@@ -1,0 +1,345 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-ac396978b8dfce7f",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "density_writer",
+    "blind_decoder": "decode_53e8",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "anchor": "Appendix C.2, Lemma C.3: the second integrated equation in its proof, at the scalar transition representative; Appendix A.1, true fixed-reference rates and trajectories.",
+    "original_text": "Let \\(V\\in C^2(\\mathbb R^d)\\) with \\(\\alpha I\\preceq\\nabla^2V(x)\\preceq\\beta I\\), \\(0<\\alpha\\le\\beta\\), and \\(0<\\eta\\le1/\\beta\\). Fix \\(y,\\widetilde w,a\\), any physical starting phase \\(z_0\\), and a finite \\(T\\ge0\\). The fixed reference is \\(r=y+\\sqrt\\eta\\,\\widetilde w\\). Use the actual harmonic flights and bounce records driven by independent unit exponential thresholds. The conditional physical position law is \\(\\mu_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\). Let \\(q_y\\) be the conditional law of \\(W=(X-y)/\\sqrt\\eta\\), let \\(\\gamma\\) be standard Gaussian momentum and let \\(T_s\\) be the fixed-reference transition operator. In the second integrated equation of Lemma C.3, the observable is \\(v_a(p)=\\langle a,p\\rangle\\) and \\(\\ell_{a,y}(w)=\\langle a,w-\\mathbb E_{q_y}W\\rangle\\). Write \\(g_y(w)=\\sqrt\\eta\\nabla V(y+\\sqrt\\eta\\,w)\\) and \\(d=g_y(w)-g_y(\\widetilde w)\\). The forcing is \\(k_{a,\\widetilde w}=-\\langle a,\\mathbb E_{q_y}W+g_y(\\widetilde w)\\rangle-2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with quotient zero at \\(d=0\\). The equality below concerns its scalar expected values along the fixed-start process. T_Tv_a-v_a=\\int_0^T T_s(-\\ell_{a,y}+k_{a,\\widetilde w})\\,ds\\quad\\text{in }L^2(q_y\\otimes\\gamma). The signed jump contribution comes from the actual reflection and its rate, and the fixed-start representation is the scalar integral against the true clock endpoint row. Q_Tv_a(z_0)-v_a(z_0)=\\int_0^T Q_s\\big[(-\\ell_{a,y}+k_{a,\\widetilde w})\\circ{\\cal N}\\big](z_0)\\,ds,\\qquad{\\cal N}(x,p)=((x-y)/\\sqrt\\eta,p). \\mathbb E[J_T^+-J_T^-]=\\int_0^T Q_s[j_a\\lambda_r](z_0)\\,ds,\\qquad\\mathbb E J_T^+<\\infty,\\quad\\mathbb E J_T^-<\\infty.",
+    "text_sha256": "e33a8632064c690ef9baef2f0753b5278af89b118f04c9dea0a37f08605bedd4"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation.actual_affine_momentum_expectation",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumExpectation.lean",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let Z := (prior_witness hα hαβ hV hH hη hβη).choose\n    ∀ y wRef a : E, ∀ z₀ : E × E, ∀ T : ℝ≥0,\n      let r := y + Real.sqrt η • wRef\n      let Q := fun s : ℝ≥0 => Measure.map (Z y r z₀ s) P\n      let v := fun z : E × E => inner ℝ a z.2\n      let acc := fun z : E × E => inner ℝ a (-(Real.sqrt η)⁻¹ • (z.1-c y r))\n      let jump := fun z : E × E => inner ℝ a ((S r z).2-z.2)\n      let flowForce := fun z : E × E => acc z + jump z * rate r z\n      let normPos := fun x : E => (Real.sqrt η)⁻¹ • (x-y)\n      let μy := (volume : Measure E).tilted (fun x => -(V x + ‖x-y‖^2/(2*η)))\n      let wbar := ∫ w, w ∂(μy.map normPos)\n      let ℓ := fun w : E => inner ℝ a (w-wbar)\n      let g := fun w : E => Real.sqrt η • gradient V (y + Real.sqrt η • w)\n      let d := fun w : E => g w - g wRef\n      let k := fun (w p : E) => -inner ℝ a (wbar+g wRef) -\n        2 * (max (inner ℝ p (d w)) 0)^2 * (inner ℝ a (d w) / ‖d w‖^2)\n      let force := fun z : E × E => -ℓ (normPos z.1) + k (normPos z.1) z.2\n      let recAt := fun w j => record y r z₀ (ε w) j\n      let read := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim id (fun _ => (0,0))\n      let live := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim (fun _ => true) (fun _ => false)\n      let total := fun (sign : ℝ) (w : ℕ → ℝ) => ∑' j : ℕ,\n        let prev := read (recAt w j)\n        let after := read (recAt w (j+1))\n        if live (recAt w (j+1)) = true ∧ after.1 ≤ T then\n          ENNReal.ofReal (sign * jump (Φ y r ((after.1 : ℝ)-prev.1) prev.2))\n        else 0\n      (∀ z, flowForce z = force z) ∧\n      (∫⁻ w, total 1 w ∂P) < ⊤ ∧ (∫⁻ w, total (-1) w ∂P) < ⊤ ∧\n      Integrable (fun w => (total 1 w).toReal) P ∧\n      Integrable (fun w => (total (-1) w).toReal) P ∧\n      (∫ w, (total 1 w).toReal - (total (-1) w).toReal ∂P) =\n        (∫ s in (0 : ℝ)..(T : ℝ), ∫ z, jump z * rate r z ∂Q s.toNNReal) ∧\n      Integrable v (Q T) ∧ (∀ s : ℝ≥0, Integrable force (Q s)) ∧\n      IntervalIntegrable (fun s : ℝ => ∫ z, force z ∂Q s.toNNReal) volume 0 (T : ℝ) ∧\n      (∫ z, v z ∂Q T) - v z₀ = ∫ s in (0 : ℝ)..(T : ℝ), ∫ z, force z ∂Q s.toNNReal",
+    "statement_sha256": "0b094d300216284c5d6838f124df3eb2a1ca74da59712aac7306a89c618f4f0a",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "Let E be a finite-dimensional real inner-product space with its induced norm and Borel measurable structure. Let α and β be nonnegative real numbers with 0 < α ≤ β. Let V:E→ℝ be twice continuously Fréchet differentiable, with α‖u‖² ≤ D²V(x)[u,u] ≤ β‖u‖² for every x,u∈E. Fix a real η>0 with βη≤1 and write h=√η.\n\nThe clock probability space is Ω=ℝ^ℕ with P the infinite product of unit-rate exponential measures. Given ω∈Ω, the threshold for step j is eⱼ=max(ω(j),0), regarded as a nonnegative real. For any observation y and physical reference r in E, set c=y−η∇V(r) and b(x)=∇V(x)−∇V(r). For a phase z=(x,p) and real t the deterministic interpolation Φₜ(z), with y and r held fixed, has position c+cos(t)(x−c)+h sin(t)p and momentum −sin(t)(x−c)/h+cos(t)p. Set S(x,p)=(x,p−[2⟨p,b(x)⟩/‖b(x)‖²]b(x)) and λ(x,p)=h max(0,⟨p,b(x)⟩). Real division uses inverse zero at zero, so S fixes the phase when b(x)=0. The cumulative intensity at duration t≥0 from z is Λ(z,t)=∫₀ᵗ λ(Φₛ(z)) ds. For any threshold e≥0 take τ(z,e) to be the first t≥0 with Λ(z,t)≥e, or +∞ if this never occurs. Equality at the threshold counts, including at t=0 for e=0.\n\nFor initial phase z₀∈E×E the record at index zero is the live pair (0,z₀). A live record (tⱼ,zⱼ) uses eⱼ to find u=τ(zⱼ,eⱼ). If u is finite the next live record is (tⱼ₊₁,zⱼ₊₁)=(tⱼ+u,S(Φᵤ(zⱼ))). If u=+∞ the next record is stopped. Every successor of a stopped record is stopped. Write Z(y,r,z₀,s,ω) for the chosen measurable physical trajectory supplied under the hypotheses. It follows the displayed interpolation from the initial record of the live half-open interval containing s, including its left endpoint and excluding its right endpoint. At a finite event the next interval therefore starts from the reflected state. The trajectory uses z₀ as fallback if no interval is selected. For fixed inputs the interval construction covers all finite times almost surely.\n\nFor every y,wRef,a∈E, every deterministic z₀∈E×E and every nonnegative real horizon T, set r=y+h wRef and use this r throughout the construction. For every s≥0 let Qₛ be the pushforward of P by ω↦Z(y,r,z₀,s,ω), a law on physical position and momentum. Set N(x)=(x−y)/h. Let μᵧ be volume on E tilted by the exponent −(V(x)+‖x−y‖²/(2η)), with the exponential density normalized to have mass one. Set w̄=∫ w d(N₊μᵧ)(w), where N₊μᵧ denotes the pushforward under N. For w,p∈E put\nℓ(w)=⟨a,w−w̄⟩,   g(w)=h∇V(y+h w),   d(w)=g(w)−g(wRef),\nk(w,p)=−⟨a,w̄+g(wRef)⟩−2 max(⟨p,d(w)⟩,0)² ⟨a,d(w)⟩/‖d(w)‖².\nThe second term in k vanishes when d(w)=0 by the same division convention. For z=(x,p) define the tested momentum v(z)=⟨a,p⟩, the continuous acceleration A(z)=⟨a,−(x−c)/h⟩, the reflected momentum increment J(z)=⟨a,(S(z))₂−p⟩ and the force F(z)=−ℓ(N(x))+k(N(x),p).\n\nFor a real sign σ define Hσ(ω) as the countable extended-nonnegative sum over j≥0. If the record at j+1 is live and its time tⱼ₊₁≤T, include the term [σ J(Φ₍ₜⱼ₊₁₋ₜⱼ₎(zⱼ))]₊, the positive part embedded into [0,+∞]. Thus the increment uses the pre-reflection phase at the end of that flight. In every other case the summand is zero. Reading a stopped marker gives the default (0,0) consisting of time zero and zero phase, and the live test excludes such a successor. The initial live record supplies the starting phase, and the first possible summand corresponds to its successor. Events at exactly T qualify, including any qualifying zero-duration steps.\n\nUnder the stated quantifiers the following conclusions hold jointly.\n(1) At every phase z∈E×E, A(z)+J(z)λ(z)=F(z).\n(2) The two extended nonnegative integrals satisfy ∫⁻_Ω H₊₁(ω) dP(ω)<+∞ and ∫⁻_Ω H₋₁(ω) dP(ω)<+∞ separately. Both real-valued functions H₊₁.toReal and H₋₁.toReal are P-integrable, with toReal sending +∞ to zero. Their expected signed difference satisfies\n∫_Ω (H₊₁(ω).toReal−H₋₁(ω).toReal) dP(ω) = ∫₀ᵀ [∫_{E×E} J(z)λ(z) dQ_{max(s,0)}(z)] ds.\n(3) The test v is Q_T-integrable. The force F is Qₛ-integrable for every nonnegative real s, including times beyond T. The real function s↦∫_{E×E} F(z) dQ_{max(s,0)}(z) is interval-integrable with respect to real Lebesgue volume between 0 and T, and\n∫_{E×E} v(z) dQ_T(z) − v(z₀) = ∫₀ᵀ [∫_{E×E} F(z) dQ_{max(s,0)}(z)] ds.\nHere both outer time integrals are oriented real Lebesgue interval integrals, zero for T=0. The clamp of the real integration variable supplies a nonnegative time argument to Q. The identities concern expectations for the specified trajectory and scalar test. A pathwise equality of the random jump sum with its compensating integral, invariance of a phase law, and a pointwise-in-time derivative formula lie outside the asserted conclusions.",
+    "text_sha256": "aa5bc0cd15abb2b95c13b30d88e7468cab0a14e9c7620e9962abcf6e65d3df39",
+    "decoder": "decode_53e8",
+    "decoder_packet_sha256": "b3b761475577eb4cd34be8a7851205c5ce5bc1310bea97db9d3e50e269f9e8f5",
+    "decoder_run_sha256": "615e66553da90e4b749642a108ce66b37f488e9068e77192ef11d508def32143",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "eff47e870ff756cd5141d08d26d91473f1d946615418b306ab928eb8ef1b5c6b",
+  "candidate_publication_context": {
+    "file": "8bc9d2f23dc3cf639280d9927cb026785184a77820432b78699c460296a9bb58",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator\nimport AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation\nopen MeasureTheory ProbabilityTheory\nopen scoped ENNReal NNReal Topology Interval\nnoncomputable section\n\nset_option maxHeartbeats 3000000\nset_option maxRecDepth 14000\n\nprivate theorem scaled_reflection_jump {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    (a p h : E) (u : ℝ) (hu : 0 < u) :\n    inner ℝ a ((p - (2 * inner ℝ p h / ‖h‖^2) • h) - p) *\n        (u * max 0 (inner ℝ p h)) =\n      -(2 * (max (inner ℝ p (u • h)) 0)^2 *\n        (inner ℝ a (u • h) / ‖u • h‖^2)) := by\n  have hv : p - (2 * inner ℝ p h / ‖h‖^2) • h - p = -((2 * inner ℝ p h / ‖h‖^2) • h) := by abel\n  rw [hv,inner_neg_right,real_inner_smul_right,real_inner_smul_right,real_inner_smul_right,\n    norm_smul,Real.norm_eq_abs,abs_of_pos hu]\n  by_cases hz : h = 0\n  · simp [hz]\n  by_cases hp : 0 ≤ inner ℝ p h\n  · rw [max_eq_right hp,max_eq_left (mul_nonneg hu.le hp)]\n    field_simp [hu.ne',norm_ne_zero_iff.mpr hz]\n  · rw [max_eq_left (le_of_not_ge hp),max_eq_right (mul_nonpos_of_nonneg_of_nonpos hu.le (le_of_not_ge hp))]\n    simp\n\nprivate theorem finite_signed_part {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]\n    (P : Measure Ω) (μ : Measure X) (J : Ω → ℝ≥0∞) (f : X → ℝ)\n    (hm : Measurable J) (hi : Integrable f μ)\n    (he : (∫⁻ w, J w ∂P) = ∫⁻ x, ENNReal.ofReal (f x) ∂μ) :\n    (∫⁻ w, J w ∂P) < ⊤ ∧ Integrable (fun w => (J w).toReal) P ∧\n    (∫ w, (J w).toReal ∂P) = (∫⁻ x, ENNReal.ofReal (f x) ∂μ).toReal := by\n  have hfin : (∫⁻ w, J w ∂P) < ⊤ := by\n    rw [he]\n    refine lt_of_le_of_lt (lintegral_mono (fun x => ?_)) hi.2\n    rw [← ofReal_norm]\n    exact ENNReal.ofReal_le_ofReal (le_abs_self _)\n  exact ⟨hfin,integrable_toReal_of_lintegral_ne_top hm.aemeasurable hfin.ne,\n    (integral_toReal hm.aemeasurable (ae_lt_top hm hfin.ne)).trans (congrArg ENNReal.toReal he)⟩\n\n/-- The actual signed reflection expectation and the fixed-start scalar momentum equation. -/\ntheorem actual_affine_momentum_expectation\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let Z := (ActualL2StrongContinuity.actual_l2_strong_continuity hα hαβ hV hH hη hβη).choose\n    ∀ y wRef a : E, ∀ z₀ : E × E, ∀ T : ℝ≥0,\n      let r := y + Real.sqrt η • wRef\n      let Q := fun s : ℝ≥0 => Measure.map (Z y r z₀ s) P\n      let v := fun z : E × E => inner ℝ a z.2\n      let acc := fun z : E × E => inner ℝ a (-(Real.sqrt η)⁻¹ • (z.1-c y r))\n      let jump := fun z : E × E => inner ℝ a ((S r z).2-z.2)\n      let flowForce := fun z : E × E => acc z + jump z * rate r z\n      let normPos := fun x : E => (Real.sqrt η)⁻¹ • (x-y)\n      let μy := (volume : Measure E).tilted (fun x => -(V x + ‖x-y‖^2/(2*η)))\n      let wbar := ∫ w, w ∂(μy.map normPos)\n      let ℓ := fun w : E => inner ℝ a (w-wbar)\n      let g := fun w : E => Real.sqrt η • gradient V (y + Real.sqrt η • w)\n      let d := fun w : E => g w - g wRef\n      let k := fun (w p : E) => -inner ℝ a (wbar+g wRef) -\n        2 * (max (inner ℝ p (d w)) 0)^2 * (inner ℝ a (d w) / ‖d w‖^2)\n      let force := fun z : E × E => -ℓ (normPos z.1) + k (normPos z.1) z.2\n      let recAt := fun w j => record y r z₀ (ε w) j\n      let read := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim id (fun _ => (0,0))\n      let live := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim (fun _ => true) (fun _ => false)\n      let total := fun (sign : ℝ) (w : ℕ → ℝ) => ∑' j : ℕ,\n        let prev := read (recAt w j)\n        let after := read (recAt w (j+1))\n        if live (recAt w (j+1)) = true ∧ after.1 ≤ T then\n          ENNReal.ofReal (sign * jump (Φ y r ((after.1 : ℝ)-prev.1) prev.2))\n        else 0\n      (∀ z, flowForce z = force z) ∧\n      (∫⁻ w, total 1 w ∂P) < ⊤ ∧ (∫⁻ w, total (-1) w ∂P) < ⊤ ∧\n      Integrable (fun w => (total 1 w).toReal) P ∧\n      Integrable (fun w => (total (-1) w).toReal) P ∧\n      (∫ w, (total 1 w).toReal - (total (-1) w).toReal ∂P) =\n        (∫ s in (0 : ℝ)..(T : ℝ), ∫ z, jump z * rate r z ∂Q s.toNNReal) ∧\n      Integrable v (Q T) ∧ (∀ s : ℝ≥0, Integrable force (Q s)) ∧\n      IntervalIntegrable (fun s : ℝ => ∫ z, force z ∂Q s.toNNReal) volume 0 (T : ℝ) ∧\n      (∫ z, v z ∂Q T) - v z₀ = ∫ s in (0 : ℝ)..(T : ℝ), ∫ z, force z ∂Q s.toNNReal := by\n  classical\n  intro P ε c Φ S rate Λ τ next record Z y wRef a z₀ T r Q v acc jump flowForce normPos μy wbar ℓ g d k force recAt read live total\n  let σ := (volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) T)\n  let : IsFiniteMeasure σ := by dsimp [σ]; infer_instance\n  let : IsProbabilityMeasure P := AutoSamplingTheory.TechnicalLemmas.Probability.UnitExponentialProduct.unit_exponential_product_laws.1\n  let phase := fun t : ℝ => fun w => Z y r z₀ t.toNNReal w\n  let b := fun z : E × E => jump z * rate r z\n  have hphysical := (ActualL2StrongContinuity.actual_l2_strong_continuity hα hαβ hV hH hη hβη).choose_spec\n  have hzM : Measurable (Function.uncurry phase) := hphysical.1.comp\n    (show Measurable (fun pt : ℝ × (ℕ → ℝ) => (((y,r),z₀),pt.1.toNNReal,pt.2)) by fun_prop)\n  have hrowM (t : ℝ≥0) : Measurable (Z y r z₀ t) := hphysical.1.comp\n    (show Measurable (fun w : ℕ → ℝ => (((y,r),z₀),t,w)) by fun_prop)\n  obtain ⟨hSM,_,hRate,_,hRefl,_,_,hRateNN,_,hLayer⟩ :=\n    ActualBounceRate.actual_bounce_rate_energy_laws hα hαβ hV hH hη hβη\n  have hS : Measurable (S r) := hSM.comp ((measurable_const (a := r)).prodMk measurable_id)\n  have hj : Measurable jump := (innerSL ℝ a).continuous.measurable.comp (hS.snd.sub measurable_snd)\n  have hrate : Measurable (rate r) := hRate.comp ((measurable_const (a := r)).prodMk measurable_id)\n  have hb : Measurable b := hj.mul hrate\n  have hac : Measurable acc := by dsimp [acc]; fun_prop\n  have hv : Measurable v := by dsimp [v]; fun_prop\n  have hnorm (x : E) : y + Real.sqrt η • normPos x = x := by\n    dsimp [normPos]\n    rw [smul_smul,mul_inv_cancel₀ (Real.sqrt_pos.mpr hη).ne',one_smul]\n    abel\n  have hd (x : E) : d (normPos x) = Real.sqrt η • (gradient V x - gradient V r) := by\n    dsimp only [d,g]; rw [hnorm,smul_sub]\n  have hforce (z : E × E) : flowForce z = force z := by\n    have hphys : -(Real.sqrt η)⁻¹ • (z.1-c y r) = -(normPos z.1 + g wRef) := by\n      have hcen : z.1-c y r = z.1-y + η • gradient V r := by dsimp [c]; abel\n      have hcoef : (Real.sqrt η)⁻¹ * η = Real.sqrt η := by\n        field_simp [(Real.sqrt_pos.mpr hη).ne']\n        nlinarith [Real.sq_sqrt hη.le]\n      rw [hcen,neg_smul,smul_add,smul_smul,hcoef]\n    have hJ := scaled_reflection_jump a z.2 (gradient V z.1-gradient V r) (Real.sqrt η) (Real.sqrt_pos.mpr hη)\n    change acc z + jump z * rate r z = _\n    rw [show jump z * rate r z = _ from hJ]\n    dsimp only [force,acc,k,ℓ]\n    rw [hd,hphys,inner_neg_right,inner_sub_right,inner_add_right,inner_add_right]\n    ring\n  refine ⟨hforce,?_⟩\n  let energy := fun z : E × E => (η⁻¹ * ‖z.1-c y r‖^2 + ‖z.2‖^2)/2\n  let B := Real.sqrt (2*energy z₀)\n  let L := Real.sqrt (2*η*energy z₀)\n  let C := Real.sqrt η * (β : ℝ) * B * (L + ‖c y r-r‖)\n  let Vcap := ‖a‖ * B\n  let Acap := ‖a‖ * (Real.sqrt η)⁻¹ * L\n  let Jcap := (2*‖a‖*B) * C\n  obtain ⟨_,hstep,_,_,_,hmono,_,harcs,_,_⟩ :=\n    ActualFiniteJumpRecursion.actual_fixed_reference_finite_jump_recursion hα hαβ hV hH hη hβη\n  have hshell : ∀ᵐ w ∂P, ∀ t : ℝ≥0, energy (Z y r z₀ t w) = energy z₀ := by\n    filter_upwards [ActualPhysicalTimeCover.actual_fixed_reference_physical_time_cover\n      hα hαβ hV hH hη hβη y r z₀] with w hw\n    intro t\n    obtain ⟨n,hn,_⟩ := hw.1 t\n    obtain ⟨q,⟨hr,_,hq⟩,_⟩ := hw.2 t n hn.1 hn.2\n    rw [show Z = (ActualL2StrongContinuity.actual_l2_strong_continuity hα hαβ hV hH hη hβη).choose from rfl,\n      hphysical.2.1 y r z₀ w t n q hn hr]\n    exact ((harcs y r z₀ (ε w) n q hr).2 (t-q.1) hq).1\n  have bounds (z : E × E) (he : energy z = energy z₀) :\n      |v z| ≤ Vcap ∧ |acc z| ≤ Acap ∧ |b z| ≤ Jcap := by\n    obtain ⟨hp,hx,hr⟩ := (hLayer y r z₀).2 z he\n    change ‖z.2‖ ≤ B at hp\n    change ‖z.1-c y r‖ ≤ L at hx\n    change rate r z ≤ C at hr\n    have hR : ‖(S r z).2‖ = ‖z.2‖ := (hRefl (gradient V z.1-gradient V r) z.2).2.1\n    have hv' : |v z| ≤ Vcap := (abs_real_inner_le_norm a _).trans (mul_le_mul_of_nonneg_left hp (norm_nonneg a))\n    have hacc' : |acc z| ≤ Acap := by\n      apply (abs_real_inner_le_norm a _).trans\n      rw [norm_smul,Real.norm_eq_abs,abs_neg,abs_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))]\n      dsimp [Acap]; rw [mul_assoc]\n      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hx (inv_nonneg.mpr (Real.sqrt_nonneg _))) (norm_nonneg _)\n    have hjump : |jump z| ≤ 2*‖a‖*B := by\n      apply (abs_real_inner_le_norm a _).trans\n      calc\n        _ ≤ ‖a‖ * (‖(S r z).2‖ + ‖z.2‖) := mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _)\n        _ ≤ ‖a‖ * (B+B) := by rw [hR]; exact mul_le_mul_of_nonneg_left (add_le_add hp hp) (norm_nonneg _)\n        _ = _ := by ring\n    refine ⟨hv',hacc',?_⟩\n    change |jump z * rate r z| ≤ _\n    rw [abs_mul,abs_of_nonneg (hRateNN r z).1]\n    exact mul_le_mul hjump hr (hRateNN r z).1 ((abs_nonneg _).trans hjump)\n  have integrals (f : E × E → ℝ) (hm : Measurable f) (M : ℝ)\n      (hh : ∀ z, energy z = energy z₀ → |f z| ≤ M) :\n      Integrable (fun pt : ℝ × (ℕ → ℝ) => f (phase pt.1 pt.2)) (σ.prod P) ∧\n        ∀ t : ℝ≥0, Integrable f (Q t) := by\n    constructor\n    · apply (integrable_const M).mono' (hm.comp hzM).aestronglyMeasurable\n      filter_upwards [(Measure.quasiMeasurePreserving_snd (μ := σ) (ν := P)).ae hshell] with pt he\n      exact hh _ (he pt.1.toNNReal)\n    · intro t\n      rw [integrable_map_measure hm.aestronglyMeasurable (hrowM t).aemeasurable]\n      apply (integrable_const M).mono' (hm.comp (hrowM t)).aestronglyMeasurable\n      filter_upwards [hshell] with w he using hh _ (he t)\n  obtain ⟨ib,rb⟩ := integrals b hb Jcap (fun z he => (bounds z he).2.2)\n  obtain ⟨ia,ra⟩ := integrals acc hac Acap (fun z he => (bounds z he).2.1)\n  have rv := (integrals v hv Vcap (fun z he => (bounds z he).1)).2\n  let pre := fun (w : ℕ → ℝ) j => Φ y r\n    (((read (recAt w (j+1))).1 : ℝ)-(read (recAt w j)).1) (read (recAt w j)).2\n  let eligible := fun (w : ℕ → ℝ) j =>\n    live (recAt w (j+1)) = true ∧ (read (recAt w (j+1))).1 ≤ T\n  let term := fun (sign : ℝ) w j => if eligible w j then ENNReal.ofReal (sign * jump (pre w j)) else 0\n  let Zb := fun pt : ℝ × (ℕ → ℝ) => b (phase pt.1 pt.2)\n  have comp (sign : ℝ) : Measurable (total sign) ∧\n      (∫⁻ w, total sign w ∂P) = ∫⁻ pt, ENNReal.ofReal (sign*Zb pt) ∂(σ.prod P) := by\n    let time := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim (fun z => (z.1 : ℝ)) (fun _ => 0)\n    let state := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim Prod.snd (fun _ => (0,0))\n    let m := fun (w : ℕ → ℝ) j =>\n      let t := time (recAt w (j+1))\n      if live (recAt w (j+1)) = true ∧ t ≤ (T : ℝ) then\n        ENNReal.ofReal (sign*jump (Φ y r (t-time (recAt w j)) (state (recAt w j)))) else 0\n    have hm := ActualMarkedBounceCompensator.actual_marked_bounce_compensator\n      hα hαβ hV hH hη hβη y r z₀ T (fun p => ENNReal.ofReal (sign*jump p.2))\n      ((measurable_const.mul (hj.comp measurable_snd)).ennreal_ofReal)\n    have hmeas (j : ℕ) : Measurable (fun w => m w j) := hm.1 j\n    have hmterm (w : ℕ → ℝ) (j : ℕ) : m w j = term sign w j := by\n      cases hh : recAt w j <;> cases hn : recAt w (j+1) <;>\n        simp only [m,term,eligible,pre,read,time,state,hh,hn,Sum.elim_inl,Sum.elim_inr,id_eq] <;> rfl\n    have hme (j : ℕ) : Measurable (fun w => term sign w j) := by simpa only [hmterm] using hmeas j\n    refine ⟨Measurable.tsum hme,?_⟩\n    have he := hm.2.2\n    change (∫⁻ w, ∑' j, m w j ∂P) = ∫⁻ w, ∫⁻ t,\n      ENNReal.ofReal (sign*jump (phase t w))*ENNReal.ofReal (rate r (phase t w)) ∂σ ∂P at he\n    change (∫⁻ w, ∑' j, term sign w j ∂P) = _\n    simp only [hmterm] at he\n    have hfm : Measurable (fun pt => ENNReal.ofReal (sign*Zb pt)) :=\n      (measurable_const.mul (hb.comp hzM)).ennreal_ofReal\n    rw [he,lintegral_prod_symm (fun pt => ENNReal.ofReal (sign*Zb pt)) hfm.aemeasurable]\n    apply lintegral_congr; intro w\n    apply lintegral_congr; intro t\n    rw [← ENNReal.ofReal_mul' (hRateNN r _).1,mul_assoc]\n  have bp := comp 1\n  have bn := comp (-1)\n  have ep : (∫⁻ w, total 1 w ∂P) = ∫⁻ pt, ENNReal.ofReal (Zb pt) ∂(σ.prod P) := by simpa only [one_mul] using bp.2\n  have en : (∫⁻ w, total (-1) w ∂P) = ∫⁻ pt, ENNReal.ofReal (-Zb pt) ∂(σ.prod P) := by simpa only [neg_one_mul] using bn.2\n  obtain ⟨fp,ip,hp⟩ := finite_signed_part P (σ.prod P) (total 1) Zb bp.1 ib ep\n  obtain ⟨fn,ineg,hn⟩ := finite_signed_part P (σ.prod P) (total (-1)) (fun pt => -Zb pt) bn.1 ib.neg en\n  let sumJ := fun w => (total 1 w).toReal - (total (-1) w).toReal\n  have eJ : (∫ w, sumJ w ∂P) = ∫ pt, Zb pt ∂(σ.prod P) := by\n    rw [show (∫ w, sumJ w ∂P) = _ from integral_sub ip ineg,hp,hn]\n    exact (integral_eq_lintegral_pos_part_sub_lintegral_neg_part ib).symm\n  have row (f : E × E → ℝ) (hm : Measurable f) (t : ℝ≥0) :\n      (∫ z, f z ∂Q t) = ∫ w, f (Z y r z₀ t w) ∂P :=\n    integral_map (hrowM t).aemeasurable hm.aestronglyMeasurable\n  have timed (f : E × E → ℝ) (hm : Measurable f)\n      (hi : Integrable (fun pt : ℝ × (ℕ → ℝ) => f (phase pt.1 pt.2)) (σ.prod P)) :\n      IntervalIntegrable (fun s : ℝ => ∫ z, f z ∂Q s.toNNReal) volume 0 (T : ℝ) ∧\n      (∫ pt, f (phase pt.1 pt.2) ∂(σ.prod P)) =\n        ∫ s in (0 : ℝ)..(T : ℝ), ∫ z, f z ∂Q s.toNNReal := by\n    simp_rw [row f hm]\n    exact ⟨(intervalIntegrable_iff_integrableOn_Ioc_of_le T.coe_nonneg).2 hi.integral_prod_left,by\n      rw [intervalIntegral.integral_of_le T.coe_nonneg]\n      exact integral_prod _ hi⟩\n  have hforceM : Measurable force := by\n    rw [show force = flowForce from funext (fun z => (hforce z).symm)]\n    exact hac.add hb\n  have rf (t : ℝ≥0) : Integrable force (Q t) := by\n    rw [show force = flowForce from funext (fun z => (hforce z).symm)]\n    exact (ra t).add (rb t)\n  have hprod : Integrable (fun pt : ℝ × (ℕ → ℝ) => force (phase pt.1 pt.2)) (σ.prod P) := by\n    rw [show force = flowForce from funext (fun z => (hforce z).symm)]; exact ia.add ib\n  have ti := timed force hforceM hprod\n  refine ⟨fp,fn,ip,ineg,eJ.trans (timed b hb ib).2,rv T,rf,ti.1,?_⟩\n  let recorded := fun (w : ℕ → ℝ) j => if live (recAt w (j+1)) = true then\n    (read (recAt w (j+1))).2.2 - (pre w j).2 else 0\n  have identify (w : ℕ → ℝ) (j : ℕ) (hl : live (recAt w (j+1)) = true) :\n      inner ℝ a (recorded w j) = jump (pre w j) := by\n    have hnext : recAt w (j+1) = next y r (ε w j) (recAt w j) := rfl\n    cases hq : recAt w j with\n    | inr u => simp [hnext,hq,next,live] at hl\n    | inl q =>\n      rw [hq] at hnext\n      dsimp only [next] at hnext\n      split at hnext\n      · simp [hnext,live] at hl\n      · simp only [recorded,if_pos hl,pre,hq,hnext,read,Sum.elim_inl,id_eq,NNReal.coe_add,add_sub_cancel_left]\n        rfl\n  have path : ∀ᵐ w ∂P, v (Z y r z₀ T w) - v z₀ =\n      (∫ s in (0 : ℝ)..(T : ℝ), acc (phase s w)) + sumJ w := by\n    filter_upwards [ActualAffineMomentumEvolution.actual_affine_momentum_evolution\n      hα hαβ hV hH hη hβη y wRef z₀ |>.2] with w hw\n    obtain ⟨n,u,z,hr,hu,hnxt,he⟩ := hw T\n    let stamp := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim (fun t => (t.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let event := fun k => stamp (recAt w k)\n    have hmon : Monotone event := (hmono y r z₀ (ε w)).2\n    change recAt w n = Sum.inl (u,z) at hr\n    have here : event n ≤ (T : WithTop ℝ≥0) := by change stamp (recAt w n) ≤ _; rw [hr]; exact WithTop.coe_le_coe.mpr hu\n    change (T : WithTop ℝ≥0) < event (n+1) at hnxt\n    have hel (j : ℕ) : eligible w j ↔ j < n := by\n      have hguard : eligible w j ↔ event (j+1) ≤ (T : WithTop ℝ≥0) := by\n        cases hh : recAt w (j+1) <;> simp only [eligible,event,hh,read,live,stamp,Sum.elim_inl,Sum.elim_inr,\n          id_eq,WithTop.coe_le_coe,Bool.false_eq_true,false_and,WithTop.top_le_iff,WithTop.coe_ne_top,iff_self,true_and]\n      rw [hguard]\n      constructor\n      · intro hj\n        by_contra! hn'\n        exact (not_lt_of_ge ((hmon (Nat.succ_le_succ hn')).trans hj)) hnxt\n      · intro hj; exact (hmon hj).trans here\n    have cutoff (s : ℝ) : total s w = ∑ j ∈ Finset.range n, ENNReal.ofReal (s*jump (pre w j)) := by\n      change (∑' j, term s w j) = _\n      rw [tsum_eq_sum (s := Finset.range n) (fun j hj => if_neg (mt (hel j).mp (by simpa using hj)))]\n      apply Finset.sum_congr rfl; intro j hj; exact if_pos ((hel j).mpr (Finset.mem_range.mp hj))\n    have hsum : sumJ w = ∑ j ∈ Finset.range n, inner ℝ a (recorded w j) := by\n      rw [show sumJ w = (total 1 w).toReal-(total (-1) w).toReal from rfl,cutoff,cutoff,\n        ENNReal.toReal_sum (fun _ _ => ENNReal.ofReal_ne_top),ENNReal.toReal_sum (fun _ _ => ENNReal.ofReal_ne_top),\n        ← Finset.sum_sub_distrib]\n      apply Finset.sum_congr rfl; intro j hj\n      rw [identify w j (((hel j).mpr (Finset.mem_range.mp hj)).1)]\n      simp only [one_mul,neg_one_mul,ENNReal.toReal_ofReal',max_zero_sub_max_neg_zero_eq_self]\n    rw [hsum]\n    have heq := (he a).2\n    change v (Z y r z₀ (T : ℝ).toNNReal w) - v z₀ =\n      (∫ s in (0 : ℝ)..(T : ℝ), acc (phase s w)) + ∑ j ∈ Finset.range n, inner ℝ a (recorded w j) at heq\n    simpa only [Real.toNNReal_coe] using heq\n  let acPath := fun w => ∫ s in (0 : ℝ)..(T : ℝ), acc (phase s w)\n  have iac : Integrable acPath P := by\n    dsimp only [acPath]; simp only [intervalIntegral.integral_of_le T.coe_nonneg]; exact ia.integral_prod_right\n  have eac : (∫ w, acPath w ∂P) = ∫ pt, acc (phase pt.1 pt.2) ∂(σ.prod P) := by\n    dsimp only [acPath]; simp only [intervalIntegral.integral_of_le T.coe_nonneg]; exact (integral_prod_symm _ ia).symm\n  have iv : Integrable (fun w => v (Z y r z₀ T w)) P :=\n    (integrable_map_measure hv.aestronglyMeasurable (hrowM T).aemeasurable).mp (rv T)\n  have ij : Integrable sumJ P := ip.sub ineg\n  have e := integral_congr_ae path\n  change (∫ w, v (Z y r z₀ T w) - v z₀ ∂P) = ∫ w, acPath w + sumJ w ∂P at e\n  rw [integral_sub iv (integrable_const _),integral_const,probReal_univ,one_smul,\n    integral_add iac ij,eac,eJ] at e\n  rw [row v hv,← ti.2,e]\n  refine (integral_add ia ib).symm.trans ?_\n  exact integral_congr_ae (Filter.Eventually.of_forall (fun pt => hforce (phase pt.1 pt.2)))\n\nend\nend AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A3.Thmtheorem3",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Appendix C.2, Lemma C.3: the second integrated equation in its proof, at the scalar transition representative; Appendix A.1, true fixed-reference rates and trajectories."
+    },
+    "statement": "Let \\(q_y\\) be the conditional law of \\(W=(X-y)/\\sqrt\\eta\\), let \\(\\gamma\\) be standard Gaussian momentum and let \\(T_s\\) be the fixed-reference transition operator. In the second integrated equation of Lemma C.3, the observable is \\(v_a(p)=\\langle a,p\\rangle\\) and \\(\\ell_{a,y}(w)=\\langle a,w-\\mathbb E_{q_y}W\\rangle\\). Write \\(g_y(w)=\\sqrt\\eta\\nabla V(y+\\sqrt\\eta\\,w)\\) and \\(d=g_y(w)-g_y(\\widetilde w)\\). The forcing is \\(k_{a,\\widetilde w}=-\\langle a,\\mathbb E_{q_y}W+g_y(\\widetilde w)\\rangle-2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with quotient zero at \\(d=0\\). The equality below concerns its scalar expected values along the fixed-start process.",
+    "formulae": [
+      {
+        "label": "Second integrated operator equation in the source",
+        "tex": "T_Tv_a-v_a=\\int_0^T T_s(-\\ell_{a,y}+k_{a,\\widetilde w})\\,ds\\quad\\text{in }L^2(q_y\\otimes\\gamma)."
+      },
+      {
+        "label": "Fixed-start scalar equation proved here",
+        "tex": "Q_Tv_a(z_0)-v_a(z_0)=\\int_0^T Q_s\\big[(-\\ell_{a,y}+k_{a,\\widetilde w})\\circ{\\cal N}\\big](z_0)\\,ds,\\qquad{\\cal N}(x,p)=((x-y)/\\sqrt\\eta,p)."
+      },
+      {
+        "label": "Signed compensation with finite component expectations",
+        "tex": "\\mathbb E[J_T^+-J_T^-]=\\int_0^T Q_s[j_a\\lambda_r](z_0)\\,ds,\\qquad\\mathbb E J_T^+<\\infty,\\quad\\mathbb E J_T^-<\\infty."
+      }
+    ],
+    "assumptions": [
+      "Let \\(V\\in C^2(\\mathbb R^d)\\) with \\(\\alpha I\\preceq\\nabla^2V(x)\\preceq\\beta I\\), \\(0<\\alpha\\le\\beta\\), and \\(0<\\eta\\le1/\\beta\\). Fix \\(y,\\widetilde w,a\\), any physical starting phase \\(z_0\\), and a finite \\(T\\ge0\\). The fixed reference is \\(r=y+\\sqrt\\eta\\,\\widetilde w\\).",
+      "Use the actual harmonic flights and bounce records driven by independent unit exponential thresholds. The conditional physical position law is \\(\\mu_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\)."
+    ],
+    "obligations": [
+      {
+        "id": "fixed-start-signed-momentum-equation",
+        "label": "Prove actual signed reflection integrability, identify the normalized forcing, and derive the scalar momentum equation under each fixed-start transition row."
+      },
+      {
+        "id": "hilbert-momentum-time-integral",
+        "label": "Identify the resulting scalar integral with the normalized stationary Hilbert-valued time integral."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "The momentum equation from every fixed starting phase",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation.actual_affine_momentum_expectation",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A3.Thmtheorem3",
+          "label": "Appendix C.2, Lemma C.3",
+          "scope": "The reflection calculation identifies the forcing, and a common energy cutoff gives the second integrated operator equation."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.SS1",
+          "label": "Appendix A.1, the fixed-reference Hamiltonian flight and bounce",
+          "scope": "Position is preserved at a bounce, momentum is reflected, and the positive-part rate runs along the actual harmonic flight."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualAffineMomentumExpectation"
+      ],
+      "assumptions": [
+        "Let \\(V\\in C^2(\\mathbb R^d)\\) with \\(\\alpha I\\preceq\\nabla^2V(x)\\preceq\\beta I\\), \\(0<\\alpha\\le\\beta\\), and \\(0<\\eta\\le1/\\beta\\). Fix \\(y,\\widetilde w,a\\), any physical starting phase \\(z_0\\), and a finite \\(T\\ge0\\). The fixed reference is \\(r=y+\\sqrt\\eta\\,\\widetilde w\\).",
+        "Use the actual harmonic flights and bounce records driven by independent unit exponential thresholds. The conditional physical position law is \\(\\mu_y(dx)\\propto e^{-V(x)-\\|x-y\\|^2/(2\\eta)}dx\\)."
+      ],
+      "statement": "Let \\(q_y\\) be the conditional law of \\(W=(X-y)/\\sqrt\\eta\\), let \\(\\gamma\\) be standard Gaussian momentum and let \\(T_s\\) be the fixed-reference transition operator. In the second integrated equation of Lemma C.3, the observable is \\(v_a(p)=\\langle a,p\\rangle\\) and \\(\\ell_{a,y}(w)=\\langle a,w-\\mathbb E_{q_y}W\\rangle\\). Write \\(g_y(w)=\\sqrt\\eta\\nabla V(y+\\sqrt\\eta\\,w)\\) and \\(d=g_y(w)-g_y(\\widetilde w)\\). The forcing is \\(k_{a,\\widetilde w}=-\\langle a,\\mathbb E_{q_y}W+g_y(\\widetilde w)\\rangle-2[\\langle p,d\\rangle]_+^2\\langle a,d\\rangle/\\|d\\|^2\\), with quotient zero at \\(d=0\\). The equality below concerns its scalar expected values along the fixed-start process.",
+      "lean_statement": "For each finite \\(T\\) let \\(Q_s(z_0,\\cdot)\\) be the law of the actual phase \\(Z_s^{z_0}\\), and write \\(Q_sf(z_0)\\) for the row integral. With \\(j_a(x,p)=\\langle a,R_{\\nabla V(x)-\\nabla V(r)}p-p\\rangle\\), let \\(J_T^\\pm\\) sum \\([\\pm j_a]_+\\) over incoming states at actual bounces through \\(T\\). Both extended sums have finite expectations and their real values are integrable. Their expected difference satisfies the compensation identity below. Physical acceleration plus \\(j_a\\lambda_r\\) agrees pointwise with the normalized forcing. The endpoint momentum and the forcing in each row are integrable, and the forcing expectation is time-integrable over \\([0,T]\\).",
+      "formula": "Q_Tv_a(z_0)-v_a(z_0)=\\int_0^T Q_s\\big[(-\\ell_{a,y}+k_{a,\\widetilde w})\\circ{\\cal N}\\big](z_0)\\,ds,\\qquad{\\cal N}(x,p)=((x-y)/\\sqrt\\eta,p).",
+      "steps": [
+        {
+          "title": "Express the physical force in normalized coordinates",
+          "text": "Set \\(w=(x-y)/\\sqrt\\eta\\), \\(d=g_y(w)-g_y(\\widetilde w)\\) and \\(v_a=\\langle a,p\\rangle\\). Centering the harmonic flight gives acceleration \\(-\\langle a,w+g_y(\\widetilde w)\\rangle\\). The reflection increment times its rate gives the second term below. The centering by the conditional mean cancels between \\(-\\ell\\) and \\(k\\).",
+          "formula": "G_a(x,p)=-\\langle a,w+g_y(\\widetilde w)\\rangle-2[\\langle p,d\\rangle]_+^2\\,\\frac{\\langle a,d\\rangle}{\\|d\\|^2}=-\\ell_{a,y}(w)+k_{a,\\widetilde w}(w,p).",
+          "detail": "Lean uses η>0 to undo the normalization and convert the harmonic center. The private reflection calculation separates d=0 before clearing denominators. For a nonzero normal, the positive-part rate makes the product vanish when the normal momentum is negative.",
+          "lean": "  intro P ε c Φ S rate Λ τ next record Z y wRef a z₀ T r Q v acc jump flowForce normPos μy wbar ℓ g d k force recAt read live total\n  let σ := (volume : Measure ℝ).restrict (Set.Ioc (0 : ℝ) T)\n  let : IsFiniteMeasure σ := by dsimp [σ]; infer_instance\n  let : IsProbabilityMeasure P := AutoSamplingTheory.TechnicalLemmas.Probability.UnitExponentialProduct.unit_exponential_product_laws.1\n  let phase := fun t : ℝ => fun w => Z y r z₀ t.toNNReal w\n  let b := fun z : E × E => jump z * rate r z\n  have hphysical := (ActualL2StrongContinuity.actual_l2_strong_continuity hα hαβ hV hH hη hβη).choose_spec\n  have hzM : Measurable (Function.uncurry phase) := hphysical.1.comp\n    (show Measurable (fun pt : ℝ × (ℕ → ℝ) => (((y,r),z₀),pt.1.toNNReal,pt.2)) by fun_prop)\n  have hrowM (t : ℝ≥0) : Measurable (Z y r z₀ t) := hphysical.1.comp\n    (show Measurable (fun w : ℕ → ℝ => (((y,r),z₀),t,w)) by fun_prop)\n  obtain ⟨hSM,_,hRate,_,hRefl,_,_,hRateNN,_,hLayer⟩ :=\n    ActualBounceRate.actual_bounce_rate_energy_laws hα hαβ hV hH hη hβη\n  have hS : Measurable (S r) := hSM.comp ((measurable_const (a := r)).prodMk measurable_id)\n  have hj : Measurable jump := (innerSL ℝ a).continuous.measurable.comp (hS.snd.sub measurable_snd)\n  have hrate : Measurable (rate r) := hRate.comp ((measurable_const (a := r)).prodMk measurable_id)\n  have hb : Measurable b := hj.mul hrate\n  have hac : Measurable acc := by dsimp [acc]; fun_prop\n  have hv : Measurable v := by dsimp [v]; fun_prop\n  have hnorm (x : E) : y + Real.sqrt η • normPos x = x := by\n    dsimp [normPos]\n    rw [smul_smul,mul_inv_cancel₀ (Real.sqrt_pos.mpr hη).ne',one_smul]\n    abel\n  have hd (x : E) : d (normPos x) = Real.sqrt η • (gradient V x - gradient V r) := by\n    dsimp only [d,g]; rw [hnorm,smul_sub]\n  have hforce (z : E × E) : flowForce z = force z := by\n    have hphys : -(Real.sqrt η)⁻¹ • (z.1-c y r) = -(normPos z.1 + g wRef) := by\n      have hcen : z.1-c y r = z.1-y + η • gradient V r := by dsimp [c]; abel\n      have hcoef : (Real.sqrt η)⁻¹ * η = Real.sqrt η := by\n        field_simp [(Real.sqrt_pos.mpr hη).ne']\n        nlinarith [Real.sq_sqrt hη.le]\n      rw [hcen,neg_smul,smul_add,smul_smul,hcoef]\n    have hJ := scaled_reflection_jump a z.2 (gradient V z.1-gradient V r) (Real.sqrt η) (Real.sqrt_pos.mpr hη)\n    change acc z + jump z * rate r z = _\n    rw [show jump z * rate r z = _ from hJ]\n    dsimp only [force,acc,k,ℓ]\n    rw [hd,hphys,inner_neg_right,inner_sub_right,inner_add_right,inner_add_right]\n    ring\n  refine ⟨hforce,?_⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumExpectation.lean",
+            "source_raw_sha256": "8bc9d2f23dc3cf639280d9927cb026785184a77820432b78699c460296a9bb58",
+            "exact_code_raw_sha256": "0989b104ebdea27a00e0cd50bffb3751b5b9bdd449cf1cc9b60be28f1370e649",
+            "start_line": 119,
+            "end_line": 157
+          }
+        },
+        {
+          "title": "Bound acceleration and jumps on the initial energy shell",
+          "text": "Write \\(c=y-\\eta\\nabla V(r)\\), \\(H_0=(\\eta^{-1}\\|x_0-c\\|^2+\\|p_0\\|^2)/2\\), \\(B=\\sqrt{2H_0}\\), \\(L=\\sqrt{2\\eta H_0}\\), and \\(C=\\sqrt\\eta\\,\\beta B(L+\\|c-r\\|)\\). Each actual flight has this same energy. Reflection preserves momentum norm, so its directional change is bounded by the sum of the incoming and outgoing momentum norms.",
+          "formula": "\\|P_s\\|\\le B,\\quad\\|X_s-c\\|\\le L,\\quad \\lambda_r(Z_s)\\le C,\\quad |j_a(Z_s)\\lambda_r(Z_s)|\\le 2\\|a\\|BC.",
+          "detail": "Lean obtains one full-probability clock event for all times at the fixed start. The bound on directional acceleration is \\(\\|a\\|L/\\sqrt\\eta\\). Each bound gives integrability on the finite product of time and clocks and under every fixed-time pushforward row.",
+          "lean": "  let energy := fun z : E × E => (η⁻¹ * ‖z.1-c y r‖^2 + ‖z.2‖^2)/2\n  let B := Real.sqrt (2*energy z₀)\n  let L := Real.sqrt (2*η*energy z₀)\n  let C := Real.sqrt η * (β : ℝ) * B * (L + ‖c y r-r‖)\n  let Vcap := ‖a‖ * B\n  let Acap := ‖a‖ * (Real.sqrt η)⁻¹ * L\n  let Jcap := (2*‖a‖*B) * C\n  obtain ⟨_,hstep,_,_,_,hmono,_,harcs,_,_⟩ :=\n    ActualFiniteJumpRecursion.actual_fixed_reference_finite_jump_recursion hα hαβ hV hH hη hβη\n  have hshell : ∀ᵐ w ∂P, ∀ t : ℝ≥0, energy (Z y r z₀ t w) = energy z₀ := by\n    filter_upwards [ActualPhysicalTimeCover.actual_fixed_reference_physical_time_cover\n      hα hαβ hV hH hη hβη y r z₀] with w hw\n    intro t\n    obtain ⟨n,hn,_⟩ := hw.1 t\n    obtain ⟨q,⟨hr,_,hq⟩,_⟩ := hw.2 t n hn.1 hn.2\n    rw [show Z = (ActualL2StrongContinuity.actual_l2_strong_continuity hα hαβ hV hH hη hβη).choose from rfl,\n      hphysical.2.1 y r z₀ w t n q hn hr]\n    exact ((harcs y r z₀ (ε w) n q hr).2 (t-q.1) hq).1\n  have bounds (z : E × E) (he : energy z = energy z₀) :\n      |v z| ≤ Vcap ∧ |acc z| ≤ Acap ∧ |b z| ≤ Jcap := by\n    obtain ⟨hp,hx,hr⟩ := (hLayer y r z₀).2 z he\n    change ‖z.2‖ ≤ B at hp\n    change ‖z.1-c y r‖ ≤ L at hx\n    change rate r z ≤ C at hr\n    have hR : ‖(S r z).2‖ = ‖z.2‖ := (hRefl (gradient V z.1-gradient V r) z.2).2.1\n    have hv' : |v z| ≤ Vcap := (abs_real_inner_le_norm a _).trans (mul_le_mul_of_nonneg_left hp (norm_nonneg a))\n    have hacc' : |acc z| ≤ Acap := by\n      apply (abs_real_inner_le_norm a _).trans\n      rw [norm_smul,Real.norm_eq_abs,abs_neg,abs_of_nonneg (inv_nonneg.mpr (Real.sqrt_nonneg _))]\n      dsimp [Acap]; rw [mul_assoc]\n      exact mul_le_mul_of_nonneg_left (mul_le_mul_of_nonneg_left hx (inv_nonneg.mpr (Real.sqrt_nonneg _))) (norm_nonneg _)\n    have hjump : |jump z| ≤ 2*‖a‖*B := by\n      apply (abs_real_inner_le_norm a _).trans\n      calc\n        _ ≤ ‖a‖ * (‖(S r z).2‖ + ‖z.2‖) := mul_le_mul_of_nonneg_left (norm_sub_le _ _) (norm_nonneg _)\n        _ ≤ ‖a‖ * (B+B) := by rw [hR]; exact mul_le_mul_of_nonneg_left (add_le_add hp hp) (norm_nonneg _)\n        _ = _ := by ring\n    refine ⟨hv',hacc',?_⟩\n    change |jump z * rate r z| ≤ _\n    rw [abs_mul,abs_of_nonneg (hRateNN r z).1]\n    exact mul_le_mul hjump hr (hRateNN r z).1 ((abs_nonneg _).trans hjump)\n  have integrals (f : E × E → ℝ) (hm : Measurable f) (M : ℝ)\n      (hh : ∀ z, energy z = energy z₀ → |f z| ≤ M) :\n      Integrable (fun pt : ℝ × (ℕ → ℝ) => f (phase pt.1 pt.2)) (σ.prod P) ∧\n        ∀ t : ℝ≥0, Integrable f (Q t) := by\n    constructor\n    · apply (integrable_const M).mono' (hm.comp hzM).aestronglyMeasurable\n      filter_upwards [(Measure.quasiMeasurePreserving_snd (μ := σ) (ν := P)).ae hshell] with pt he\n      exact hh _ (he pt.1.toNNReal)\n    · intro t\n      rw [integrable_map_measure hm.aestronglyMeasurable (hrowM t).aemeasurable]\n      apply (integrable_const M).mono' (hm.comp (hrowM t)).aestronglyMeasurable\n      filter_upwards [hshell] with w he using hh _ (he t)\n  obtain ⟨ib,rb⟩ := integrals b hb Jcap (fun z he => (bounds z he).2.2)\n  obtain ⟨ia,ra⟩ := integrals acc hac Acap (fun z he => (bounds z he).2.1)\n  have rv := (integrals v hv Vcap (fun z he => (bounds z he).1)).2\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumExpectation.lean",
+            "source_raw_sha256": "8bc9d2f23dc3cf639280d9927cb026785184a77820432b78699c460296a9bb58",
+            "exact_code_raw_sha256": "28bfdcb9d4bc7107b26aa932275843428cb6217cd411c6d997b929814b938a50",
+            "start_line": 158,
+            "end_line": 213
+          }
+        },
+        {
+          "title": "Prove finiteness before subtracting signed contributions",
+          "text": "Apply the actual nonnegative marked law first to \\([j_a]_+\\), then to \\([-j_a]_+\\). Both right sides are dominated on time and clocks by the shell estimate. Consequently the original extended expected sums are each strictly less than infinity. Their real values are integrable and subtraction gives the signed mean.",
+          "formula": "\\mathbb E J_T^\\pm=\\int_{(0,T]\\times\\Omega}[\\pm j_a(Z_s)]_+\\lambda_r(Z_s)\\,ds\\,d\\mathbb P\\le 2T\\|a\\|BC<\\infty.",
+          "detail": "Lean identifies the two record formulas pointwise, uses Tonelli to express each expected sum as a product integral, and uses the real integral’s positive-minus-negative decomposition. The formal conclusion separately records finiteness of both extended integrals and integrability of the real sums.",
+          "lean": "  let pre := fun (w : ℕ → ℝ) j => Φ y r\n    (((read (recAt w (j+1))).1 : ℝ)-(read (recAt w j)).1) (read (recAt w j)).2\n  let eligible := fun (w : ℕ → ℝ) j =>\n    live (recAt w (j+1)) = true ∧ (read (recAt w (j+1))).1 ≤ T\n  let term := fun (sign : ℝ) w j => if eligible w j then ENNReal.ofReal (sign * jump (pre w j)) else 0\n  let Zb := fun pt : ℝ × (ℕ → ℝ) => b (phase pt.1 pt.2)\n  have comp (sign : ℝ) : Measurable (total sign) ∧\n      (∫⁻ w, total sign w ∂P) = ∫⁻ pt, ENNReal.ofReal (sign*Zb pt) ∂(σ.prod P) := by\n    let time := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim (fun z => (z.1 : ℝ)) (fun _ => 0)\n    let state := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim Prod.snd (fun _ => (0,0))\n    let m := fun (w : ℕ → ℝ) j =>\n      let t := time (recAt w (j+1))\n      if live (recAt w (j+1)) = true ∧ t ≤ (T : ℝ) then\n        ENNReal.ofReal (sign*jump (Φ y r (t-time (recAt w j)) (state (recAt w j)))) else 0\n    have hm := ActualMarkedBounceCompensator.actual_marked_bounce_compensator\n      hα hαβ hV hH hη hβη y r z₀ T (fun p => ENNReal.ofReal (sign*jump p.2))\n      ((measurable_const.mul (hj.comp measurable_snd)).ennreal_ofReal)\n    have hmeas (j : ℕ) : Measurable (fun w => m w j) := hm.1 j\n    have hmterm (w : ℕ → ℝ) (j : ℕ) : m w j = term sign w j := by\n      cases hh : recAt w j <;> cases hn : recAt w (j+1) <;>\n        simp only [m,term,eligible,pre,read,time,state,hh,hn,Sum.elim_inl,Sum.elim_inr,id_eq] <;> rfl\n    have hme (j : ℕ) : Measurable (fun w => term sign w j) := by simpa only [hmterm] using hmeas j\n    refine ⟨Measurable.tsum hme,?_⟩\n    have he := hm.2.2\n    change (∫⁻ w, ∑' j, m w j ∂P) = ∫⁻ w, ∫⁻ t,\n      ENNReal.ofReal (sign*jump (phase t w))*ENNReal.ofReal (rate r (phase t w)) ∂σ ∂P at he\n    change (∫⁻ w, ∑' j, term sign w j ∂P) = _\n    simp only [hmterm] at he\n    have hfm : Measurable (fun pt => ENNReal.ofReal (sign*Zb pt)) :=\n      (measurable_const.mul (hb.comp hzM)).ennreal_ofReal\n    rw [he,lintegral_prod_symm (fun pt => ENNReal.ofReal (sign*Zb pt)) hfm.aemeasurable]\n    apply lintegral_congr; intro w\n    apply lintegral_congr; intro t\n    rw [← ENNReal.ofReal_mul' (hRateNN r _).1,mul_assoc]\n  have bp := comp 1\n  have bn := comp (-1)\n  have ep : (∫⁻ w, total 1 w ∂P) = ∫⁻ pt, ENNReal.ofReal (Zb pt) ∂(σ.prod P) := by simpa only [one_mul] using bp.2\n  have en : (∫⁻ w, total (-1) w ∂P) = ∫⁻ pt, ENNReal.ofReal (-Zb pt) ∂(σ.prod P) := by simpa only [neg_one_mul] using bn.2\n  obtain ⟨fp,ip,hp⟩ := finite_signed_part P (σ.prod P) (total 1) Zb bp.1 ib ep\n  obtain ⟨fn,ineg,hn⟩ := finite_signed_part P (σ.prod P) (total (-1)) (fun pt => -Zb pt) bn.1 ib.neg en\n  let sumJ := fun w => (total 1 w).toReal - (total (-1) w).toReal\n  have eJ : (∫ w, sumJ w ∂P) = ∫ pt, Zb pt ∂(σ.prod P) := by\n    rw [show (∫ w, sumJ w ∂P) = _ from integral_sub ip ineg,hp,hn]\n    exact (integral_eq_lintegral_pos_part_sub_lintegral_neg_part ib).symm\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumExpectation.lean",
+            "source_raw_sha256": "8bc9d2f23dc3cf639280d9927cb026785184a77820432b78699c460296a9bb58",
+            "exact_code_raw_sha256": "e53218f867786012c5df52fad316b628cccb3d7d76e9631bedf6ef5880cc0282",
+            "start_line": 214,
+            "end_line": 257
+          }
+        },
+        {
+          "title": "Identify each row with the actual clock expectation",
+          "text": "The transition row \\(Q_s(z_0,\\cdot)\\) is the pushforward by the actual endpoint map. Integration against this row equals integration over the clocks of a test evaluated at \\(Z_s^{z_0}\\). Fubini converts the time-clock force integral into the scalar time integral of those row expectations.",
+          "formula": "Q_sf(z_0)=\\int_\\Omega f(Z_s^{z_0}(\\omega))\\,d\\mathbb P(\\omega).",
+          "detail": "Lean applies the pushforward integral rule to the measurable endpoint map, then uses product integrability to justify the time integral. These steps apply to each fixed start, with its own shell bound.",
+          "lean": "  have row (f : E × E → ℝ) (hm : Measurable f) (t : ℝ≥0) :\n      (∫ z, f z ∂Q t) = ∫ w, f (Z y r z₀ t w) ∂P :=\n    integral_map (hrowM t).aemeasurable hm.aestronglyMeasurable\n  have timed (f : E × E → ℝ) (hm : Measurable f)\n      (hi : Integrable (fun pt : ℝ × (ℕ → ℝ) => f (phase pt.1 pt.2)) (σ.prod P)) :\n      IntervalIntegrable (fun s : ℝ => ∫ z, f z ∂Q s.toNNReal) volume 0 (T : ℝ) ∧\n      (∫ pt, f (phase pt.1 pt.2) ∂(σ.prod P)) =\n        ∫ s in (0 : ℝ)..(T : ℝ), ∫ z, f z ∂Q s.toNNReal := by\n    simp_rw [row f hm]\n    exact ⟨(intervalIntegrable_iff_integrableOn_Ioc_of_le T.coe_nonneg).2 hi.integral_prod_left,by\n      rw [intervalIntegral.integral_of_le T.coe_nonneg]\n      exact integral_prod _ hi⟩\n  have hforceM : Measurable force := by\n    rw [show force = flowForce from funext (fun z => (hforce z).symm)]\n    exact hac.add hb\n  have rf (t : ℝ≥0) : Integrable force (Q t) := by\n    rw [show force = flowForce from funext (fun z => (hforce z).symm)]\n    exact (ra t).add (rb t)\n  have hprod : Integrable (fun pt : ℝ × (ℕ → ℝ) => force (phase pt.1 pt.2)) (σ.prod P) := by\n    rw [show force = flowForce from funext (fun z => (hforce z).symm)]; exact ia.add ib\n  have ti := timed force hforceM hprod\n  refine ⟨fp,fn,ip,ineg,eJ.trans (timed b hb ib).2,rv T,rf,ti.1,?_⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumExpectation.lean",
+            "source_raw_sha256": "8bc9d2f23dc3cf639280d9927cb026785184a77820432b78699c460296a9bb58",
+            "exact_code_raw_sha256": "f02e7ab5b0c066864d7272301d5041b130a3660fccd1ea33c5acbdc0b040334e",
+            "start_line": 258,
+            "end_line": 279
+          }
+        },
+        {
+          "title": "Match each signed mark to its reflected record",
+          "text": "A live successor stores the reflection of the incoming state after its actual holding time. If \\(u_n\\le T<u_{n+1}\\), monotonicity of the event times says that successor \\(j+1\\) has occurred through \\(T\\) exactly for \\(j<n\\). Thus both signed sums use exactly the records in the pathwise momentum equation.",
+          "formula": "J_T^+-J_T^-=\\sum_{j=0}^{n-1}\\langle a,P_{u_{j+1}}-P_{u_{j+1}-}\\rangle.",
+          "detail": "Lean unfolds the live successor once, cancels the previous absolute time to recover the holding time, and reduces each countable sum to the finite range. It uses the scalar identity \\([x]_+-[-x]_+=x\\) for each mark. A collision exactly at T contributes its signed momentum change.",
+          "lean": "  let recorded := fun (w : ℕ → ℝ) j => if live (recAt w (j+1)) = true then\n    (read (recAt w (j+1))).2.2 - (pre w j).2 else 0\n  have identify (w : ℕ → ℝ) (j : ℕ) (hl : live (recAt w (j+1)) = true) :\n      inner ℝ a (recorded w j) = jump (pre w j) := by\n    have hnext : recAt w (j+1) = next y r (ε w j) (recAt w j) := rfl\n    cases hq : recAt w j with\n    | inr u => simp [hnext,hq,next,live] at hl\n    | inl q =>\n      rw [hq] at hnext\n      dsimp only [next] at hnext\n      split at hnext\n      · simp [hnext,live] at hl\n      · simp only [recorded,if_pos hl,pre,hq,hnext,read,Sum.elim_inl,id_eq,NNReal.coe_add,add_sub_cancel_left]\n        rfl\n  have path : ∀ᵐ w ∂P, v (Z y r z₀ T w) - v z₀ =\n      (∫ s in (0 : ℝ)..(T : ℝ), acc (phase s w)) + sumJ w := by\n    filter_upwards [ActualAffineMomentumEvolution.actual_affine_momentum_evolution\n      hα hαβ hV hH hη hβη y wRef z₀ |>.2] with w hw\n    obtain ⟨n,u,z,hr,hu,hnxt,he⟩ := hw T\n    let stamp := fun q : (ℝ≥0 × (E × E)) ⊕ Unit => q.elim (fun t => (t.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let event := fun k => stamp (recAt w k)\n    have hmon : Monotone event := (hmono y r z₀ (ε w)).2\n    change recAt w n = Sum.inl (u,z) at hr\n    have here : event n ≤ (T : WithTop ℝ≥0) := by change stamp (recAt w n) ≤ _; rw [hr]; exact WithTop.coe_le_coe.mpr hu\n    change (T : WithTop ℝ≥0) < event (n+1) at hnxt\n    have hel (j : ℕ) : eligible w j ↔ j < n := by\n      have hguard : eligible w j ↔ event (j+1) ≤ (T : WithTop ℝ≥0) := by\n        cases hh : recAt w (j+1) <;> simp only [eligible,event,hh,read,live,stamp,Sum.elim_inl,Sum.elim_inr,\n          id_eq,WithTop.coe_le_coe,Bool.false_eq_true,false_and,WithTop.top_le_iff,WithTop.coe_ne_top,iff_self,true_and]\n      rw [hguard]\n      constructor\n      · intro hj\n        by_contra! hn'\n        exact (not_lt_of_ge ((hmon (Nat.succ_le_succ hn')).trans hj)) hnxt\n      · intro hj; exact (hmon hj).trans here\n    have cutoff (s : ℝ) : total s w = ∑ j ∈ Finset.range n, ENNReal.ofReal (s*jump (pre w j)) := by\n      change (∑' j, term s w j) = _\n      rw [tsum_eq_sum (s := Finset.range n) (fun j hj => if_neg (mt (hel j).mp (by simpa using hj)))]\n      apply Finset.sum_congr rfl; intro j hj; exact if_pos ((hel j).mpr (Finset.mem_range.mp hj))\n    have hsum : sumJ w = ∑ j ∈ Finset.range n, inner ℝ a (recorded w j) := by\n      rw [show sumJ w = (total 1 w).toReal-(total (-1) w).toReal from rfl,cutoff,cutoff,\n        ENNReal.toReal_sum (fun _ _ => ENNReal.ofReal_ne_top),ENNReal.toReal_sum (fun _ _ => ENNReal.ofReal_ne_top),\n        ← Finset.sum_sub_distrib]\n      apply Finset.sum_congr rfl; intro j hj\n      rw [identify w j (((hel j).mpr (Finset.mem_range.mp hj)).1)]\n      simp only [one_mul,neg_one_mul,ENNReal.toReal_ofReal',max_zero_sub_max_neg_zero_eq_self]\n    rw [hsum]\n    have heq := (he a).2\n    change v (Z y r z₀ (T : ℝ).toNNReal w) - v z₀ =\n      (∫ s in (0 : ℝ)..(T : ℝ), acc (phase s w)) + ∑ j ∈ Finset.range n, inner ℝ a (recorded w j) at heq\n    simpa only [Real.toNNReal_coe] using heq\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumExpectation.lean",
+            "source_raw_sha256": "8bc9d2f23dc3cf639280d9927cb026785184a77820432b78699c460296a9bb58",
+            "exact_code_raw_sha256": "d05524115955f6f9d8e45fc73ce2a787654920e81a912dabe9a69b31a64358c8",
+            "start_line": 280,
+            "end_line": 330
+          }
+        },
+        {
+          "title": "Take expectations of the trajectory balance",
+          "text": "The actual endpoint momentum, the integral of the acceleration, and the signed reflection sum are all integrable. Take clock expectation of their pathwise equality. Combine the two force integrals and substitute the pointwise normalized forcing. At zero elapsed time the integral vanishes. At zero gradient difference the force is exactly harmonic acceleration.",
+          "formula": "Q_Tv_a(z_0)-v_a(z_0)=\\int_0^T Q_s\\big[(-\\ell_{a,y}+k_{a,\\widetilde w})\\circ{\\cal N}\\big](z_0)\\,ds,\\qquad{\\cal N}(x,p)=((x-y)/\\sqrt\\eta,p).",
+          "detail": "Lean uses the probability mass of the clock law for the initial constant. Product Fubini handles the acceleration; the separate signed compensation equality handles the jump contribution. The regression checks the zero-time row and the zero-normal force under the same assumptions.",
+          "lean": "  let acPath := fun w => ∫ s in (0 : ℝ)..(T : ℝ), acc (phase s w)\n  have iac : Integrable acPath P := by\n    dsimp only [acPath]; simp only [intervalIntegral.integral_of_le T.coe_nonneg]; exact ia.integral_prod_right\n  have eac : (∫ w, acPath w ∂P) = ∫ pt, acc (phase pt.1 pt.2) ∂(σ.prod P) := by\n    dsimp only [acPath]; simp only [intervalIntegral.integral_of_le T.coe_nonneg]; exact (integral_prod_symm _ ia).symm\n  have iv : Integrable (fun w => v (Z y r z₀ T w)) P :=\n    (integrable_map_measure hv.aestronglyMeasurable (hrowM T).aemeasurable).mp (rv T)\n  have ij : Integrable sumJ P := ip.sub ineg\n  have e := integral_congr_ae path\n  change (∫ w, v (Z y r z₀ T w) - v z₀ ∂P) = ∫ w, acPath w + sumJ w ∂P at e\n  rw [integral_sub iv (integrable_const _),integral_const,probReal_univ,one_smul,\n    integral_add iac ij,eac,eJ] at e\n  rw [row v hv,← ti.2,e]\n  refine (integral_add ia ib).symm.trans ?_\n  exact integral_congr_ae (Filter.Eventually.of_forall (fun pt => hforce (phase pt.1 pt.2)))\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualAffineMomentumExpectation.lean",
+            "source_raw_sha256": "8bc9d2f23dc3cf639280d9927cb026785184a77820432b78699c460296a9bb58",
+            "exact_code_raw_sha256": "cab9169a3520fca49c41e8612d70e5c08e704297c5108ce4d22306db35ca2344",
+            "start_line": 331,
+            "end_line": 345
+          }
+        }
+      ],
+      "lean_proof": "The conserved shell bounds both parts of the real marked rate. Compensate their incoming marks separately, subtract after proving finiteness, and take genuine clock expectation of the pathwise balance.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumEvolution.actual_affine_momentum_evolution",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMarkedBounceCompensator.actual_marked_bounce_compensator",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualFiniteJumpRecursion.actual_fixed_reference_finite_jump_recursion",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualBounceRate.actual_bounce_rate_energy_laws",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualPhysicalTimeCover.actual_fixed_reference_physical_time_cover",
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualL2StrongContinuity.actual_l2_strong_continuity",
+        "AutoSamplingTheory.TechnicalLemmas.Probability.UnitExponentialProduct.unit_exponential_product_laws"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.integrable_toReal_of_lintegral_ne_top",
+        "MeasureTheory.integral_toReal",
+        "MeasureTheory.integral_eq_lintegral_pos_part_sub_lintegral_neg_part",
+        "MeasureTheory.integral_map",
+        "MeasureTheory.lintegral_prod_symm",
+        "MeasureTheory.integral_prod",
+        "MeasureTheory.integral_prod_symm",
+        "ENNReal.toReal_sum",
+        "tsum_eq_sum"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualAffineMomentumExpectation.actual_affine_momentum_expectation",
+      "role": "proof-edge",
+      "supports": [
+        "fixed-start-signed-momentum-equation"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Finite-dimensional Euclidean state, C² potential, two Hessian bounds and standing scale 0<η≤1/β.",
+        "lean": "The same assumptions are expressed on a finite-dimensional real inner-product Borel space."
+      },
+      {
+        "source": "The source fixes the conditional position coordinate y and the normalized reference w̃.",
+        "lean": "The physical process uses r=y+√η w̃. The row Q is the pushforward of the original unit exponential clocks by that same process from the specified physical initial phase."
+      },
+      {
+        "source": "The source reflection quotient is zero when the gradient difference vanishes.",
+        "lean": "The total real quotient has value zero at zero denominator. Physical reflection then fixes momentum and the jump rate is zero. The equality of forces holds at every phase."
+      },
+      {
+        "source": "The paper applies a cutoff to derive the second equation in the stationary phase Hilbert space.",
+        "lean": "The two extended signed-part expectations are each provably finite for each arbitrary fixed start; the resulting scalar integral identity is a representative of the source equation. Its Hilbert-valued time integral is pending."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "92be0cde1c774648884835e82ee8f0076ae9e08a5787de5f51df6491db2c9952"
+}

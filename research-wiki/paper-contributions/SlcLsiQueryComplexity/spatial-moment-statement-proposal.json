@@ -1,0 +1,99 @@
+{
+  "schema_version": 1,
+  "status": "PROPOSED_BEFORE_PROOF",
+  "source_url": "https://arxiv.org/html/2611.05813v1#S6.E51",
+  "source_edition": "arXiv:2611.05813v1",
+  "source_pdf_sha256": "05520f2a491fedc6ceecc7eb0f3d0c1b23275faceb9da1d9cfa6db421aab4f0e",
+  "source_scope": "Eq. (16), Eq. (51) and the following spatial bounds, Definition 6.1 shell, §7 Eq. (70)–(71) reference normalizer's post-(71) shell lower bound.",
+  "namespace": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment",
+  "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/SpatialMoment.lean",
+  "signature": "theorem linearMoment_spatialEnvelope (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let m := fun x : X ↦ ∫ ξ, Real.exp (-(∑ i : L, β i * H x ξ i)) ∂μ\n    let mStar := Real.exp ((n.val : ℝ) * (∑ i : L, β i ^ 2 * ∑ p : P, (a i p) ^ 2) / 2)\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let R : Set X := {x | ∀ j : L, ‖x j‖ / Real.sqrt n.val ∈ Set.Icc (3 / 4 : ℝ) (9 / 10)}\n    let M := ∫ x, m x ∂γ\n    Continuous m ∧ Integrable m γ ∧ MeasurableSet R ∧\n      (∀ x, m x ∈ Set.Icc (1 : ℝ) mStar) ∧ Set.EqOn m (fun _ ↦ mStar) R ∧\n      M ∈ Set.Icc (1 : ℝ) mStar ∧ mStar * γ.real R ≤ M",
+  "binder_audit": {
+    "TYPING": [
+      "n positive, h natural, deterministic real weights β over levels. The coefficient and spatial Gaussian carriers are both instantiated, not premises."
+    ],
+    "STANDING": [
+      "The source prescribes large n, a particular depth, and positive recursively defined β_i. This isolated finite quadratic-exponential comparison holds for all positive n, natural h, deterministic real β, not an extension of admissibility or the main theorems."
+    ],
+    "SOURCE": [],
+    "EXCESS": [],
+    "derived_not_assumed": [
+      "Continuity and integrability of the actual coefficient expectation as a function of x, measurability of the actual shell, positivity and finiteness of M, exact m_* equality on the shell, and the warm-start normalizer lower bound. No positive shell mass is needed for the inequality."
+    ]
+  },
+  "definition_audit": {
+    "definition_kind": "literal",
+    "body": "All χ, a, H, μ are exact Eq. (51) bindings. The spatial law is a finite product of blocks with independent N(0,2/3) real coordinates, re-packed in EuclideanSpace without scaling: exactly the centered covariance (2/3) I law of B(x)=3/4||x||². The literal R is the simultaneous closed shell of Def. 6.1. M is only ∫ m dγ; no proof of swapping order with the double integral in Eq. (70)."
+  },
+  "source_regions": [
+    {
+      "id": "cutoff-range-plateau",
+      "locator": "Eq. (16), footnote 2, Def. 6.1, and after Eq. (51)",
+      "status": "NODE",
+      "meaning": "Literal cutoff has unit interval range and equals one on all good-shell points."
+    },
+    {
+      "id": "pointwise-gaussian-moment",
+      "locator": "Eq. (51)",
+      "status": "NODE",
+      "meaning": "Under actual coefficient law, compute pointwise expectation as exponential of exact nonnegative quadratic variance sum."
+    },
+    {
+      "id": "spatial-envelope",
+      "locator": "Paragraph after Eq. (51)",
+      "status": "NODE",
+      "meaning": "Bounding C_i² by 1 gives m in [1,m_*], with equality on R, and M≤m_*."
+    },
+    {
+      "id": "spatial-measurability-and-integrability",
+      "locator": "Implicit before integration after Eq. (51)",
+      "status": "SOURCE_GAP",
+      "meaning": "Continuity of finite cutoff expression gives measurability; boundedness on the actual probability law gives integrability; shell is a finite intersection of closed radius constraints."
+    },
+    {
+      "id": "shell-mass-lower-bound",
+      "locator": "Reference initial-point law after Eq. (71)",
+      "status": "NODE",
+      "meaning": "Integrate m_* on R and use nonnegativity off R to obtain m_* γ_n(R) ≤ M. Global lower bound 1 similarly yields M≥1."
+    },
+    {
+      "id": "outside",
+      "locator": "§6.2 first moments of Z/Z_good/Z_bad; §7 Eq. (70)–(71) joint tilt and later TV comparison",
+      "status": "EXCLUDED",
+      "reason": "No Tonelli/interchange for the joint field, conditional law, tail probability or normalized joint density, no nonlinear gates or mass comparison and no main result."
+    }
+  ],
+  "source_edges": [
+    {
+      "parents": [
+        "cutoff-range-plateau",
+        "pointwise-gaussian-moment"
+      ],
+      "consumer": "spatial-envelope",
+      "use_site": "Compare squares in the nonnegative weighted sum, exponentiate, specialize on R."
+    },
+    {
+      "parents": [
+        "cutoff-range-plateau",
+        "pointwise-gaussian-moment",
+        "spatial-envelope"
+      ],
+      "consumer": "spatial-measurability-and-integrability",
+      "use_site": "Continuous variance formula and uniform bound in a probability space."
+    },
+    {
+      "parents": [
+        "spatial-envelope",
+        "spatial-measurability-and-integrability"
+      ],
+      "consumer": "shell-mass-lower-bound",
+      "use_site": "Integrate constant or shell indicator lower bound against exact spatial Gaussian."
+    }
+  ],
+  "reuse_search": [
+    "Actual RadialEnvelope and WeightedRadialMGF exactly match the cutoff and coefficient expectation; no duplicate random field model.",
+    "Pinned Mathlib Measure.pi, Measure.isProbabilityMeasure_map, WithLp.measurable_toLp, integral_mono, Integrable.of_bound and integral_indicator/constant. Prior NormalizedMass handles a later ratio, not this actual spatial integral."
+  ],
+  "truth_boundary": "Spatial expectation under actual coordinate Gaussian, single integration order, exact shell and bounds. No joint integrability or normalization claim for Eq. (71), no conditional law or query bound.",
+  "consumer": "§6.2 first-moment normalization scale and §7 reference marginal shell probability; leaves distinct routes for nonlinear weights and conditional tilt."
+}

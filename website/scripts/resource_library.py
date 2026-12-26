@@ -16,6 +16,7 @@ from urllib.parse import quote
 import astis_site
 import declaration_lessons
 import research_resources as intake
+import paperlib_markov_reader as markov
 import source_lineage
 import astis_publication as publication
 
@@ -85,7 +86,7 @@ def hub(data: dict, catalog: dict) -> str:
         + '<section><h2>Start with a subject</h2>' + cards + '</section>'
         + '<section><h2>What do you need?</h2><div class="resource-grid">'
         '<article><h3>Learn the foundations</h3><p>Source-ordered textbook chapters and shared prerequisites.</p>' + a('../libraries/index.html', 'Browse seven libraries') + '</article>'
-        '<article><h3>Reuse formal mathematics</h3><p>Browse Optlib by mathematical purpose, compare exact assumptions and inspect existing local proof readers.</p>' + a('optlib.html', 'Open the Optlib map') + '</article>'
+        '<article><h3>Reuse formal mathematics</h3><p>Compare source statements and inspect local proofs.</p>' + a('optlib.html', 'Optlib for optimisation') + ' · ' + a('paperlib-markov.html', 'PaperLib for Markov chains') + '</article>'
         '<article><h3>Digest a new argument</h3><p>Separate the source proof, actual Lean dependencies and conceptual mirrors.</p>' + a('../example-cases/samplewiki.html', 'Explore SampleWiki') + ' · ' + a('../live/index.html', 'Open a research workspace') + '</article></div></section>'
         + f'<section><h2>Optimization × AI Forum collection</h2><p>{count} source-listed resources, across six categories. These are discovery links, not verified mathematical claims.</p>'
         + categories + '</section><details><summary>Sources, coverage and reuse boundaries</summary>' + provenance(catalog) + '</details>')
@@ -120,6 +121,7 @@ def subject_page(subject: dict, data: dict, catalog: dict) -> str:
                  + ' · ' + a('../libraries/optimisation/index.html', 'Current source-aligned chapter progress') + '</p></section>'
                  '<section><h2>Research, tools and counterexamples</h2><ul>' + ''.join('<li>' + a('forum/' + s['id'] + '.html', s['title']) + '</li>' for s in catalog['forum']['sections']) + '</ul></section>')
     elif subject['id'] == 'sampling':
+        body += '<p>' + a('paperlib-markov.html', 'Markov chains in PaperLib: time reversal, hitting times and compatible Lean') + '</p>'
         cases = json.loads((ROOT / 'website/content/samplewiki_companion_frontiers.json').read_text(encoding='utf-8'))['cases']
         body += ('<section><h2>Research projects</h2><p>Sampling regimes remain the primary SampleWiki entrance; these paper readers are a further drill-down, not a competing library.</p><ul>'
                  + ''.join('<li>' + a('../example-cases/samplewiki/companions/' + c['slug'] + '.html', c.get('reader_label', c['title'])) + '</li>' for c in cases)
@@ -230,6 +232,7 @@ def attach_navigation(text: str, rel: str) -> str:
 def enrich_site(output: Path) -> None:
     data, catalog = guides(), intake.load()
     pages = {'resources/index.html': ('Research resources', hub(data, catalog)),
+             'resources/paperlib-markov.html': ('PaperLib / Markov chains', markov.render()),
              'resources/optlib.html': ('Optlib reuse map', optlib_page(data, catalog))}
     for subject in data['subjects']:
         pages['resources/' + subject['id'] + '.html'] = (subject['title'] + ' resources', subject_page(subject, data, catalog))
@@ -249,6 +252,9 @@ def enrich_site(output: Path) -> None:
         shutil.copyfile(ROOT / 'website/static' / name, assets / name)
     target = output / 'resources/data'
     target.mkdir(parents=True, exist_ok=True)
+    for name in ('AtomicReversal.lean', 'AtomicReversalTests.lean'):
+        shutil.copyfile(markov.PACKET / name, target / name)
+    shutil.copyfile(markov.intake.SOURCE_ZIP, target / markov.intake.SOURCE_ZIP.name)
     shutil.copyfile(intake.CATALOG, target / 'resource-intake.json')
     shutil.copyfile(GUIDES, target / 'resource-guides.json')
     # Keep subject pages discoverable inside the existing seven-library IA.
@@ -283,7 +289,8 @@ def enrich_site(output: Path) -> None:
                      + a(intake.REPO, 'Optlib') + ' informs the mathematical topic hierarchy; '
                      + a(intake.FORUM, 'Optimization × AI Forum') + ' informs the categorized resource directory. '
                      'Only bibliographic facts are indexed from the Forum; no site code, prose or styling is copied. '
-                     'Optlib retains its Apache-2.0 license and author notices. No affiliation or endorsement is implied.</p><p>'
+                     'Optlib retains its Apache-2.0 license and author notices. Markov-chain code from The PaperLib contributors (Google DeepMind formal-papers, Apache-2.0) retains its original notices. '
+                     + a(astis_site.relative_prefix(rel) + 'resources/paperlib-markov.html', 'See exact upstream and adapted proof scopes') + '. No affiliation or endorsement is implied.</p><p>'
                      + a(astis_site.relative_prefix(rel) + 'resources/index.html', 'Open the pinned resource directory and coverage boundaries') + '</p></section>')
             path.write_text(text.replace('</main>', block + '</main>', 1), encoding='utf-8', newline='\n')
 
@@ -291,7 +298,7 @@ def enrich_site(output: Path) -> None:
 def validate_site(output: Path) -> list[str]:
     errors = []
     data, catalog = guides(), intake.load()
-    expected = {'resources/index.html', 'resources/optlib.html'} | {'resources/' + s['id'] + '.html' for s in data['subjects']}
+    expected = {'resources/index.html', 'resources/optlib.html', 'resources/paperlib-markov.html'} | {'resources/' + s['id'] + '.html' for s in data['subjects']}
     expected |= {'resources/forum/' + s['id'] + '.html' for s in catalog['forum']['sections']}
     for rel in expected:
         if not (output / rel).exists() or MARKER not in (output / rel).read_text(encoding='utf-8'):

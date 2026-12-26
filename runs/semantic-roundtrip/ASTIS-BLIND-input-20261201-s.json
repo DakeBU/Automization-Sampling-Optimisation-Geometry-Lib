@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-c0c06d0418a0e959",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let Z := (prior_witness hα hαβ hV hH hη hβη).choose\n    ∀ y wRef : E, ∀ z₀ : E × E,\n      let xRef := y + Real.sqrt η • wRef\n      let recAt := fun sample j => record y xRef z₀ (ε sample) j\n      let read := fun r : (ℝ≥0 × (E × E)) ⊕ Unit => r.elim id (fun _ => (0,0))\n      let live := fun r : (ℝ≥0 × (E × E)) ⊕ Unit => r.elim (fun _ => true) (fun _ => false)\n      let mark := fun sample j =>\n        let before := read (recAt sample j)\n        let after := read (recAt sample (j+1))\n        if live (recAt sample (j+1)) = true then\n          after.2.2 - (Φ y xRef ((after.1 : ℝ) - before.1) before.2).2\n        else 0\n      (∀ j : ℕ, Measurable (fun sample => mark sample j)) ∧\n      ∀ᵐ sample ∂P, ∀ T : ℝ≥0,\n        ∃ n : ℕ, ∃ u : ℝ≥0, ∃ z : E × E,\n          recAt sample n = Sum.inl (u, z) ∧ u ≤ T ∧\n          (T : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) ∧\n          ∀ a : E,\n            let phase := fun t : ℝ => Z y xRef z₀ t.toNNReal sample\n            let acc := fun t : ℝ => inner ℝ a (-(Real.sqrt η)⁻¹ • ((phase t).1 - c y xRef))\n            IntervalIntegrable acc volume 0 (T : ℝ) ∧\n            inner ℝ a (phase T).2 - inner ℝ a z₀.2 =\n              (∫ t in (0 : ℝ)..(T : ℝ), acc t) +\n                ∑ j ∈ Finset.range n, inner ℝ a (mark sample j)",
+    "statement_sha256": "c0c06d0418a0e959db3f43b22699211c282f621f6c282dd726b7978ae68d6acb",
+    "compiled": true,
+    "approved_definition_context": [
+      "prior_witness is a previously proved existence statement. Its chosen function Z maps a fixed observation, physical reference, initial phase, nonnegative time and original clock sample to a phase (position,momentum). It equals the displayed harmonic flow from a live record on the time interval from that record to, but excluding, its successor. The initial state is returned by the total definition when no arc is selected. For each fixed input the intervals cover all finite times almost surely.",
+      "The clocks carry the countable product of independent unit exponential probability measures. Real.toNNReal takes the nonnegative part. A WithTop nonnegative real may equal infinity, and untopD 0 replaces infinity by zero. The hittingAfter term chooses the first nonnegative time the cumulative hazard minus the threshold reaches the displayed closed set, with infinity if there is no such time.",
+      "Sum.inl holds the pair of a recorded absolute nonnegative time and phase. Sum.inr holds the sole element of Unit. Nat.rec performs the indicated finite recursion on the clock coordinates; the zero record is the initial time and phase. Real division is totalized with inverse of zero equal to zero.",
+      "The gradient uses the real inner product; the bilinear second derivative is evaluated along v twice. The real interval integral uses Lebesgue time. The range of n contains integers 0 through n−1. An almost-everywhere quantifier is relative to its displayed measure."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "fe6fe95062b77f426f06fdbc6af74e5357b97a7973d2c34687a47055a2cdb3d6"
+}

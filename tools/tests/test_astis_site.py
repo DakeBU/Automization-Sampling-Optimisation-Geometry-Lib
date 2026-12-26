@@ -99,6 +99,103 @@ class SourceIndexTests(unittest.TestCase):
             'AutoSamplingTheory.TechnicalLemmas.Analysis.StrongConvexFirstOrder.'
             'firstOrder_lower_bound_of_strongConvexOn', forward.dependencies)
 
+        marked = by_name["AutoSamplingTheory.ExampleCases.ProximalBPS."
+                         "ActualMarkedBounceCompensator.actual_marked_bounce_compensator"]
+        self.assertNotIn("AutoSamplingTheory.TechnicalLemmas.Geometry.LogConcavity.LogConcaveOn.mul",
+                         marked.dependencies)
+        self.assertIn("AutoSamplingTheory.ExampleCases.ProximalBPS."
+                      "ActualAbsoluteNextEventTime.actual_absolute_next_event_time_law", marked.dependencies)
+        half_turn = by_name["AutoSamplingTheory.ExampleCases.ProximalBPS."
+                            "ActualAugmentedHalfTurnL2.actual_augmented_half_turn_l2"]
+        self.assertNotIn("AutoSamplingTheory.TechnicalLemmas.Geometry.LogConcavity.LogConcaveOn.prod",
+                         half_turn.dependencies)
+        log_concavity = "AutoSamplingTheory.TechnicalLemmas.Geometry.LogConcavity.LogConcaveOn."
+        for method in ("quasiconcaveOn", "restrict_superlevel"):
+            self.assertIn(log_concavity + "convex_superlevel", by_name[log_concavity + method].dependencies)
+
+        gibbs_shape = by_name["AutoSamplingTheory.TechnicalLemmas.Geometry.LogConcavity."
+                              "logConcaveOn_const_mul_exp_neg_of_convexOn"]
+        with self.subTest(consumer=gibbs_shape.short_name):
+            self.assertIn(log_concavity + "const_mul", gibbs_shape.dependencies)
+        stoch = "AutoSamplingTheory.TechnicalLemmas.StochasticProcesses."
+        ito = by_name[stoch + "ElementaryItoIsometry.integral_weightedIncrement_sq"]
+        with self.subTest(consumer=ito.short_name):
+            self.assertIn(stoch + "BrownianMotion.IsBrownianMotionWithFiltration.integral_increment_sq",
+                          ito.dependencies)
+
+    def test_registry_matches_qualified_names_without_guessing_dot_receivers(self) -> None:
+        # The lexical fixture includes deliberately ambiguous and unresolved spellings.
+        sources = [
+            ("AutoSamplingTheory/Geometry.lean", """namespace Geometry
+def LogConcaveOn (s f : Nat) := True
+theorem Property := True
+theorem make (h : Property) : LogConcaveOn s (fun x => (f x)) := h
+theorem unrelated (h : LogConcaveOn s f) : Property := h
+theorem partial (x y : Nat) : LogConcaveOn s f := h
+theorem compound (h : Property) : LogConcaveOn s f → Property := h
+theorem generic {LogConcaveOn : Type} (h : LogConcaveOn) : LogConcaveOn := h
+theorem LogConcaveOn.mul := 1
+theorem LogConcaveOn.prod := 2
+end Geometry"""),
+            ("AutoSamplingTheory/Other.lean", """namespace Other
+theorem Pair.prod := 3
+theorem Geometry.LogConcaveOn.prod := 4
+end Other"""),
+            ("AutoSamplingTheory/Use.lean", """import AutoSamplingTheory.Geometry
+import AutoSamplingTheory.Other
+namespace Use
+theorem projected (hG hD : Prop) := (hG.mul hD, (id hG).mul hD, hG.prod hD)
+-- LogConcaveOn.mul, Other.Pair.prod
+theorem exactNames := (LogConcaveOn.mul, _root_.Geometry.LogConcaveOn.prod)
+theorem partialName := Pair.prod
+theorem binderCrossScope (h : Geometry.LogConcaveOn s f) := h.mul
+theorem localFactory (h : Geometry.LogConcaveOn s f) (make : Other) := (make h).mul
+theorem methodFromCall := (Geometry.make h).mul
+theorem unrelatedResult := (Geometry.unrelated h).mul
+theorem partialApplication := (Geometry.partial x).mul
+theorem compoundResult := (Geometry.compound h).mul
+theorem genericResult := (Geometry.generic h).mul
+theorem localType {LogConcaveOn : Type} (h : LogConcaveOn) := h.mul
+theorem chained := LogConcaveOn.mul.mp
+theorem absolute := Geometry.LogConcaveOn.prod
+theorem wrongRoot := _root_.LogConcaveOn.prod
+theorem ambiguous := prod
+end Use
+namespace Geometry.LogConcaveOn
+theorem localName := prod
+theorem typedReceiver (hf : LogConcaveOn s f) := hf.mul
+theorem foreignReceiver (hG : Measurable G) := hG.mul
+theorem rebound (hf : LogConcaveOn s f) := fun hf => hf.mul
+end Geometry.LogConcaveOn
+namespace Geometry.LogConcaveOn.Inner
+theorem parentScope := prod
+end Geometry.LogConcaveOn.Inner"""),
+        ]
+        modules, declarations = astis_site.scan_project_sources(sources)
+        entries = [RegistryEntry(d.full_name, d.full_name, "", "", "formalizedLocal", [], "", "")
+                   for d in declarations if d.full_name != "Geometry.LogConcaveOn"]
+        with patch.object(astis_site, "scan_project_sources", return_value=(modules, declarations)), \
+                patch.object(astis_site, "source_index", side_effect=lambda: source_index_from_project_scan(astis_site)):
+            astis_site.enrich_entries(entries)
+        deps = {entry.local_decl: set(entry.dependencies) for entry in entries}
+        self.assertEqual(deps["Use.projected"], set())
+        self.assertEqual(deps["Use.exactNames"], {"Geometry.LogConcaveOn.mul", "Geometry.LogConcaveOn.prod"})
+        self.assertEqual(deps["Use.partialName"], {"Other.Pair.prod"})
+        self.assertIn("Geometry.LogConcaveOn.mul", deps["Use.binderCrossScope"])
+        self.assertIn("Geometry.LogConcaveOn.mul", deps["Use.methodFromCall"])
+        for case in ("localFactory", "unrelatedResult", "partialApplication", "compoundResult",
+                     "genericResult", "localType"):
+            self.assertNotIn("Geometry.LogConcaveOn.mul", deps["Use." + case])
+        self.assertEqual(deps["Use.chained"], {"Geometry.LogConcaveOn.mul"})
+        self.assertEqual(deps["Use.absolute"], {"Geometry.LogConcaveOn.prod"})
+        self.assertEqual(deps["Use.wrongRoot"], set())
+        self.assertEqual(deps["Use.ambiguous"], set())
+        self.assertEqual(deps["Geometry.LogConcaveOn.localName"], {"Geometry.LogConcaveOn.prod"})
+        self.assertEqual(deps["Geometry.LogConcaveOn.Inner.parentScope"], {"Geometry.LogConcaveOn.prod"})
+        self.assertEqual(deps["Geometry.LogConcaveOn.typedReceiver"], {"Geometry.LogConcaveOn.mul"})
+        self.assertEqual(deps["Geometry.LogConcaveOn.foreignReceiver"], set())
+        self.assertEqual(deps["Geometry.LogConcaveOn.rebound"], set())
+
     def test_dotted_local_name_keeps_enclosing_namespace(self) -> None:
         indexed, _ = source_index_from_project_scan(astis_site)
         self.assertIn(

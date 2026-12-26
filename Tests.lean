@@ -1,3 +1,5 @@
+import Tests.GaussianPolynomialPotentialSmooth
+import Tests.SphereAntipodalGenerator
 import Tests.Shared.SubgaussianEvenMoments
 import Tests.GaussianFiniteFeatures
 import Tests.SmoothBoundedTimeCoefficients
@@ -325,6 +327,26 @@ import Tests.ProximalBPSActualL2StrongContinuity
 import Tests.ProximalBPSActualKernelL2Realization
 import Tests.ProximalBPSActualHalfTurnReversibility
 import Tests.ProximalBPSActualAugmentedKernelInvariance
+import Tests.ProximalBPSActualAugmentedHalfTurnL2
+import Tests.ProximalBPSActualOneStepObservable
+import Tests.ProximalBPSActualOneStepDensity
+import Tests.ProximalBPSActualMicroscopicBlock
+import Tests.ProximalBPSActualOneStepEnergy
+import Tests.ProximalBPSAffineForcingL2
+import Tests.ProximalBPSActualAffinePositionEvolution
+import Tests.ProximalBPSActualAffinePositionExpectation
+import Tests.ProximalBPSActualAffinePositionBochner
+import Tests.ProximalBPSActualAffineMomentumEvolution
+import Tests.ProximalBPSActualMarkedBounceCompensator
+import Tests.ProximalBPSActualAffineMomentumExpectation
+import Tests.ProximalBPSActualAffineMomentumBochner
+import Tests.ProximalBPSActualAffineDuhamel
+import Tests.ProximalBPSConditionalGradientCovariance
+import Tests.ProximalBPSActualAffineHalfTurn
+import Tests.ProximalBPSMacroscopicLowerBound
+import Tests.ProximalBPSMacroscopicDerivativeFormula
+import Tests.ProximalBPSConditionalAffineApproximation
+import Tests.ProximalBPSConditionalAffineEnergy
 
 import Tests.GaussianComplexityBlockFamily
 import Tests.GaussianComplexityDeterminantCancellation
@@ -337,6 +359,7 @@ import Tests.GaussianComplexityNormalizer
 import Tests.GaussianComplexityOrthogonalHaar
 import Tests.GaussianComplexityRadialIntegral
 import Tests.GaussianComplexitySingleBlock
+import Tests.KernelFibreSubsequence
 import Tests.KernelL2
 import Tests.KernelRetainedReversibility
 
@@ -368,6 +391,13 @@ import Tests.SlcLsiAngularDegreeSum
 import Tests.SlcLsiRadialLevel
 import Tests.SlcLsiRadialLevels
 import Tests.SlcLsiWeightedRadialMGF
+import Tests.SlcLsiRadialEnvelope
+import Tests.SlcLsiSpatialMoment
+import Tests.SlcLsiJointLinearMoment
+import Tests.SlcLsiReferenceLocationLaw
+import Tests.StdGaussianQuadraticMGF
+import Tests.SlcLsiBaselineShell
+import Tests.SlcLsiReferenceShell
 import Tests.LowerBoundsGradientSpanDistance
 import Tests.OrderedHeatBath
 

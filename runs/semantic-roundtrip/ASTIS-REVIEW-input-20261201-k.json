@@ -1,0 +1,302 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-104f4cab1ca2cfa7",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "density_writer",
+    "blind_decoder": "decode_b09d",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "arXiv:2609.06905v1",
+    "anchor": "Appendix B.1, (B.1)–(B.3), the half-turn decomposition at (B.6), and the second equality of (B.7).",
+    "original_text": "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\). Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\) and a state-independent \\(0<\\rho<1\\). The conditional position law is \\(q_y(du)\\propto e^{-V(u)-\\|u-y\\|^2/(2\\eta)}du\\). Algorithm 1 draws the reference from this law and the momentum from the standard Gaussian independently. Appendix A.1 constructs the event times with independent unit exponential clocks in (A.1)–(A.2). Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\), where \\(X\\) has density proportional to \\(e^{-V}\\) and \\(G\\) is an independent standard Gaussian. On real \\(L^2(J)\\), let \\(P\\) be conditional expectation given the second coordinate, \\(H\\) the actual time-\\(\\pi\\) half-turn with this coordinate held fixed, and \\(U\\) pullback by \\((x,y)\\mapsto(x,2x-y)\\). Put \\(Q=I-P\\) and \\(D=QHQ\\). The half-turn satisfies \\(HP=PH=P\\). The operator \\(D=H-P\\) is self-adjoint, agrees with \\(H\\) on \\(\\ker P\\), and vanishes on \\(\\operatorname{ran}P\\). For the observable operator \\(C\\) induced by the reflected transition (3.11), the second factorization in (B.7) holds. If \\(Pf=0\\), then \\(P(Hf)=0\\), \\(\\|Df\\|\\leq\\|f\\|\\), and the following one-step bound holds. \\begin{aligned} C&=U[P+(1-\\rho)D],\\\\ Cf&=(1-\\rho)U(Hf),\\qquad \\|Cf\\|\\leq(1-\\rho)\\|f\\|\\quad(Pf=0).\\end{aligned}",
+    "text_sha256": "580eae809a5e32017d3ae0adb9a36feb020173f62c48d08b600bb8f495c007f1"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block",
+    "file": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean",
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1)\n    (ρ : ℝ) (hρpos : 0 < ρ) (hρlt : ρ < 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ : Measure E := stdGaussian E\n    let M : E → Measure ((E × E) × (ℕ → ℝ)) := fun y => ((q y).prod γ).prod P\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let J : Measure (E × E) := Measure.map\n      (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    IsProbabilityMeasure μ ∧ ∃ jointProbability : IsProbabilityMeasure J,\n    letI := jointProbability\n    ∃ Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → (E × E),\n      Measurable (fun a : ((E × E) × (E × E)) × ℝ≥0 × (ℕ → ℝ) =>\n        Z a.1.1.1 a.1.1.2 a.1.2 a.2.1 a.2.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        ∀ n : ℕ, ∀ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) →\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) →\n          record y xRef z₀ (ε sample) n = Sum.inl a →\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        (¬ ∃ n : ℕ, eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)) →\n          Z y xRef z₀ t sample = z₀) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ᵐ sample ∂P,\n        (∀ t : ℝ≥0, ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) ∧\n          record y xRef z₀ (ε sample) n = Sum.inl a ∧ a.1 ≤ t ∧\n          ((t - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y xRef a.2 (ε sample n) ∧\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n        Z y xRef z₀ 0 sample = z₀) ∧\n      ∃ R : Kernel E E, IsMarkovKernel R ∧ (∀ y : E, R y = q y) ∧\n      ∃ H : Kernel (E × E) E, IsMarkovKernel H ∧\n      (∀ y : E, (H.comap (fun x : E => (y, x)) (by fun_prop)).IsReversible (q y)) ∧\n      (∀ y x : E, H (y, x) = Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => (Z y w.1.1 (x, w.1.2) tπ w.2).1)\n        (M y)) ∧\n      (∀ y x : E, Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => Z y w.1.1 (x, w.1.2) 0 w.2)\n        (M y) = (Measure.dirac x).prod γ) ∧\n      (∀ y x : E, ∀ᵐ w ∂M y,\n        Z y w.1.1 (x, w.1.2) 0 w.2 = (x, w.1.2) ∧\n        ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y w.1.1 (x, w.1.2) (ε w.2) n ≤ (tπ : WithTop ℝ≥0) ∧\n          (tπ : WithTop ℝ≥0) < eventTime y w.1.1 (x, w.1.2) (ε w.2) (n + 1) ∧\n          record y w.1.1 (x, w.1.2) (ε w.2) n = Sum.inl a ∧ a.1 ≤ tπ ∧\n          ((tπ - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y w.1.1 a.2 (ε w.2 n) ∧\n          Z y w.1.1 (x, w.1.2) tπ w.2 = Φ y w.1.1 ((tπ - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (J.map Prod.swap).IsCondKernel R ∧\n      ∃ K : Kernel (E × E) (E × E), IsMarkovKernel K ∧ K.Invariant J ∧\n        (∀ z : E × E, K z =\n          (ENNReal.ofReal ρ • q ((2 : ℝ) • z.1 - z.2) +\n            ENNReal.ofReal (1 - ρ) • H ((2 : ℝ) • z.1 - z.2, z.1)).prod\n          (Measure.dirac ((2 : ℝ) • z.1 - z.2))) ∧\n      ∃ B : Kernel (E × E) (E × E), IsMarkovKernel B ∧\n        (∀ z : E × E, B z = (H (z.2, z.1)).prod (Measure.dirac z.2)) ∧\n        B.IsReversible J ∧\n        ∃ A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J, IsSelfAdjoint A ∧ ‖A‖ ≤ 1 ∧\n          (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n            (∀ᵐ z ∂J, Integrable (fun x' => f (x', z.2)) (H (z.2, z.1))) ∧\n            (A (hf.toLp f) : E × E → ℝ) =ᵐ[J]\n              fun z => ∫ x', f (x', z.2) ∂H (z.2, z.1)) ∧\n          (∀ f : Lp ℝ 2 J, (∀ᵐ z ∂J, 0 ≤ f z) → ∀ᵐ z ∂J, 0 ≤ A f z) ∧\n          A (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ) ∧\n          let F : E × E → E × E := fun z => (z.1, (2 : ℝ) • z.1 - z.2)\n          let projY : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n            (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n              ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n          ∃ U : Lp ℝ 2 J →ₗᵢ[ℝ] Lp ℝ 2 J,\n            (∀ f, U f =ᵐ[J] f ∘ F) ∧ Function.Involutive U ∧ IsSelfAdjoint U.toContinuousLinearMap ∧\n            (∀ f : Lp ℝ 2 J, (projY f : E × E → ℝ) =ᵐ[J]\n              fun z => ∫ x', f (x', z.2) ∂q z.2) ∧\n            ∃ C : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J, ‖C‖ ≤ 1 ∧\n              (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n                (∀ᵐ z ∂J, Integrable f (K z)) ∧\n                (C (hf.toLp f) : E × E → ℝ) =ᵐ[J] fun z => ∫ w, f w ∂K z) ∧\n              (∀ f : Lp ℝ 2 J, (∀ᵐ z ∂J, 0 ≤ f z) → ∀ᵐ z ∂J, 0 ≤ C f z) ∧\n              C (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ) ∧\n              C = U.toContinuousLinearMap ∘L (ρ • projY + (1 - ρ) • A) ∧\n              C.adjoint = (ρ • projY + (1 - ρ) • A) ∘L U.toContinuousLinearMap ∧\n              C.adjoint (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ) ∧\n              let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - projY\n              let D := Q ∘L A ∘L Q\n              A ∘L projY = projY ∧ projY ∘L A = projY ∧ D = A - projY ∧\n                IsSelfAdjoint D ∧ C = U.toContinuousLinearMap ∘L (projY + (1 - ρ) • D) ∧\n                (∀ f : Lp ℝ 2 J, projY f = 0 →\n                  projY (A f) = 0 ∧ D f = A f ∧ ‖D f‖ ≤ ‖f‖ ∧\n                    ‖C f‖ ≤ (1 - ρ) * ‖f‖) ∧\n              ∀ ν : Measure (E × E), IsProbabilityMeasure ν → ν ≪ J →\n                ∀ hd : MemLp (fun z => (ν.rnDeriv J z).toReal) 2 J,\n                let g := C.adjoint (hd.toLp (fun z => (ν.rnDeriv J z).toReal))\n                (∀ᵐ z ∂J, 0 ≤ g z) ∧ (∫ z, g z ∂J) = 1 ∧\n                  K ∘ₘ ν = J.withDensity (fun z => ENNReal.ofReal (g z)) ∧\n                  (fun z => ((K ∘ₘ ν).rnDeriv J z).toReal) =ᵐ[J] g",
+    "statement_sha256": "5088e26a10d2dc2ca87144bd54e4d045ea4dbe547fe34c0cd1486374b9b171cf",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "Let E be any finite-dimensional real inner-product space with its norm and Borel measurable structure, including dimension zero. Let V:E→ℝ, let α and β be nonnegative reals, and let η be real. Assume α>0, α≤β, V is twice continuously differentiable, and for every x,v∈E,\nα‖v‖² ≤ D²V(x)[v,v] ≤ β‖v‖².\nAssume η>0 and βη≤1. For every real ρ with 0<ρ<1 the following holds.\n\nWrite Ω=ℝ^ℕ with its coordinate product σ-algebra, P=⊗_{k∈ℕ}Exp(1) on Ω, and ε_k(ω)=max(ω_k,0). For y,r∈E set c=y−η∇V(r). For z=(u,v)∈E² and s∈ℝ put\nΦ_{y,r}(s,z)=(c+cos(s)(u−c)+√η sin(s)v, −(sin(s)/√η)(u−c)+cos(s)v).\nWith d=∇V(u)−∇V(r), put\nS_r(u,v)=(u,v−(2⟨v,d⟩/‖d‖²)d),  λ_r(u,v)=√η max(0,⟨v,d⟩).\nDivision by zero takes value zero, so a zero d leaves the velocity unchanged. For t,e≥0 define\nΛ_{y,r,z}(t)=∫₀ᵗ λ_r(Φ_{y,r}(s,z)) ds,\nτ_{y,r}(z,e)=inf{t≥0 : Λ_{y,r,z}(t)−e≥0} in [0,∞], with empty infimum ∞.\n\nFor y,r,z₀ fixed and any sequence e∈[0,∞)^ℕ, initialize the live record L₀=(0,z₀). To form L_{k+1} from a live L_k=(b,z), put h=τ_{y,r}(z,e_k). If h is finite, let L_{k+1}=(b+h,S_r(Φ_{y,r}(h,z))). If h=∞, mark L_{k+1} stopped. A stopped record stays stopped. T_k is the time component of a live L_k and ∞ for a stopped L_k. In every assertion about ω below, use these records and times with e=ε(ω) and the indicated y,r,z₀. Subtraction of nonnegative times is truncated at zero.\n\nLet μ be the tilt of canonical volume by −V, let q_y be the tilt of volume by x↦−V(x)−‖x−y‖²/(2η), and let γ be the centered identity-covariance Gaussian on E. For a tilt of volume by h the density is exp(h(x))/∫exp(h) dvol, understood with totalized real integral and division and converted to a nonnegative extended real. Define M_y=(q_y⊗γ)⊗P with coordinates ((r,v),ω). Let J be the pushforward of μ⊗γ under (u,v)↦(u,u+√η v), and use π as a nonnegative observation time. Then μ and J are probability measures. With this probability structure on J there exist the following objects in order.\n\nThere is a jointly measurable function Z(y,r,z₀,t,ω) with domain E×E×E²×[0,∞)×Ω and values in E². For all y,r,z₀,ω,t, every n∈ℕ and every pair (b,z)∈[0,∞)×E², if T_n≤t<T_{n+1} and L_n=(b,z) is live, then Z(y,r,z₀,t,ω)=Φ_{y,r}(t−b,z). For all y,r,z₀,ω,t, if no n satisfies T_n≤t<T_{n+1}, then Z(y,r,z₀,t,ω)=z₀. For each fixed y,r,z₀, for P-almost every ω, both of the following hold: Z(y,r,z₀,0,ω)=z₀, and simultaneously for every t≥0 there are n and a live record L_n=(b,z) such that\nT_n≤t<T_{n+1},  b≤t,  t−b<τ_{y,r}(z,ε_n(ω)),  Z(y,r,z₀,t,ω)=Φ_{y,r}(t−b,z).\n\nThere is a Markov kernel R:E→Prob(E) with R(y)=q_y for every y. There is a Markov kernel H:E²→Prob(E) such that, for each y, x↦H(y,x) is reversible for q_y. Here reversibility of a kernel h for a measure m means ∫_A h(u,B) dm(u)=∫_B h(u,A) dm(u) for every pair of measurable sets A,B. For every y,x, H(y,x) equals the pushforward of M_y by ((r,v),ω)↦pr₁ Z(y,r,(x,v),π,ω). For every y,x the pushforward of M_y by ((r,v),ω)↦Z(y,r,(x,v),0,ω) is δ_x⊗γ. For every y,x, for M_y-almost every ((r,v),ω), Z(y,r,(x,v),0,ω)=(x,v) and there exist n and a live L_n=(b,z) for the parameters y,r,(x,v),ε(ω) such that\nT_n≤π<T_{n+1},  b≤π,  π−b<τ_{y,r}(z,ε_n(ω)),  Z(y,r,(x,v),π,ω)=Φ_{y,r}(π−b,z).\nFor the coordinate-swapped law Jˢ=swap_*J, its first marginal composed with R gives Jˢ, i.e. Jˢ(dy,dx)=Jˢ₁(dy)R(y,dx).\n\nThere exists a Markov kernel K:E²→Prob(E²) leaving J invariant, meaning ∫K(z,·)J(dz)=J. For every (x,y)∈E², putting y′=2x−y, its row is\nK(x,y)=[ρq_{y′}+(1−ρ)H(y′,x)]⊗δ_{y′}.\nThere exists a Markov kernel B:E²→Prob(E²), with B(x,y)=H(y,x)⊗δ_y at every (x,y), reversible for J in the same measurable-rectangle sense.\n\nOn the real Hilbert space L²(J) there exists a bounded real-linear self-adjoint operator A with operator norm ‖A‖≤1. For every function f:E²→ℝ and every witness f∈L²(J), for J-almost every (x,y) the section u↦f(u,y) is H(y,x)-integrable, and A[f](x,y)=∫f(u,y)H(y,x;du) J-almost everywhere. For every L²(J) class f that is nonnegative J-almost everywhere, Af is nonnegative J-almost everywhere, and A1=1.\n\nDefine F(x,y)=(x,2x−y) and let Π be conditional expectation onto the σ-algebra generated by the second coordinate, viewed as an endomorphism by inclusion into L²(J). There exists a real-linear isometry U:L²(J)→L²(J) with Uf=f∘F J-almost everywhere for each f, U²=I, and U self-adjoint as a bounded operator. For every f∈L²(J), Πf(x,y)=∫f(u,y)q_y(du) J-almost everywhere. There exists a bounded real-linear C:L²(J)→L²(J) with operator norm ‖C‖≤1. For every function f:E²→ℝ and every witness f∈L²(J), f is K(z)-integrable for J-almost every z, and C[f](z)=∫f(w)K(z,dw) J-almost everywhere. For each f≥0 J-almost everywhere, Cf≥0 J-almost everywhere, and C1=1. With composition applied rightmost first,\nC=U∘(ρΠ+(1−ρ)A),  C*=(ρΠ+(1−ρ)A)∘U,  C*1=1.\n\nPut Q=I−Π, D=Q∘A∘Q. Then A∘Π=Π, Π∘A=Π, D=A−Π, D is self-adjoint, and C=U∘(Π+(1−ρ)D). For every f∈L²(J) with Πf=0, all four conclusions hold:\nΠ(Af)=0,  Df=Af,  ‖Df‖_{L²(J)}≤‖f‖_{L²(J)},  ‖Cf‖_{L²(J)}≤(1−ρ)‖f‖_{L²(J)}.\nThe improved factor bounds one application of C to vectors whose conditional expectation given the second coordinate is zero.\n\nFinally, for every probability measure ν on E² absolutely continuous with respect to J and every witness that h(z)=toReal((dν/dJ)(z)) belongs to L²(J), set g=C*[h]. Here toReal maps an infinite extended nonnegative value to zero. Then g≥0 J-almost everywhere, ∫g dJ=1, and the measure obtained by applying K to ν has density max(g,0) relative to J:\n(K∘ₘν)(dw)=J.withDensity(w↦ofReal(g(w)))(dw),    toReal(d(K∘ₘν)/dJ)=g   J-almost everywhere.",
+    "text_sha256": "5c7186e07c12bad5593837007a735a2137b354238ad4d9875576f69f4974c2f0",
+    "decoder": "decode_b09d",
+    "decoder_packet_sha256": "2d0b438ea32f85f746278232ff9df2b272495b3f13e5c2425ccda517185e56d6",
+    "decoder_run_sha256": "7b3fb8a5f2d4638f2c23e9644f5154cdb0d7d480a9ff2a95542797ebb0b2218e",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "bb9a23cef23cabf9ae9ddc11099787dcf932c5702f331878589106bcdfd22a12",
+  "candidate_publication_context": {
+    "file": "3e06f992acab5555a6974f2067841ddeacf449e938a53e2ed99d21b25a7588dd",
+    "current_lean_module": "import AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity\n\nopen MeasureTheory ProbabilityTheory\nopen scoped ENNReal NNReal\n\nnamespace AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock\n\n/-- The actual half-turn fixes the conditional projection and preserves its kernel.\nIts compression gives the second equality in (B.7) and the microscopic norm bound. -/\ntheorem actual_microscopic_block\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1)\n    (ρ : ℝ) (hρpos : 0 < ρ) (hρlt : ρ < 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let ε : (ℕ → ℝ) → ℕ → ℝ≥0 := fun sample k => Real.toNNReal (sample k)\n    let c : E → E → E := fun y xRef => y - η • gradient V xRef\n    let Φ : E → E → ℝ → (E × E) → (E × E) := fun y xRef t z =>\n      (c y xRef + Real.cos t • (z.1 - c y xRef) +\n          (Real.sqrt η * Real.sin t) • z.2,\n       (-Real.sin t / Real.sqrt η) • (z.1 - c y xRef) + Real.cos t • z.2)\n    let S : E → (E × E) → (E × E) := fun xRef z =>\n      (z.1, z.2 - (2 * inner ℝ z.2 (gradient V z.1 - gradient V xRef) /\n        ‖gradient V z.1 - gradient V xRef‖ ^ 2) • (gradient V z.1 - gradient V xRef))\n    let rate : E → (E × E) → ℝ := fun xRef z =>\n      Real.sqrt η * max 0 (inner ℝ z.2 (gradient V z.1 - gradient V xRef))\n    let Λ : E → E → (E × E) → ℝ≥0 → ℝ := fun y xRef z t =>\n      ∫ s in (0 : ℝ)..(t : ℝ), rate xRef (Φ y xRef s z)\n    let τ : E → E → (E × E) → ℝ≥0 → WithTop ℝ≥0 := fun y xRef z e =>\n      MeasureTheory.hittingAfter\n        (fun t : ℝ≥0 => fun a : (E × E) × (E × E) × ℝ≥0 =>\n          Λ a.1.1 a.1.2 a.2.1 t - (a.2.2 : ℝ))\n        (Set.Ici (0 : ℝ)) 0 ((y, xRef), z, e)\n    let next : E → E → ℝ≥0 → ((ℝ≥0 × (E × E)) ⊕ Unit) →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef e r =>\n      match r with\n      | Sum.inr _ => Sum.inr ()\n      | Sum.inl a =>\n        if τ y xRef a.2 e = ⊤ then Sum.inr () else\n          Sum.inl (a.1 + (τ y xRef a.2 e).untopD 0,\n            S xRef (Φ y xRef (((τ y xRef a.2 e).untopD 0 : ℝ≥0) : ℝ) a.2))\n    let record : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ →\n        ((ℝ≥0 × (E × E)) ⊕ Unit) := fun y xRef z₀ e n =>\n      Nat.rec (Sum.inl (0, z₀)) (fun k r => next y xRef (e k) r) n\n    let eventTime : E → E → (E × E) → (ℕ → ℝ≥0) → ℕ → WithTop ℝ≥0 :=\n      fun y xRef z₀ e n => (record y xRef z₀ e n).elim\n        (fun a => (a.1 : WithTop ℝ≥0)) (fun _ => ⊤)\n    let q : E → Measure E := fun y =>\n      (volume : Measure E).tilted (fun x => -V x - ‖x - y‖ ^ 2 / (2 * η))\n    let γ : Measure E := stdGaussian E\n    let M : E → Measure ((E × E) × (ℕ → ℝ)) := fun y => ((q y).prod γ).prod P\n    let tπ : ℝ≥0 := ⟨Real.pi, Real.pi_pos.le⟩\n    let μ : Measure E := (volume : Measure E).tilted (fun x => -V x)\n    let J : Measure (E × E) := Measure.map\n      (fun z : E × E => (z.1, z.1 + Real.sqrt η • z.2)) (μ.prod γ)\n    IsProbabilityMeasure μ ∧ ∃ jointProbability : IsProbabilityMeasure J,\n    letI := jointProbability\n    ∃ Z : E → E → (E × E) → ℝ≥0 → (ℕ → ℝ) → (E × E),\n      Measurable (fun a : ((E × E) × (E × E)) × ℝ≥0 × (ℕ → ℝ) =>\n        Z a.1.1.1 a.1.1.2 a.1.2 a.2.1 a.2.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        ∀ n : ℕ, ∀ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) →\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) →\n          record y xRef z₀ (ε sample) n = Sum.inl a →\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ sample : ℕ → ℝ, ∀ t : ℝ≥0,\n        (¬ ∃ n : ℕ, eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1)) →\n          Z y xRef z₀ t sample = z₀) ∧\n      (∀ y xRef : E, ∀ z₀ : E × E, ∀ᵐ sample ∂P,\n        (∀ t : ℝ≥0, ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y xRef z₀ (ε sample) n ≤ (t : WithTop ℝ≥0) ∧\n          (t : WithTop ℝ≥0) < eventTime y xRef z₀ (ε sample) (n + 1) ∧\n          record y xRef z₀ (ε sample) n = Sum.inl a ∧ a.1 ≤ t ∧\n          ((t - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y xRef a.2 (ε sample n) ∧\n          Z y xRef z₀ t sample = Φ y xRef ((t - a.1 : ℝ≥0) : ℝ) a.2) ∧\n        Z y xRef z₀ 0 sample = z₀) ∧\n      ∃ R : Kernel E E, IsMarkovKernel R ∧ (∀ y : E, R y = q y) ∧\n      ∃ H : Kernel (E × E) E, IsMarkovKernel H ∧\n      (∀ y : E, (H.comap (fun x : E => (y, x)) (by fun_prop)).IsReversible (q y)) ∧\n      (∀ y x : E, H (y, x) = Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => (Z y w.1.1 (x, w.1.2) tπ w.2).1)\n        (M y)) ∧\n      (∀ y x : E, Measure.map\n        (fun w : (E × E) × (ℕ → ℝ) => Z y w.1.1 (x, w.1.2) 0 w.2)\n        (M y) = (Measure.dirac x).prod γ) ∧\n      (∀ y x : E, ∀ᵐ w ∂M y,\n        Z y w.1.1 (x, w.1.2) 0 w.2 = (x, w.1.2) ∧\n        ∃ n : ℕ, ∃ a : ℝ≥0 × (E × E),\n          eventTime y w.1.1 (x, w.1.2) (ε w.2) n ≤ (tπ : WithTop ℝ≥0) ∧\n          (tπ : WithTop ℝ≥0) < eventTime y w.1.1 (x, w.1.2) (ε w.2) (n + 1) ∧\n          record y w.1.1 (x, w.1.2) (ε w.2) n = Sum.inl a ∧ a.1 ≤ tπ ∧\n          ((tπ - a.1 : ℝ≥0) : WithTop ℝ≥0) < τ y w.1.1 a.2 (ε w.2 n) ∧\n          Z y w.1.1 (x, w.1.2) tπ w.2 = Φ y w.1.1 ((tπ - a.1 : ℝ≥0) : ℝ) a.2) ∧\n      (J.map Prod.swap).IsCondKernel R ∧\n      ∃ K : Kernel (E × E) (E × E), IsMarkovKernel K ∧ K.Invariant J ∧\n        (∀ z : E × E, K z =\n          (ENNReal.ofReal ρ • q ((2 : ℝ) • z.1 - z.2) +\n            ENNReal.ofReal (1 - ρ) • H ((2 : ℝ) • z.1 - z.2, z.1)).prod\n          (Measure.dirac ((2 : ℝ) • z.1 - z.2))) ∧\n      ∃ B : Kernel (E × E) (E × E), IsMarkovKernel B ∧\n        (∀ z : E × E, B z = (H (z.2, z.1)).prod (Measure.dirac z.2)) ∧\n        B.IsReversible J ∧\n        ∃ A : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J, IsSelfAdjoint A ∧ ‖A‖ ≤ 1 ∧\n          (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n            (∀ᵐ z ∂J, Integrable (fun x' => f (x', z.2)) (H (z.2, z.1))) ∧\n            (A (hf.toLp f) : E × E → ℝ) =ᵐ[J]\n              fun z => ∫ x', f (x', z.2) ∂H (z.2, z.1)) ∧\n          (∀ f : Lp ℝ 2 J, (∀ᵐ z ∂J, 0 ≤ f z) → ∀ᵐ z ∂J, 0 ≤ A f z) ∧\n          A (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ) ∧\n          let F : E × E → E × E := fun z => (z.1, (2 : ℝ) • z.1 - z.2)\n          let projY : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n            (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n              ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n          ∃ U : Lp ℝ 2 J →ₗᵢ[ℝ] Lp ℝ 2 J,\n            (∀ f, U f =ᵐ[J] f ∘ F) ∧ Function.Involutive U ∧ IsSelfAdjoint U.toContinuousLinearMap ∧\n            (∀ f : Lp ℝ 2 J, (projY f : E × E → ℝ) =ᵐ[J]\n              fun z => ∫ x', f (x', z.2) ∂q z.2) ∧\n            ∃ C : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J, ‖C‖ ≤ 1 ∧\n              (∀ f : E × E → ℝ, ∀ hf : MemLp f 2 J,\n                (∀ᵐ z ∂J, Integrable f (K z)) ∧\n                (C (hf.toLp f) : E × E → ℝ) =ᵐ[J] fun z => ∫ w, f w ∂K z) ∧\n              (∀ f : Lp ℝ 2 J, (∀ᵐ z ∂J, 0 ≤ f z) → ∀ᵐ z ∂J, 0 ≤ C f z) ∧\n              C (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ) ∧\n              C = U.toContinuousLinearMap ∘L (ρ • projY + (1 - ρ) • A) ∧\n              C.adjoint = (ρ • projY + (1 - ρ) • A) ∘L U.toContinuousLinearMap ∧\n              C.adjoint (Lp.const 2 J (1 : ℝ)) = Lp.const 2 J (1 : ℝ) ∧\n              let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - projY\n              let D := Q ∘L A ∘L Q\n              A ∘L projY = projY ∧ projY ∘L A = projY ∧ D = A - projY ∧\n                IsSelfAdjoint D ∧ C = U.toContinuousLinearMap ∘L (projY + (1 - ρ) • D) ∧\n                (∀ f : Lp ℝ 2 J, projY f = 0 →\n                  projY (A f) = 0 ∧ D f = A f ∧ ‖D f‖ ≤ ‖f‖ ∧\n                    ‖C f‖ ≤ (1 - ρ) * ‖f‖) ∧\n              ∀ ν : Measure (E × E), IsProbabilityMeasure ν → ν ≪ J →\n                ∀ hd : MemLp (fun z => (ν.rnDeriv J z).toReal) 2 J,\n                let g := C.adjoint (hd.toLp (fun z => (ν.rnDeriv J z).toReal))\n                (∀ᵐ z ∂J, 0 ≤ g z) ∧ (∫ z, g z ∂J) = 1 ∧\n                  K ∘ₘ ν = J.withDensity (fun z => ENNReal.ofReal (g z)) ∧\n                  (fun z => ((K ∘ₘ ν).rnDeriv J z).toReal) =ᵐ[J] g := by\n  classical\n  intro P ε c Φ S rate Λ τ next record eventTime q γ M tπ μ J\n  obtain ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw, B, hB, hBlaw, hBrev,\n    A, hAself, hAnorm, hA, hApos, hAone, U, hU, hUi, hUs, hProj, C, hCnorm,\n    hC, hCpos, hCone, hCB, hCadj, hCadjOne, hdensity⟩ :=\n    ActualOneStepDensity.actual_one_step_density hα hαβ hV hH hη hβη ρ hρpos hρlt\n  let : IsProbabilityMeasure J := hJ\n  let : IsMarkovKernel H := hHk\n  refine ⟨hμ, hJ, Z, hZm, hZa, hZf, hZgood, R, hR, hRq, H, hHk, hHrev,\n    hHlaw, hHinit, hHgood, hcond, K, hK, hKinv, hKlaw, B, hB, hBlaw, hBrev,\n    A, hAself, hAnorm, hA, hApos, hAone, ?_⟩\n  intro F projY\n  refine ⟨U, hU, hUi, hUs, hProj, C, hCnorm, hC, hCpos, hCone, hCB, hCadj, hCadjOne, ?_⟩\n  intro Q D\n  have hAP : A ∘L projY = projY := by\n    ext f : 1\n    let b : E × E → ℝ := fun z => ∫ u, f (u, z.2) ∂q z.2\n    have hb : (projY f : E × E → ℝ) =ᵐ[J] b := hProj f\n    have hm : MemLp b 2 J := (memLp_congr_ae hb).mp (Lp.memLp _)\n    have he : hm.toLp b = projY f := Lp.ext (hm.coeFn_toLp.trans hb.symm)\n    have ha := (hA b hm).2\n    rw [he] at ha\n    apply Lp.ext\n    filter_upwards [ha, hb] with z hAz hPz\n    change A (projY f) z = projY f z\n    rw [hAz, hPz]\n    simp [b, measureReal_def]\n  have hp : IsSelfAdjoint projY ∧ projY ∘L projY = projY := by\n    let m : MeasurableSpace (E × E) := MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)\n    let _ : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    let : Fact (m ≤ Prod.instMeasurableSpace) := ⟨measurable_snd.comap_le⟩\n    exact ⟨isSelfAdjoint_starProjection (lpMeas ℝ ℝ m 2 J),\n      (lpMeas ℝ ℝ m 2 J).isIdempotentElem_starProjection⟩\n  have hPA : projY ∘L A = projY := by\n    have h := congrArg (fun L : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J => L.adjoint) hAP\n    simpa only [ContinuousLinearMap.adjoint_comp, hp.1.adjoint_eq, hAself.adjoint_eq] using h\n  have hD : D = A - projY := by\n    change (1 - projY) * A * (1 - projY) = A - projY\n    change A * projY = projY at hAP\n    change projY * A = projY at hPA\n    have hPP : projY * projY = projY := hp.2\n    rw [sub_mul, one_mul, hPA, mul_sub, mul_one, sub_mul, hAP, hPP, sub_self, sub_zero]\n  have hblock : C = U.toContinuousLinearMap ∘L (projY + (1 - ρ) • D) := by\n    rw [hCB, hD]\n    congr 1\n    module\n  refine ⟨hAP, hPA, hD, hD ▸ hAself.sub hp.1, hblock, ?_, hdensity⟩\n  intro f hf\n  have hclosed : projY (A f) = 0 := (congrArg (fun L : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J => L f) hPA).trans hf\n  have hDf : D f = A f := by simp [hD, hf]\n  have hn : ‖D f‖ ≤ ‖f‖ := by\n    rw [hDf]\n    exact (A.le_opNorm f).trans ((mul_le_mul_of_nonneg_right hAnorm (norm_nonneg f)).trans_eq (one_mul _))\n  refine ⟨hclosed, hDf, hn, ?_⟩\n  rw [hblock, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,\n    U.norm_map, add_apply, hf, zero_add, smul_apply,\n    norm_smul, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hρlt.le)]\n  exact mul_le_mul_of_nonneg_left hn (sub_nonneg.mpr hρlt.le)\n\nend AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "wording_status": "faithful paraphrase",
+      "url": "https://arxiv.org/html/2609.06905v1#A2.E7",
+      "attribution": "Fan Chen, Sinho Chewi, Jianfeng Lu and Matthew S. Zhang.",
+      "edition": "arXiv:2609.06905v1",
+      "anchor": "Appendix B.1, (B.1)–(B.3), the half-turn decomposition at (B.6), and the second equality of (B.7)."
+    },
+    "statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\), where \\(X\\) has density proportional to \\(e^{-V}\\) and \\(G\\) is an independent standard Gaussian. On real \\(L^2(J)\\), let \\(P\\) be conditional expectation given the second coordinate, \\(H\\) the actual time-\\(\\pi\\) half-turn with this coordinate held fixed, and \\(U\\) pullback by \\((x,y)\\mapsto(x,2x-y)\\). Put \\(Q=I-P\\) and \\(D=QHQ\\). The half-turn satisfies \\(HP=PH=P\\). The operator \\(D=H-P\\) is self-adjoint, agrees with \\(H\\) on \\(\\ker P\\), and vanishes on \\(\\operatorname{ran}P\\). For the observable operator \\(C\\) induced by the reflected transition (3.11), the second factorization in (B.7) holds. If \\(Pf=0\\), then \\(P(Hf)=0\\), \\(\\|Df\\|\\leq\\|f\\|\\), and the following one-step bound holds.",
+    "formulae": [
+      {
+        "label": "The full observable and its action on a microscopic input",
+        "tex": "\\begin{aligned} C&=U[P+(1-\\rho)D],\\\\ Cf&=(1-\\rho)U(Hf),\\qquad \\|Cf\\|\\leq(1-\\rho)\\|f\\|\\quad(Pf=0).\\end{aligned}"
+      }
+    ],
+    "assumptions": [
+      "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\).",
+      "Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\) and a state-independent \\(0<\\rho<1\\). The conditional position law is \\(q_y(du)\\propto e^{-V(u)-\\|u-y\\|^2/(2\\eta)}du\\). Algorithm 1 draws the reference from this law and the momentum from the standard Gaussian independently. Appendix A.1 constructs the event times with independent unit exponential clocks in (A.1)–(A.2)."
+    ],
+    "obligations": [
+      {
+        "id": "actual-microscopic-block",
+        "label": "Prove the two projection identities and identify the microscopic block in the actual observable factorization."
+      }
+    ],
+    "lesson": {
+      "kind": "theorem",
+      "title": "The microscopic block of the reflected PBPS step",
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E7",
+          "label": "Appendix B.1, second equality of (B.7)",
+          "scope": "The observable of the same reflected transition after the microscopic decomposition."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A2.E6",
+          "label": "Appendix B.1, (B.1)–(B.3) and (B.6)",
+          "scope": "Conditional projection, block conventions, and the decomposition of the half-turn."
+        },
+        {
+          "url": "https://arxiv.org/html/2609.06905v1#A1.E9",
+          "label": "Proposition A.2, (A.9)",
+          "scope": "The retained-coordinate half-turn induced by the endpoint law of Algorithm 1."
+        }
+      ],
+      "tests": [
+        "lake build Tests.ProximalBPSActualMicroscopicBlock"
+      ],
+      "assumptions": [
+        "Let \\(E\\) be a finite-dimensional real inner-product space with its Borel sets and canonical volume. Assume \\(V\\in C^2(E)\\), \\(0<\\alpha\\le\\beta\\) and \\(\\alpha\\|u\\|^2\\le D^2V(x)[u,u]\\le\\beta\\|u\\|^2\\) for every \\(x,u\\in E\\).",
+        "Fix \\(\\eta>0\\) with \\(\\beta\\eta\\le1\\) and a state-independent \\(0<\\rho<1\\). The conditional position law is \\(q_y(du)\\propto e^{-V(u)-\\|u-y\\|^2/(2\\eta)}du\\). Algorithm 1 draws the reference from this law and the momentum from the standard Gaussian independently. Appendix A.1 constructs the event times with independent unit exponential clocks in (A.1)–(A.2)."
+      ],
+      "statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\), where \\(X\\) has density proportional to \\(e^{-V}\\) and \\(G\\) is an independent standard Gaussian. On real \\(L^2(J)\\), let \\(P\\) be conditional expectation given the second coordinate, \\(H\\) the actual time-\\(\\pi\\) half-turn with this coordinate held fixed, and \\(U\\) pullback by \\((x,y)\\mapsto(x,2x-y)\\). Put \\(Q=I-P\\) and \\(D=QHQ\\). The half-turn satisfies \\(HP=PH=P\\). The operator \\(D=H-P\\) is self-adjoint, agrees with \\(H\\) on \\(\\ker P\\), and vanishes on \\(\\operatorname{ran}P\\). For the observable operator \\(C\\) induced by the reflected transition (3.11), the second factorization in (B.7) holds. If \\(Pf=0\\), then \\(P(Hf)=0\\), \\(\\|Df\\|\\leq\\|f\\|\\), and the following one-step bound holds.",
+      "lean_statement": "Let \\(J\\) be the law of \\((X,X+\\sqrt\\eta G)\\), where \\(X\\) has density proportional to \\(e^{-V}\\) and \\(G\\) is an independent standard Gaussian. On real \\(L^2(J)\\), let \\(P\\) be conditional expectation given the second coordinate, \\(H\\) the actual time-\\(\\pi\\) half-turn with this coordinate held fixed, and \\(U\\) pullback by \\((x,y)\\mapsto(x,2x-y)\\). Put \\(Q=I-P\\) and \\(D=QHQ\\). The half-turn satisfies \\(HP=PH=P\\). The operator \\(D=H-P\\) is self-adjoint, agrees with \\(H\\) on \\(\\ker P\\), and vanishes on \\(\\operatorname{ran}P\\). For the observable operator \\(C\\) induced by the reflected transition (3.11), the second factorization in (B.7) holds. If \\(Pf=0\\), then \\(P(Hf)=0\\), \\(\\|Df\\|\\leq\\|f\\|\\), and the following one-step bound holds.",
+      "formula": "\\begin{aligned} C&=U[P+(1-\\rho)D],\\\\ Cf&=(1-\\rho)U(Hf),\\qquad \\|Cf\\|\\leq(1-\\rho)\\|f\\|\\quad(Pf=0).\\end{aligned}",
+      "steps": [
+        {
+          "title": "Keep the conditional mean fixed",
+          "text": "For each \\(f\\in L^2(J)\\), (B.1) gives the representative \\(b(x,y)=\\int f(u,y)\\,q_y(du)\\) of \\(Pf\\). With \\(y\\) fixed this function is constant as \\(x\\) varies. Integrating it against the time-\\(\\pi\\) endpoint law of the half-turn therefore returns its value for \\(J\\)-almost every starting pair.",
+          "formula": "(HPf)(x,y)=\\int b(u,y)\\,H_y(x,du)=b(x,y)=(Pf)(x,y)\\quad J\\text{-a.e.}",
+          "detail": "Lean first proves that the displayed representative belongs to the same square-integrable class as the projection. It then uses the actual half-turn integral formula on that representative. The last equality of classes follows from equality almost everywhere.",
+          "lean": "  have hAP : A ∘L projY = projY := by\n    ext f : 1\n    let b : E × E → ℝ := fun z => ∫ u, f (u, z.2) ∂q z.2\n    have hb : (projY f : E × E → ℝ) =ᵐ[J] b := hProj f\n    have hm : MemLp b 2 J := (memLp_congr_ae hb).mp (Lp.memLp _)\n    have he : hm.toLp b = projY f := Lp.ext (hm.coeFn_toLp.trans hb.symm)\n    have ha := (hA b hm).2\n    rw [he] at ha\n    apply Lp.ext\n    filter_upwards [ha, hb] with z hAz hPz\n    change A (projY f) z = projY f z\n    rw [hAz, hPz]\n    simp [b, measureReal_def]\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean",
+            "source_raw_sha256": "3e06f992acab5555a6974f2067841ddeacf449e938a53e2ed99d21b25a7588dd",
+            "exact_code_raw_sha256": "66c395c8c42ea66f51ec68e976215d5d512a0fc07eb6c11845cb9b8941a18cf6",
+            "start_line": 162,
+            "end_line": 174
+          }
+        },
+        {
+          "title": "Take the adjoint of the projection identity",
+          "text": "Conditional expectation in real \\(L^2(J)\\) is the orthogonal projection onto the classes measurable in \\(y\\). It is self-adjoint and idempotent. The half-turn is self-adjoint by its conditional detailed balance. Taking adjoints of \\(HP=P\\) thus reverses the product.",
+          "formula": "P^*=P,\\qquad P^2=P,\\qquad PH=(HP)^*=P.",
+          "detail": "The projection is represented by conditional expectation into the closed subspace followed by its inclusion. The adjoint-of-composition lemma changes the order of exactly these two operators.",
+          "lean": "  have hp : IsSelfAdjoint projY ∧ projY ∘L projY = projY := by\n    let m : MeasurableSpace (E × E) := MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)\n    let _ : MeasurableSpace (E × E) := Prod.instMeasurableSpace\n    let : Fact (m ≤ Prod.instMeasurableSpace) := ⟨measurable_snd.comap_le⟩\n    exact ⟨isSelfAdjoint_starProjection (lpMeas ℝ ℝ m 2 J),\n      (lpMeas ℝ ℝ m 2 J).isIdempotentElem_starProjection⟩\n  have hPA : projY ∘L A = projY := by\n    have h := congrArg (fun L : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J => L.adjoint) hAP\n    simpa only [ContinuousLinearMap.adjoint_comp, hp.1.adjoint_eq, hAself.adjoint_eq] using h\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean",
+            "source_raw_sha256": "3e06f992acab5555a6974f2067841ddeacf449e938a53e2ed99d21b25a7588dd",
+            "exact_code_raw_sha256": "75daef93eebaab6f348158052fe54f6cdfaf6754ab5f5d98baaa68520dd23dbf",
+            "start_line": 175,
+            "end_line": 183
+          }
+        },
+        {
+          "title": "Identify the block and the full transition",
+          "text": "Expand \\((I-P)H(I-P)\\) and use both projection identities. On a vector in the range of \\(P\\), the right-hand \\(Q\\) gives zero. On a vector in its kernel, \\(P(Hf)=Pf=0\\), so the restriction equals \\(H\\). This proves the extension by zero. Substituting \\(H=P+D\\) in the conditional mixture gives the second equality of (B.7).",
+          "formula": "\\begin{aligned}D&=H-PH-HP+PHP=H-P,\\\\ \\rho P+(1-\\rho)H&=P+(1-\\rho)D.\\end{aligned}",
+          "detail": "The code expands the operator product without interchanging its factors. Self-adjointness of D follows from the difference H−P. The inherited observable formula keeps U on the left of the mixture.",
+          "lean": "  have hD : D = A - projY := by\n    change (1 - projY) * A * (1 - projY) = A - projY\n    change A * projY = projY at hAP\n    change projY * A = projY at hPA\n    have hPP : projY * projY = projY := hp.2\n    rw [sub_mul, one_mul, hPA, mul_sub, mul_one, sub_mul, hAP, hPP, sub_self, sub_zero]\n  have hblock : C = U.toContinuousLinearMap ∘L (projY + (1 - ρ) • D) := by\n    rw [hCB, hD]\n    congr 1\n    module\n  refine ⟨hAP, hPA, hD, hD ▸ hAself.sub hp.1, hblock, ?_, hdensity⟩\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean",
+            "source_raw_sha256": "3e06f992acab5555a6974f2067841ddeacf449e938a53e2ed99d21b25a7588dd",
+            "exact_code_raw_sha256": "b1383bc3fdb92512844fd2e1457590667559cfabb8664e37fd62d47ae7b0c1b5",
+            "start_line": 184,
+            "end_line": 194
+          }
+        },
+        {
+          "title": "Estimate a microscopic input",
+          "text": "Take \\(f\\) with \\(Pf=0\\). The conditional mixture sends it to \\((1-\\rho)Hf\\). The last operation on observables is the isometric pullback \\(U\\), so the norm of the output equals the norm before this pullback. Use the contraction of \\(H\\) and \\(0<\\rho<1\\).",
+          "formula": "\\|Cf\\|=(1-\\rho)\\|Hf\\|\\leq(1-\\rho)\\|f\\|,\\qquad Pf=0.",
+          "detail": "Lean first applies PH=P to f and identifies Df with Hf. It then uses the operator norm of H and the norm-preserving identity for the actual reflection. In the code A denotes this half-turn H.",
+          "lean": "  intro f hf\n  have hclosed : projY (A f) = 0 := (congrArg (fun L : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J => L f) hPA).trans hf\n  have hDf : D f = A f := by simp [hD, hf]\n  have hn : ‖D f‖ ≤ ‖f‖ := by\n    rw [hDf]\n    exact (A.le_opNorm f).trans ((mul_le_mul_of_nonneg_right hAnorm (norm_nonneg f)).trans_eq (one_mul _))\n  refine ⟨hclosed, hDf, hn, ?_⟩\n  rw [hblock, ContinuousLinearMap.comp_apply, LinearIsometry.coe_toContinuousLinearMap,\n    U.norm_map, add_apply, hf, zero_add, smul_apply,\n    norm_smul, Real.norm_eq_abs, abs_of_nonneg (sub_nonneg.mpr hρlt.le)]\n  exact mul_le_mul_of_nonneg_left hn (sub_nonneg.mpr hρlt.le)\n",
+          "lean_source_region": {
+            "path": "AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean",
+            "source_raw_sha256": "3e06f992acab5555a6974f2067841ddeacf449e938a53e2ed99d21b25a7588dd",
+            "exact_code_raw_sha256": "b4057a8383f84220184ff926f14985eae407ccb3cb70490fb21e6183ae923b90",
+            "start_line": 195,
+            "end_line": 205
+          }
+        }
+      ],
+      "lean_proof": "Evaluate the half-turn on an explicit second-coordinate representative, take adjoints, expand the complementary compression, then use the isometry of reflection on microscopic inputs.",
+      "helpers": [],
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualOneStepDensity.actual_one_step_density"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.memLp_congr_ae",
+        "MeasureTheory.Lp.ext",
+        "isSelfAdjoint_starProjection",
+        "Submodule.isIdempotentElem_starProjection",
+        "ContinuousLinearMap.adjoint_comp",
+        "ContinuousLinearMap.le_opNorm",
+        "LinearIsometry.norm_map"
+      ]
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.ProximalBPS.ActualMicroscopicBlock.actual_microscopic_block",
+      "role": "proof-edge",
+      "supports": [
+        "actual-microscopic-block"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Euclidean state and source curvature and scale regime.",
+        "lean": "Finite-dimensional real inner-product Borel state, including dimension zero, with the same curvature and scale inequalities."
+      },
+      {
+        "source": "The conditional expectation (B.1) and half-turn (A.9) preserve the second coordinate in their integrals.",
+        "lean": "The proof chooses the explicit conditional-integral representative of Pf. Its class is the canonical L² projection. Each conditional half-turn row is the actual time-π probability law."
+      },
+      {
+        "source": "The microscopic block in (B.3) and (B.6) is a map from ker P to itself.",
+        "lean": "The compression Q H Q is written as a bounded map on the whole space. It equals H−P, fixes no macroscopic part, and acts as H on ker P."
+      },
+      {
+        "source": "Following (B.7), the conditional mixture acts as (1−ρ)H on microscopic inputs, followed by a unitary reflection.",
+        "lean": "For every real L² class f satisfying Pf=0, the actual observable C obeys the (1−ρ) bound on that input."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "dd8971798ff31d26ff944a790f9799d09227d9bd457c656ef35690f3929c8183"
+}

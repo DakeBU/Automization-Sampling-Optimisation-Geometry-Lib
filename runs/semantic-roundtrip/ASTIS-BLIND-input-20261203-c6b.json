@@ -1,0 +1,55 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-7af367a5868a096c",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1 / 64) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let q := fun y : E => ((volume : Measure E).tilted\n      (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))).map (fun x => (Real.sqrt η)⁻¹ • (x - y))\n    ∀ T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν,\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) →\n      ∀ G : Lp ℝ 2 ν →ₗ.[ℝ] Lp E 2 ν,\n        (∀ (u : Lp ℝ 2 ν) (v : Lp E 2 ν), (u, v) ∈ G.graph ↔\n          ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧\n            u =ᵐ[ν] φ ∧ v =ᵐ[ν] gradient φ) →\n        ∀ (u : Lp ℝ 2 ν) (v d : Lp E 2 ν), (u, v) ∈ G.closure.graph →\n          (u - T u, d) ∈ G.closure.graph →\n          let a := fun y : E => ∫ x, v x ∂S y\n          let D := fun y : E => ‖a y‖ ^ 2 - covarianceBilin (q y) (a y) (a y)\n          (∀ y, 0 ≤ D y) ∧ Integrable D ν ∧\n            (‖v‖ ^ 2 - ∫ y, ‖a y‖ ^ 2 ∂ν) + ∫ y, D y ∂ν ≤ 3 * ‖d‖ * ‖v‖",
+    "statement_sha256": "7af367a5868a096cc335f2ed990d5777abd194b62c64a56af94f172b0ef644b8",
+    "compiled": true,
+    "approved_definition_context": [
+      "Finite-dimensional real inner-product Borel space with canonical volume, including rank zero; gradient is the real Hilbert gradient and fderiv the totalized Frechet derivative. The supplied C2 and Hessian assumptions are literal theorem binders.",
+      "Measure.tilted mu h is the probability-normalized exponential tilt: mu.withDensity(x -> ENNReal.ofReal(exp(h(x))/integral exp(h) dmu)); the integral is a totalized real integral. The let definition itself does not assert positivity or finiteness of that normalizer.",
+      "stdGaussian E is the centered identity-covariance Gaussian on E. Product measures use exactly the displayed coordinate order. Measure.map F m is the measurable-map pushforward. J.snd is the marginal of J on the second coordinate.",
+      "Lp ℝ 2 ν is the real Hilbert space of ν-almost-everywhere classes of square-integrable real functions, and Lp E 2 ν the same with values in E. The coercion of a class to a function is a representative, and =ᵐ[ν] is equality ν-almost everywhere. A →L[ℝ] B is a bounded real-linear map defined on all of A.",
+      "A →ₗ.[ℝ] B is a real-linear map defined on a linear subspace of A, its domain, with values in B. Its graph is the linear subspace of pairs (x, f x) with x in the domain. For a closable partial map, closure is the partial map whose graph is the topological closure of the graph in the product space; for a partial map that is not closable, closure is by definition the map itself. No closability is asserted by the notation.",
+      "ContDiff ℝ ∞ φ means that φ has continuous derivatives of every finite order; the index ∞ is the smooth one, not the analytic one. HasCompactSupport φ means that the closure of the set where φ is nonzero is compact. gradient φ is the map x ↦ ∇φ(x).",
+      "Integrable h m means that h is almost everywhere strongly measurable with respect to m and that the integral of the norm of h with respect to m is finite. The integral ∫ x, h x ∂m is a Bochner integral, totalized to zero when h is not integrable. For a real number c and a vector w, c • w is the scalar multiple of w by c.",
+      "For a class v in Lp E 2 ν, ‖v‖ is its norm in that space, the square root of the integral of ‖v x‖^2 with respect to ν, and u - T u is the difference of two classes in Lp ℝ 2 ν. For a vector a of E, ‖a‖ is its norm. Real.sqrt η is the nonnegative square root of η, and c⁻¹ is the inverse of the real number c, with the convention that the inverse of 0 is 0.",
+      "covarianceBilin m is a continuous bilinear form on E attached to a measure m on E. If m is a finite measure and the identity map of E is square integrable with respect to m, then covarianceBilin m a b is the integral with respect to m(dz) of the product of the real inner products of a and of b with z - c, where c is the integral of z with respect to m; this is the covariance under m of the two linear functions z ↦ inner ℝ a z and z ↦ inner ℝ b z. If the identity map of E is not square integrable with respect to m, covarianceBilin m is the zero form. The notation does not assert that m is finite or that the identity map is square integrable.",
+      "All almost-everywhere assertions have exactly the displayed parameter scope. The literal let bindings define objects; their presence does not itself prove the properties suggested by their names. In the conclusion, v applied to a point denotes the chosen representative of this class, and likewise u applied to a point in the hypothesis on T."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "5d0628b4ffcfb23c832594f74ea8e0df8cb6c2b2daca3e5c28a519cef5b36561"
+}

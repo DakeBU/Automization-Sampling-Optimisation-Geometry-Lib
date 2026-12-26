@@ -17,6 +17,9 @@ Before planning or editing, pull the latest `main` and read, in this order:
 
 Repository-local instructions are authoritative. Do not rely on a copied prompt from chat when it conflicts with the current repository.
 
+On claim, resume and handoff, run the [shared checkpoint](../../docs/contributor-codex-contract.md#at-start-resume-and-handoff).
+Use its bounded cross-library search automatically when the stated trigger applies.
+
 ## Required planning output
 
 Before coding, identify:

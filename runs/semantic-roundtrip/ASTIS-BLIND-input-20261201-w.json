@@ -1,0 +1,51 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-1b3dd4da450e7232",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let physical := prior_witness hα hαβ hV hH hη hβη\n    ∀ y wRef a : E,\n      let xRef := y + Real.sqrt η • wRef\n      let μy := (volume : Measure E).tilted (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))\n      let ν := μy.prod (stdGaussian E)\n      let normalize := fun x : E => (Real.sqrt η)⁻¹ • (x - y)\n      let denormalize := fun w : E => y + Real.sqrt η • w\n      let q := μy.map normalize\n      let νw := q.prod (stdGaussian E)\n      let wbar := ∫ w, w ∂q\n      let ℓ := fun z : E × E => inner ℝ a (z.1 - wbar)\n      let v := fun z : E × E => inner ℝ a z.2\n      let g := fun w : E => Real.sqrt η • gradient V (denormalize w)\n      let d := fun w : E => g w - g wRef\n      let k := fun z : E × E => -inner ℝ a (wbar + g wRef) -\n        2 * (max (inner ℝ z.2 (d z.1)) 0)^2 * (inner ℝ a (d z.1) / ‖d z.1‖^2)\n      let A := (physical.choose_spec.2.2.2.2.2.2 y xRef).choose\n      ∃ hn : MeasurePreserving (Prod.map normalize id) ν νw,\n      ∃ hd : MeasurePreserving (Prod.map denormalize id) νw ν,\n        let U := Lp.compMeasurePreservingₗᵢ ℝ (Prod.map denormalize id) hd (p := 2) (E := ℝ)\n        let S := Lp.compMeasurePreservingₗᵢ ℝ (Prod.map normalize id) hn (p := 2) (E := ℝ)\n        let B := fun t : ℝ≥0 => U.toContinuousLinearMap.comp ((A t).comp S.toContinuousLinearMap)\n        ∃ hℓ : MemLp ℓ 2 νw, ∃ hv : MemLp v 2 νw, ∃ hk : MemLp k 2 νw,\n          let L := hℓ.toLp ℓ\n          let M := hv.toLp v\n          let K := hk.toLp k\n          (∀ T : ℝ≥0,\n            IntervalIntegrable (fun s : ℝ => Real.sin ((T : ℝ) - s) • B s.toNNReal K)\n              volume 0 (T : ℝ) ∧\n            B T L = Real.cos (T : ℝ) • L + Real.sin (T : ℝ) • M +\n              ∫ s in (0 : ℝ)..(T : ℝ), Real.sin ((T : ℝ) - s) • B s.toNNReal K) ∧\n          L + B ⟨Real.pi, Real.pi_pos.le⟩ L =\n            ∫ s in (0 : ℝ)..Real.pi, Real.sin s • B s.toNNReal K",
+    "statement_sha256": "1b3dd4da450e72324c28f7ac5786779f760c3fa429bf8717f7a733d15114577f",
+    "compiled": true,
+    "approved_definition_context": [
+      "prior_witness stands for an imported existence proof of a measurable physical trajectory and its associated expectation operators. At the indicated fixed parameters the last .choose selects the family of continuous linear maps on the displayed physical stationary phase L² space. Each acts on square-integrable observables by taking clock expectation of the trajectory with the given initial phase.",
+      "The selected process at fixed y and physical reference r follows harmonic flights about c=y−η∇V(r), with physical position c+cos(t)(x−c)+√η sin(t)p and momentum −sin(t)(x−c)/√η+cos(t)p. Successive independent unit exponential thresholds cross the integrated intensity √η max(0,inner(p,∇V(x)−∇V(r))). The momentum reflects across the orthogonal complement of the gradient difference, with no change for zero normal. The path interpolates at physical times and uses the initial phase as fallback outside a live interval; almost surely the live intervals cover all finite times for fixed inputs.",
+      "The measure μ.tilted f is the normalized change of measure by exp(f), map is pushforward, prod is an independent product and stdGaussian has identity covariance. The vector integral is a Bochner integral.",
+      "Lp at exponent 2 is the real Hilbert space of almost-everywhere equivalence classes. MemLp.toLp forms the class of a square-integrable scalar observable. compMeasurePreservingₗᵢ is linear isometric pullback by the indicated measure-preserving map. ContinuousLinearMap.comp denotes ordinary operator composition.",
+      "Real.toNNReal takes the positive part as a nonnegative real. The interval integral has the type of its integrand’s values, and IntervalIntegrable means Bochner integrability on the oriented interval. Inner ℝ is the real inner product and scalar action is denoted •.",
+      "Real division has inverse zero at a zero denominator, so the displayed quotient then evaluates to zero."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "6d2f72c735435dc60835d36f0fa8db899d8290acd0bddb0b143877b7cd0e06cb"
+}

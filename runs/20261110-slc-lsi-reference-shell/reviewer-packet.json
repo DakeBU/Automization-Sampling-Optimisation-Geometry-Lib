@@ -1,0 +1,262 @@
+{
+  "schema_version": 1,
+  "task": "independent-semantic-source-review",
+  "packet_id": "ASTIS-REVIEW-673b6977f78fde38",
+  "anti_anchoring": {
+    "prior_semantic_slots_included": false,
+    "prior_deltas_included": false,
+    "prior_verdict_included": false,
+    "prior_repairs_included": false
+  },
+  "roles": {
+    "formalizer": "/root",
+    "blind_decoder": "/root/anonymous_20261110_p1",
+    "reviewer_must_differ_from_both": true
+  },
+  "source": {
+    "source_id": "slc-lsi-complexity-2026",
+    "anchor": "arXiv:2611.05813v1, §7.3 reference initial-point law paragraph, after Eq. (71), with companion finite Eq. (53)",
+    "original_text": "The actual position marginal λₙ of the normalized Eq. (71) reference joint law has density m/𝔐 against the variance-2/3 baseline γₙ. Its closed shell ℛ has positive baseline mass and λₙ(ℛᶜ) ≤ γₙ(ℛᶜ)/γₙ(ℛ). For the finite comparison, the same weight envelope and plateau also imply λₙ(ℛᶜ) ≤ γₙ(ℛᶜ), so the explicit baseline Eq. (53) bound 2(h+1)exp(−n/150) applies directly. This last finite bound is a derived combination, not the source depth-growth limit.",
+    "text_sha256": "9ac75464b6bd8bdb1f1f4c711e6aa32b5bc100ccfd56ae20dd38604971684d51"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell.referenceLocation_measureReal_compl_shell_le",
+    "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceShell.lean",
+    "statement": "let g := fun (n : ℕ+) (h : ℕ) (i : Fin (h + 1))\n    (p : {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    (u : Fin (h - i.val + 1) → EuclideanSpace ℝ (Fin n.val))\n    (ξ : EuclideanSpace ℝ\n      ((Fin p.val × (Σ j : Fin (h - i.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)) ↦\n  let S : ℕ := ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n  let a : ℝ := 1 / ((p.val : ℝ) ^ 4 * (S : ℝ) ^ 2 *\n    Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S)))\n  Real.sqrt n.val * a * ∑ c, ξ c * ∏ s, u s.2.1 (c s);\n∀ (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ),\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, g n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let w := fun z : Ω × X ↦ Real.exp (-(∑ i : L, β i * H z.2 z.1 i))\n    let m := fun x : X ↦ ∫ ξ, w (ξ, x) ∂μ\n    let M := ∫ x, m x ∂γ\n    let Q := (μ.prod γ).withDensity (fun z ↦ ENNReal.ofReal (w z / M))\n    let refLoc := Q.map Prod.snd\n    let R : Set X := {x | ∀ j : L, ‖x j‖ / Real.sqrt n.val ∈ Set.Icc (3 / 4 : ℝ) (9 / 10)}\n    0 < γ.real R ∧\n      refLoc.real Rᶜ ≤ γ.real Rᶜ / γ.real R ∧\n      refLoc.real Rᶜ ≤ 2 * ((h : ℝ) + 1) * Real.exp (-(n.val : ℝ) / 150)",
+    "statement_sha256": "c6314dd8dd36322ca938a3bd92f1631e009c66ebe93d9650091b8d4fba47b3c0",
+    "compiled": true
+  },
+  "blind_reconstruction": {
+    "text": "For every positive integer n, every nonnegative integer h, and every real vector β indexed by L = {0,…,h}, make the following definitions. Write [m] = {0,…,m−1}, let X = (ℝⁿ)^L, K = 2^(64(h+1)), A = 2^(74(h+1)), and P = {p ∈ ℕ : p is even and 4 ≤ p ≤ K}. For i ∈ L put t_i = h−i+1, D_i = ⨆_{j∈[t_i]} [A^j], S_i = ∑_{j∈[t_i]} A^j, and C_{i,p} = {c : [p] × D_i → [n]}. The disjoint-union elements of D_i are written (j,k). Define a_{i,p} = 1/(p⁴ S_i² √(t_i log(2 K S_i))). For u ∈ (ℝⁿ)^[t_i] and z ∈ ℝ^{C_{i,p}}, set G_{i,p}(u,z) = √n a_{i,p} ∑_{c∈C_{i,p}} z_c ∏_{(r,(j,k))∈[p]×D_i} (u_j)_{c(r,(j,k))}. Define φ(s) = exp(−1/s) for s > 0 and 0 otherwise, and χ(r) = [φ(r−13/20)/(φ(r−13/20)+φ(7/10−r))] [φ(1−r)/(φ(1−r)+φ(r−19/20))]. On Ω = ℝ^{⨆_{(i,p)∈L×P} C_{i,p}}, let μ be the centered standard Gaussian with identity covariance; ξ_{i,p} denotes the unrescaled coordinate block of ξ ∈ Ω indexed by C_{i,p}. For x ∈ X and i ∈ L, set H(x,ξ,i) = 0 if some x_{i+j} = 0 with j ∈ [t_i]. Otherwise set H(x,ξ,i) = (∏_{j∈[t_i]} χ(‖x_{i+j}‖/√n)) ∑_{p∈P} G_{i,p}((x_{i+j}/‖x_{i+j}‖)_{j∈[t_i]}, ξ_{i,p}). Let γ be the law on X with independent scalar coordinates, each centered Gaussian of variance 2/3. Define w(ξ,x) = exp(−∑_{i∈L} β_i H(x,ξ,i)), m(x) = ∫_Ω w(ξ,x) dμ(ξ), and M = ∫_X m(x) dγ(x). Let Q be the measure on Ω × X with density ENNReal.ofReal(w(ξ,x)/M) relative to μ ⊗ γ, where ENNReal.ofReal represents the nonnegative part as an extended nonnegative real. Let refLoc be the pushforward of Q by (ξ,x) ↦ x. For R = {x ∈ X : 3/4 ≤ ‖x_j‖/√n ≤ 9/10 for every j ∈ L}, the following hold simultaneously, with all set masses taken as real values: γ(R) > 0, refLoc(Rᶜ) ≤ γ(Rᶜ)/γ(R), and refLoc(Rᶜ) ≤ 2(h+1) exp(−n/150).",
+    "text_sha256": "e9fb614a8428d35825cb1f14411462bb908e7cdb20b0265b28fa976134326c69",
+    "decoder": "/root/anonymous_20261110_p1",
+    "decoder_packet_sha256": "53dc5059e799547d46eab6625e6e05db5d2b8a10aee39bcc27d255c7fdfd59dd",
+    "decoder_run_sha256": "f67fea5dc29c8234745cb2e9bc278ce8c050e722653ac90e843380ec7b7c22f5",
+    "source_text_visible": false
+  },
+  "review_contract": {
+    "semantic_slots": [
+      "objects",
+      "domains",
+      "quantifiers",
+      "assumptions",
+      "conclusion",
+      "scopes",
+      "constant_dependencies"
+    ],
+    "slot_relations": [
+      "different",
+      "equivalent",
+      "explicit-elaboration",
+      "missing-from-lean",
+      "missing-from-source",
+      "not-audited",
+      "same",
+      "stronger-in-lean",
+      "weaker-in-lean"
+    ],
+    "verdicts": [
+      "domain-mismatch",
+      "equivalent-after-elaboration",
+      "exact",
+      "implicit-assumption-exposed",
+      "lean-strengthened-assumptions",
+      "lean-weakened-conclusion",
+      "possible-source-error",
+      "quantifier-mismatch",
+      "source-underspecified"
+    ],
+    "repair_classes": [
+      "assumption-addition",
+      "conclusion-correction",
+      "domain-clarification",
+      "micro-correction",
+      "notation-resolution",
+      "quantifier-clarification"
+    ],
+    "repair_necessities": [
+      "formalization-artifact-risk",
+      "mathematically-necessary",
+      "source-implicit",
+      "uncertain"
+    ],
+    "rule": "Text similarity is not semantic equivalence. Repair proposals remain separate from the pinned source theorem."
+  },
+  "output_contract": {
+    "semantic_slots": {
+      "objects": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "domains": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "quantifiers": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "assumptions": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "conclusion": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "scopes": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      },
+      "constant_dependencies": {
+        "original": "",
+        "reconstructed": "",
+        "relation": "not-audited",
+        "evidence": ""
+      }
+    },
+    "deltas": [],
+    "verdict": "",
+    "repairs": [],
+    "reviewer": "",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "review_evidence": "",
+    "review_run_sha256": "",
+    "reviewer_packet_sha256": ""
+  },
+  "publication_binding_sha256": "b4ff12c483df4bb90f207535d791095db929f379a5ee3c804052fe5de4fb8b4b",
+  "candidate_publication_context": {
+    "file": "8aea07bd9a771aac7bed2b5a89abceba203dcbca32989f55f599273d65e8e53e",
+    "current_lean_module": "/-\nCopyright (c) 2026 Samplinglib contributors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\n-/\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.BaselineShell\nimport Mathlib.MeasureTheory.Measure.OpenPos\n\n/-! The position shell in the proof of Zhou–Suzuki Lemma 7.2,\narXiv:2611.05813v1, §7.3 (CC BY 4.0). The finite estimate reuses the\nbaseline bound Eq. (53). It does not compare the reference to an actual\nwarm-start law or use the source depth schedule. -/\n\nnamespace AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell\n\nopen MeasureTheory ProbabilityTheory Set\nopen scoped BigOperators Classical\nopen AngularDegree BaselineShell ReferenceLocationLaw SpatialMoment\n\nprivate theorem baselineShell_measureReal_pos (n : ℕ+) (h : ℕ) :\n    let X := Fin (h + 1) → EuclideanSpace ℝ (Fin n.val)\n    let γ : Measure X := Measure.pi fun _ : Fin (h + 1) ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let R : Set X := {x | ∀ j : Fin (h + 1),\n      ‖x j‖ / Real.sqrt n.val ∈ Icc (3 / 4 : ℝ) (9 / 10)}\n    0 < γ.real R := by\n  let L := Fin (h + 1)\n  let E := EuclideanSpace ℝ (Fin n.val)\n  let ρ : Measure (Fin n.val → ℝ) := Measure.pi fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3)\n  let pack : (Fin n.val → ℝ) → E := WithLp.toLp 2\n  let ν := ρ.map pack\n  let γ : Measure (L → E) := Measure.pi fun _ : L ↦ ν\n  let r := Real.sqrt (n.val : ℝ)\n  let U : Set E := {z | ‖z‖ / r ∈ Ioo (3 / 4 : ℝ) (9 / 10)}\n  let R : Set (L → E) := {x | ∀ j : L, ‖x j‖ / r ∈ Icc (3 / 4 : ℝ) (9 / 10)}\n  let i : Fin n.val := ⟨0, n.pos⟩\n  let a : ℝ := (4 / 5) * r\n  have hr : 0 < r := by dsimp [r]; positivity\n  have ha : 0 ≤ a := by dsimp [a]; positivity\n  have hpack : Continuous pack := PiLp.continuous_toLp 2 (fun _ : Fin n.val ↦ ℝ)\n  have hU : IsOpen U :=\n    isOpen_Ioo.preimage (continuous_norm.div_const r)\n  have hne : (pack ⁻¹' U).Nonempty := by\n    refine ⟨Pi.single i a, ?_⟩\n    change ‖PiLp.single 2 (β := fun _ : Fin n.val ↦ ℝ) i a‖ / r ∈ Ioo (3 / 4 : ℝ) (9 / 10)\n    rw [PiLp.norm_single, Real.norm_eq_abs, abs_of_nonneg ha,\n      show a / r = (4 / 5 : ℝ) by dsimp [a]; field_simp]\n    norm_num [Set.mem_Ioo]\n  have : Measure.IsOpenPosMeasure (gaussianReal 0 (2 / 3)) :=\n    (gaussianReal_absolutelyContinuous' 0 (v := 2 / 3) (by norm_num)).isOpenPosMeasure\n  have : Measure.IsOpenPosMeasure ρ := by dsimp [ρ]; infer_instance\n  have hνU : 0 < ν U := by\n    change 0 < ρ.map pack U\n    rw [Measure.map_apply hpack.measurable hU.measurableSet]\n    exact (hU.preimage hpack).measure_pos ρ hne\n  have : IsProbabilityMeasure ν := Measure.isProbabilityMeasure_map hpack.measurable.aemeasurable\n  have : IsProbabilityMeasure γ := show IsProbabilityMeasure (Measure.pi fun _ : L ↦ ν)\n    from inferInstance\n  have hprod : 0 < γ (Set.pi Set.univ (fun _ : L ↦ U)) := by\n    change 0 < (Measure.pi fun _ : L ↦ ν) (Set.pi Set.univ (fun _ : L ↦ U))\n    rw [Measure.pi_pi]\n    exact bot_lt_iff_ne_bot.mpr (Finset.prod_ne_zero_iff.mpr (fun _ _ ↦ hνU.ne'))\n  have hsub : Set.pi Set.univ (fun _ : L ↦ U) ⊆ R := by\n    intro x hx j\n    exact Ioo_subset_Icc_self (hx j (Set.mem_univ j))\n  exact ENNReal.toReal_pos (ne_of_gt (hprod.trans_le (measure_mono hsub))) (measure_ne_top γ R)\n\n/-- The actual Eq. (71) position marginal satisfies the source ratio\nbound and the explicit finite baseline rate, with the denominator proved\npositive rather than assumed. -/\ntheorem referenceLocation_measureReal_compl_shell_le (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let w := fun z : Ω × X ↦ Real.exp (-(∑ i : L, β i * H z.2 z.1 i))\n    let m := fun x : X ↦ ∫ ξ, w (ξ, x) ∂μ\n    let M := ∫ x, m x ∂γ\n    let Q := (μ.prod γ).withDensity (fun z ↦ ENNReal.ofReal (w z / M))\n    let refLoc := Q.map Prod.snd\n    let R : Set X := {x | ∀ j : L, ‖x j‖ / Real.sqrt n.val ∈ Set.Icc (3 / 4 : ℝ) (9 / 10)}\n    0 < γ.real R ∧\n      refLoc.real Rᶜ ≤ γ.real Rᶜ / γ.real R ∧\n      refLoc.real Rᶜ ≤ 2 * ((h : ℝ) + 1) * Real.exp (-(n.val : ℝ) / 150) := by\n  intro L X P B C E degree χ tail c field Ω H μ γ w m M Q refLoc R\n  let ν : Measure (EuclideanSpace ℝ (Fin n.val)) :=\n    (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n  have : IsProbabilityMeasure ν :=\n    Measure.isProbabilityMeasure_map (WithLp.measurable_toLp 2 (Fin n.val → ℝ)).aemeasurable\n  have : IsProbabilityMeasure γ := show IsProbabilityMeasure (Measure.pi fun _ : L ↦ ν)\n    from inferInstance\n  obtain ⟨hQ, hRef⟩ := referenceLaw_isProbabilityMeasure_map_snd n h β\n  have : IsProbabilityMeasure Q := hQ\n  have : IsProbabilityMeasure refLoc := Measure.isProbabilityMeasure_map measurable_snd.aemeasurable\n  obtain ⟨_, hmInt, hR, hmRange, hmShell, hMRange, _⟩ :=\n    linearMoment_spatialEnvelope n h β\n  have hMpos : 0 < M := zero_lt_one.trans_le hMRange.1\n  have hnonneg (x : X) : 0 ≤ m x / M :=\n    div_nonneg (zero_le_one.trans (hmRange x).1) hMpos.le\n  have hdInt : Integrable (fun x : X ↦ m x / M) (γ.restrict R) :=\n    (hmInt.div_const M).restrict\n  have hR' : MeasurableSet R := hR\n  have hRefR : refLoc.real R = ∫ x in R, m x / M ∂γ := by\n    change (refLoc R).toReal = _\n    rw [show refLoc = γ.withDensity (fun x ↦ ENNReal.ofReal (m x / M)) from hRef,\n      withDensity_apply _ hR', ← ofReal_integral_eq_lintegral_ofReal hdInt\n        (Filter.Eventually.of_forall hnonneg),\n      ENNReal.toReal_ofReal (integral_nonneg hnonneg)]\n  have hplateau : γ.real R ≤ refLoc.real R := by\n    rw [hRefR]\n    have h1 : ∀ᵐ x ∂γ.restrict R, (1 : ℝ) ≤ m x / M :=\n      (ae_restrict_mem hR').mono fun x hx ↦\n        (le_div_iff₀ hMpos).mpr (by\n          rw [one_mul]\n          exact hMRange.2.trans_eq (hmShell hx).symm)\n    simpa only [integral_const, measureReal_restrict_apply_univ, smul_eq_mul, mul_one] using\n      integral_mono_ae (integrable_const (μ := γ.restrict R) (1 : ℝ)) hdInt h1\n  have hdom : refLoc.real Rᶜ ≤ γ.real Rᶜ := by\n    have hRefSum := measureReal_add_measureReal_compl (μ := refLoc) hR'\n    have hγsum := measureReal_add_measureReal_compl (μ := γ) hR'\n    rw [probReal_univ] at hRefSum hγsum\n    linarith\n  have hpos : 0 < γ.real R := baselineShell_measureReal_pos n h\n  have hle : γ.real R ≤ 1 := by\n    rw [← probReal_univ (μ := γ)]\n    exact measureReal_mono (Set.subset_univ R)\n  refine ⟨hpos, ?_, hdom.trans (baselineGaussian_measureReal_compl_shell_le n h)⟩\n  exact hdom.trans ((le_div_iff₀ hpos).mpr (mul_le_of_le_one_right measureReal_nonneg hle))\n\nend AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "id": "slc-lsi-complexity-2026",
+      "url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+      "anchor": "§7.3, reference initial-point law paragraph after Eq. (71); companion finite baseline bound Eq. (53)",
+      "edition": "arXiv:2611.05813v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Zhou and Suzuki, CC BY 4.0. Samplinglib proves the original ratio and the explicit finite reference bound, documenting its stronger intermediate comparison."
+    },
+    "statement": "Let γₙ be the variance-2/3 baseline block Gaussian and ℛ its closed shell. Form the actual joint reference law of Eq. (71) using the linear coefficient weight and its common normalizer 𝔐, and let λₙ be its position marginal. The baseline shell has positive mass. The reference probability of the complement satisfies the paper's ratio bound and the finite bound 2(h+1)e^(−n/150).",
+    "formulae": [
+      {
+        "label": "Positive shell and reference ratio / finite rate",
+        "tex": "0<\\gamma_n(\\mathcal R),\\qquad\n \\lambda_n(\\mathcal R^c)\\le\\frac{\\gamma_n(\\mathcal R^c)}{\\gamma_n(\\mathcal R)},\\qquad\n \\lambda_n(\\mathcal R^c)\\le 2(h+1)e^{-n/150}."
+      }
+    ],
+    "assumptions": [
+      "The block dimension n is positive and h is any nonnegative integer. The closed shell uses the same normalized radii 3/4 and 9/10 as the baseline estimate.",
+      "The coefficient law and linear weight are exactly those of Eq. (71), with deterministic real weights βᵢ. This finite estimate does not rely on their recursive choice or growth of h.",
+      "No normalizer or shell probability bound is assumed: the normalizer is positive by the previously proved envelope, and shell positivity follows from the actual Gaussian support."
+    ],
+    "obligations": [
+      {
+        "id": "reference-position-shell",
+        "label": "Compare the actual position marginal on the complement of the same Gaussian shell"
+      }
+    ],
+    "lesson": {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell.referenceLocation_measureReal_compl_shell_le",
+      "title": "The reference position law preserves the Gaussian shell bound",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+          "label": "Zhou–Suzuki, §7.3, Lemma 7.2 proof",
+          "scope": "Exact reference initial-point ratio after Eq. (71), not the later conditional law or target comparison."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S6.E53",
+          "label": "Zhou–Suzuki, §6.2, Eq. (53)",
+          "scope": "Explicit finite baseline rate used in the Lean proof."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiReferenceShell"
+      ],
+      "assumptions": [
+        "The block dimension n is positive and h is any nonnegative integer. The closed shell uses the same normalized radii 3/4 and 9/10 as the baseline estimate.",
+        "The coefficient law and linear weight are exactly those of Eq. (71), with deterministic real weights βᵢ. This finite estimate does not rely on their recursive choice or growth of h.",
+        "No normalizer or shell probability bound is assumed: the normalizer is positive by the previously proved envelope, and shell positivity follows from the actual Gaussian support."
+      ],
+      "statement": "Let γₙ be the variance-2/3 baseline block Gaussian and ℛ its closed shell. Form the actual joint reference law of Eq. (71) using the linear coefficient weight and its common normalizer 𝔐, and let λₙ be its position marginal. The baseline shell has positive mass. The reference probability of the complement satisfies the paper's ratio bound and the finite bound 2(h+1)e^(−n/150).",
+      "formula": "0<\\gamma_n(\\mathcal R),\\qquad\n \\lambda_n(\\mathcal R^c)\\le\\frac{\\gamma_n(\\mathcal R^c)}{\\gamma_n(\\mathcal R)},\\qquad\n \\lambda_n(\\mathcal R^c)\\le 2(h+1)e^{-n/150}.",
+      "reader_note": "The reference reweighting is by the coefficient average of the linear weight. The nonlinear target and the actual warm-start sample use different laws.",
+      "steps": [
+        {
+          "title": "The actual Gaussian shell has positive mass",
+          "text": "Each nondegenerate scalar Gaussian is positive on nonempty open sets, and so is its finite coordinate product. A block with a single coordinate equal to (4/5)√n lies strictly inside the shell. Its strict annulus is open; its preimage under Euclidean packing is therefore open and nonempty. The product of these annuli lies inside the closed shell and has positive probability.",
+          "formula": "U=\\left\\{z:\\frac34<\\frac{\\|z\\|}{\\sqrt n}<\\frac9{10}\\right\\},\\qquad\n \\gamma_n(\\mathcal R)\\ge \\prod_{j=0}^h \\nu(U)>0.",
+          "lean": "Use gaussianReal_absolutelyContinuous' to get positivity on opens, finite products and the single-coordinate witness, then pass to the real probability."
+        },
+        {
+          "title": "The exact position density is at least one on the shell",
+          "text": "The marginal theorem identifies the position law of Eq. (71) as the normalized density m/𝔐 relative to γₙ. On the shell m=m*, and 𝔐≤m* because γₙ is a probability and m≤m* everywhere. Thus the density is at least one on the shell. Integrate there and use that both laws have mass one.",
+          "formula": "\\lambda_n(\\mathcal R)=\\int_{\\mathcal R}\\frac{m(x)}{\\mathfrak M}\\,d\\gamma_n(x)\n \\ge \\gamma_n(\\mathcal R),\\qquad\n \\lambda_n(\\mathcal R^c)\\le\\gamma_n(\\mathcal R^c).",
+          "lean": "Invoke the exact reference marginal and spatial envelope. Convert the density integral on the measurable shell to a real integral and apply monotonicity before passing to complements."
+        },
+        {
+          "title": "Recover the paper ratio and the explicit finite rate",
+          "text": "The paper bounds the outside weight above by m* and the normalization below by m* times the baseline shell probability. The stronger intermediate comparison just proved also gives its ratio, since the positive shell probability is at most one. Applying the previously checked Eq. (53) directly then gives the finite reference bound without a reciprocal factor.",
+          "formula": "\\gamma_n(\\mathcal R^c)\\le\n \\frac{\\gamma_n(\\mathcal R^c)}{\\gamma_n(\\mathcal R)},\\qquad\n \\lambda_n(\\mathcal R^c)\\le\\gamma_n(\\mathcal R^c)\\le2(h+1)e^{-n/150}.",
+          "lean": "Use positivity and the unit upper bound to justify division, then call baselineGaussian_measureReal_compl_shell_le on exactly the same baseline and shell."
+        }
+      ],
+      "lean_statement": "The reference law is the map of the actual joint density by the position projection, not an arbitrary law given as a premise. The theorem returns denominator positivity, the source ratio, and the explicit finite rate.",
+      "lean_proof": "The proof uses density domination on the shell rather than the source's outside upper bound and denominator lower bound. Both use the same actual normalization and plateau.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.BaselineShell.baselineGaussian_measureReal_compl_shell_le"
+      ],
+      "mathlib_dependencies": [
+        "ProbabilityTheory.gaussianReal_absolutelyContinuous'",
+        "MeasureTheory.Measure.AbsolutelyContinuous.isOpenPosMeasure",
+        "MeasureTheory.Measure.pi_pi",
+        "MeasureTheory.withDensity_apply",
+        "MeasureTheory.ofReal_integral_eq_lintegral_ofReal",
+        "MeasureTheory.integral_mono_ae",
+        "MeasureTheory.measureReal_add_measureReal_compl"
+      ],
+      "dependency_notes": "The three ASTIS dependencies are actual compiled uses. The use of Eq. (53) is implementation reuse; §7.3's source proof states its own Chernoff rate. No depth-growth limit or total-variation transfer is included."
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell.referenceLocation_measureReal_compl_shell_le",
+      "role": "proof-edge",
+      "supports": [
+        "reference-position-shell"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Actual reference position marginal λₙ=(m/𝔐)γₙ from Eq. (71).",
+        "lean": "Position map of the exact normalized joint coefficient/location law, with marginal identity proved by its producer."
+      },
+      {
+        "source": "The ratio divides by the baseline shell mass.",
+        "lean": "Prove strictly positive baseline shell mass for every positive finite block dimension and natural depth."
+      },
+      {
+        "source": "Parameters are eventually in the prescribed asymptotic schedule.",
+        "lean": "Isolated finite comparison for arbitrary natural h and deterministic real β."
+      }
+    ]
+  },
+  "publication_review_rule": "Independently compare the current Lean module, its scoped assumptions, source statement and candidate natural-language formula proof. These are claims to check, not previous reviewer verdicts. Do not infer equivalence from a hash or compilation alone.",
+  "packet_sha256": "48b5dd8b76dc6722fe4adf43943eb68cfe93d0be7f811a72976ad67cd7977f54"
+}

@@ -1,0 +1,7 @@
+# The conditional half-turn on the microscopic subspace
+
+Let P be conditional expectation given the retained coordinate, H the actual half-turn on the joint space, and Q = I − P. Equation (B.6) splits H into the identity on the range of P and its restriction to the kernel of P. The latter acts on the whole space by extension by zero, as QHQ = H − P. Substitution gives the second equality of (B.7) for the same reflected PBPS step. [Source](https://arxiv.org/html/2609.06905v1#A2.E7)
+
+The compiled declaration `ActualMicroscopicBlock.actual_microscopic_block` uses the same transition witnesses as `ActualOneStepDensity.actual_one_step_density`. For each observable, a representative of its conditional mean depends only on the retained coordinate. Integrating this representative against the half-turn preserves it. Taking adjoints gives the opposite composition identity. On an input with conditional mean zero the observable operator scales the reflected half-turn by 1−ρ. [Lean source](../../../AutoSamplingTheory/ExampleCases/ProximalBPS/ActualMicroscopicBlock.lean)
+
+Run `lake build Tests.ProximalBPSActualMicroscopicBlock` for the test extracting that action and its norm bound from the actual transition. The block decay of Theorem 3.5 requires additional estimates on the macroscopic component. [Test](../../../Tests/ProximalBPSActualMicroscopicBlock.lean) · [Statement seal](../../paper-contributions/PBPS/actual-microscopic-block-seal.json)

@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-e4ece3585b2c1a04",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E,\n      (α : ℝ) * ‖v‖ ^ 2 ≤ (fderiv ℝ (fderiv ℝ V) x v) v ∧\n      (fderiv ℝ (fderiv ℝ V) x v) v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hβη : (β : ℝ) * η ≤ 1) :\n    let P : Measure (ℕ → ℝ) := Measure.infinitePi (fun _ : ℕ => expMeasure (1 : ℝ))\n    let physical := prior_witness hα hαβ hV hH hη hβη\n    let Z := physical.choose\n    ∀ y wRef a : E,\n      let xRef := y + Real.sqrt η • wRef\n      let μy := (volume : Measure E).tilted (fun x => -(V x + ‖x - y‖ ^ 2 / (2 * η)))\n      let ν := μy.prod (stdGaussian E)\n      let wbar := ∫ w, w ∂(μy.map (fun x => (Real.sqrt η)⁻¹ • (x - y)))\n      let ℓ := fun z : E × E => inner ℝ a ((Real.sqrt η)⁻¹ • (z.1 - y) - wbar)\n      let v := fun z : E × E => inner ℝ a z.2\n      let op := fun (f : E × E → ℝ) (t : ℝ≥0) (z : E × E) =>\n        ∫ w, f (Z y xRef z t w) ∂P\n      let A := (physical.choose_spec.2.2.2.2.2.2 y xRef).choose\n      (∀ z : E × E, ∀ T : ℝ≥0,\n        Integrable (fun b : ℝ × (ℕ → ℝ) => v (Z y xRef z b.1.toNNReal b.2))\n          ((volume.restrict (Set.Ioc (0 : ℝ) (T : ℝ))).prod P) ∧\n        Integrable (fun w => ℓ (Z y xRef z T w)) P ∧\n        IntervalIntegrable (fun s : ℝ => op v s.toNNReal z) volume 0 (T : ℝ) ∧\n        op ℓ T z - ℓ z = ∫ s in (0 : ℝ)..(T : ℝ), op v s.toNNReal z) ∧\n      ∃ hℓ : MemLp ℓ 2 ν, ∃ hv : MemLp v 2 ν, ∀ T : ℝ≥0,\n        (⇑(A T (hv.toLp v)) =ᵐ[ν] op v T) ∧\n        ∃ hI : MemLp (fun z => ∫ s in (0 : ℝ)..(T : ℝ), op v s.toNNReal z) 2 ν,\n          A T (hℓ.toLp ℓ) - hℓ.toLp ℓ =\n            hI.toLp (fun z => ∫ s in (0 : ℝ)..(T : ℝ), op v s.toNNReal z)",
+    "statement_sha256": "e4ece3585b2c1a04c90ef0970e5c922fc5952aa76edeb5215a4cbd28013f29ac",
+    "compiled": true,
+    "approved_definition_context": [
+      "prior_witness stands for an imported proof that constructs a measurable trajectory and its family of expectation operators. The abbreviation physical.choose selects the physical trajectory; the later .choose selects its operators at the indicated fixed inputs.",
+      "For fixed y, physical reference r and initial phase (x,p), the trajectory has harmonic flights with centre c=y−η∇V(r), position c+cos(t)(x−c)+√η sin(t)p and momentum −sin(t)(x−c)/√η+cos(t)p. The intensity is √η max(0,inner(p,∇V(x)−∇V(r))). At successive cumulative-hazard exponential thresholds the momentum reflects across the orthogonal complement of the gradient difference, with the zero-normal convention leaving it fixed. The initial state is the fallback if no physical arc covers a time. For each fixed input the arcs cover all finite times almost surely.",
+      "The selected operators are continuous linear maps on real L² of the conditional phase law. For every square-integrable observable they use clock expectation of this selected trajectory as their representative for each fixed time. Brackets encoded by MemLp.toLp denote equivalence classes up to equality almost everywhere.",
+      "An infinitePi of expMeasure 1 is the countable product of independent unit exponential probability measures. vol.tilted f is normalized exponential tilt by exp(f) and Measure.map is pushforward. stdGaussian is the standard centred Gaussian of identity covariance.",
+      "The real interval integral on a finite interval is scalar in this statement. Set.Ioc denotes an interval open on the left and closed on the right. ∀ᵐ or =ᵐ denotes almost everywhere quantification or equality for the given measure. Measurable phase observables with finite squared norm have property MemLp at exponent 2. Real.toNNReal takes the positive part as a nonnegative real."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "4e893a28ce8e34690becf93513f1db1bf3041c10ee55c435c73668ceeda5a425"
+}

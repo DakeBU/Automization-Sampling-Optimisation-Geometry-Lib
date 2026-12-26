@@ -39,6 +39,27 @@ different claims.
 
 ## What the benchmark must measure
 
+### Find the proof before scoring the answer
+
+The proof finder is a **reader** of the registered compiler snapshots, never
+an extra model input. Start with a mathematical question. Trace a consumer to
+an ingredient, open the exact declaration at each hop, then check the
+hypotheses in the linked solution. A search miss means only "no directed path
+in this selection". Do not infer independence, necessity or equivalence. The
+global library map has its own arrow convention; never splice name scans,
+imports, different snapshots or conceptual parallels into a compiler path.
+
+Test the reader on a positive multi-hop route, a negative comparison, an
+exact source jump and a small screen. For evaluation, separate whether a solver
+used the protocol, saw the relevant edges, and submitted a correct first final.
+Report missing trials separately. Public worked examples cannot measure unseen
+generalization or the causal effect of a visual aid. Compare
+[LeanDojo's premise selection](https://arxiv.org/abs/2306.15626) and
+[Terminal-Bench's agent evaluations](https://www.tbench.ai/): retrieving
+evidence and solving a task are distinct outcomes.
+
+### Knowledge, reasoning and tools
+
 The intended tasks test domain knowledge, mathematical reasoning and Agentic Lean
 proof work, not merely familiarity with an interface. NL and Lean views retain
 separate levels and scoring. L1–L5 is provisional until empirical calibration.

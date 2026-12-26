@@ -14,6 +14,56 @@ ROOT=Path(__file__).resolve().parents[2]
 HUB='benchmarks/samplingoptimisationgeometrybench/'
 
 
+def check_finder(page, base, evidence):
+    page.set_viewport_size({'width':1440,'height':1000})
+    page.goto(base+'lean-foundations.html?view=lean')
+    page.locator('.ulg-hero a[href$="proof-finder/index.html"]').click()
+    search=page.locator('[data-pf-filter] input')
+    search.fill('isProbabilityMeasure_of_isCoupling_left')
+    assert page.locator('.pf-card:visible').count()==2
+    search.fill('missing-example-123')
+    assert page.locator('.pf-card:visible').count()==0
+    search.fill('')
+    page.screenshot(path=str(evidence/'finder.png'))
+    guides=page.locator('.pf-card').evaluate_all('cards => cards.map(a=>a.href)')
+    assert len(guides)>=6
+    for url in guides:
+        assert page.goto(url).status==200
+        page.wait_for_selector('[data-compare]')
+        steps=page.locator('.pf-trace > li')
+        count=steps.count()
+        assert count>=2 and steps.locator('details[open]').count()==0
+        steps.last.locator('summary').click()
+        assert 'theorem' in steps.last.locator('pre').inner_text()
+        page.locator('[data-compare]').click()
+        assert not steps.count() and 'No directed path' in page.locator('[data-result]').inner_text()
+        page.reload()
+        page.wait_for_selector('[data-reset]')
+        assert not steps.count()
+        page.locator('[data-reset]').click()
+        assert steps.count()==count
+        page.set_viewport_size({'width':390,'height':860})
+        assert not page.evaluate('document.documentElement.scrollWidth>innerWidth+1'),url
+        if url.endswith('/transport.html'):
+            assert count==3
+            page.screenshot(path=str(evidence/'trace-mobile.png'))
+            steps.last.locator('a[href*="feature-law.html"]').click()
+            assert 'Bochner' in page.locator('.pf-trace').inner_text()
+            assert 'isProbabilityMeasure_of_isCoupling_left' in page.locator('[data-end]').input_value()
+        page.set_viewport_size({'width':1440,'height':1000})
+    page.goto(base+HUB+'proof-finder/transport.html')
+    page.screenshot(path=str(evidence/'trace.png'))
+    page.locator('[data-end]').select_option(label='L2 Minkowski')
+    assert 'Joint-law L2 triangle' in page.locator('.pf-trace').inner_text()
+    assert 'Shared-middle gluing' not in page.locator('.pf-trace').inner_text()
+    page.go_back()
+    assert 'Shared-middle gluing' in page.locator('.pf-trace').inner_text()
+    page.locator('.pf-trace > li').last.locator('a[href*="focus="]').click()
+    page.wait_for_selector('.ulg-node.selected')
+    assert 'isProbabilityMeasure_of_isCoupling_left' in page.locator('[data-graph-detail]').inner_text()
+    return len(guides)
+
+
 def check_english_readers(browser, base, root):
     """Exercise client-rendered explanations with a non-English browser."""
     context = browser.new_context(locale='zh-CN')
@@ -148,6 +198,7 @@ def main():
             assert copied.replace('\r\n','\n')==expected.replace('\r\n','\n')
             assert json.loads(copied)==json.loads(expected)
             assert 'steps' not in json.loads(expected) and 'lean_reference' not in json.loads(expected)
+            report['proof_guides']=check_finder(page,base,args.evidence)
             check_english_readers(browser, base, args.root)
             assert not errors,errors
             report.update({'peer_shelves':True,'graph_doors_visible':True,'visual_doors':True,'progressive_task_lists':True,

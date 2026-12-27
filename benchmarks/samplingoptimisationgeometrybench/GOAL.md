@@ -6,6 +6,20 @@ Statistical Optimal Transport, Discrete Sampling, Lower Bounds, and MCMC.
 The active Goal lives in the current human chat; this file is its durable
 handoff, not a parallel scheduler. Preserve unrelated frontiers and collaborator files.
 
+## Continuation checkpoint (2026-12-27)
+
+PR482 adds six guided compiler slices. The two reader checks in
+[Proof finding](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/main/benchmarks/samplingoptimisationgeometrybench/PROOF_FINDING.md)
+are proposed usability tasks, not study results. Issue483's structured
+path pilot is a separate frozen public experiment. It removes JSON syntax
+as a hurdle; neither arm solved a complete item. Preserve first attempts.
+Prioritize checking why a retrieved ingredient applies, not merely naming
+it. Use separate evidence for reader comprehension, model retrieval,
+mathematical explanations and isolated Lean acceptance. Any new graded
+questions require independent review. Keep expanding source-backed exercises
+and unexposed families; do not tune on these six families and claim a test
+result. This software checkpoint adds no new mathematical claims.
+
 ## Continuation checkpoint (2026-11-17)
 
 Use current catalog/review/compiler receipts, not the historical counts and

@@ -69,6 +69,7 @@ by the native Graph JSON adapter or by compiling trusted reference solutions.
 | sogb-046 | Lower Bounds / Optimisation | Construct a quadratic worst case for a fixed step and delimit the algorithm class (L3) | Reconstruct the endpoint witness, exact iterates and minimax factor (L3) |
 | sogb-047 | Lower Bounds / Optimisation | Derive the exact value gap and distinguish a horizon-dependent lower bound from a fixed-objective tail (L3) | Reconstruct the finite-horizon witness, class checks and power lower bound (L3) |
 | sogb-048 | Lower Bounds / Optimisation | Match both coordinates of one exact first-order reply; derive the quantitative gap and explain how a known optimum changes the information model (L3) | Analytic quadratic support only; the oracle argument has no aligned Lean task |
+| sogb-054 | Optimisation | [Transfer a gradient bound and disprove automatic continuous differentiability](reviews/formal-27/README.md) (L4) | Lift a minimizer and prove the numerical PŁ bound with the adjoint chain rule (L3) |
 
 These reviewed additions retain their existing public IDs. StatOT Exercise 6
 reuses the independently reviewed owned answer; see [formal round 11](reviews/formal-11/README.md).

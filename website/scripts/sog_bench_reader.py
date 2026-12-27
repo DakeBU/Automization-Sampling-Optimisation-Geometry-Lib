@@ -162,18 +162,21 @@ def prose(text: str, *, paragraph: bool = True) -> str:
                     return r'\[\begin{aligned}&' + r'\\&'.join(rows) + r'\end{aligned}\]'
             return match.group(0)
         if not parts:
-            # A long equality followed by monotone comparisons can wrap at
-            # the top-level relations, but sizing pairs stay on one line.
-            if (len(body.strip()) > 100 and len(relations) >= 2
-                    and relations[0][1] == '=' and relations[1][1] != '='
-                    and all(op[:3] == relations[1][1][:3] for _, op in relations[1:])
-                    and not any(token in body for token in (':=', '&', r'\quad', r'\\'))
+            # A chain may simplify in the middle (A ≤ B = C ≤ D). Only
+            # move complete terms: an equality inside a delimiter stays put.
+            directions = {op[:3] for _, op in relations if op != '='}
+            if (len(body.strip()) >= 50 and len(relations) >= 2
+                    and len(directions) == 1 and sum(op == '=' for _, op in relations) == 1
+                    and not (depth or group_depth or sized_depth or in_norm)
+                    and (relations[0][1] == '=' or len(relations) >= 3)
+                    and not any(token in body for token in (':=', '&', r'\quad', r'\\', r'\substack'))
                     and not re.search(r'(?<!\\)\|', body)):
                 bounds = [0, *(pos for pos, _ in relations), len(body)]
                 rows = [body[i:j].strip() for i, j in zip(bounds, bounds[1:])]
                 pairs = ((r'\left', r'\right'), (r'\langle', r'\rangle'),
                          (r'\lvert', r'\rvert'), (r'\lVert', r'\rVert'))
-                if all(row and row.count(r'\|') % 2 == 0
+                if all(row and row not in ('=', r'\le', r'\leq', r'\ge', r'\geq')
+                       and row.count(r'\|') % 2 == 0
                        and all(row.count(left) == row.count(right) for left, right in pairs)
                        for row in rows):
                     return r'\[\begin{aligned}&' + r'\\&'.join(rows) + r'\end{aligned}\]'

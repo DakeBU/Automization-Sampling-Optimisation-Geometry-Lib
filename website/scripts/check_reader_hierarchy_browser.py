@@ -40,7 +40,13 @@ def check_finder(page, base, evidence):
         count=steps.count()
         assert count>=2 and steps.locator('details[open]').count()==0
         assert page.locator('.pf-trace [data-hint]:visible').count()==count
-        steps.last.locator('summary').click()
+        refs=steps.locator('[data-reference]:visible')
+        assert refs.count()==count-1
+        assert not steps.last.locator('[data-reference]:visible').count()
+        refs.first.locator('summary').click()
+        token=refs.first.locator('mark').first.inner_text()
+        assert steps.nth(1).locator('[data-full] > code').text_content().endswith(token)
+        steps.last.locator('[data-full] summary').click()
         assert 'theorem' in steps.last.locator('pre').inner_text()
         page.locator('[data-compare]').click()
         assert not steps.count() and 'No directed path' in page.locator('[data-result]').inner_text()
@@ -58,6 +64,11 @@ def check_finder(page, base, evidence):
         if url.endswith('/transport.html'):
             assert count==3
             page.screenshot(path=str(evidence/'trace-mobile.png'))
+            use=steps.nth(1).locator('[data-reference]:visible')
+            use.locator('summary').click()
+            assert use.locator('mark').count()==2
+            assert not page.evaluate('document.documentElement.scrollWidth>innerWidth+1')
+            steps.nth(1).screenshot(path=str(evidence/'trace-reference-mobile.png'))
             steps.last.locator('a[href*="feature-law.html"]').click()
             page.wait_for_selector('[data-pf-controls]')
             assert 'Bochner' in page.locator('.pf-trace').inner_text()
@@ -69,6 +80,7 @@ def check_finder(page, base, evidence):
     page.locator('[data-end]').select_option(label='L2 Minkowski')
     assert 'Joint-law L2 triangle' in page.locator('.pf-trace').inner_text()
     assert 'Shared-middle gluing' not in page.locator('.pf-trace').inner_text()
+    assert page.locator('.pf-trace [data-reference]:not([hidden]) mark').first.text_content().endswith('l2_edge_triangle')
     page.go_back()
     page.wait_for_selector('[data-compare]')
     assert 'Shared-middle gluing' in page.locator('.pf-trace').inner_text()

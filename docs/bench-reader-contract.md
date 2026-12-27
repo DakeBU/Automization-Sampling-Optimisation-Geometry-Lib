@@ -49,6 +49,15 @@ in this selection". Do not infer independence, necessity or equivalence. The
 global library map has its own arrow convention; never splice name scans,
 imports, different snapshots or conceptual parallels into a compiler path.
 
+For each selected hop, show the reader the literal reference inside the
+consumer proof when available. Match the entire name or a compatible suffix
+after the outer statement assignment, excluding strings and comments.
+Preserve file line numbers and link them only on the source revision that
+supplied the declaration. Keep verbatim Lean folded beside it. These are
+navigation hints, **not** compiler-resolved source spans: no textual match
+can create an edge or disprove an implicit use. On a path change discard
+the previous highlight, including on back/forward navigation.
+
 Test the reader on a positive multi-hop route, a negative comparison, an
 exact source jump and a small screen. For evaluation, separate whether a solver
 used the protocol, saw the relevant edges, and submitted a correct first final.

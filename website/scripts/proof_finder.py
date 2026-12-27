@@ -2,9 +2,11 @@
 from collections import deque
 from html import escape
 import json
+import re
 from urllib.parse import quote
 
 import astis_site
+import inline_lean
 import sog_bench as bench
 import sog_bench_compiled_graph as compiler
 import sog_bench_graph_slices as slices
@@ -104,6 +106,43 @@ def resolve(graph, suffix):
     return matches[0]
 
 
+def mentions(source, line, ingredient):
+    """Literal reading aids only, never an edge extractor or name resolver."""
+    _, body = inline_lean.split_statement(source)
+    if not body:
+        return
+    offset = len(source) - len(body)
+    clean = ' ' * offset + astis_site.sanitize_lean(body)
+    clean = re.sub(r'«[^»]*»', lambda m: ' ' * len(m[0]), clean)
+    # Only support simple names. Reject longer identifiers and unrelated qualifiers.
+    leaf = ingredient.split('.')[-1]
+    pattern = r"(?<![\w'.])(?:[\w']+\.)*" + re.escape(leaf) + r"(?![\w'.])"
+    for match in re.finditer(pattern, clean):
+        if not ('.' + ingredient).endswith('.' + match[0]):
+            continue
+        start = source.rfind('\n', 0, match.start()) + 1
+        before = source[start:match.start()]
+        after = source[match.end():].partition('\n')[0]
+        yield line + source.count('\n', 0, start), before, match[0], after
+
+
+def reference(source, first, href, ingredient, index, active):
+    """Display selected mentions separately from the intact, copyable proof."""
+    snippets = []
+    for number, before, token, after in mentions(source, first, ingredient):
+        label = f'L{number}'
+        if href.endswith(f'#L{first}'):
+            label = f'<a href="{escape(href.rsplit("#", 1)[0])}#L{number}">{label}</a>'
+        snippets.append(f'<div><span>{label}</span><code>{escape(before)}'
+                        f'<mark>{escape(token)}</mark>{escape(after)}</code></div>')
+    if not snippets:
+        return ''
+    visibility = '' if active else ' hidden'
+    return (f'<details data-reference="{index}"{visibility}>'
+            '<summary>Where is the next lemma mentioned?</summary>'
+            + ''.join(snippets) + '</details>')
+
+
 def pages(known, graph_ids, hub, marker):
     """Return (relative path, title, body); build and drift checks use the same projection."""
     records = {}
@@ -156,11 +195,18 @@ def pages(known, graph_ids, hub, marker):
                 + escape(GUIDES[other][0]) + '</a>'
                 for other, (_, _, g) in records.items() if other != key and name in g['nodes'])
             hint = HINTS.get(name.split('.')[-1]) if i in order else None
+            code = inline_lean.display_source(decl.source_text)
+            # Only registered direct dependencies qualify. A name in source
+            # cannot add a hop, and an implicit use may have no visible match.
+            references = ''.join(
+                reference(code, decl.source_line, source, nodes[j], j, successors.get(i) == j)
+                for j, path in routes[i].items() if len(path) == 2)
             return (f'<li data-node="{i}"><strong>{title(i)}</strong>'
                     + (f'<p data-hint>{escape(hint)}</p>' if hint else '') +
                     f'<div class="pf-actions">{position}<a href="{escape(source)}">Source</a>{shared}</div>'
-                    f'<details><summary>Lean statement and proof</summary><code>{escape(name)}</code>'
-                    + astis_site.code_html(decl.source_text) + '</details></li>')
+                    + references +
+                    f'<details data-full><summary>Lean statement and proof</summary><code>{escape(name)}</code>'
+                    + astis_site.code_html(code) + '</details></li>')
 
         def select(label, role, chosen):
             return (f'<label>{label}<select data-{role}>' + ''.join(
@@ -168,6 +214,7 @@ def pages(known, graph_ids, hub, marker):
                 for i, n in enumerate(nodes)) + '</select></label>')
 
         order = routes[a][b]
+        successors = dict(zip(order, order[1:]))
         choices = ''.join(step(i) for i in order)
         rest = ''.join(step(i) for i in range(len(nodes)) if i not in order)
         tasks = ' · '.join(f'<a href="../{row["id"]}.html">{row["id"]}</a>' for row in spec['tasks'])
@@ -189,6 +236,8 @@ def pages(known, graph_ids, hub, marker):
             'This selection omits other constants. It cannot establish necessity or independence.</p>'
             f'<details class="sog-fold"><summary>Evidence and related Bench tasks</summary>'
             f'<p><a href="../downloads/{artifact}">Compiler snapshot</a> · {tasks}</p>'
+            '<p>Highlighted names are literal matches inside the displayed proof, not compiler '
+            'source spans. Only the snapshot supplies edges. An implicit reference may have no highlight.</p>'
             '<p>Bench questions can use smaller selections. Their prompts do not include this guide. '
             'In the wider Lean Graph, arrows run from prerequisite to consumer and can also denote '
             'structural or source links. They are not used to compute these paths.</p></details></article>'))

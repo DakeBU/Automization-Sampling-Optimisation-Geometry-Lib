@@ -12,6 +12,10 @@ identities and public-dev split. Each provides admitted prompt-only JSONL and a
 source-bound manifest; collection counts must not be summed as independent data.
 The existing directory and machine identifiers remain compatible.
 
+**Can you find the proof?** [Trace a lemma](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/benchmarks/samplingoptimisationgeometrybench/proof-finder/index.html)
+· [Try two reader tasks](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/main/benchmarks/samplingoptimisationgeometrybench/PROOF_FINDING.md)
+· [Inspect a model's first attempts](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/tree/main/runs/20261227-bench-structured-trace).
+
 The reader/evaluator requirements are in [the reader contract](../../docs/bench-reader-contract.md).
 Agentic Lean remains a required environment milestone, not something completed
 by the native Graph JSON adapter or by compiling trusted reference solutions.

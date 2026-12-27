@@ -264,6 +264,45 @@ submitted final. This is a protocol diagnostic, not a measured benefit of
 retrieval. The report is operator-only: never give it or the wider interactive
 proof finder to a solver under either condition.
 
+#### Can the solver choose evidence without having to write JSON?
+
+Use **structured path choices** to separate a graph decision from free-form
+tool syntax. This is a different task interface, not a repair of an earlier
+trial. The adapter serializes the submission; well-formed JSON earns no
+evidence of model skill. Do not pool these results with free-form trials.
+
+1. Freeze one public path question per eligible compiled family. Shared-parent
+   questions need a different answer space and are excluded.
+2. For each question give a fresh context either the selected snapshot or
+   only the targets, interface and up to eight one-hop inspections. In the
+   latter condition the model can stop immediately or inspect an unvisited
+   ID named in the prompt or in an actual response. No automatic lookups.
+3. Ask separately whether each target qualifies and whether the evidence
+   proves necessity. Each decision sees the same final evidence, not earlier
+   answers. The prompt already explains the limits of graph evidence:
+   the last decision checks instruction following, not a mathematical discovery.
+4. Keep each allowed next-token score, selected token, prompt, input IDs and
+   elapsed decision time. Replay checks the visible evidence, greedy selection,
+   serialized actions and first-final score. It does **not** authenticate
+   inference, duration, tokenization or model identity.
+
+For an independent run, use a **new** directory and keep the printed digest.
+Use the pinned local files described below, plus `tokenizers==0.22.2`.
+
+```bash
+python tools/sog_bench_graph_choice.py plan --output .astis/new-path-trial
+python tools/sog_bench_graph_choice.py run --output .astis/new-path-trial --plan-sha256 SAVED_DIGEST --model-directory LOCAL_PINNED_MODEL
+python tools/sog_bench_graph_choice.py replay --output .astis/new-path-trial --plan-sha256 SAVED_DIGEST
+python tools/sog_bench_graph_diagnostics.py --suite .astis/new-path-trial/suite --plan-sha256 SAVED_DIGEST
+```
+
+See the [first six-family trace](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/tree/main/runs/20261227-bench-structured-trace)
+for a one-command report, including two no-graph controls and all failed cases.
+No weights or provider calls are needed to replay. If a run stops, keep the
+original directory and use the suite's `account` command for partial results;
+do not retry individual decisions. The proof finder is for human inspection
+afterward, not an additional solver tool.
+
 #### Optional foreground model comparison
 
 **Without an API key:** the pinned local CPU pilot uses the same paired

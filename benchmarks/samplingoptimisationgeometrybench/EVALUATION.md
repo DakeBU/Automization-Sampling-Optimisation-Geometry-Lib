@@ -232,6 +232,38 @@ not the identity, chronology or retrieval compliance of an external agent.
 Use the same prompts, model and tool policy if comparing results; even a
 complete public-dev run is not evidence of held-out generalization.
 
+#### Did the solver receive the proof ingredients?
+
+After the trial ends, replay the **same** paired archive. For example, from
+the repository root, this command needs neither a model nor network access:
+
+```bash
+python tools/sog_bench_graph_diagnostics.py --suite runs/20261117-bench-local-graph-first/suite --plan-sha256 0a2abcf1f00e17983683c3f4652d23310011c55f1a4ebdf3ae5e34dbc7d989e0
+```
+
+Use your own suite and saved planning digest for a new run. Read three columns
+of evidence separately:
+
+1. **Interaction.** A successful `find` (even with no hits) or `inspect` counts
+   as a valid lookup. Unknown IDs and invalid requests use budget. A lookup
+   attempted after exhaustion terminates the trial without another charge.
+2. **Available evidence.** For each positive answer, could one follow a full
+   path using only outgoing lists actually returned to the solver? A direct
+   shared parent must appear for every target. A typed path also exposes the
+   starting target's statement profile. A search hit alone supplies no edges.
+   The snapshot already supplies all selected lists. This measures availability,
+   not attention, use, negative-answer coverage or necessity.
+3. **First final.** Missing submissions, malformed submissions, incorrect node
+   sets and overclaims of necessity are successive checks. A correct answer
+   with no retrieval still gets its original credit. A full set of retrieved
+   witnesses earns no points by itself. Pending results stay null.
+
+In the archived example, the supplied snapshots provide 2/2 and 3/3 positive
+witnesses. Neither lookup transcript provides any. All four trials lack a
+submitted final. This is a protocol diagnostic, not a measured benefit of
+retrieval. The report is operator-only: never give it or the wider interactive
+proof finder to a solver under either condition.
+
 #### Optional foreground model comparison
 
 **Without an API key:** the pinned local CPU pilot uses the same paired

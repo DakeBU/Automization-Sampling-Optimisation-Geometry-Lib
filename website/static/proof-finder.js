@@ -4,11 +4,24 @@
   if (filter) {
     const cards = [...document.querySelectorAll(".pf-card")];
     const input = filter.querySelector("input");
+    const defaults = cards.map(card => card.href);
     function search() {
       const words = input.value.trim().toLowerCase().split(/\s+/);
-      for (const card of cards) {
+      for (const [i, card] of cards.entries()) {
         const terms = card.dataset.terms.toLowerCase();
         card.hidden = !words.every(word => terms.includes(word));
+        const matches = Object.entries(JSON.parse(card.dataset.hits)).filter(([id, [label]]) =>
+          words.every(word => (id + " " + label).toLowerCase().includes(word)));
+        const hit = card.querySelector("[data-hit]");
+        const url = new URL(defaults[i]);
+        hit.hidden = !input.value.trim() || matches.length !== 1;
+        card.querySelector("span").hidden = !hit.hidden;
+        if (!hit.hidden) {
+          const [id, [label, from]] = matches[0];
+          hit.textContent = "Open " + label + " →";
+          url.search = new URLSearchParams({from, ingredient: id});
+        }
+        card.href = url.href;
       }
       const count = cards.filter(card => !card.hidden).length;
       document.querySelector("[data-count]").textContent = count
@@ -35,16 +48,39 @@
     const a = start.selectedIndex, b = end.selectedIndex;
     const path = routes[a][b] || [];
     const example = a === initial[0] && b === initial[1];
+    for (const hint of root.querySelectorAll("[data-hint]")) hint.hidden = !example;
     root.querySelector("[data-explanation]").hidden = !example;
     root.querySelector("h1").textContent = example ? question : "Trace a proof";
+    if (!example) root.querySelector("[data-customize]").open = true;
     compare.hidden = !example;
     for (const node of nodes) {
       node.querySelector("details").open = false;
       unused.append(node);
     }
     for (const index of path) trace.append(nodes[index]);
+    const next = root.querySelector("[data-next]");
+    next.replaceChildren();
+    next.hidden = path.length > 1;
+    if (!next.hidden) {
+      const suggest = (label, dest, i) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = label + dest.options[i].text;
+        button.addEventListener("click", () => {
+          dest.selectedIndex = i;
+          render(true);
+          dest.focus({preventScroll: true});
+        });
+        next.append(button);
+      };
+      for (const [i, row] of routes.entries()) {
+        if (routes[a][i]?.length === 2) suggest("Start uses: ", end, i);
+        if (row[b]?.length === 2) suggest("Goal used by: ", start, i);
+      }
+    }
     status.textContent = path.length === 0
       ? "No directed path in this selection. This does not show independence."
+        + (next.childElementCount ? " Try a direct reference:" : "")
       : path.length === 1 ? "Same declaration. No edge is needed."
       : "One shortest route in this selection · " + (path.length - 1)
         + (path.length === 2 ? " reference" : " references") + " · read down";
@@ -72,6 +108,7 @@
   root.querySelector("[data-reset]").addEventListener("click", () => {
     start.selectedIndex = initial[0];
     end.selectedIndex = initial[1];
+    root.querySelector("[data-customize]").open = false;
     render(true);
   });
   root.querySelector("[data-pf-controls]").hidden = false;

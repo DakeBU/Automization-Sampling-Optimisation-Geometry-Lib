@@ -14,9 +14,24 @@ sys.path.insert(0, str(ROOT / 'tools'))
 sys.path.insert(0, str(ROOT / 'website/scripts'))
 import bench_portals
 import reader_hierarchy
+import proof_finder
 
 
 class BenchReaderHierarchyTests(unittest.TestCase):
+    def test_finder_uses_one_shortest_directed_witness_and_rejects_imports(self):
+        graph={'kind':'compiled-proof-body-constant-occurrences',
+               'direction':'theorem-to-selected-constant-in-compiled-proof-body',
+               'nodes':['p','a','b','c','q','r'],
+               'edges':[['p','a'],['a','b'],['b','q'],['p','c'],['c','q']]}
+        routes=proof_finder.paths(graph)
+        self.assertEqual(routes[0][4],[0,3,4])
+        self.assertEqual(routes[4],{4:[4]})
+        self.assertNotIn(5,routes[0])
+        with self.assertRaises(ValueError):
+            proof_finder.paths({**graph,'kind':'source-scanned-module-imports'})
+        with self.assertRaises(ValueError):
+            proof_finder.resolve({'nodes':['first.a','second.a']},'a')
+
     def test_three_collections_cover_seven_domains_without_partitioning_families(self):
         config = bench_portals.configuration()
         self.assertEqual(config['display_name'], 'Sampling-Optimisation-Geometry-Bench')

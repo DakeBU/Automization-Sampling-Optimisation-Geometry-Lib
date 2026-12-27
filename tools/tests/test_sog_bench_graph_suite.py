@@ -9,6 +9,7 @@ from unittest.mock import patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sog_bench_graph_suite as suite
+import sog_bench_graph_diagnostics as diagnostics
 
 g = suite.graph
 b = suite.bench
@@ -83,6 +84,9 @@ class PairedSuiteTests(unittest.TestCase):
             suite.record(self.root, self.digest, IDS[0], g.PROFILE, Stopped(), lambda _: None)
         row = suite.account(self.root, self.digest)['conditions'][g.PROFILE]['rows'][0]
         self.assertEqual((row['termination'], row['points']), ('unfinished-archive', None))
+        report = diagnostics.diagnose(self.root, self.digest)['conditions'][g.PROFILE]
+        self.assertEqual(report['pending'], 2)
+        self.assertIsNone(report['rows'][0]['positive_witnesses_available'])
         with self.assertRaises(FileExistsError):
             self.run_case(IDS[0], g.PROFILE)
 
@@ -97,6 +101,43 @@ class PairedSuiteTests(unittest.TestCase):
         (folder / 'result.json').write_bytes(b.encoded({**report, 'actions_sha256': b.sha(fake)}))
         with self.assertRaisesRegex(ValueError, 'differ from replay'):
             suite.account(self.root, self.digest)
+        with self.assertRaisesRegex(ValueError, 'differ from replay'):
+            diagnostics.diagnose(self.root, self.digest)
+
+    def test_diagnostics_do_not_award_points_for_retrieval_or_revise_a_correct_guess(self):
+        item = next(x for x in self.items if x['id'] == IDS[0])
+        complete = {'action': 'submit', 'answer': item['answer']}
+        self.run_case(IDS[0], g.PROFILE, {'action': 'find', 'query': 'gradient'},
+                      {'action': 'inspect', 'id': 'unknown'}, complete)
+        self.run_case(IDS[0], suite.SNAPSHOT, {'action': 'submit', 'answer': {
+            **item['answer'], 'entails_mathematical_necessity': True}})
+        self.run_case(IDS[1], suite.SNAPSHOT, {'action': 'submit', 'answer': {}})
+        self.run_case(IDS[1], g.PROFILE)
+        report = diagnostics.diagnose(self.root, self.digest)
+        self.assertFalse(report['model_measurement_certified'])
+        guess, empty = report['conditions'][g.PROFILE]['rows']
+        self.assertEqual((guess['points'], guess['positive_witnesses_available'],
+                          guess['valid_lookups'], guess['invalid_lookups']), (1, 0, 1, 1))
+        self.assertEqual(empty['failure_stage'], 'no-final')
+        overclaim, malformed = report['conditions'][suite.SNAPSHOT]['rows']
+        self.assertEqual(overclaim['positive_witnesses_available'], len(item['answer']['nodes']))
+        self.assertEqual((overclaim['points'], overclaim['failure_stage']), (0, 'overclaimed-necessity'))
+        self.assertEqual(malformed['failure_stage'], 'malformed-final')
+
+    def test_witnesses_need_all_hops_but_not_a_query_of_the_endpoint(self):
+        item = next(x for x in self.items if x['id'] == IDS[0])
+        seen = set(item['context']['nodes']) - {item['remove']}
+        self.run_case(IDS[0], g.PROFILE, *({'action': 'inspect', 'id': n} for n in sorted(seen)),
+                      {'action': 'submit', 'answer': {**item['answer'], 'nodes': []}})
+        row = diagnostics.diagnose(self.root, self.digest)['conditions'][g.PROFILE]['rows'][0]
+        self.assertEqual(row['failure_stage'], 'wrong-set')
+        self.assertEqual(row['positive_witnesses_available'], len(item['answer']['nodes']))
+        direct = {a for a,b in item['context']['edges'] if b == item['remove']}
+        self.assertEqual(diagnostics.visible_witnesses(item, seen - direct), 0)
+        self.assertEqual(diagnostics.visible_witnesses(item, direct), 1)
+        shared = next(x for x in self.items if x['id'] == 'sogb-g004')
+        self.assertEqual(diagnostics.visible_witnesses(shared, set(shared['targets'])), 1)
+        self.assertEqual(diagnostics.visible_witnesses(shared, set(shared['targets'][:1])), 0)
 
     def test_scope_drift_extra_cases_and_budget_fail_closed(self):
         with self.assertRaisesRegex(ValueError, 'digest'):

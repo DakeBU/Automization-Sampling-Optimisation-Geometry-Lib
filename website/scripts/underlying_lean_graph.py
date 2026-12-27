@@ -100,7 +100,7 @@ def main_html(counts: dict[str, Any]) -> str:
     return f'''
 <section class="ulg-hero" data-underlying-lean-graph data-graph-source="{DATA}">
   <div class="eyebrow">Samplinglib · formal topology · conceptual memory · semantic fidelity</div>
-  <h1>Proof maps</h1><p>Select a view, find a result, inspect its evidence.</p>
+  <h1>Proof maps</h1><p><a href="benchmarks/samplingoptimisationgeometrybench/proof-finder/index.html">Find a proof →</a> Trace a worked example, or search the full map below.</p>
   <p class="sog-caption">Structure is not mathematical necessity. Conceptual bridges are not certified Lean implications.</p>
   <details class="ulg-help"><summary>View meanings and evidence boundaries</summary>
   <div class="ulg-hero-grid">

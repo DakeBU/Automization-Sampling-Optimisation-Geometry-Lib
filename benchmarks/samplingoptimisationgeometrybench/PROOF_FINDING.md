@@ -44,6 +44,11 @@ in a closed-book trial or a reader assigned to source search alone.
 
 ## Run a comparison with a colleague
 
+The [local comparison kit](readers/README.md) distributes one of these two
+prompts per reader. Both arms search the same revision of the technical Lean
+library; the guide arm additionally has the six interactive paths. The guide
+is bundled, not the changing public website. No real participants are bundled.
+
 Use readers who have not already seen the relevant guide. Give **one** of
 the following prompts to each reader, not this page or the key. Within each
 prompt randomly assign readers to one of two starting points:

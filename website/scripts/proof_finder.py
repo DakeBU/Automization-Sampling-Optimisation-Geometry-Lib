@@ -272,7 +272,7 @@ def reference(source, first, href, ingredient, index, active):
             + ''.join(snippets) + '</details>')
 
 
-def pages(known, graph_ids, hub, marker):
+def pages(known, graph_ids, hub, marker, *, local_reader=False):
     """Return (relative path, title, body); build and drift checks use the same projection."""
     records = {}
     for key, spec, snapshot in slices.configured():
@@ -312,7 +312,10 @@ def pages(known, graph_ids, hub, marker):
             decl = known[name]
             if decl.has_placeholder:
                 raise ValueError('Placeholder in selected proof: ' + name)
-            source, _ = astis_site.source_href(decl, from_path=hub + rel)
+            if local_reader:
+                source = f'{decl.source_file}#L{decl.source_line}'
+            else:
+                source, _ = astis_site.source_href(decl, from_path=hub + rel)
             kind, anchor = bench.graph_anchor(name, decl.source_file, graph_ids)
             label = 'Lean Graph' if kind == 'declaration' else 'Module map'
             position = (f'<a href="{prefix}lean-foundations.html?view=lean&amp;focus='
@@ -323,6 +326,8 @@ def pages(known, graph_ids, hub, marker):
                 f'<a href="{other}.html?ingredient={quote(name, safe="")}">Same lemma · '
                 + escape(GUIDES[other][0]) + '</a>'
                 for other, (_, _, g) in records.items() if other != key and name in g['nodes'])
+            if local_reader:
+                position = ''
             hint = HINTS.get(name.split('.')[-1]) if i in order else None
             math = application(name, nodes[successors[i]]) if i in successors else ''
             code = inline_lean.display_source(decl.source_text)
@@ -348,12 +353,14 @@ def pages(known, graph_ids, hub, marker):
         choices = ''.join(step(i) for i in order)
         rest = ''.join(step(i) for i in range(len(nodes)) if i not in order)
         tasks = ' · '.join(f'<a href="../{row["id"]}.html">{row["id"]}</a>' for row in spec['tasks'])
+        problem = (f'<p><a href="../{spec["core_id"]}.html#natural-language">Related worked problem</a>'
+                   f' · <a href="../{spec["core_id"]}.html#assumptions">Problem assumptions</a></p>')
+        evidence = f'<p><a href="../downloads/{artifact}">Compiler snapshot</a> · {tasks}</p>'
         result.append((rel, question,
             f'<article class="sog-reader pf" {marker} data-paths="{escape(json.dumps(routes))}">'
             f'<small>{escape(topic)}</small>'
             f'<h1>{escape(question)}</h1><p data-explanation>{escape(why)}</p>'
-            f'<p><a href="../{spec["core_id"]}.html#natural-language">Related worked problem</a>'
-            f' · <a href="../{spec["core_id"]}.html#assumptions">Problem assumptions</a></p>'
+            + ('' if local_reader else problem) +
             '<div data-pf-controls hidden><details data-customize><summary>Change the start or the ingredient</summary>'
             '<div class="pf-choices">'
             + select('Start with', 'start', a) + select('Look for', 'end', b) + '</div></details>'
@@ -364,8 +371,8 @@ def pages(known, graph_ids, hub, marker):
             f'<ol class="pf-trace">{choices}</ol><ol hidden data-unused>{rest}</ol>'
             '<p class="sog-caption">Follow the arrows down: each proof body mentions the next declaration. '
             'This selection omits other constants. It cannot establish necessity or independence.</p>'
-            f'<details class="sog-fold"><summary>Evidence and related Bench tasks</summary>'
-            f'<p><a href="../downloads/{artifact}">Compiler snapshot</a> · {tasks}</p>'
+            '<details class="sog-fold"><summary>Evidence and scope</summary>'
+            + ('' if local_reader else evidence) +
             '<p>The folded calculations explain the example, not every use of a lemma. '
             'A reference to a theorem with several conclusions may use just one of them.</p>'
             '<p>Highlighted names are literal matches inside the displayed proof, not compiler '
@@ -378,6 +385,8 @@ def pages(known, graph_ids, hub, marker):
              '<label data-pf-filter hidden>Search topics or Lean names'
              '<input type="search" placeholder="Try coupling, cutoff or heatBath"></label>'
              '<p role="status" data-count></p><div class="pf-grid">' + ''.join(cards) + '</div>'
-             '<p>Looking beyond these examples? <a href="../../../lean-foundations.html?view=lean">'
-             'Search the library map</a> · <a href="../experts/index.html">All Bench anchors</a></p></article>')
+             + ('' if local_reader else
+                '<p>Looking beyond these examples? <a href="../../../lean-foundations.html?view=lean">'
+                'Search the library map</a> · <a href="../experts/index.html">All Bench anchors</a></p>')
+             + '</article>')
     return [('proof-finder/index.html', 'Find a proof', index), *result]

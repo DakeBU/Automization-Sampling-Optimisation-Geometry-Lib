@@ -22,6 +22,26 @@ library map uses the reverse convention and also contains non-proof links.
 The same lemma can be reused in a second guide; do not concatenate two
 different projections into a new formal path.
 
+## Share the exact step you want to discuss
+
+Open the question on a step card before reading Lean. It shows which objects
+are substituted, the calculation, and the limit of that argument. Copy
+**Link to this step** to reopen that explanation. The next disclosure locates
+the name in the proof; the full declaration is separate. Changing the route
+hides the example-specific calculations.
+
+- [Mass one in gluing](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/benchmarks/samplingoptimisationgeometrybench/proof-finder/transport.html#why-isProbabilityMeasure_of_isCoupling_left)
+  and [mass one for bounded costs](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/benchmarks/samplingoptimisationgeometrybench/proof-finder/feature-law.html#why-isProbabilityMeasure_of_isCoupling_left)
+  use the **same** lemma for different reasons.
+- [Which half of the step theorem?](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/benchmarks/samplingoptimisationgeometrybench/proof-finder/lower-bounds.html#why-optimal_gradient_step)
+  Follow the highlighted call to the second projection. The next edge leads to
+  a bound used for the first projection. A route through declarations is not
+  a dependency proof for every conjunct of their conclusions.
+
+These are teaching notes attached to checked references, not new formal
+claims or separate scored questions. Do not give these links to a solver
+in a closed-book trial or a reader assigned to source search alone.
+
 ## Run a comparison with a colleague
 
 Use readers who have not already seen the relevant guide. Give **one** of

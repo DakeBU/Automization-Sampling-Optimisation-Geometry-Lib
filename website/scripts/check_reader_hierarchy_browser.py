@@ -61,6 +61,28 @@ def check_finder(page, base, evidence):
         page.set_viewport_size({'width':390,'height':860})
         page.wait_for_function('document.querySelector("#site-sidebar").getBoundingClientRect().right<=1')
         assert not page.evaluate('document.documentElement.scrollWidth>innerWidth+1'),url
+        premises=steps.locator('[data-premise]:visible')
+        assert premises.count()==count-1
+        for premise in premises.all():
+            premise.locator('summary').click()
+        equations=premises.locator('mjx-container[display]')
+        equations.first.wait_for(state='visible')
+        page.evaluate('async()=>{await MathJax.startup.promise; await document.fonts.ready}')
+        assert equations.count()==count-1 and not premises.locator('mjx-merror').count(),url
+        assert equations.evaluate_all('xs=>xs.every(x=>x.clientWidth>0 && x.scrollWidth<=x.clientWidth+1)'),url
+        step_link=premises.last.locator('.pf-permalink').evaluate('a=>a.href')
+        page.goto(step_link)
+        page.reload()
+        page.wait_for_selector('.pf-trace [data-premise][open]')
+        assert page.locator('[data-premise][open]').count()==1
+        assert step_link.endswith('#'+premises.last.get_attribute('id'))
+        page.locator('[data-compare]').click()
+        assert '#' not in page.url and not page.locator('[data-premise][open]').count()
+        page.go_back()
+        page.wait_for_selector('.pf-trace [data-premise][open]')
+        assert page.url==step_link
+        page.locator('[data-reset]').click()
+        assert '#' not in page.url and not page.locator('[data-premise][open]').count()
         if url.endswith('/transport.html'):
             assert count==3
             page.screenshot(path=str(evidence/'trace-mobile.png'))
@@ -80,6 +102,7 @@ def check_finder(page, base, evidence):
     page.locator('[data-end]').select_option(label='L2 Minkowski')
     assert 'Joint-law L2 triangle' in page.locator('.pf-trace').inner_text()
     assert 'Shared-middle gluing' not in page.locator('.pf-trace').inner_text()
+    assert not page.locator('.pf-trace [data-premise]:visible').count()
     assert page.locator('.pf-trace [data-reference]:not([hidden]) mark').first.text_content().endswith('l2_edge_triangle')
     page.go_back()
     page.wait_for_selector('[data-compare]')

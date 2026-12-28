@@ -40,6 +40,19 @@ class PairedReviewTests(unittest.TestCase):
         self.assertNotIn('lean_reference', text)
         self.assertIn('def IsCoupling', text)
 
+    def test_anonymous_notation_preserves_the_type_but_not_comments_or_strings(self):
+        core = next(c for c in self.cores if c['id'] == 'sogb-055')
+        notation = 'local notation "E" => EuclideanSpace ℝ I'
+        context = core['context'] + '\n/-\nlocal notation "Z" => Hidden\n-/\n-- "private"\n'
+        packet, _ = formal.decoder_payload([{**core, 'context': context}])
+        case = packet['cases'][0]
+        self.assertIn(notation, case['context'])
+        self.assertIn('(f : E → ℝ)', case['statement'])
+        self.assertNotIn('Z', case['context'])
+        self.assertNotIn('private', case['context'])
+        with self.assertRaisesRegex(ValueError, 'Unsupported anonymous notation'):
+            formal.decoder_payload([{**core, 'context': context.replace('"E"', '"SourceHint"')}])
+
     def test_input_generation_rejects_missing_context_source_leaks_unpaired_and_overwrite(self):
         for change in ({'decoder_definitions': []}, {'decoder_definitions': [self.core['declaration']]},
                        {'decoder_definitions': [{'hidden': 'structured context'}]}, {'lean_enabled': False}):

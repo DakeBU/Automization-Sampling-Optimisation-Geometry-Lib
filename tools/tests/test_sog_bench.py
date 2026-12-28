@@ -383,6 +383,27 @@ class BenchTests(unittest.TestCase):
         nested = r'\frac{B\ge C}{E}'
         self.assertIn(nested, reader.prose(prefix + 'A = ' + nested + r'\ge D\]'))
 
+    def test_sphere_trace_is_a_unit_case_not_a_regularity_or_generator_theorem(self):
+        import sog_bench_lean as runtime
+        core = next(c for c in self.cores if c['id'] == 'sogb-055')
+        self.assertEqual((core['family'], core['split']), ('sphere-tangent-projection', 'public-dev'))
+        self.assertNotIn('textbook_exercise', core)
+        self.assertEqual(core['track_levels'], {'natural-language':'L3', 'lean':'L2'})
+        owner = core['source_file'].removesuffix('.lean').replace('/', '.')
+        self.assertNotIn(owner, runtime.local_imports(core['imports']))
+        files = runtime.packet(core)
+        task = files['agent/Solution.lean.txt'].decode()
+        self.assertIn('(hw : ‖w‖ = 1)', task)
+        self.assertIn('(Δ f) w - fderiv ℝ (fderiv ℝ f) w w w', task)
+        self.assertNotIn('ContDiff', task)
+        self.assertNotIn('sphereLaplacian', task)
+        self.assertNotIn('sum_hessian_projectedNoiseColumn', task)
+        self.assertNotIn(b'hcolumn', files['agent/prompt.json'])
+        self.assertIn(b'hcolumn', files['oracle/Solution.lean.txt'])
+        self.assertIn(r'\|w\|^2-2', core['steps'][1])
+        state = bench.editorial_review([core])['items'][core['id']]
+        self.assertEqual((state['editorial'], state['formal_alignment']), ('accepted','conclusion-only'))
+
     def test_stopped_work_display_wraps_without_changing_the_bound_text(self):
         core = next(c for c in self.cores if c['id'] == 'sogb-035')
         before = bench.encoded(core)

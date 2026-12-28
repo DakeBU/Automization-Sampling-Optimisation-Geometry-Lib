@@ -62,6 +62,14 @@ def decoder_payload(cores: list[dict]) -> tuple[dict, dict]:
         if not isinstance(definitions, list) or not definitions or not all(isinstance(s, str) and s.strip() for s in definitions):
             raise ValueError('Supply plain minimal definition context, not source identity or a gold proof')
         context = bench.astis_site.sanitize_lean(core['context'])
+        # A quoted one-letter notation defines a mathematical symbol, not
+        # prose. Restore only that token at an active declaration's offset;
+        # comments, arbitrary strings and source identifiers stay hidden.
+        for match in re.finditer(r'(?m)^[ \t]*local notation[ \t]+(?==>)', context):
+            raw = core['context'][match.start():match.end()]
+            if not re.fullmatch(r'[ \t]*local notation[ \t]+"[A-Za-z]"[ \t]+', raw):
+                raise ValueError('Unsupported anonymous notation; supply explicit types')
+            context = context[:match.start()] + raw + context[match.end():]
         context = '\n'.join(line for line in context.splitlines()
                             if not line.strip().startswith(('namespace AutoSamplingTheory', 'end AutoSamplingTheory', 'open AutoSamplingTheory')))
         target = 'example' + core['lean_task'].split('\nexample', 1)[1].rsplit(':= by', 1)[0]

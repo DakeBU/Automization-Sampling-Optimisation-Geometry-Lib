@@ -6,6 +6,28 @@ Statistical Optimal Transport, Discrete Sampling, Lower Bounds, and MCMC.
 The active Goal lives in the current human chat; this file is its durable
 handoff, not a parallel scheduler. Preserve unrelated frontiers and collaborator files.
 
+## Continuation checkpoint (2026-12-28)
+
+The projection question [sogb-055](reviews/formal-28/README.md) distinguishes
+a general calculation from the unit-vector theorem the learner can actually
+prove in Lean. This is a new public task in an existing family, not fresh
+test data. For current counts run `python tools/sog_bench.py check`; inspect
+the coverage export before selecting another exercise.
+
+Next priorities:
+
+1. Test proof finding with the two [reader prompts](PROOF_FINDING.md).
+   Record locating a call, explaining its premise and rejecting an invalid
+   extension separately. A browser check cannot tell us if a reader learned.
+2. Grade the [frozen prose attempts](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/issues/493)
+   independently before discussing their answers. Keep scorer plumbing,
+   model accuracy and held-out evaluation separate.
+3. Seek a source-backed multi-step problem with genuinely different reasoning
+   from the public families. Lean L5 is empty; do not promote a shorter task
+   to fill it. Keep unreleased test families and solutions off the public tree.
+   Check the Lower Bounds introductory and advanced gaps against real sources.
+   Validate the isolated tool loop before scoring any model-generated Lean.
+
 ## Continuation checkpoint (2026-12-27)
 
 PR482 adds six guided compiler slices. The two reader checks in

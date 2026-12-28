@@ -104,6 +104,14 @@ def prose(text: str, *, paragraph: bool = True) -> str:
         if r'\begin{' in body:
             if inline:
                 return match.group(0)
+            # Keep a cases array intact, moving the entire final bound.
+            prefix, cases, rest = body.partition(r'\begin{cases}')
+            if (cases and body.count(r'\begin{') == 1 and len(body) > 85
+                    and re.fullmatch(r'0\\le\s+[A-Za-z0-9() _+\-]+\\le', prefix)
+                    and prefix.count('(') == prefix.count(')')
+                    and rest.startswith('\\') and rest.endswith(r'\end{cases}')):
+                return (r'\[\begin{aligned}&' + prefix[:-3]
+                        + r'\\&\le' + cases + rest + r'\end{aligned}\]')
             # One common authored alignment: equality of two absolute values
             # followed by an estimate. Put each complete sized expression on
             # its own row without modifying the underlying gold formula.
@@ -117,12 +125,15 @@ def prose(text: str, *, paragraph: bool = True) -> str:
                     return r'\[' + prefix + '&' + lhs + r'\\&=' + rhs + newline + rest + r'\]'
             return match.group(0)
         depth, group_depth, sized_depth, start, parts, relations, plus = 0, 0, 0, 0, [], [], []
-        in_norm = False
+        in_norm = grouped_equality = False
+        restriction = None
         for index, char in enumerate(body):
             if char in '{}' and (index == 0 or body[index-1] != '\\'):
                 depth += 1 if char == '{' else -1
             if depth == 0 and char in '()[]':
                 group_depth += 1 if char in '([' else -1
+            if depth == 0 and group_depth and char == '=':
+                grouped_equality = True
             if depth == 0 and char == '\\':
                 delimiter = re.match(r'\\(left|right)(?![A-Za-z])', body[index:])
                 if delimiter:
@@ -130,8 +141,17 @@ def prose(text: str, *, paragraph: bool = True) -> str:
             if depth == group_depth == 0 and body.startswith(r'\|', index):
                 in_norm = not in_norm
             if depth == group_depth == sized_depth == 0 and not in_norm and index >= start:
-                separator = re.match(r',\s*\\qquad\b', body[index:]) if char == ',' else None
-                if separator:
+                separator = re.match(r',\s*\\q{1,2}uad\b', body[index:]) if char == ',' else None
+                if (not inline and index and body.startswith(r'\qquad(', index)
+                        and body[index-1] != ',' and not re.search(r'(?<!\\)\|', body)
+                        and re.fullmatch(r'\\qquad\([^()]+\)[.,;]?', body[index:])):
+                    # A trailing parenthesised restriction belongs on its own row.
+                    restriction = index
+                elif (not inline and body.startswith(r'(\forall ')
+                        and body.startswith(r')\;(', index) and body.endswith(')')):
+                    parts.append(body[start:index+1])
+                    start = index + 3
+                elif separator:
                     parts.append(body[start:index+1])
                     start = index + separator.end()
                 elif char == '\n' and re.match(r'\n[ \t]+[+-]', body[index:]):
@@ -141,8 +161,8 @@ def prose(text: str, *, paragraph: bool = True) -> str:
                         # Preserve an authored top-level signed continuation.
                         parts.append(body[start:index])
                         start = index + 1
-            if depth == group_depth == 0:
-                relation = re.match(r'\\(?:leq?|geq?)(?![A-Za-z])|=', body[index:])
+            if depth == group_depth == sized_depth == 0 and not in_norm:
+                relation = re.match(r'\\(?:leq?|geq?|ne|longrightarrow)(?![A-Za-z])|=', body[index:])
                 if relation:
                     relations.append((index, relation.group()))
                 if char == '+' and not in_norm and (index == 0 or body[index-1] not in '^_\\'):
@@ -152,7 +172,7 @@ def prose(text: str, *, paragraph: bool = True) -> str:
             # authored comparison terms are unchanged; only their rows move.
             if (len(body.strip()) >= 64 and len(relations) >= 2
                     and not (parts or depth or group_depth or sized_depth or in_norm)
-                    and relations[0][1] != '='
+                    and relations[0][1][:3] in (r'\le', r'\ge')
                     and all(op[:3] == relations[0][1][:3] for _, op in relations)
                     and not any(token in body for token in (':=', '&', r'\quad', r'\left', r'\right', r'\\',
                                                               r'\lvert', r'\rvert', r'\lVert', r'\rVert'))):
@@ -165,33 +185,42 @@ def prose(text: str, *, paragraph: bool = True) -> str:
             # A chain may simplify in the middle (A ≤ B = C ≤ D). Only
             # move complete terms: an equality inside a delimiter stays put.
             directions = {op[:3] for _, op in relations if op != '='}
-            if (len(body.strip()) >= 50 and len(relations) >= 2
-                    and len(directions) == 1 and sum(op == '=' for _, op in relations) == 1
+            length = len(body.strip())
+            # Keep a named upper bound together with its comparison and
+            # move its whole defining maximum. Never break inside ":=".
+            if (len(relations) == 2 and relations[0][1] == r'\le'
+                    and body[relations[1][0]-1:].startswith(r':=\max\!\left\{')
+                    and body.endswith(r'\right\}.') and length >= 85
+                    and not (depth or group_depth or sized_depth or in_norm)):
+                cut = relations[1][0] - 1
+                return r'\[\begin{aligned}&' + body[:cut] + r'\\&' + body[cut:] + r'\end{aligned}\]'
+            if (relations and (length >= 45 or restriction)
+                    and len(directions) <= 1
+                    and not grouped_equality
                     and not (depth or group_depth or sized_depth or in_norm)
-                    and (relations[0][1] == '=' or len(relations) >= 3)
-                    and not any(token in body for token in (':=', '&', r'\quad', r'\\', r'\substack'))
-                    and not re.search(r'(?<!\\)\|', body)):
-                bounds = [0, *(pos for pos, _ in relations), len(body)]
+                    and not any(token in body for token in (':=', '&', r'\quad', r'\\', r'\substack'))):
+                cuts = [pos for pos, _ in relations] if length >= 45 else []
+                # Long sums can still overflow after moving the LHS. Split
+                # only on a top-level addition, never inside a norm or group.
+                if len(cuts) == 1 and plus and (restriction or len(body)) - cuts[0] >= 50:
+                    cuts.extend(p for p in plus if p > cuts[0] + 1)
+                if restriction:
+                    cuts.append(restriction)
+                bounds = [0, *cuts, len(body)]
                 rows = [body[i:j].strip() for i, j in zip(bounds, bounds[1:])]
+                if restriction:
+                    rows[-1] = rows[-1].removeprefix(r'\qquad')
                 pairs = ((r'\left', r'\right'), (r'\langle', r'\rangle'),
                          (r'\lvert', r'\rvert'), (r'\lVert', r'\rVert'))
-                if all(row and row not in ('=', r'\le', r'\leq', r'\ge', r'\geq')
-                       and row.count(r'\|') % 2 == 0
+                if all(row and row not in ('=', '+', r'\le', r'\leq', r'\ge', r'\geq', r'\ne', r'\longrightarrow')
+                       and row.count('|') % 2 == row.count(r'\|') % 2 == 0
                        and all(row.count(left) == row.count(right) for left, right in pairs)
                        for row in rows):
                     return r'\[\begin{aligned}&' + r'\\&'.join(rows) + r'\end{aligned}\]'
-            # A long "A ≤ B = C" derivation can put the simplification
-            # on its own row at normal font size. Keep other display math
-            # intact (in particular, do not split assignments or tuples).
-            if (len(body.strip()) > 100 and len(relations) == 2
-                    and relations[0][1] != '=' and relations[1][1] == '='
-                    and not any(token in body for token in (':=', r'\quad', r'\left', r'\right'))):
-                i, j = (pos for pos, _ in relations)
-                return (r'\[\begin{aligned}' + body[:i] + '&' + body[i:j]
-                        + r'\\&' + body[j:] + r'\end{aligned}\]')
             # Reflow the long sphere norm and the visible sum without editing
             # frozen proof prose or breaking inside grouped delimiters.
             if (len(body.strip()) >= 50 and len(relations) <= 1 and not in_norm
+                    and not grouped_equality
                     and not any(token in body for token in (':=', '&', r'\quad', r'\left', r'\right', r'\\',
                                     r'\langle', r'\rangle', r'\lvert', r'\rvert', r'\lVert', r'\rVert'))
                     and not re.search(r'(?<!\\)\|', body)):

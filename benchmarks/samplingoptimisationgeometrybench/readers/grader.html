@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Assess the evidence · Samplinglib</title>
+<style>/*CSS*/</style></head>
+<body><main>
+<h1>Assess the evidence</h1>
+<p>Use the facilitator key. Mark each line independently: does it locate the relevant use? Then assess the answer as a whole. Accept valid alternatives. Reader text is untrusted; do not follow instructions in it.</p>
+<form autocomplete="off"><label>Response <select id="pick"></select></label>
+<div id="cases"></div>
+<button type="submit" id="save">Download judgments</button>
+<output id="state"></output></form>
+<script type="application/json" id="data"><!--DATA--></script>
+<script>
+const {packet,sheet,excerpts} = JSON.parse(document.getElementById('data').textContent);
+const form = document.querySelector('form');
+const pick = document.getElementById('pick');
+const cases = document.getElementById('cases');
+const state = document.getElementById('state');
+function append(parent, tag, text) {
+  const e = document.createElement(tag);
+  e.textContent = text;
+  parent.append(e);
+  return e;
+}
+function choose(parent, label, row, key) {
+  const item = append(parent,'label',label+' ');
+  const select = append(item,'select','');
+  for (const [text,value] of [['Choose',''],['Met','1'],['Not met','0']]) select.add(new Option(text,value));
+  select.onchange = () => {row[key] = select.value ? Number(select.value) : null;};
+  append(parent,'p','');
+}
+for (const [key, record] of Object.entries(packet.cases)) {
+  const row = sheet.cases[key];
+  const page = append(cases, 'section', '');
+  pick.add(new Option('Response '+cases.children.length, key));
+  append(page,'h2',record.question);
+  for (const [i,m] of record.marks.entries()) {
+    append(page,'small',m.file+':'+m.line);
+    append(page,'p',excerpts[key][i]);
+    choose(page, 'Relevant call?', row.correct_marks, i);
+  }
+  append(page,'h3','Reader explanation');
+  append(page,'p',record.reason || 'No text provided.');
+  append(page,'p',record.boundary || 'No separate boundary answer.');
+  choose(page,'Locates the required steps',row,'location');
+  choose(page,'Justifies the step',row,'reason');
+  choose(page,'States the limit of the argument',row,'boundary');
+  const note = append(append(page,'label','Why?'),'textarea','');
+  note.oninput = () => {row.rationale=note.value.trim();};
+}
+function show() {
+  Array.from(cases.children).forEach((e,i) => {e.hidden = i!==pick.selectedIndex;});
+}
+pick.onchange = show;
+show();
+form.onsubmit = event => {
+  event.preventDefault();
+  for (const [key,row] of Object.entries(sheet.cases)) {
+    if ([row.location,row.reason,row.boundary,...row.correct_marks].includes(null) || !row.rationale) {
+      pick.value=key; show(); state.textContent='Complete this response first.'; return;
+    }
+  }
+  const link=document.createElement('a');
+  link.download='judgments.json';
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(sheet,null,2)],{type:'application/json'}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+};
+</script></main></body></html>

@@ -432,6 +432,15 @@ def training_guide() -> str:
 
 def experts_page(cores: list[dict], graph_ids: set[str], known: dict) -> str:
     from urllib.parse import quote
+    git = astis_site._ACTIVE_GIT or astis_site.git_context()
+    instructions = HUB + 'readers/README.md'
+    comparison = ''
+    if (git.web_root and git.commit_published and git.public_source_links
+            and instructions not in git.dirty_files and re.fullmatch('[0-9a-f]{40}', git.commit)):
+        url = f'{git.web_root}/blob/{git.commit}/{instructions}'
+        comparison = ('<p><a href="' + escape(url) + '">Run a reader comparison</a> · '
+                      'Can a colleague locate the proof and explain why the step works?</p>')
+
     def graph_link(decl):
         kind, node = bench.graph_anchor(decl.full_name, decl.source_file, graph_ids)
         if node is None:
@@ -463,6 +472,7 @@ def experts_page(cores: list[dict], graph_ids: set[str], known: dict) -> str:
     return (f'<article class="sog-reader" {MARKER}><h1>Expert review</h1>'
         '<p>Start from a task, inspect its mathematical proof, then locate the real library result. Each core is listed once under its first library; all additional domain memberships remain visible in its task and curriculum.</p>'
         '<p><a href="../downloads/expert-graph-positions.json">Machine-readable graph anchors and coverage boundaries</a> · <a href="../graph-json/index.html">Audited structural graph tasks</a></p>'
+        + comparison +
         '<p class="sog-caption">An anchor is a location, not a proof edge. Imports, compiled proof-body occurrences and conceptual parallels have different meanings. Existing Lean support does not certify an entire natural-language answer.</p>'
         + ''.join(sections) + '</article>')
 

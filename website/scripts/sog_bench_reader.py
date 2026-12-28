@@ -780,6 +780,14 @@ def premise_page(cores: list[dict]) -> str:
     rows = []
     for case in premises.admitted(cores):
         core = case['core_id']
+        connections = ''
+        if core == 'sogb-015':
+            if case['declaration'] != proof_finder.MASS_ONE:
+                raise ValueError('Premise exercise lost its shared Lean anchor')
+            anchor = 'why-' + case['declaration'].rsplit('.', 1)[-1]
+            links = ' · '.join(f'<a href="../proof-finder/{guide}.html#{anchor}">{label}</a>'
+                               for guide, label in proof_finder.MASS_GUIDES.items())
+            connections = '<p>Where is the same lemma used? ' + links + '</p>'
         variants = case['variants']
         conditions = ''.join('<li>' + prose(v['condition'], paragraph=False) + '</li>' for v in variants)
         answers = ''.join(
@@ -787,10 +795,10 @@ def premise_page(cores: list[dict]) -> str:
                  ('Follows.' if v['follows'] else 'Not guaranteed.') + '</strong>' + premise_prose(v['explanation']))
             for index, v in enumerate(variants, 1))
         rows.append(
-            f'<details class="sog-fold" name="premise" id="{core}"><summary>{escape(topics[core])}</summary>'
-            + premise_prose(case['setup']) + '<ol>' + conditions + '</ol>' + premise_prose(case['claim'])
+            f'<details class="sog-fold" name="premise"><summary>{escape(topics[core])}</summary>'
+            f'<div id="{core}">' + premise_prose(case['setup']) + '</div><ol>' + conditions + '</ol>' + premise_prose(case['claim'])
             + fold('Show a hint', premise_prose(case['rule'])) + answers
-            + f'<p>Related task: <a href="../{core}.html#natural-language">Read the proof</a> · '
+            + connections + f'<p>Related task: <a href="../{core}.html#natural-language">Read the proof</a> · '
               f'<a href="../{core}.html#lean">Inspect its Lean target</a></p></details>')
     git = astis_site.git_context()
     repo = git.web_root or 'https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib'

@@ -14,6 +14,10 @@ import sog_bench_graph_slices as slices
 
 # These are reading questions and endpoints, not a second edge list. Resolve
 # each suffix uniquely *inside* its source-bound snapshot, never across them.
+MASS_ONE = 'AutoSamplingTheory.TechnicalLemmas.Measure.Transport.isProbabilityMeasure_of_isCoupling_left'
+MASS_GUIDES = {'transport': 'Gluing two plans', 'feature-law': 'Bounding a feature mean'}
+
+
 GUIDES = {
     'transport': (
         'Optimal transport', 'Where does the Wasserstein triangle proof use total mass one?',
@@ -287,6 +291,8 @@ def pages(known, graph_ids, hub, marker, *, local_reader=False):
         labels, nodes = graph['node_labels'], graph['nodes']
         routes = paths(graph)
         a, b, c = (resolve(graph, n) for n in (start, end, contrast))
+        if key in MASS_GUIDES and nodes[b] != MASS_ONE:
+            raise ValueError('Premise exercise no longer matches the guide endpoint: ' + key)
         if b not in routes[a] or b in routes[c]:
             raise ValueError('Recheck the guide against changed evidence: ' + key)
         def title(i):
@@ -328,6 +334,9 @@ def pages(known, graph_ids, hub, marker, *, local_reader=False):
                 for other, (_, _, g) in records.items() if other != key and name in g['nodes'])
             if local_reader:
                 position = ''
+            elif key in MASS_GUIDES and i == b:
+                shared += ('<a href="../premises/index.html#sogb-015">'
+                           'Try it: what if the row sums are only bounded?</a>')
             hint = HINTS.get(name.split('.')[-1]) if i in order else None
             math = application(name, nodes[successors[i]]) if i in successors else ''
             code = inline_lean.display_source(decl.source_text)

@@ -48,6 +48,9 @@ class PremiseTests(TestCase):
         self.assertNotIn('<details open', text)
         self.assertEqual(text.count('name="premise"'), 6)
         self.assertEqual(text.count('<summary>Show a hint</summary>'), 6)
+        self.assertIn('id="sogb-015"', text)
+        for guide in ('transport', 'feature-law'):
+            self.assertIn(f'../proof-finder/{guide}.html#why-isProbabilityMeasure_of_isCoupling_left', text)
         for i in (1, 2):
             self.assertEqual(text.count(f'<summary>Check case {i}</summary><strong>'), 6)
         for c in self.cases:

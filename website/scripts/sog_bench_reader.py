@@ -14,6 +14,7 @@ import source_lineage
 import sog_bench as bench
 import sog_bench_graph_review as graph_review
 import sog_bench_premises as premises
+import sog_bench_premises_exchange as exchange
 import bench_portals
 import proof_finder
 
@@ -803,13 +804,16 @@ def premise_page(cores: list[dict]) -> str:
     git = astis_site.git_context()
     repo = git.web_root or 'https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib'
     run = escape(f'{repo}/tree/{git.commit}/runs/20261228-bench-premise-contrast', quote=True)
+    manual = escape(f'{repo}/blob/{git.commit}/benchmarks/samplingoptimisationgeometrybench/EVALUATION.md', quote=True)
     return (f'<article class="sog-reader" {MARKER}><h1>Change one assumption</h1>'
             '<p class="lede">Decide each case separately. Which step works, or what example breaks it?</p>'
             + ''.join(rows)
             + fold('What did the model have to do?',
                    '<p>Decide both cases twice, with the answer order reversed. A pair passes only with four correct decisions. '
                    'We repeat this with the same hint for both cases. A correct choice is not a proof.</p>'
-                   f'<p><a href="{run}">See the six-family trial, decisions and scoring instructions</a></p>')
+                   f'<p><a href="{run}">See the six-family trial and first decisions</a></p>'
+                   '<p><a download href="questions.jsonl">Download prompts only · JSONL</a> · '
+                   f'<a href="{manual}#does-the-proof-need-this-assumption">Score your own model offline</a></p>')
             + '<p>These are public practice questions. The Lean links cover the related tasks, not these variations.</p></article>')
 
 
@@ -956,6 +960,8 @@ def enrich_site(output: Path) -> None:
     target.mkdir(parents=True, exist_ok=True)
     bench.export(target / 'downloads', cores, graph_ids=graph_ids)
     bench.archive_bytes(target / 'downloads', target / 'pilot.zip')
+    (target/'premises').mkdir(exist_ok=True)
+    (target/'premises/questions.jsonl').write_bytes(exchange.questions(premises.admitted(cores)))
     for collection in bench_portals.configuration()['collections']:
         folder = target / collection['id']
         folder.mkdir(parents=True, exist_ok=True)
@@ -1088,6 +1094,9 @@ def validate_site(output: Path) -> list[str]:
     policy = bench.curriculum.curriculum()
     graphs = bench.curriculum.graph_items()
     guides = proof_finder.pages(known, ids, HUB, MARKER)
+    packet = output / HUB / 'premises/questions.jsonl'
+    if not packet.is_file() or packet.read_bytes() != exchange.questions(premises.admitted(cores)):
+        errors.append('Missing or stale premise questions')
     for asset in ('proof-finder.js', 'proof-finder.css'):
         path = output / 'assets' / asset
         if not path.is_file() or path.read_bytes() != (ROOT / 'website/static' / asset).read_bytes():

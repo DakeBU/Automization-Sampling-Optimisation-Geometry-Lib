@@ -7,6 +7,7 @@ from unittest import TestCase
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import sog_bench_premises as p
+import sog_bench_premises_exchange as exchange
 
 
 def fake(messages, letter):
@@ -64,6 +65,56 @@ class PremiseTests(TestCase):
             for m in p.evaluate(self.cases,self.decisions(policy))['modes'].values():
                 self.assertEqual((m['correct'],m['planned'],m['passed']),(12,24,0))
                 self.assertEqual((m['order_disagreements'],m['observed_flips']),(flips,12))
+
+    def test_external_text_scoring_matches_archived_choice_meanings(self):
+        archive = Path(__file__).resolve().parents[2]/'runs/20261228-bench-premise-contrast'
+        report = p.read(archive/'report.json')
+        lines = []
+        for path in sorted((archive/'decisions').glob('*.json')):
+            record = p.read(path)
+            token = p.bench.sha(p.bench.encoded(record['messages']))
+            letter = p.choice.select(record['messages'],['A','B'],record)
+            lines.append(exchange.graph.line(dict(id=token, reply=letter)))
+        result = exchange.score(self.cases,b''.join(reversed(lines)))
+        self.assertEqual(len(result['decisions']),48)
+        for key, item in result['decisions'].items():
+            self.assertEqual(item['status'],'valid')
+            self.assertEqual(item['correct'],report['decisions'][key]['correct'])
+            self.assertEqual(item['follows'],report['decisions'][key]['follows'])
+        for name, counts in result['modes'].items():
+            for k in ('passed','by_core','order_disagreements','observed_flips','correct','planned'):
+                self.assertEqual(counts[k],report['modes'][name][k])
+
+    def test_text_exchange_refuses_drift_and_preserves_failures(self):
+        import json
+        with TemporaryDirectory() as tmp:
+            out = Path(tmp)/'run'
+            digest = exchange.prepare(self.cases,out,'fixture','v1','no inference')
+            prompts = out/'questions.jsonl'
+            raw = prompts.read_bytes()
+            rows = [json.loads(line) for line in raw.splitlines()]
+            self.assertEqual(len(rows),48)
+            for row in rows:
+                self.assertEqual(set(row),{'id','messages'})
+                self.assertEqual(row['id'],p.bench.sha(p.bench.encoded(row['messages'])))
+            def reply(i, text):
+                return exchange.graph.line(dict(id=rows[i]['id'],reply=text))
+            data = reply(0, ' A ') + reply(1, 'A because') + reply(2, None)
+            for broken in (data+reply(0,'B'), b'{"id":"x","reply":"A"}',data+b'{}',
+                           data+b'{"reply":"A","reply":"B"}'):
+                with self.assertRaises(ValueError):
+                    exchange.score(self.cases,broken)
+            with self.assertRaisesRegex(ValueError,'hash mismatch'):
+                exchange.assess(self.cases,out,'stale',data)
+            prompts.write_bytes(raw+b' ')
+            with self.assertRaisesRegex(ValueError,'Changed run'):
+                exchange.assess(self.cases,out,digest,data)
+            prompts.write_bytes(raw)
+            m = exchange.assess(self.cases,out,digest,data)
+            self.assertEqual([sum(v[k] for v in m.values()) for k in
+                              ('planned','valid','failed','invalid','missing','passed')],[48,1,1,1,45,0])
+            with self.assertRaises(FileExistsError):
+                exchange.assess(self.cases,out,digest,b'')
 
     def test_missing_or_failed_is_never_imputed_or_retried(self):
         captures = self.decisions(lambda order,truth:order[0 if truth else 1])

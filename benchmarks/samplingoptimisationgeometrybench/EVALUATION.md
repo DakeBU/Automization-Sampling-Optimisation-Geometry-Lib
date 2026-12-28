@@ -134,6 +134,39 @@ the two answer labels. The primary measure requires all four decisions per famil
 Report order disagreement and missing records separately. This is a recognition
 diagnostic, not a substitute for assessing reasoning or running Lean.
 
+**Bring your own model.** Use Python from the corresponding repository revision.
+Choose a new run folder. Replace the example model, revision and settings with
+the exact configuration before looking at any answers. No keys are needed by
+the runner. Keep credentials and private responses out of Git.
+
+```sh
+python tools/sog_bench_premises_exchange.py --run .astis/pair-run prepare --model MODEL --revision REVISION --settings "greedy, max output 16 tokens"
+```
+
+1. Save the printed plan hash before collecting answers. The run directory contains
+   `plan.json` for the operator and `questions.jsonl` (the same 48 records as the
+   website download for this revision). Each line has an opaque `id` and `messages`.
+2. Send only `messages` to your model. Start a fresh context each time; no retrieval,
+   tools, response repair, retries or cross-question feedback. Record the first
+   raw text verbatim as a JSON string. In a separate UTF-8 file write one object per
+   line, for example `{"id":"<copy the exact id>","reply":"B"}`. Use JSON `null`
+   for a request failure. Keep the original file; do not include secrets or logs.
+3. Replace `DIGEST` with the hash from step 1. The scorer writes a new
+   `report.json` once, including a digest of the raw reply file. Retain the
+   plan, questions, replies and report together.
+
+```sh
+python tools/sog_bench_premises_exchange.py --run .astis/pair-run score --plan-sha256 DIGEST --replies .astis/pair-run/replies.jsonl
+```
+
+Only uppercase A or B after trimming surrounding whitespace is a valid answer.
+Extra prose is invalid. Unknown IDs, duplicate rows, malformed records and files
+over 4 MiB are rejected. Missing, failed and invalid decisions all count against
+the 24 planned choices per condition. Order disagreement uses only fully observed
+pairs; publish its denominator. Results are operator-reported. This text protocol
+is distinct from the restricted-token run: it admits formatting errors. Scoring
+does not authenticate the model or enforce its execution environment.
+
 For a declared graph subset, copy the exported `examples/graph-run.json`, fill
 the actual run/model/time fields and set `task_ids` **before** collecting
 answers. Unknown, duplicate or empty selections are rejected. Missing answers

@@ -337,6 +337,30 @@ class BenchTests(unittest.TestCase):
                        "\\[a=\\left|b\n  -c\\right|\\]", "\\[a \\le\n  -c\\]", r'\[a=b,\qquad \]'):
             self.assertNotIn(r'\begin{gathered}', reader.prose(nested))
 
+    def test_pl_transfer_preserves_audited_text_and_moves_only_whole_terms(self):
+        import sog_bench_lean as runtime
+        core = next(c for c in self.cores if c['id'] == 'sogb-054')
+        before = bench.encoded(core)
+        self.assertNotIn('textbook_exercise', core)
+        self.assertEqual((core['family'], core['split']), ('pl-gradient-iteration', 'public-dev'))
+        self.assertEqual(core['track_levels'], {'natural-language':'L4', 'lean':'L3'})
+        owner = core['source_file'].removesuffix('.lean').replace('/', '.')
+        self.assertNotIn(owner, runtime.local_imports(core['imports']))
+        self.assertNotIn(core['declaration'], core['lean_task'])
+        state = bench.editorial_review([core])['items'][core['id']]
+        self.assertEqual((state['editorial'], state['formal_alignment']), ('accepted','conclusion-only'))
+        for step in (1, 2, 5):
+            text = reader.prose(core['steps'][step])
+            self.assertIn(r'\begin{aligned}', text)
+            self.assertIn(r'\\&amp;', text)
+        self.assertEqual(bench.encoded(core), before)
+        prefix = r'\[longprefixlongprefixlongprefixlongprefix'
+        for tex in (r'A = \langle p,\; B\ge C\rangle\ge D', r'A\ge B=C\le D', r'A:=B=C\ge D'):
+            self.assertNotIn(r'\begin{aligned}', reader.prose(prefix + tex + r'\]'))
+        # A fraction may move as a whole; its internal comparison must not split.
+        nested = r'\frac{B\ge C}{E}'
+        self.assertIn(nested, reader.prose(prefix + 'A = ' + nested + r'\ge D\]'))
+
     def test_stopped_work_display_wraps_without_changing_the_bound_text(self):
         core = next(c for c in self.cores if c['id'] == 'sogb-035')
         before = bench.encoded(core)

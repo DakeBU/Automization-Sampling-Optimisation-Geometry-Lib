@@ -145,6 +145,16 @@ exact owned Lean answer but no aligned Lean task or graph QA. The
 proofs as well as the supplied orthogonal decomposition. Neither a general
 Riemannian connection nor a source-text/PDF redistribution is claimed.
 
+## Related question, not a complete numbered exercise: the PŁ pullback
+
+[Chewi, Optimization v1, Exercise 2.3](https://arxiv.org/pdf/2605.07006v1#page=17)
+motivates [sogb-054](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/main/benchmarks/samplingoptimisationgeometrybench/reviews/formal-27/README.md). The owned Lean declaration
+covers the lifted minimum and numerical bound. The source publication's
+separate regularity and positive-modulus obligation does not have a matching
+Lean conclusion. Keep that gap explicit: the original counterexample in this
+question is a prose argument, not a formal repair of the source or a new
+complete numbered entry.
+
 ## Admission checklist
 
 1. Pin the actual work, author(s), edition/hash, number/subparts and both page conventions; inspect the relevant page, not only a search snippet.

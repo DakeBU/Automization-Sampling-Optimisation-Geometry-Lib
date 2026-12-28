@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "name": "SamplingOptimisationGeometryBench",
-  "version": "0.40.0-dev",
+  "version": "0.41.0-dev",
   "split": "public-dev",
   "review_status": "independent-semantic-review-pending",
   "cores": [
@@ -2227,6 +2227,82 @@
       "lean_explanation": "The target is the actual triple Tendsto for three Bochner integrals on the complete Hilbert/Borel carrier. The proof uses independent integrable envelopes and eventual gradient equality. Four earlier exact private proofs are present only in the trusted reference, not the task; the target module is not imported. The LSI extension consumes this result but is not an evaluated Lean conclusion.",
       "boundary": "This is an original exercise on a proved prerequisite, not a numbered exercise or a proof of LSI, Exercise 1.7, or a closed form domain. The formal target is the triple limit; explicit intermediate bound displays, the f²=1 pitfall, and the explanation of the downstream finite-dimension hypothesis are assessed in the prose rather than separate Lean conclusions.",
       "source_note": "Sinho Chewi, Log-Concave Sampling, Aug. 20, 2026, §2.1.1, printed pp. 48–49 / PDF pp. 60–61 (https://chewisinho.github.io/main.pdf#page=60), and the Exercise 1.7 consumer (printed p. 43 / PDF p. 55). ASTIS-original question and derivation of a sufficient density step, no reproduced textbook text, figure, or PDF. Folded Lean uses the project's licensed proof. Same family as existing Exercise 1.7 items."
+    },
+    {
+      "id": "sogb-054",
+      "family": "pl-gradient-iteration",
+      "domain": "optimisation",
+      "library_domains": [
+        "optimisation"
+      ],
+      "title": "A gradient bound after reparametrization: what transfers?",
+      "difficulty": "multi-step proof and hypothesis audit",
+      "difficulty_reason": "The prose combines a variational estimate, the adjoint chain rule and a regularity counterexample (L4). The Lean task composes the first two arguments and transports the minimizer, without the counterexample (L3).",
+      "track_levels": {
+        "natural-language": "L4",
+        "lean": "L3"
+      },
+      "skills": [
+        "proof",
+        "assumption-audit",
+        "counterexample",
+        "composition"
+      ],
+      "source_file": "AutoSamplingTheory/TechnicalLemmas/Analysis/StrongConvexPLPullback.lean",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Analysis.StrongConvexPLPullback.exists_minimizer_and_pl",
+      "context": "set_option autoImplicit false\nnoncomputable section\nopen Set\nopen scoped RealInnerProductSpace\nopen AutoSamplingTheory.TechnicalLemmas.Analysis\nvariable {E F : Type*}\n  [NormedAddCommGroup E] [InnerProductSpace ℝ E] [CompleteSpace E]\n  [NormedAddCommGroup F] [InnerProductSpace ℝ F] [CompleteSpace F]\nset_option backward.isDefEq.respectTransparency false in",
+      "decoder_definitions": [
+        "Differentiable ℝ means Fréchet differentiability at every point. fderiv is the total derivative operator, zero by convention if no derivative exists. gradient represents the real derivative by the inner product.",
+        "For a continuous linear map A, A.adjoint is its Hilbert adjoint. The operator application A v and real inner product inner ℝ u v are used.",
+        "IsMinOn f univ z compares f z with f y for all y. StrongConvexOn univ α f uses the Jensen upper bound minus (α/2) t (1-t) ‖x-y‖² for convex combinations."
+      ],
+      "assumptions": [
+        "Let \\(E,F\\) be real Hilbert spaces. The everywhere Fréchet differentiable function \\(f:F\\to\\mathbb R\\) is \\(\\alpha\\)-strongly convex, \\(\\alpha>0\\), with an attained global minimum at \\(z\\). Use the convention with quadratic term \\(\\alpha\\|u-v\\|^2/2\\).",
+        "The everywhere Fréchet differentiable map \\(g:E\\to F\\) is onto. Write \\(A_x=Dg(x)\\), \\(h=f\\circ g\\). For some fixed \\(\\sigma\\ge0\\) assume \\(\\langle v,A_x A_x^* v\\rangle\\ge\\sigma\\|v\\|^2\\) for every \\(x\\in E,\\ v\\in F\\).",
+        "For the definition audit, a PŁ bound with constant \\(c\\) requires a continuously differentiable objective, \\(c>0\\), and the inequality \\(\\|\\nabla h(x)\\|^2\\ge 2c(h(x)-\\min h)\\) everywhere."
+      ],
+      "question": "Lift \\(z\\) to a minimizer \\(x_\\star\\) of \\(h\\) and prove the numerical bound with \\(c=\\alpha\\sigma\\). In dimensions \\(d>n\\), which \\(d\\times n\\) matrix enters the Gram bound, and why need it not control all parameter directions? Does the numerical conclusion establish the stated PŁ definition? Address \\(\\sigma=0\\) and give a counterexample to automatic continuous differentiability even for \\(\\sigma>0\\). Hint: try \\(f(y)=y^2/2\\) and \\(g(x)=1+x+x^2\\sin(1/x)/6\\) off zero, with \\(g(0)=1\\).",
+      "steps": [
+        "Choose \\(x_\\star\\) with \\(g(x_\\star)=z\\). For every \\(x\\), \\(h(x_\\star)=f(z)\\le f(g(x))=h(x)\\). Only a preimage of this particular minimizer was needed.",
+        "Put \\(y=g(x)\\), \\(p=\\nabla f(y)\\), \\(r=\\|y-z\\|\\). Apply strong convexity on the segment from \\(y\\) to \\(z\\), subtract \\(f(y)\\), divide by the positive segment parameter and pass to zero from above. This gives \\(f(z)\\ge f(y)+\\langle p,z-y\\rangle+\\alpha r^2/2\\). Thus \\[f(y)-f(z)\\le \\|p\\|r-\\tfrac{\\alpha}{2}r^2=\\tfrac{\\|p\\|^2-(\\|p\\|-\\alpha r)^2}{2\\alpha}\\le\\tfrac{\\|p\\|^2}{2\\alpha}.\\]",
+        "For each \\(u\\in E\\) the chain rule gives \\(Dh(x)[u]=\\langle p,A_xu\\rangle=\\langle A_x^*p,u\\rangle\\). Hence \\(\\nabla h(x)=A_x^*p\\), and since \\(\\sigma\\ge0\\), \\[\\|\\nabla h(x)\\|^2=\\langle p,A_x A_x^*p\\rangle\\ge\\sigma\\|p\\|^2\\ge 2\\alpha\\sigma(h(x)-h(x_\\star)).\\]",
+        "For \\(E=\\mathbb R^d,F=\\mathbb R^n\\), the book uses \\(J=A_x^\\top\\in\\mathbb R^{d\\times n}\\). Thus \\(J^\\top J=A_x A_x^\\top\\) acts on the output space. Projection onto the first \\(n\\) coordinates gives \\(J^\\top J=I_n\\) but kills every remaining coordinate. The composite can have many minimizers.",
+        "At \\(\\sigma=0\\) the bound only says a square is nonnegative. This coefficient does not meet the definition, even if another positive one might work. At \\(\\sigma>0\\) the coefficient is positive, but continuous differentiability of \\(h\\) still needs justification. For example, \\(C^1\\) regularity of both maps suffices.",
+        "For the hinted real example, \\(f\\) has modulus one and minimum at zero. The difference quotient at zero gives \\(g'(0)=1\\). Elsewhere \\[g'(x)=1+\\tfrac16(2x\\sin(1/x)-\\cos(1/x))\\ge\\tfrac12,\\] since \\(|x\\sin(1/x)|\\le1\\). Thus \\(\\sigma=1/4\\) works. The mean value theorem gives \\(g(x)\\ge 1+x/2\\) for positive \\(x\\) and \\(g(x)\\le1+x/2\\) for negative \\(x\\); continuity gives surjectivity.",
+        "Yet at \\(x_k=1/(2\\pi k)\\), \\(k=1,2,\\ldots\\), we have \\(h'(x_k)=g(x_k)g'(x_k)\\to 5/6\\), while \\(h'(0)=1\\). The numerical estimate holds but this \\(h\\) fails the definition's regularity condition."
+      ],
+      "rubric": [
+        {
+          "points": 1,
+          "criterion": "Lifts the given minimizer and justifies the numerical gap bound for the outer function, or uses an equivalent valid argument that controls the composite gap."
+        },
+        {
+          "points": 1,
+          "criterion": "Proves the composite estimate with the actual gradient and the stated coefficient, using the adjoint coercivity in the correct space or an equivalent argument."
+        },
+        {
+          "points": 1,
+          "criterion": "Gets the matrix shapes and direction right, explains the null directions, and distinguishes the zero coefficient from a positive modulus."
+        },
+        {
+          "points": 1,
+          "criterion": "Distinguishes differentiability from continuous differentiability with any correct positive-modulus counterexample, verifying all the hypotheses including surjectivity and showing failure of continuity of the composite derivative."
+        }
+      ],
+      "dependencies": {
+        "astis": [
+          "AutoSamplingTheory.TechnicalLemmas.Analysis.StrongConvexFirstOrder.firstOrder_lower_bound_of_strongConvexOn"
+        ],
+        "mathlib": [
+          "HasFDerivAt.comp",
+          "ContinuousLinearMap.adjoint_inner_left",
+          "hasGradientAt_iff_hasFDerivAt",
+          "real_inner_le_norm"
+        ]
+      },
+      "lean_explanation": "The preimage witness yields the first two claims. The first-order model and a nonnegative square give hbase. In hchain the derivative of the composite is identified with the functional represented by the adjoint vector. This is genuine differentiability, not a consequence of the total gradient convention. The last step multiplies by the nonnegative lower bound and rewrites the squared norm.",
+      "boundary": "The Lean target is the lifted minimizer and the numerical inequality in real Hilbert spaces. The Euclidean matrix interpretation, kernel example, definition audit and discontinuous-derivative counterexample are prose only. No convergence rate or full numbered exercise certification.",
+      "source_note": "Original assumption audit based on Sinho Chewi, Lectures on Optimization, arXiv:2605.07006v1, Section 2 p. 12, Definition 2.5 p. 14 and Exercise 2.3 p. 17 (https://arxiv.org/pdf/2605.07006v1#page=17). We use differentiability in place of the section's twice continuously differentiable outer objective and explicitly restrict to nonnegative sigma. The counterexample and definition questions are our additions, not copied textbook content. The reference is the project's licensed Lean proof."
     }
   ]
 }

@@ -90,7 +90,7 @@
       : path.length === 1 ? "Same declaration. No edge is needed."
       : "One shortest route in this selection · " + (path.length - 1)
         + (path.length === 2 ? " reference" : " references") + " · read down";
-    if (save) {
+    if (save && location.protocol !== "file:") {
       const location = new URL(window.location.href);
       location.search = example ? "" : new URLSearchParams({from: start.value, ingredient: end.value});
       location.hash = "";

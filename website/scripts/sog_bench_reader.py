@@ -752,14 +752,18 @@ def evaluation_guide() -> str:
     score = 'python tools/sog_bench_prose.py score --packet .astis/sog-bench/runs/my-run --adjudication completed.json --output .astis/sog-bench/runs/my-run-score.json'
     return (f'<article class="sog-reader" {MARKER}><p><a href="../index.html">Bench</a></p><h1>Run and assess answers</h1>'
         '<p class="lede">Keep the question, first answer and judgment traceable.</p>'
-        '<p>Offline human-attested prose scoring is available. The website does not execute model requests or submitted Lean. No model performance has been measured.</p>'
+        '<p>Assess natural-language answers offline. This website does not run model requests or submitted Lean. Public pilots are not a leaderboard.</p>'
         '<ol><li><strong>Choose first.</strong> Select core IDs, model/version, retrieval policy and tools before collecting answers. Give the model only the prompt-only records.</li>'
         '<li><strong>Freeze the run.</strong> Save raw first responses and metadata. The recorder binds prompts, references, rubric and answers by SHA-256; missing answers stay in the denominator.</li>'
         '<li><strong>Have a human assess it.</strong> Fill each frozen rubric criterion with 0/1 and a reason. The report records those judgments, not automatically verified mathematics or authenticated grader identity.</li></ol>'
+        + fold('Open a local grading worksheet',
+            '<p>After preparing the packet, generate a blank worksheet with the matching checkout:</p>'
+            '<pre><code>python tools/sog_bench_desk.py --packet .astis/sog-bench/runs/my-run --output .astis/my-desk</code></pre>'
+            '<p>Open .astis/my-desk/index.html locally. Read one answer at a time, expand the reference proof and give four decisions with reasons. Download completed.json for the scoring command below. Keep the folder private: it includes responses and solutions.</p>')
         + fold('Commands and input formats',
             '<p>Before collecting answers, seal the selected prompts and run conditions (Python 3.11+):</p><pre><code>' + escape(plan) + '</code></pre>'
             '<p>Keep its digest separately and attach it to the answer archive as described in the full protocol. For an exploratory run without a plan:</p><pre><code>' + escape(prepare) + '</code></pre>'
-            '<p>Copy the generated adjudication-template.json to completed.json. An actual human supplies grader identity, timestamp and all four criterion judgments per nonempty answer.</p>'
+            '<p>Use the worksheet download or fill a copy of adjudication-template.json named completed.json. Only a human can supply the judgments.</p>'
             '<pre><code>' + escape(score) + '</code></pre>'
             '<p>For double grading, retain both independent worksheets and have a third human resolve only disagreements. Reports distinguish selected cores, equal-weight families and provisional levels.</p>'
             '<p><a href="../downloads/examples/prose-run.json" download>Run-metadata template</a> · <a href="../downloads/EVALUATION.md">Complete recording and scoring instructions</a></p>')

@@ -13,6 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 sys.path[:0] = [str(ROOT/'tools'), str(ROOT/'website/scripts')]
 import sog_bench as bench
 import sog_bench_prose as prose
+import sog_bench_desk as desk
 
 
 class ProseRunTests(unittest.TestCase):
@@ -59,6 +60,48 @@ class ProseRunTests(unittest.TestCase):
             self.assertFalse(report['judgments_automatically_verified'])
             self.assertFalse(report['unseen_generalization_claim'])
             self.assertIsNone(report['registered_plan_sha256'])
+
+    def test_offline_desk_rebuilds_blank_worksheet_and_escapes_the_first_answer(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            packet, out = root/'packet', root/'local'
+            text = r'</pre><script>bad()</script>\(\href{remote}{link}\)'
+            prose.prepare(self.cores, self.responses(text), self.metadata(), packet)
+            blank = json.loads((packet/'adjudication-template.json').read_bytes())
+            # The unsealed, possibly edited template is not a source of grades.
+            (packet/'adjudication-template.json').write_bytes(bench.encoded(self.judgment(packet)))
+            with patch.object(bench, 'materialize', return_value=self.cores):
+                desk.build(packet, out)
+                with self.assertRaises(FileExistsError):
+                    desk.build(packet, out)
+            html = (out/'index.html').read_text(encoding='utf-8')
+            self.assertIn('&lt;script&gt;bad()', html)
+            self.assertNotIn(text, html)
+            self.assertIn('Missing or empty', html)
+            self.assertEqual(html.count('<fieldset>'), 4)
+            self.assertTrue((out/'mathjax/LICENSE').is_file())
+            projected = json.loads(html.split('id="worksheet">')[1].split('</script>')[0])
+            self.assertEqual(projected['sheet'], blank)
+            self.assertNotIn(self.metadata()['model'], html)
+
+    def test_desk_refuses_stale_or_locally_resealed_references(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            packet, out = root/'packet', root/'local'
+            prose.prepare(self.cores, self.responses(), self.metadata(), packet)
+            path = packet/'rubric-packet.json'
+            altered = json.loads(path.read_bytes())
+            altered['reference_cores'][0]['steps'][0] = 'A different argument.'
+            path.write_bytes(bench.encoded(altered))
+            with self.assertRaisesRegex(ValueError, 'sealed run input'):
+                desk.build(packet, out)
+            manifest = json.loads((packet/'manifest.json').read_bytes())
+            manifest['files'][path.name] = bench.sha(path.read_bytes())
+            (packet/'manifest.json').write_bytes(bench.encoded(manifest))
+            with patch.object(bench, 'materialize', return_value=self.cores):
+                with self.assertRaisesRegex(ValueError, 'Archived reference'):
+                    desk.build(packet, out)
+            self.assertFalse(out.exists())
 
     def test_pre_response_plan_cli_seals_ordered_prompts_and_keeps_misses(self):
         with tempfile.TemporaryDirectory() as tmp:

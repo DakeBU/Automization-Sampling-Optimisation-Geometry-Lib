@@ -22,6 +22,11 @@ optimisation, and geometry; apply the shared [Samplinglib reader standard](contr
 - Preserve complete reviewed assumptions, statements, formula proofs, adjacent
   folded exact Lean, source, test and graph links in the task/reader drill-down.
   Never shorten gold answers or alter review/status data for cosmetic reasons.
+- Check expanded proofs at phone and desktop widths with MathJax loaded. Wrap
+  whole terms at top-level relations before considering horizontal scrolling.
+  Keep grouping, quantifier order, indices, signs and restrictions intact;
+  preserve a scrollable fallback for indivisible expressions. Test the
+  rendered token sequence against the reviewed mathematics, not just screenshots.
 - Navigation SVGs are original schematic illustrations, not proof certificates.
   Actual formal structure, source-proof overlays and conceptual mechanisms keep
   their distinct evidence meanings in the real graph views.

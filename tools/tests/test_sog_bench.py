@@ -1,7 +1,9 @@
 """Paired identities, exact reference extraction, no-answer exports and reader contracts."""
 from copy import deepcopy
+from html import unescape
 import json
 from pathlib import Path
+import re
 import sys
 import tempfile
 from types import SimpleNamespace
@@ -336,6 +338,26 @@ class BenchTests(unittest.TestCase):
                        r'\[f(a,\qquad b)=c\]', "\\[a=(b\n  -c)\\]", "\\[a=\\|b\n  -c\\|\\]",
                        "\\[a=\\left|b\n  -c\\right|\\]", "\\[a \\le\n  -c\\]", r'\[a=b,\qquad \]'):
             self.assertNotIn(r'\begin{gathered}', reader.prose(nested))
+
+    def test_display_rows_preserve_all_reviewed_math_in_order(self):
+        def tokens(tex):
+            # Ignore layout commands only. Keep every symbol, operator, number
+            # and group in order, including indices and the contents of cases.
+            tex = re.sub(r'\\(?:begin|end)\{(?:aligned|gathered)\}|\\\\|&|\\q{1,2}uad\b|\\;', '', tex)
+            return re.findall(r'\\[A-Za-z]+|\\.|[^\s]', tex)
+
+        for core in self.cores:
+            for field in [core['question'], *core['assumptions'], *core['steps']]:
+                for tex in re.findall(r'\\\[(.*?)\\\]', field, re.S):
+                    rendered = unescape(reader.prose(r'\[' + tex + r'\]', paragraph=False))
+                    self.assertEqual(tokens(tex), tokens(rendered[2:-2]), (core['id'], tex))
+        for tex, boundary in (
+            (r'(\forall B\text{ measurable})\;(K(x,B)=L(x,B)\text{ for }\mu\text{-a.e. }x)', r')\\('),
+            (r'V(ax+by)\le aV(x)+bV(y)-\tfrac k2 ab\|x-y\|^2.', r'\\&\le'),
+            (r'f(0)+g(y-0)=-y\le0=f(y)\qquad(y\in C),', r'\\&(y\in C)'),
+            (r'F(h)=\frac{\beta}{8}\sum_{k=0}^D(w_k-w_{k+1})^2\le\frac{\beta}{2}\|h\|^2.', r'\\&=\frac'),
+        ):
+            self.assertIn(boundary, unescape(reader.prose(r'\[' + tex + r'\]')))
 
     def test_pl_transfer_preserves_audited_text_and_moves_only_whole_terms(self):
         import sog_bench_lean as runtime

@@ -18,6 +18,30 @@ import proof_finder
 
 
 class BenchReaderHierarchyTests(unittest.TestCase):
+    def test_mathematical_handoffs_belong_to_exact_guided_calls(self):
+        # A different edge from the same consumer cannot inherit this explanation.
+        with self.assertRaises(ValueError):
+            proof_finder.application('wassersteinDistance_lt_add_of_lt', 'l2_edge_triangle')
+        with self.assertRaises(ValueError):
+            proof_finder.application('unknown', 'heatBath_eq_cond')
+        used = set()
+        for key, _, snapshot in proof_finder.slices.configured():
+            if key not in proof_finder.GUIDES:
+                continue
+            g = json.loads(snapshot.read_text(encoding='utf-8'))['graph']
+            a, b = [proof_finder.resolve(g, name) for name in proof_finder.GUIDES[key][2:4]]
+            path = proof_finder.paths(g)[a][b]
+            for i, j in zip(path, path[1:]):
+                src, dst = g['nodes'][i], g['nodes'][j]
+                self.assertIn([src, dst], g['edges'])
+                note = proof_finder.application(src, dst)
+                anchor = 'why-' + dst.split('.')[-1]
+                self.assertTrue(note.startswith(f'<details data-premise id="{anchor}">'))
+                self.assertIn(f'href="#{anchor}"', note)
+                self.assertEqual((note.count(r'\['), note.count(r'\]')), (1, 1))
+                used.add(src.split('.')[-1])
+        self.assertEqual(used, set(proof_finder.APPLICATIONS))
+
     def test_finder_excerpts_are_literal_proof_mentions_only(self):
         text = ("theorem demo (x : Nat := 1) : Foo.use x := by\n"
                 "  -- Foo.use in a comment\n"

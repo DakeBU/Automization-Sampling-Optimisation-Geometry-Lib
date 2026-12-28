@@ -38,10 +38,10 @@ GUIDES = {
         'The flow proof uses a first-order lower bound. Its slope comes from a limit along '
         'a chosen curve. A midpoint estimate at a minimizer answers a different question.'),
     'lower-bounds': (
-        'Lower bounds', 'Where does an upper bound enter a sharpness example?',
+        'Lower bounds', 'Does the sharpness example actually use the upper bound?',
         'quadratic_gap_lower_bound', 'gradient_step_endpoint_bound', 'quadratic_eigenmode',
-        'Trace the fixed-step witness back to the step that balances the two endpoints. '
-        'The exact quadratic iterate is a different branch. This is not an oracle lower bound.'),
+        'The reference path reaches an upper bound, but the example takes a different '
+        'part of the result. Follow the projections below. This is not an oracle lower bound.'),
     'feature-law': (
         'Geometry', 'Which part of sphere stability needs a coupling?',
         'quadratic_feature_law_gradient_angular_transport_control',
@@ -73,6 +73,135 @@ HINTS = {
     'quadratic_feature_law_gradient_angular_transport_control': 'Separate changing the feature law from moving the evaluation point on the sphere.',
     'bounded_bochner_mean_quadratic_transport_control': 'Write the difference of feature means as one integral under a coupling, then control it by the quadratic cost.',
 }
+
+
+# Annotations on specific calls, not a source of paths. Each tuple names the
+# expected ingredient and explains the instantiation, calculation and limit.
+# Hide the whole annotation on other routes, even if they share a node.
+APPLICATIONS = {
+    'wassersteinDistance_lt_add_of_lt': (
+        'exists_gluing_of_isCoupling', 'What lets us glue the plans?',
+        r'On the nonempty standard Borel space \(E\), the three laws are probabilities. '
+        r'The two strict cost thresholds supply couplings. Read their middle marginals:',
+        r'(\pi_2)_\#\gamma_{12}=\mu_2=(\pi_1)_\#\gamma_{23}.',
+        r'This agreement gives a joint law with both prescribed pair marginals. '
+        r'The thresholds need not be attained; the proof never asks for optimal plans.'),
+    'exists_gluing_of_isCoupling': (
+        'isProbabilityMeasure_of_isCoupling_left', 'Why are both plans probability laws?',
+        r'Each of the two local instances uses the first marginal. For \(i=1,2\), '
+        r'the first projection pulls the whole space back to the whole product:',
+        r'\gamma_{i,i+1}(E\times E)=\mu_i(E)=1.',
+        r'The second plan uses \(\mu_2\), not \(\mu_3\). Mass one alone does not '
+        r'identify the middle marginal, which gluing also needs.'),
+    'randomScan_apply_singleton': (
+        'heatBath_eq_cond', 'Why can we divide by the fibre mass?',
+        r'Fix a coordinate \(i\) on the Boolean cube. The fibre '
+        r'\(F_i(x)=\{z:z_{-i}=x_{-i}\}\) contains the starting atom. By monotonicity,',
+        r'\mu(F_i(x))\ge\mu(\{x\})>0.',
+        r'This is the nonzero denominator required for event conditioning. '
+        r'A zero-mass starting atom would not imply a zero-mass fibre.'),
+    'heatBath_eq_cond': (
+        'heatBathSnd_apply', 'Which coordinates are held fixed?',
+        r'Reorder the coordinates as \((a,b)=(x_{-i},x_i)\). Write \(\nu\) for the '
+        r'reordered finite law and \(K(a,\cdot)\) for its chosen conditional law of the second block.',
+        r'P((a,b),\cdot)=\delta_a\otimes K(a,\cdot).',
+        r'The Dirac mass freezes the first block. Identifying this product with ordinary '
+        r'conditioning after undoing the reordering uses positive fibre mass separately. '
+        r'The product formula itself does not justify dividing by zero.'),
+    'variance_le_of_compact_logSobolev': (
+        'logSobolev_of_compact_smooth_tests', 'Why is the original test class too small?',
+        r'For smooth compactly supported \(f\), centre it as \(g=f-\int f\,d\mu\). '
+        r'For sufficiently small nonzero \(\varepsilon\), boundedness of \(g\) gives '
+        r'a positive radicand. Under the probability law \(\mu\),',
+        r'u=\sqrt{1+\varepsilon g},\quad \int u^2\,d\mu=1.',
+        r'Outside the support of \(f\), this test is a positive constant. The extension '
+        r'uses smoothness, \(u,\nabla u\in L^2(\mu)\) and \(u^2\log(u^2)\in L^1(\mu)\), '
+        r'not mass one as a substitute for these checks.'),
+    'logSobolev_of_compact_smooth_tests': (
+        'cutoff_integral_limits', 'What makes the limit legitimate?',
+        r'Write \(u_n=\chi_{n+1}u\) with smooth compact cutoffs in finite dimension. '
+        r'The square, the unnormalised entropy and the squared gradient have separate '
+        r'integrable majorants. With cutoff derivative bound \(K/(n+1)\), these are',
+        r'\begin{gathered}u^2,\qquad |u^2\log(u^2)|+u^2,\\'
+        r'2\|\nabla u\|^2+2K^2u^2.\end{gathered}',
+        r'The gradient eventually agrees pointwise because the cutoff is locally one. '
+        r'The three integral limits use domination; the mass correction uses continuity '
+        r'of \(s\log s\) at zero with value zero.'),
+    'value_le': (
+        'firstOrder_lower_bound_of_strongConvexOn', 'How is the objective gap used?',
+        r'For \(0\le u<t\le T\) put \(x=X(u)\), take the comparison point \(z\) '
+        r'to be the minimizer, and set \(D(u)=\|x-z\|^2\). Differentiability supplies '
+        r'the gradient. Strong convexity and the given right flow derivative give',
+        r"\begin{aligned}D'_+(u)&=-2\langle\nabla f(x),x-z\rangle\\"
+        r'&\le -\alpha D(u)-2(f(x)-f(z)).\end{aligned}',
+        r'The proof separately shows that \(f(X(u))\ge f(X(t))\), so the later gap '
+        r'gives an upper bound after multiplication by \(-2\). It does not construct the flow.'),
+    'firstOrder_lower_bound_of_strongConvexOn': (
+        'firstOrder_geodesicConvexity', 'Which derivative enters the chord estimate?',
+        r'The selected curve is \(p(s)=x+s(y-x)\). Write \(\phi=f\circ p\). '
+        r'The gradient at \(x\) gives the derivative at zero; the chord bound applies for \(0<s\le1\).',
+        r'\lim_{s\downarrow0}\frac{\phi(s)-\phi(0)}s'
+        r'=\langle\nabla f(x),y-x\rangle.',
+        r'The chord correction after division is \(\alpha(1-s)\|y-x\|^2/2\), '
+        r'which tends to \(\alpha\|y-x\|^2/2\). Merely writing a totalized gradient '
+        r'would not supply the derivative.'),
+    'quadratic_gap_lower_bound': (
+        'exists_quadratic_worst_case', 'Which part of the witness supplies the gap?',
+        r'Fix \(\beta>0\) and a horizon \(N\). Set \(\mu=\beta/(2(N+1))\). '
+        r'Use the witness with both curvature endpoints equal to \(\mu\), '
+        r'but step \(1/\beta\). Start at one. Use the exact formula for iterate \(N\):',
+        r'|x_N|=(1-\mu/\beta)^N\ge 1/2.',
+        r'The last bound follows from Bernoulli’s inequality. Hence the quadratic gap '
+        r'\(\mu |x_N|^2/2\) is at least \(\beta/(16(N+1))\). This uses the exact '
+        r'iterate identity, not the balanced-step comparison in the same witness.'),
+    'exists_quadratic_worst_case': (
+        'optimal_gradient_step', 'Which half of the theorem is used?',
+        r'Now read the general witness with \(0<\alpha\le\beta\). Its endpoint quadratic '
+        r'satisfies the smoothness and two curvature bounds. The second projection '
+        r'of the step theorem gives, for every real \(h\),',
+        r'\frac{\beta-\alpha}{\alpha+\beta}\le'
+        r'\max\{|1-h\alpha|,|1-h\beta|\}.',
+        r'This compares scalar factors. The proof of the exact iterate uses the quadratic '
+        r'eigenmode separately. A graph edge does not mean both projections are used.'),
+    'optimal_gradient_step': (
+        'gradient_step_endpoint_bound', 'Where does the one-step upper bound enter?',
+        r'The first projection uses the endpoint bound for a \(C^2\) function with '
+        r'lower curvature \(\alpha\) and upper quadratic model \(\beta\), where '
+        r'\(0\le\alpha\le\beta\) and \(\beta>0\). Put \(h_*=2/(\alpha+\beta)>0\).',
+        r'1-h_*\alpha=-(1-h_*\beta)=\frac{\beta-\alpha}{\alpha+\beta}.',
+        r'The maximum absolute multiplier is therefore the displayed ratio. This '
+        r'proves the upper estimate in the first projection. The scalar inequality '
+        r'used one step above is proved separately.'),
+    'quadratic_feature_law_gradient_angular_transport_control': (
+        'bounded_bochner_mean_quadratic_transport_control', 'How does the angle control the feature?',
+        r'Restrict \(F\) to the unit sphere as \(K\). The derivative bound \(M_1\) '
+        r'on the unit ball controls chords. For the angle \(c(w,u)=\arccos\langle w,u\rangle\),',
+        r'\begin{aligned}\|K(w)-K(u)\|&\le M_1\|w-u\|\\&\le M_1c(w,u).\end{aligned}',
+        r'The mean estimate uses strong measurability and boundedness of \(K\), '
+        r'measurability of \(c\), \(0\le c\le\pi\) and two probability laws. '
+        r'It controls the change of law, not the tangent projection.'),
+    'bounded_bochner_mean_quadratic_transport_control': (
+        'isProbabilityMeasure_of_isCoupling_left', 'Why can we integrate the squared cost?',
+        r'For a coupling \(\gamma\) of the two probability laws, its first marginal '
+        r'gives mass one. With measurable \(0\le c\le C\),',
+        r'\int c^2\,d\gamma\le C^2\int 1\,d\gamma=C^2.',
+        r'In the positive Lipschitz constant case this lets the proof convert a real '
+        r'integral into a nonnegative extended integral before taking the infimum. '
+        r'For zero Lipschitz constant it uses the product coupling without dividing.'),
+}
+
+
+def application(consumer, ingredient):
+    """Check an already selected step. No annotation can manufacture a hop."""
+    note = APPLICATIONS.get(consumer.rsplit('.', 1)[-1])
+    if not note or note[0] != ingredient.rsplit('.', 1)[-1]:
+        raise ValueError('Recheck the mathematical explanation: ' + consumer + ' → ' + ingredient)
+    _, title, setup, formula, limit = note
+    anchor = 'why-' + escape(note[0])
+    return (f'<details data-premise id="{anchor}"><summary>' + escape(title) + '</summary>'
+            '<p>' + escape(setup) + r'</p>\[' + escape(formula) + r'\]'
+            '<p>' + escape(limit) + '</p>'
+            f'<a class="pf-permalink" href="#{anchor}">Link to this step</a></details>')
 
 
 def paths(graph):
@@ -195,6 +324,7 @@ def pages(known, graph_ids, hub, marker):
                 + escape(GUIDES[other][0]) + '</a>'
                 for other, (_, _, g) in records.items() if other != key and name in g['nodes'])
             hint = HINTS.get(name.split('.')[-1]) if i in order else None
+            math = application(name, nodes[successors[i]]) if i in successors else ''
             code = inline_lean.display_source(decl.source_text)
             # Only registered direct dependencies qualify. A name in source
             # cannot add a hop, and an implicit use may have no visible match.
@@ -202,7 +332,7 @@ def pages(known, graph_ids, hub, marker):
                 reference(code, decl.source_line, source, nodes[j], j, successors.get(i) == j)
                 for j, path in routes[i].items() if len(path) == 2)
             return (f'<li data-node="{i}"><strong>{title(i)}</strong>'
-                    + (f'<p data-hint>{escape(hint)}</p>' if hint else '') +
+                    + (f'<p data-hint>{escape(hint)}</p>' if hint else '') + math +
                     f'<div class="pf-actions">{position}<a href="{escape(source)}">Source</a>{shared}</div>'
                     + references +
                     f'<details data-full><summary>Lean statement and proof</summary><code>{escape(name)}</code>'
@@ -236,6 +366,8 @@ def pages(known, graph_ids, hub, marker):
             'This selection omits other constants. It cannot establish necessity or independence.</p>'
             f'<details class="sog-fold"><summary>Evidence and related Bench tasks</summary>'
             f'<p><a href="../downloads/{artifact}">Compiler snapshot</a> · {tasks}</p>'
+            '<p>The folded calculations explain the example, not every use of a lemma. '
+            'A reference to a theorem with several conclusions may use just one of them.</p>'
             '<p>Highlighted names are literal matches inside the displayed proof, not compiler '
             'source spans. Only the snapshot supplies edges. An implicit reference may have no highlight.</p>'
             '<p>Bench questions can use smaller selections. Their prompts do not include this guide. '

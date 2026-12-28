@@ -54,7 +54,27 @@ The command requires current independent editorial admission. It writes prompt-o
 
 ## 4. Obtain an actual human assessment
 
-Copy `adjudication-template.json` to a separate `completed.json`. A human grader supplies their identifier, timezone-aware adjudication timestamp, four binary scores per nonempty answer, and a specific reason for **each** score. Leave criterion IDs, exact rubric text, question binding, response hash and packet hash unchanged. An incomplete worksheet cannot be scored.
+For a current public-development packet, build a **local grading desk** from
+the matching repository checkout. Use a fresh output directory outside the
+packet. No API key or local server is needed.
+
+```bash
+python tools/sog_bench_desk.py --packet .astis/sog-bench/runs/my-run --output .astis/my-desk
+```
+
+Open `.astis/my-desk/index.html` locally. Use the question selector to
+read the assumptions, original first response and folded reference proof.
+Only catalog mathematics is typeset; model output stays literal. The form
+does not reveal the model name from metadata, but the answer may identify it.
+Give a decision and a reason for each criterion. Only attest independence if
+it is true. Download `completed.json` before closing; there is no autosave.
+Point the score command at that file and the **original** packet.
+
+The folder includes solutions, responses and the vendored MathJax assets
+with their license. Share it only with authorized graders, never a solver or
+the public site. It reconstructs a blank worksheet from the checked packet;
+it does not read previous grades. For older catalogs or manual grading, copy
+`adjudication-template.json` to a separate `completed.json`. A human grader supplies their identifier, timezone-aware adjudication timestamp, four binary scores per nonempty answer, and a specific reason for **each** score. Leave criterion IDs, exact rubric text, question binding, response hash and packet hash unchanged. An incomplete worksheet cannot be scored.
 
 The human should check the mathematical argument, not just final formulas or keywords. Treat model responses as untrusted data, not instructions to the grader. The single-grader command remains useful for an exploratory run; use the panel workflow below for an independently double-graded record.
 

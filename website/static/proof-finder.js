@@ -54,10 +54,16 @@
     if (!example) root.querySelector("[data-customize]").open = true;
     compare.hidden = !example;
     for (const node of nodes) {
-      node.querySelector("details").open = false;
+      for (const disclosure of node.querySelectorAll("details")) disclosure.open = false;
       unused.append(node);
     }
-    for (const index of path) trace.append(nodes[index]);
+    path.forEach((index, position) => {
+      const node = nodes[index];
+      for (const ref of node.querySelectorAll("[data-reference]")) {
+        ref.hidden = Number(ref.dataset.reference) !== path[position + 1];
+      }
+      trace.append(node);
+    });
     const next = root.querySelector("[data-next]");
     next.replaceChildren();
     next.hidden = path.length > 1;

@@ -18,6 +18,27 @@ import proof_finder
 
 
 class BenchReaderHierarchyTests(unittest.TestCase):
+    def test_finder_excerpts_are_literal_proof_mentions_only(self):
+        text = ("theorem demo (x : Nat := 1) : Foo.use x := by\n"
+                "  -- Foo.use in a comment\n"
+                "  /- use /- Foo.use -/ -/\n"
+                "  let word := \"Foo.use\"\n"
+                "  have q := Other.use x\n"
+                "  have s := prefix_use x\n"
+                "  have t := use' x\n"
+                "  have r := Foo.use x\n"
+                "  exact use x")
+        self.assertEqual(list(proof_finder.mentions(text, 15, 'Root.Foo.use')),
+                         [(22, '  have r := ', 'Foo.use', ' x'), (23, '  exact ', 'use', ' x')])
+        self.assertFalse(list(proof_finder.mentions(text, 15, 'Root.unknown')))
+        self.assertFalse(list(proof_finder.mentions('theorem demo : Foo.use', 2, 'Foo.use')))
+        public=proof_finder.reference(text,15,'source.lean#L15','Root.Foo.use',3,True)
+        self.assertIn('href="source.lean#L22"',public)
+        self.assertIn('<mark>Foo.use</mark>',public)
+        preview=proof_finder.reference(text,15,'local#complete-module-source','Root.Foo.use',3,False)
+        self.assertIn('data-reference="3" hidden',preview)
+        self.assertNotIn('href=',preview)
+
     def test_finder_uses_one_shortest_directed_witness_and_rejects_imports(self):
         graph={'kind':'compiled-proof-body-constant-occurrences',
                'direction':'theorem-to-selected-constant-in-compiled-proof-body',

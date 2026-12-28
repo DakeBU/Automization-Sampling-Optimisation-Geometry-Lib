@@ -13,6 +13,7 @@ import astis_site
 import source_lineage
 import sog_bench as bench
 import sog_bench_graph_review as graph_review
+import sog_bench_premises as premises
 import bench_portals
 import proof_finder
 
@@ -405,7 +406,7 @@ def local_navigation(tail: str) -> str:
     prefix = '../' * tail.count('/')
     links = [('index.html', 'Overview'), ('curriculum/index.html', 'Browse tasks'),
              ('training/index.html', 'Train'), ('evaluation/index.html', 'Evaluate'),
-             ('experts/index.html', 'Expert review')]
+             ('premises/index.html', 'Change one assumption'), ('experts/index.html', 'Expert review')]
     return '<nav class="sog-local-nav" aria-label="Bench workflow"><a href="'+prefix+'index.html">Bench overview</a><a href="'+prefix+'proof-finder/index.html">Find a proof</a><details class="sog-tools"><summary>Tools</summary>' + ''.join(
         '<a href="' + prefix + path + '"' + (' aria-current="page"' if tail == path else '') + '>' + label + '</a>'
         for path, label in links) + '</details></nav>'
@@ -742,6 +743,58 @@ def graph_page(item: dict, graph_ids: set[str] | None = None) -> str:
         + '<p>No model score, theorem-equivalence certificate or calibrated difficulty is asserted.</p></article>')
 
 
+def premise_prose(text: str) -> str:
+    # Only change line breaks on the reading surface, never the test prompts.
+    for rows in (
+        (r'V((x+y)/2)', r'\le (V(x)+V(y))/2-(x-y)^2/8'),
+        (r'V(a)', r'\le(V(a)+V(x))/2-(x-a)^2/8'),
+        (r'uM', r'=w\,uP+(1-w)uQ', r'=wu+(1-w)u', r'=u'),
+        (r"|h'(x)|^2", r"=|f'(g(x))|^2|g'(x)|^2", r"\ge |f'(g(x))|^2"),
+        (r'f(y)', r"\ge f(t)+f'(t)(y-t)", r'+(y-t)^2/2'),
+    ):
+        text = text.replace(r'\(' + ''.join(rows) + r'\)',
+                            r'\[\begin{aligned}&' + r'\\&'.join(rows) + r'\end{aligned}\]')
+    return prose(text.replace(r'\end{aligned}\].', r'.\end{aligned}\]')
+                     .replace(r'\)?', r'?\)').replace(r'\).', r'.\)'))
+
+
+def premise_page(cores: list[dict]) -> str:
+    topics = {
+        'sogb-003': 'A quadratic bound at a reference point',
+        'sogb-015': 'Total mass from row sums',
+        'sogb-037': 'Total variation after a Markov step',
+        'sogb-038': 'Invariance of a mixture',
+        'sogb-054': 'A gradient bound after a change of variables',
+        'sogb-055': 'A trace identity on the sphere',
+    }
+    rows = []
+    for case in premises.admitted(cores):
+        core = case['core_id']
+        variants = case['variants']
+        conditions = ''.join('<li>' + prose(v['condition'], paragraph=False) + '</li>' for v in variants)
+        answers = ''.join(
+            fold('Check case ' + str(index), '<strong>' +
+                 ('Follows.' if v['follows'] else 'Not guaranteed.') + '</strong>' + premise_prose(v['explanation']))
+            for index, v in enumerate(variants, 1))
+        rows.append(
+            f'<details class="sog-fold" name="premise" id="{core}"><summary>{escape(topics[core])}</summary>'
+            + premise_prose(case['setup']) + '<ol>' + conditions + '</ol>' + premise_prose(case['claim'])
+            + fold('Show a hint', premise_prose(case['rule'])) + answers
+            + f'<p>Related task: <a href="../{core}.html#natural-language">Read the proof</a> · '
+              f'<a href="../{core}.html#lean">Inspect its Lean target</a></p></details>')
+    git = astis_site.git_context()
+    repo = git.web_root or 'https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib'
+    run = escape(f'{repo}/tree/{git.commit}/runs/20261228-bench-premise-contrast', quote=True)
+    return (f'<article class="sog-reader" {MARKER}><h1>Change one assumption</h1>'
+            '<p class="lede">Decide each case separately. Which step works, or what example breaks it?</p>'
+            + ''.join(rows)
+            + fold('What did the model have to do?',
+                   '<p>Decide both cases twice, with the answer order reversed. A pair passes only with four correct decisions. '
+                   'We repeat this with the same hint for both cases. A correct choice is not a proof.</p>'
+                   f'<p><a href="{run}">See the six-family trial, decisions and scoring instructions</a></p>')
+            + '<p>These are public practice questions. The Lean links cover the related tasks, not these variations.</p></article>')
+
+
 def evaluation_page() -> str:
     return bench_portals.evaluation_page()
 
@@ -903,6 +956,7 @@ def enrich_site(output: Path) -> None:
     graphs = bench.curriculum.graph_items()
     pages.append(('curriculum/index.html', 'Bench curriculum', curriculum_page(cores)))
     pages.append(('evaluation/index.html', 'Run and assess answers', evaluation_page()))
+    pages.append(('premises/index.html', 'Change one assumption', premise_page(cores)))
     pages.append(('evaluation/guide.html', 'Recording and scoring answers', evaluation_guide()))
     pages.append(('training/index.html', 'Training data and task API', training_page()))
     pages.append(('training/guide.html', 'Training and environment guide', training_guide()))
@@ -1021,6 +1075,7 @@ def validate_site(output: Path) -> list[str]:
         if not path.is_file() or path.read_bytes() != (ROOT / 'website/static' / asset).read_bytes():
             errors.append('Missing or stale proof-finder asset: ' + asset)
     extra = ['curriculum/index.html', 'graph-json/index.html', 'evaluation/index.html', 'evaluation/guide.html', 'training/index.html', 'training/guide.html', 'experts/index.html', 'textbook-exercises/index.html',
+             'premises/index.html',
              *(tail for tail, _, _ in guides),
              *(c['id']+'/index.html' for c in bench_portals.configuration()['collections']),
              *('domains/' + d + '.html' for d in policy['domains']),
@@ -1035,6 +1090,7 @@ def validate_site(output: Path) -> list[str]:
         if not path.is_file() or MARKER not in path.read_text(encoding='utf-8'):
             errors.append('Missing Bench reader: ' + rel)
     current_pages = {'index.html': home(cores), 'evaluation/index.html': evaluation_page(),
+                     'premises/index.html': premise_page(cores),
                      **{tail: body for tail, _, body in guides},
                      'evaluation/guide.html': evaluation_guide(),
                      **{c['id']+'/index.html': bench_portals.collection_page(cores,c) for c in bench_portals.configuration()['collections']},

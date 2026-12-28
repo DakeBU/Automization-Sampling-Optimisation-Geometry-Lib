@@ -124,6 +124,16 @@ natural-language/Lean score.
 
 ## Other tracks and limitations
 
+### Does the proof need this assumption?
+
+In **Evaluate → Change one assumption**, try both versions before opening the hint or solutions.
+The [paired trial](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/tree/main/runs/20261228-bench-premise-contrast)
+uses six existing public families, not new unseen tasks. It checks whether a model
+can distinguish a valid argument from a nearby counterexample even after swapping
+the two answer labels. The primary measure requires all four decisions per family.
+Report order disagreement and missing records separately. This is a recognition
+diagnostic, not a substitute for assessing reasoning or running Lean.
+
 For a declared graph subset, copy the exported `examples/graph-run.json`, fill
 the actual run/model/time fields and set `task_ids` **before** collecting
 answers. Unknown, duplicate or empty selections are rejected. Missing answers

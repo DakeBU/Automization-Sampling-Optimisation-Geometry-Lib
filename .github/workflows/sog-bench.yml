@@ -3,6 +3,7 @@ name: SamplingOptimisationGeometryBench
 on:
   pull_request:
     paths:
+      - 'runs/20261228-bench-premise-contrast/**'
       - 'runs/20261227-bench-structured-trace/**'
       - 'benchmarks/samplingoptimisationgeometrybench/**'
       - 'tools/sog_bench*.py'
@@ -21,6 +22,7 @@ on:
   push:
     branches: [main]
     paths:
+      - 'runs/20261228-bench-premise-contrast/**'
       - 'runs/20261227-bench-structured-trace/**'
       - 'benchmarks/samplingoptimisationgeometrybench/**'
       - 'tools/sog_bench*.py'
@@ -59,6 +61,10 @@ jobs:
         run: python3 -m unittest tools.tests.test_sog_bench_graph_search tools.tests.test_sog_bench_graph_model tools.tests.test_sog_bench_graph_model_replay tools.tests.test_sog_bench_graph_suite tools.tests.test_sog_bench_graph_local
       - name: Check structured path choices and first-attempt evidence without model access
         run: python3 -m unittest tools.tests.test_sog_bench_graph_choice
+      - name: Replay paired premise decisions offline with fixed prompts and captures
+        run: |
+          python3 -m unittest tools.tests.test_sog_bench_premises
+          python3 tools/sog_bench_premises.py replay --output runs/20261228-bench-premise-contrast --plan-sha256 36c3e4551f8fa573b1929f40e8b2d7d67e05233e7f6049a95c366c042f3a3394 --decisions-sha256 3e7db3f2fcf043be09e83026c1480b7da6e1bdf4a062bf42eaee75df590180e0
       - name: Replay archived Lean diagnostics and the paired text ablation offline
         run: python3 -m unittest tools.tests.test_sog_bench_pilot_replay tools.tests.test_sog_bench_pilot_ablation
       - name: Validate paired QA and prompt-only exports

@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "name": "SamplingOptimisationGeometryBench",
-  "version": "0.41.0-dev",
+  "version": "0.42.0-dev",
   "split": "public-dev",
   "review_status": "independent-semantic-review-pending",
   "cores": [
@@ -2303,6 +2303,81 @@
       "lean_explanation": "The preimage witness yields the first two claims. The first-order model and a nonnegative square give hbase. In hchain the derivative of the composite is identified with the functional represented by the adjoint vector. This is genuine differentiability, not a consequence of the total gradient convention. The last step multiplies by the nonnegative lower bound and rewrites the squared norm.",
       "boundary": "The Lean target is the lifted minimizer and the numerical inequality in real Hilbert spaces. The Euclidean matrix interpretation, kernel example, definition audit and discontinuous-derivative counterexample are prose only. No convergence rate or full numbered exercise certification.",
       "source_note": "Original assumption audit based on Sinho Chewi, Lectures on Optimization, arXiv:2605.07006v1, Section 2 p. 12, Definition 2.5 p. 14 and Exercise 2.3 p. 17 (https://arxiv.org/pdf/2605.07006v1#page=17). We use differentiability in place of the section's twice continuously differentiable outer objective and explicitly restrict to nonnegative sigma. The counterexample and definition questions are our additions, not copied textbook content. The reference is the project's licensed Lean proof."
+    },
+    {
+      "id": "sogb-055",
+      "family": "sphere-tangent-projection",
+      "domain": "geometry",
+      "library_domains": [
+        "riemannian-optimization"
+      ],
+      "title": "When does a projected trace remove one radial term?",
+      "difficulty": "calculation and hypothesis audit",
+      "difficulty_reason": "The prose asks for an off-sphere calculation, a counterexample and a derivative convention audit (L3). The Lean task uses one bilinear trace calculation with a supplied unit norm and the ambient orthonormal trace identity (L2).",
+      "track_levels": {
+        "natural-language": "L3",
+        "lean": "L2"
+      },
+      "skills": [
+        "calculation",
+        "proof",
+        "assumption-audit",
+        "counterexample",
+        "semantic-boundary"
+      ],
+      "source_file": "AutoSamplingTheory/TechnicalLemmas/Geometry/SphereDiffusionGenerator.lean",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Geometry.SphereDiffusionGenerator.sum_hessian_projectedNoiseColumn",
+      "context": "open scoped BigOperators Laplacian\nopen AutoSamplingTheory.TechnicalLemmas.Geometry.SphereProjectedNoise\nvariable {I : Type*} [Fintype I] [DecidableEq I]\nlocal notation \"E\" => EuclideanSpace ℝ I\n",
+      "decoder_definitions": [
+        "EuclideanSpace ℝ I has its standard real inner product and coordinate basis e_j. projectedNoiseColumn j w means e_j − w_j w.",
+        "fderiv ℝ g x is the totalized Fréchet derivative: the zero continuous linear map where g is not differentiable. Applying fderiv again differentiates the resulting map-valued function with the same convention.",
+        "Δ is the ambient Mathlib Laplacian, the orthonormal trace of the second iterated Fréchet derivative with Mathlib's total conventions."
+      ],
+      "assumptions": [
+        "Let \\(I\\) be a finite coordinate set with decidable equality, \\(E=\\mathbb R^I\\) with its Euclidean norm, and \\(e_j\\) its coordinate unit vectors. For \\(w\\in E\\), write \\(w_j=\\langle e_j,w\\rangle\\) and \\(p_j=e_j-w_j w\\).",
+        "Let \\(H:E\\times E\\to\\mathbb R\\) be bilinear, not necessarily symmetric. Write \\(\\operatorname{tr}H=\\sum_j H(e_j,e_j)\\).",
+        "For any \\(f:E\\to\\mathbb R\\) put \\(H_w(u,v)=D(Df)(w)[u][v]\\), where each \\(D\\) returns the zero map at points of nondifferentiability of its operand. Use the ambient convention \\(\\Delta f(w)=\\operatorname{tr}H_w\\)."
+      ],
+      "question": "Compute \\(\\sum_j H(p_j,p_j)\\) for arbitrary \\(w\\). For \\(\\|w\\|=1\\) and \\(H=H_w\\), show that the result is \\(\\Delta f(w)-H_w(w,w)\\). Give a smooth counterexample to using this last formula without the unit condition. Does the formal equality certify twice differentiability? Give a sufficient regularity assumption for the classical interpretation.",
+      "steps": [
+        "Expand the two arguments separately. No exchange of arguments is needed:\n\\[\\begin{aligned}H(p_j,p_j)&=H(e_j,e_j)\\\\&\\quad-w_j H(e_j,w)\\\\&\\quad-w_j H(w,e_j)\\\\&\\quad+w_j^2 H(w,w).\\end{aligned}\\]",
+        "Both mixed sums give the same value by linearity, since \\(\\sum_j w_j e_j=w\\). For example, \\(\\sum_j w_j H(e_j,w)=H(w,w)\\); use the other slot for the second sum. As \\(\\sum_j w_j^2=\\|w\\|^2\\), this gives\n\\[\\begin{aligned}\\sum_j H(p_j,p_j)&=\\operatorname{tr}H\\\\&\\quad+(\\|w\\|^2-2)H(w,w).\\end{aligned}\\]",
+        "For a unit vector the columns are those of the orthogonal projection onto \\(w^\\perp\\). The coefficient is \\(-1\\); substituting the bilinear map \\(H_w\\) and the ambient trace convention gives the claimed difference. This is a projected second-order term, not the full intrinsic Laplacian of the restriction.",
+        "In dimension one take \\(f(t)=t^2/2\\) and \\(w=2\\). Then \\(H_w(u,v)=uv\\), and the only column is \\(1-4=-3\\). The sum is \\(9\\); subtracting just one radial term would give \\(1-4=-3\\).",
+        "The totalized maps still yield a bilinear evaluation without any differentiability hypothesis. For instance \\(f(t)=|t-1|\\) is not even differentiable at the unit point \\(1\\), yet the algebra applies. Taking \\(f\\) of class \\(C^2\\) in a neighbourhood of \\(w\\) suffices to read \\(H_w\\) as the classical Hessian."
+      ],
+      "rubric": [
+        {
+          "points": 1,
+          "criterion": "Derives the contraction from bilinearity or an equivalent trace argument valid without symmetry."
+        },
+        {
+          "points": 1,
+          "criterion": "Gets the general radial coefficient, specializes to the unit case and identifies the ambient Laplacian for the specified second derivative."
+        },
+        {
+          "points": 1,
+          "criterion": "Exhibits a smooth nonunit example and verifies the disagreement with the proposed extension."
+        },
+        {
+          "points": 1,
+          "criterion": "Explains why the totalized equality is not a regularity certificate and gives a sufficient condition for the classical reading."
+        }
+      ],
+      "dependencies": {
+        "astis": [
+          "AutoSamplingTheory.TechnicalLemmas.Geometry.SphereProjectedNoise.projectedNoiseColumn"
+        ],
+        "mathlib": [
+          "OrthonormalBasis.sum_repr",
+          "PiLp.norm_sq_eq_of_L2",
+          "InnerProductSpace.laplacian_eq_iteratedFDeriv_orthonormalBasis",
+          "iteratedFDeriv_two_apply"
+        ]
+      },
+      "lean_explanation": "The coordinate expansion hrepr acts on each slot separately in hleft and hright. The unit assumption enters hsq. After hcolumn expands the projected pair, summation cancels one radial term and the orthonormal trace formula identifies the ambient Laplacian. No Hessian symmetry is invoked.",
+      "boundary": "Lean checks the unit-vector identity with total operators, not the general off-sphere formula, counterexamples, regularity, or an intrinsic generator. The separate generator calculation also needs a radial drift term.",
+      "source_note": "Original Samplinglib sphere diffusion supplement, Riemannian Optimisation Chapter 3, project revision a375ae8ab8774d9aa819687a9fcaddda802f412a, SphereDiffusionGenerator.lean, projected Hessian trace. The general bilinear calculation and counterexamples are original Bench extensions. Project-owned proof and question under the repository license; not a numbered textbook exercise."
     }
   ]
 }

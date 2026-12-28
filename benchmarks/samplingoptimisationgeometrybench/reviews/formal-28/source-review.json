@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "scope": "independent AI paired QA editorial review; not canonical theorem publication",
+  "actor_identity": "/root/bench_semantic_audit_55",
+  "input_packet_sha256": "e5d9c6ccfd98338bb18333c8b8d3fcf0b844631b0e8530e9087864a3e608c6c8",
+  "items": {
+    "sogb-055": {
+      "binding_sha256": "a72f7957067c652abb4c5ffc0900c68bf8687d774b9e1f9c39e7cba4a23d1cff",
+      "context_sha256": "bcb471dd0a6d292a522ad9185f4eb2d76b37d7de40f68535a1ae9dc66d459b57",
+      "formal_scope": "conclusion-only",
+      "semantic_slots": {
+        "assumptions": "The reconstruction correctly requires [Fintype I], [DecidableEq I] and hw : ‖w‖ = 1 for the Lean specialization. The prose uses arbitrary w only for the broader calculation. Neither symmetry nor analytic regularity is a theorem premise. If I is empty the general sum is zero and hw cannot hold.",
+        "conclusion": "The reconstructed equality agrees with both the unit case of the question and the local result: summing H_w(p_j,p_j) gives (Δ f)(w) − H_w(w,w). The general bilinear formula is an additional prose task, not the decoded conclusion.",
+        "constants": "The reconstruction gets the unit norm and both signs right. Each column occurs once and the ambient trace and radial entry have coefficients +1 and −1. There is no dimension normalization, temperature or Itô half-factor in this declaration.",
+        "domains": "As reconstructed, the coordinate space is EuclideanSpace ℝ I and f is defined on that whole space with values in ℝ. The unit condition restricts the evaluation point, not the function domain; the sum is over all j : I.",
+        "objects": "SphereProjectedNoise.lean:13 defines EuclideanSpace.single j 1 − (w j) • w, the reconstructed e_j − w_j w. For unit w this is the orthogonal projection of e_j onto w⊥. Lean's H is the nested derivative of f at w, not an independently quantified bilinear form.",
+        "quantifiers": "The blind reading matches the implicit type and instances, explicit arbitrary f, implicit w, explicit proof hw and sum-bound j. The unrestricted H and w in the first prose request are not extra binders in the theorem.",
+        "senses": "The decoded pointwise interpretation is exact. Each fderiv is totalized for its own operand; the outer one differentiates the map-valued function. The two columns are arguments after differentiation. Δ takes an ambient orthonormal trace, with no assertion of differentiability or intrinsic sphere identity."
+      },
+      "mathematics_checks": [
+        "SphereDiffusionGenerator.lean:20 matches the Chapter 03 supplement sphere-diffusion-generator-416e2bef and is unchanged from a375ae8ab8774d9aa819687a9fcaddda802f412a. Its LF digest matches the core. Only imports changed in the companion column module. The reference matches the local proof with the theorem renamed to example and passed Lean 4.33.0 via standard input.",
+        "Independently, for P = Id − wwᵀ and matrix A of H, the sum is tr(PᵀAP) = tr(A PPᵀ). Since PPᵀ = Id + (‖w‖² − 2)wwᵀ and tr(Awwᵀ) = H(w,w), the proposed formula holds even for nonsymmetric A. Equivalently the two mixed sums collapse separately by linearity; unit norm is used only to reduce the coefficient to −1.",
+        "At the pinned Mathlib revision, Laplacian.lean:172 expresses Δ as the orthonormal diagonal sum, and FTaylorSeries.lean:948 identifies the two entries with successive fderiv applications. FDeriv/Basic.lean:234 supplies the zero convention independently at each derivative. None requires smoothness here.",
+        "For f(t) = t²/2 at w = 2, the single column is −3 and H(u,v) = uv, so 9 differs from 1 − 4 = −3. This refutes the unrestricted extension without asserting failure at every nonunit point.",
+        "At w = 1, |t − 1| has opposite one-sided slopes and the totalized first derivative is discontinuous there. The algebraic identity still holds. Local C² regularity suffices for the classical Hessian. The separate sphereLaplacian definition subtracts a further first-order radial term, consistent with the stated boundary."
+      ],
+      "scoring_checks": [
+        "Point 1 rewards the justification for general bilinear H: either two separate mixed-term evaluations or a valid trace argument works. Interchanging the arguments by an assumed symmetry is not justified.",
+        "Point 2 checks the actual coefficient ‖w‖² − 2, its specialization −1 and the identification with the ambient trace for H_w. This distinguishes the requested formula from merely setting up the calculation.",
+        "Point 3 requires a smooth counterexample with verified unequal values. The one-dimensional quadratic supplies both values; a nonunit vector alone would not establish failure.",
+        "Point 4 asks both why totalization precludes inferring regularity and for a sufficient classical hypothesis. A separate nonsmooth example is illustrative, not an extra scoring requirement. The four one-point criteria cover all prose requests without requiring a generator proof."
+      ],
+      "remaining_unformalized": [
+        "The standalone contraction for arbitrary bilinear H and arbitrary w, and the smooth counterexample to the unrestricted unit formula.",
+        "The explanation of why the identity does not imply differentiability, the absolute-value example and the local C² interpretation.",
+        "The geometric interpretation of the columns as orthogonal projections and the distinction between this contraction and a full intrinsic generator are not conclusions of this theorem."
+      ],
+      "verdict": "accept",
+      "repair_requests": []
+    }
+  }
+}

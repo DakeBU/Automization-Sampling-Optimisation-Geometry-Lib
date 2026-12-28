@@ -15,6 +15,7 @@ The existing directory and machine identifiers remain compatible.
 **Can you find the proof?** [Trace a lemma](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/benchmarks/samplingoptimisationgeometrybench/proof-finder/index.html)
 · [Run the offline reader comparison](readers/README.md)
 · [Read the two tasks and key](PROOF_FINDING.md)
+· [Test what changes when one premise changes](EVALUATION.md#does-the-proof-need-this-assumption)
 · [Inspect a model's first attempts](https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/tree/main/runs/20261227-bench-structured-trace).
 
 The reader/evaluator requirements are in [the reader contract](../../docs/bench-reader-contract.md).

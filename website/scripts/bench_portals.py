@@ -133,6 +133,7 @@ def evaluation_page() -> str:
     return (f'<article class="sog-reader sog-hub" {MARKER}><h1>Evaluate a model</h1><p class="lede">Choose what you want to measure.</p>'
         '<div class="sog-portal-grid">'
         + card('Mathematical reasoning', 'Natural-language answers, checked against a mathematical rubric.', 'guide.html', 'optimisation', extra='<small>Human-assessed · available</small>')
+        + card('Change one assumption', 'Does the proof still work? Compare two cases, then check the argument.', '../premises/index.html', 'geometry', extra='<small>Six pairs · public model trial</small>')
         + card('Agentic Lean', 'Fixed proof targets. General hosted execution is not ready.', '../lean/index.html', 'lean', extra='<small>Experimental Linux CLI · hosted executor pending</small>')
         + card('Graph reasoning', 'Exact structural answers in the tested isolated Graph JSON runner.', '../graph-json/index.html', 'functor', extra='<small>Native Harbor adapter · available</small>')
         + '</div><p><a href="../downloads/EVALUATION.md">Run metadata, scoring and reproducibility</a> · <a href="../downloads/HARBOR.md">Native runtime guide</a></p>'

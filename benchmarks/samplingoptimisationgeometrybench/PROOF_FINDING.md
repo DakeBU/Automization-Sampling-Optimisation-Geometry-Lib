@@ -32,7 +32,11 @@ hides the example-specific calculations.
 
 - [Mass one in gluing](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/benchmarks/samplingoptimisationgeometrybench/proof-finder/transport.html#why-isProbabilityMeasure_of_isCoupling_left)
   and [mass one for bounded costs](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/benchmarks/samplingoptimisationgeometrybench/proof-finder/feature-law.html#why-isProbabilityMeasure_of_isCoupling_left)
-  use the **same** lemma for different reasons.
+  use the **same** lemma for different reasons. At that node, try the
+  [row-sum comparison](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/benchmarks/samplingoptimisationgeometrybench/premises/index.html#sogb-015).
+  Change equality to an upper bound, decide whether the step still works,
+  then follow either link back to the proof that needs it. This is a practice
+  example, not another graph edge. It is excluded from the offline study.
 - [Which half of the step theorem?](https://dakebu.github.io/Automization-Sampling-Optimisation-Geometry-Lib/benchmarks/samplingoptimisationgeometrybench/proof-finder/lower-bounds.html#why-optimal_gradient_step)
   Follow the highlighted call to the second projection. The next edge leads to
   a bound used for the first projection. A route through declarations is not

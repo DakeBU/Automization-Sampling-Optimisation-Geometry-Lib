@@ -1,0 +1,46 @@
+{
+  "schema_version": 1,
+  "scope": "independent AI paired QA editorial review; not canonical theorem publication",
+  "actor_identity": "/root/uniform_oracle_source_review",
+  "input_packet_sha256": "00d2f473d80eeec089a5d15ef262b0305181a19f90d98ed1e55f556af6debf0e",
+  "items": {
+    "sogb-056": {
+      "binding_sha256": "6935bfaaa44a013f1b783cc0d841ccfdd2198667bbab2bd07804695fa8554c32",
+      "context_sha256": "4b6a3d4d0450b843043f2fa1041faae6781ebfd37aa21984400d31c3b8d45ff2",
+      "formal_scope": "conclusion-only",
+      "semantic_slots": {
+        "assumptions": "The reconstruction matches hR, hε and hsmall and the two global classes. The premise requires success at gap ε/2 on differentiable δ-strongly convex objectives with gradient bound 2β and a qualifying minimizer. The target assumes differentiability, convexity, gradient bound β and a qualifying minimizer of f, never a minimizer of W.",
+        "conclusion": "The decoded triple is precisely the successful corrected run at N, with one and the same output satisfying f(x)−f(z) ≤ ε and its actual count bounded by both ⌈φ(q) ln 2⌉₊ and φ(q). The prose further asks about impossibility and fixed-step descent; neither is a conjunct of the Lean result. No output radius or exact query count is promised.",
+        "constants": "Both accounts use δ=ε/R², q=2βR²/ε, strong-class error ε/2 and common natural fuel N=⌈φ(2β/δ) ln(δR²/(ε/2))⌉₊. Rewriting yields ⌈φ(q) ln 2⌉₊, with the ceiling outside the whole product. No positivity or monotonicity condition on φ is missing.",
+        "domains": "The blind account correctly supplies the real complete inner product space with compact closed balls, real-valued objectives on all of E, and arbitrary state type S with an initial element. The declarations use nonnegative-real β and δ, real R and ε, φ : ℝ → ℕ and natural counts. Properness is used for attainment, not a restriction of queries to a ball.",
+        "objects": "The reconstruction matches next : S → E ⊕ E, the state-dependent update and s₀. The replacement update adds δ‖y−u‖²/2 to the oracle value and δ(y−u) to its gradient before passing that pair to the old update. Neither the next action nor the initial state changes; no optimizer is an input.",
+        "quantifiers": "For each fixed parameter tuple, next, update and s₀ precede both objective quantifiers. Lean tests every qualifying w or z, whereas the prose describes eligibility by some nearby global minimizer. These agree: all minimizers of a given objective have the same value and the run never sees the witness. Only the final witnesses are existential inside each class; the theorem does not supply the premise solver.",
+        "senses": "The decoded chord deficit agrees with subtracting δ‖·‖²/2 by the squared-norm identity in a real inner product space. The univ minima are global and LipschitzWith gives an upper bound. Oracle.run inspects the action first: at zero a halt succeeds but a query fails without a reply. A completed value-gradient pair costs one, even if later execution exhausts fuel."
+      },
+      "mathematics_checks": [
+        "Chewi, Lectures on Optimization, https://arxiv.org/html/2605.07006v1#S4.SS1, §4.1 and Lemma 4.2 use a distance promise, a first-order query cap and a reduction from a strongly convex solver to a convex one. The center, penalty, half-error and parameter substitution agree. The source gives an asymptotic bound; the packet explicitly specializes to fixed parameters, positive small error, deterministic finite runs, natural budgets and a ceiling. It does not attribute that exact convention or the extra diagnostic to the source.",
+        "Section 1.1 charges interactions, not local work. Section 1.2, Definition 1.5, Definition 1.12 and the discussion of (1.8) distinguish strong convexity, an upper quadratic bound and gradient Lipschitzness. For the convex classes here the gradient convention is compatible; integrating the gradient bound gives the upper model. No Hessian premise is needed.",
+        "All five cited declaration positions and LF-normalized source digests match the four local files. The task statement and reference proof match UniformRegularization.lean:22 after converting the named theorem to an example. The imports provide the component lemmas without importing the integrated theorem itself.",
+        "QuadraticRegularizationFirstOrder.lean:21: removing δ‖y‖²/2 leaves f plus an affine function. The added derivative on h is δ⟨y−u,h⟩, giving the claimed gradient. The triangle inequality gives β+δ, and 0<ε≤βR² with R>0 gives 0<δ≤β, including equality. Thus the solver may use the advertised 2β without evaluating φ at a smaller smoothness parameter.",
+        "QuadraticRegularizationTransfer.lean:22: continuity and z in the compact ball give a ball minimum w. Every outside point has f-value at least f(z) and strictly greater penalty than at z. The local non-strict comparison suffices as well. From W(w)≤W(z) and f(z)≤f(w) follows ‖w−u‖≤‖z−u‖. Then f(x)≤W(w)+ε/2≤W(z)+ε/2≤f(z)+ε; the penalty and optimization errors each cost at most ε/2.",
+        "QuadraticRegularizationOracle.lean:18,33: equality of the corrected reply with the W reply yields identical successor states. Fuel induction generalized over the state covers adaptive actions, both zero-fuel branches and each added count. Thus the premise at the proved W,w supplies success, and the simulation supplies the same state, output and count c≤N.",
+        "Positivity licenses the two divisions: 2β/δ=q and δR²/(ε/2)=2 exactly. For m=φ(q) in ℕ, m ln 2≤m implies ⌈m ln 2⌉₊≤m, also at m=0. UniformRegularization proves this intermediate ceiling inequality and exports both bounds on c. No assertion of zero-query solvability is required.",
+        "A hypothetical strong solver would yield one admissible deterministic target solver at the same N. Universal impossibility on the target therefore excludes every such strong solver at these parameters. Fixed-step descent is only a subclass; arbitrary corrected adaptive updates need not have its form. This is consistent with the distinction between general and restricted methods in §4.2, not an application of a restricted lower bound to all programs."
+      ],
+      "scoring_checks": [
+        "Point 1 tests the actual oracle gradient as well as curvature and the class upper bound. A condition-number comparison alone cannot justify replacing the argument of an arbitrary φ.",
+        "Point 2 tests distinct necessities: global attainment, a radius certificate and the two contributions to the gap. Minimization only on a ball without a global comparison would be insufficient; any valid global argument can earn the point.",
+        "Point 3 tests a fixed one-reply simulation preserving outcome and cost for adaptive runs. A preselected query sequence would miss state dependence; halting at zero must not be confused with a failed request.",
+        "Point 4 tests exact integer rounding together with the correct direction and quantifier scope of the conditional lower bound. An asymptotic answer or a fixed-method obstruction alone is insufficient. These four one-point criteria cover the prose request; the extra explanatory diagnostic is not an extra Lean goal.",
+        "Provisional natural-language L4 is defensible: the supplied penalty still requires attainment, an adaptive simulation invariant, a nonmonotone-budget argument and a distinction between algorithm classes. Provisional Lean L4 is also defensible for integration: the component results are available, but one must weaken the smoothness certificate, instantiate the uniform premise, transport the run and count and handle real-to-natural ceiling arithmetic. Neither rating is empirical calibration or a demand for a new hardness construction."
+      ],
+      "remaining_unformalized": [
+        "The prose quantifies over possible deterministic solvers to state the contrapositive. The local theorem gives the forward implication for arbitrary fixed program data, not a separate theorem negating the existence of solvers.",
+        "The insufficiency of a fixed-step gradient descent lower bound is an explanation about algorithm classes; the statement contains no fixed-step predicate or separation theorem.",
+        "The source interpretation and grading rationale are editorial. The formal result neither establishes a lower bound or solver existence nor treats other error regimes, randomization, expected query budgets, finite precision or runtime."
+      ],
+      "verdict": "accept",
+      "repair_requests": []
+    }
+  }
+}

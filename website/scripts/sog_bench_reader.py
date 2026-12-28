@@ -1,6 +1,7 @@
 """A small hierarchical reader over the paired benchmark's canonical cores."""
 from __future__ import annotations
 
+from functools import cache
 from html import escape
 import json
 from pathlib import Path
@@ -15,6 +16,7 @@ import sog_bench as bench
 import sog_bench_graph_review as graph_review
 import bench_portals
 import proof_finder
+import declaration_lessons
 
 ROOT = Path(__file__).resolve().parents[2]
 HUB = 'benchmarks/samplingoptimisationgeometrybench/'
@@ -497,6 +499,11 @@ def prompt_actions(core: dict, track: str, review: dict) -> str:
             '<span data-sog-copy-status role="status" aria-live="polite"></span></p>')
 
 
+@cache
+def support_titles() -> dict[str, str]:
+    return {u['declaration']: u['title'] for u in declaration_lessons.load_units()}
+
+
 def core_page(core: dict, checked: bool, graph_ids: set[str] | None = None, known: dict | None = None, structural: list[dict] | None = None, review_row: dict | None = None) -> str:
     from urllib.parse import quote
     review_row = review_row or bench.editorial_review([core])['items'][core['id']]
@@ -585,14 +592,28 @@ def core_page(core: dict, checked: bool, graph_ids: set[str] | None = None, know
         + '</section>')
     dependencies = ''.join('<h3>' + label + '</h3><ul>' + ''.join('<li><code>' + escape(n) + '</code></li>' for n in core['dependencies'][key]) + '</ul>'
                            for key, label in (('astis', 'ASTIS source-comparison anchors (not Lean proof calls)' if composed else 'ASTIS definitions / proof calls' if bench.has_lean(core) else 'ASTIS formal support (not an equivalent QA)'), ('mathlib', 'Mathlib facts / definitions')))
-    support_links = ''
+    support_links, support_hashes = [], []
     for support in core.get('supporting_declarations', []):
-        support_href, _ = astis_site.source_href(known[support['declaration']], from_path=rel)
-        support_links += ('<li><a href="' + escape(support_href) + '"><code>'
-                          + escape(support['declaration']) + '</code></a> · LF source SHA-256: <code>'
-                          + support['source_sha256_lf'] + '</code></li>')
+        name = support['declaration']
+        support_href, _ = astis_site.source_href(known[name], from_path=rel)
+        kind, _ = bench.graph_anchor(name, support['source_file'], graph_ids)
+        jump = (' · <a href="' + focused_declaration_graph_href(name)
+                + '">Lean Graph ↗</a>' if kind == 'declaration' else '')
+        title = support_titles().get(name)
+        label = ('<a href="../../' + declaration_lessons.lesson_path(name) + '" title="'
+                 + escape(name) + '">' + inline_prose(title) + '</a>' if title else
+                 '<code title="' + escape(name) + '">' + escape(name.rsplit('.', 1)[-1]) + '</code>')
+        support_links.append('<li>' + label + '<br><a href="'
+                             + escape(support_href) + '">Source · L' + str(support['source_line'])
+                             + '</a>' + jump + '</li>')
+        support_hashes.append('<li><code>' + escape(name) + '</code><br>LF source SHA-256: <code>'
+                              + support['source_sha256_lf'] + '</code></li>')
     if support_links:
-        dependencies += '<h3>Additional source-bound support (not full QA certification)</h3><ul>' + support_links + '</ul>'
+        proof += fold('Find a supporting result',
+                      '<p>These links locate relevant definitions and lemmas. They do not establish '
+                      'a proof path or certify the whole answer.</p><ul>' + ''.join(support_links) + '</ul>')
+        dependencies += fold('Additional source-bound support (not full QA certification)',
+                             '<ul>' + ''.join(support_hashes) + '</ul>')
     related = [g for g in (bench.curriculum.graph_items() if structural is None else structural)
                if g.get('core_id') == core['id'] or
                (g['context']['kind'] == 'compiled-proof-body-constant-occurrences'

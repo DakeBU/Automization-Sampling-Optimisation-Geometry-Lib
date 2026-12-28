@@ -71,6 +71,7 @@ by the native Graph JSON adapter or by compiling trusted reference solutions.
 | sogb-048 | Lower Bounds / Optimisation | Match both coordinates of one exact first-order reply; derive the quantitative gap and explain how a known optimum changes the information model (L3) | Analytic quadratic support only; the oracle argument has no aligned Lean task |
 | sogb-054 | Optimisation | [Transfer a gradient bound and disprove automatic continuous differentiability](reviews/formal-27/README.md) (L4) | Lift a minimizer and prove the numerical PŁ bound with the adjoint chain rule (L3) |
 | sogb-055 | Geometry | [Compute a projected trace and test the unit assumption](reviews/formal-28/README.md) (L3) | Remove one radial Hessian term for a unit vector, with total derivatives (L2) |
+| sogb-056 | Lower Bounds / Optimisation | [Which way does a query lower bound travel?](reviews/formal-29/README.md) (L4) | Simulate adaptive regularized queries and transfer the uniform accuracy and integer budget (L4) |
 
 These reviewed additions retain their existing public IDs. StatOT Exercise 6
 reuses the independently reviewed owned answer; see [formal round 11](reviews/formal-11/README.md).

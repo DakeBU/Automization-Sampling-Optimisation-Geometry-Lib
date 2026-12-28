@@ -455,11 +455,13 @@ class BenchTests(unittest.TestCase):
         self.assertEqual(len(coverage['cells']), 40)
         lower = [c for c in coverage['cells'] if c['domain'] == 'lower-bounds']
         self.assertEqual({c['level'] for c in lower}, {'L1', 'L2', 'L3', 'L4', 'L5'})
-        self.assertTrue(all(c['gap'] and not any(c['draft_views'].values()) for c in lower if c['level'] not in {'L2', 'L3'}))
+        self.assertTrue(all(c['gap'] and not any(c['draft_views'].values()) for c in lower if c['level'] in {'L1', 'L5'}))
         self.assertEqual(next(c['draft_views'] for c in lower if c['level'] == 'L2'),
                          {'natural-language': 0, 'lean': 0, 'graph-json': 1})
         self.assertEqual(next(c['draft_views'] for c in lower if c['level'] == 'L3'),
                          {'natural-language': 4, 'lean': 2, 'graph-json': 0})
+        self.assertEqual(next(c['draft_views'] for c in lower if c['level'] == 'L4'),
+                         {'natural-language': 1, 'lean': 1, 'graph-json': 0})
         self.assertEqual(coverage['unique_mathematical_cores'], len(bench.load()['cores']))
         self.assertEqual({c['domain'] for c in coverage['cells'] if c['level'] == 'L5' and not c['gap']},
                          {'samplewiki', 'mcmc'})
@@ -480,6 +482,39 @@ class BenchTests(unittest.TestCase):
             if domain != 'lower-bounds':
                 self.assertTrue(any(domain in c['library_domains'] and c['track_levels'].get('natural-language') == 'L1' for c in self.cores))
             self.assertTrue(any(domain in c['library_domains'] and bench.has_lean(c) for c in self.cores))
+
+    def test_uniform_regularization_is_an_oracle_reduction_not_an_unconditional_bound(self):
+        import sog_bench_lean as runtime
+        item = next(c for c in self.cores if c['id'] == 'sogb-056')
+        self.assertNotIn('textbook_exercise', item)
+        self.assertEqual(item['track_levels'], {'natural-language': 'L4', 'lean': 'L4'})
+        self.assertEqual(item['library_domains'], ['lower-bounds', 'optimisation'])
+        owner = item['source_file'].removesuffix('.lean').replace('/', '.')
+        self.assertNotIn(owner, runtime.local_imports(item['imports']))
+        self.assertEqual({s['declaration'] for s in item['supporting_declarations']},
+                         set(item['dependencies']['astis']))
+        task = item['lean_task']
+        self.assertLess(task.index('(s₀ : S)'), task.index('∀ g : E → ℝ'))
+        self.assertIn('(φ : ℝ → ℕ)', task)
+        self.assertIn('run next corrected', task)
+        self.assertIn('some x', task)
+        self.assertNotIn('Monotone', task)
+        self.assertNotIn('uniform_accuracy_and_query_bound', task)
+        self.assertNotIn('simulate_regularized', task)
+        self.assertIn('simulate_regularized', item['lean_reference'])
+        names = item['dependencies']['astis']
+        ids = {'decl:' + name for name in names[:-1]}
+        ids.add('module:' + names[-1].rsplit('.', 1)[0])
+        page = reader.core_page(item, False, ids, structural=[])
+        proof = page.split('Reference mathematical proof</summary>', 1)[1].split('Assessment rubric', 1)[0]
+        self.assertIn('Find a supporting result', proof)
+        self.assertNotIn('SHA-256', proof)
+        for name in names:
+            self.assertIn(name, proof)
+            self.assertIn(reader.declaration_lessons.lesson_path(name), proof)
+            self.assertEqual(reader.focused_declaration_graph_href(name) in proof, name != names[-1])
+        state = bench.editorial_review([item])['items'][item['id']]
+        self.assertEqual((state['editorial'],state['formal_alignment']), ('accepted','conclusion-only'))
 
     def test_lower_bounds_pair_is_an_exact_reviewed_fixed_step_component(self):
         item = next(c for c in self.cores if c['id'] == 'sogb-046')

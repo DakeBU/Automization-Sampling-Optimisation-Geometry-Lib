@@ -1,7 +1,7 @@
 {
   "schema_version": 2,
   "name": "SamplingOptimisationGeometryBench",
-  "version": "0.42.0-dev",
+  "version": "0.43.0-dev",
   "split": "public-dev",
   "review_status": "independent-semantic-review-pending",
   "cores": [
@@ -2378,6 +2378,93 @@
       "lean_explanation": "The coordinate expansion hrepr acts on each slot separately in hleft and hright. The unit assumption enters hsq. After hcolumn expands the projected pair, summation cancels one radial term and the orthonormal trace formula identifies the ambient Laplacian. No Hessian symmetry is invoked.",
       "boundary": "Lean checks the unit-vector identity with total operators, not the general off-sphere formula, counterexamples, regularity, or an intrinsic generator. The separate generator calculation also needs a radial drift term.",
       "source_note": "Original Samplinglib sphere diffusion supplement, Riemannian Optimisation Chapter 3, project revision a375ae8ab8774d9aa819687a9fcaddda802f412a, SphereDiffusionGenerator.lean, projected Hessian trace. The general bilinear calculation and counterexamples are original Bench extensions. Project-owned proof and question under the repository license; not a numbered textbook exercise."
+    },
+    {
+      "id": "sogb-056",
+      "family": "uniform-quadratic-regularization-reduction",
+      "domain": "Lower Bounds",
+      "library_domains": [
+        "lower-bounds",
+        "optimisation"
+      ],
+      "title": "Which way does a query lower bound travel under regularization?",
+      "difficulty": "uniform oracle reduction and lower-bound audit",
+      "difficulty_reason": "Both tracks compose class membership, minimizer existence and a uniform adaptive execution with an exact integer budget. The prose also asks for the direction and scope of a conditional lower bound. Neither track asks for a new hardness construction.",
+      "track_levels": {
+        "natural-language": "L4",
+        "lean": "L4"
+      },
+      "skills": [
+        "proof",
+        "assumption-audit",
+        "composition",
+        "calculation",
+        "semantic-boundary"
+      ],
+      "source_file": "AutoSamplingTheory/TechnicalLemmas/Analysis/UniformRegularization.lean",
+      "declaration": "AutoSamplingTheory.TechnicalLemmas.Analysis.UniformRegularization.uniform_accuracy_and_query_bound",
+      "context": "open Set\nopen scoped NNReal\nopen AutoSamplingTheory.TechnicalLemmas.Analysis\nopen AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationOracle\nset_option backward.isDefEq.respectTransparency false in",
+      "decoder_definitions": [
+        "For run next update oracle n s, inspect next s first. A left value x returns ((s, some x), 0). For a right query y at zero fuel return ((s, none), 0). For a right query at fuel k+1 call the oracle at y, recurse from update s y (oracle y) at fuel k, and add one to the final count, preserving the returned state and optional output.",
+        "StrongConvexOn univ a g uses the convex chord deficit a t(1−t)‖x−y‖²/2 for all endpoints and t in [0,1]. IsMinOn with univ means a global minimizer. LipschitzWith b means a Lipschitz upper bound b.",
+        "The gradient is the real inner-product gradient. ℝ≥0 is the type of nonnegative reals, ⌈·⌉₊ is ceiling into the natural numbers, and Real.log denotes the natural logarithm."
+      ],
+      "additional_source_declarations": [
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationOracle.run",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationOracle.simulate_regularized",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationFirstOrder.curvature_gradient_and_smoothness",
+        "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationTransfer.exists_minimizer_radius_and_accuracy"
+      ],
+      "assumptions": [
+        "Work on a complete real inner product space \\(E\\) with compact closed balls. Fix \\(u\\in E\\), \\(R>0\\), \\(\\beta\\ge0\\), \\(0<\\varepsilon\\le\\beta R^2\\) and an arbitrary function \\(\\phi:\\mathbb R\\to\\mathbb N\\) (zero allowed). Put \\(\\delta=\\varepsilon/R^2\\).",
+        "A deterministic program has a fixed state space, initial state, next action and update. Each action either returns a point or requests \\(y\\in E\\); the exact reply is \\((g(y),\\nabla g(y))\\). Each reply costs one unit. At zero fuel the program can still return; another request means failure. Local arithmetic is free.",
+        "Assume one such program works uniformly on all differentiable \\(\\delta\\)-strongly convex \\(g\\) with \\(2\\beta\\)-Lipschitz gradient and some minimizer \\(w\\) within \\(R\\) of \\(u\\). Strong convexity means subtracting \\(\\delta\\|\\cdot\\|^2/2\\) leaves a convex function. The program returns \\(x\\) with \\(g(x)-g(w)\\le\\varepsilon/2\\) using fuel\n\\[\\begin{aligned}N&=\\left\\lceil\\phi(2\\beta/\\delta)\\,\n\\log\\frac{\\delta R^2}{\\varepsilon/2}\\right\\rceil.\\end{aligned}\\]\nHere \\(\\log\\) is natural. No minimizer is given to the program.",
+        "The target class comprises all differentiable convex \\(f\\) with \\(\\beta\\)-Lipschitz gradient and some global minimizer \\(z\\) satisfying \\(\\|z-u\\|\\le R\\)."
+      ],
+      "question": "Construct one program for the target class by simulating the given program on \\(W(y)=f(y)+\\delta\\|y-u\\|^2/2\\). Prove that it returns an \\(\\varepsilon\\)-accurate point using at most \\(\\lceil\\phi(q)\\log 2\\rceil\\le\\phi(q)\\) queries, where \\(q=2\\beta R^2/\\varepsilon\\). Do not assume monotonicity of \\(\\phi\\), existence of a minimizer of \\(W\\), or nonadaptive queries. If no deterministic program solves the target class with fuel \\(N\\), what does this imply about the strongly convex solver contract? Would a lower bound for fixed-step gradient descent alone suffice?",
+      "steps": [
+        "First certify the input class. Translating the quadratic adds only an affine term to \\(\\delta\\|y\\|^2/2\\), so \\(W\\) is \\(\\delta\\)-strongly convex. The derivative of the penalty in direction \\(h\\) is \\(\\delta\\langle y-u,h\\rangle\\), hence\n\\[\\nabla W(y)=\\nabla f(y)+\\delta(y-u).\\]\nBy subtraction and the triangle inequality the Lipschitz constant is at most \\(\\beta+\\delta\\le2\\beta\\), using the tolerance bound. Invoke the solver with the declared upper bound \\(2\\beta\\), not a smaller parameter whose budget need not be smaller.",
+        "The continuous function \\(W\\) attains its minimum on the compact closed ball of radius \\(R\\) about \\(u\\), which contains \\(z\\). Call a minimizer there \\(w\\). Outside the ball, \\(f(y)\\ge f(z)\\) and the positive penalty exceeds the penalty at \\(z\\). Thus \\(W(y)>W(z)\\ge W(w)\\), so \\(w\\) is global. Subtract the objective values to see\n\\[\\begin{aligned}\n\\tfrac\\delta2\\|w-u\\|^2\n&\\le \\tfrac\\delta2\\|z-u\\|^2\\\\\n&\\quad+ f(z)-f(w)\\\\\n&\\le \\tfrac\\delta2\\|z-u\\|^2.\n\\end{aligned}\\]\nAs \\(\\delta>0\\), the solver's radius requirement holds.",
+        "Keep the initial state and next action. At a query \\(y\\), pass the following corrected reply to the original update, using just one reply \\((v,a)\\) from \\(f\\):\n\\[\\left(v+\\tfrac\\delta2\\|y-u\\|^2,\\ a+\\delta(y-u)\\right).\\]\nIt equals the reply from \\(W\\). Induct on remaining fuel for every starting state. A halt agrees at any fuel; a request at zero fails in both runs. Otherwise both take the same next state, so their tails agree and each count increases by one. The final state, outcome and actual count \\(c\\le N\\) agree. In particular, the solver hypothesis at \\(W,w\\) guarantees a successful output \\(x\\); the program needs neither witness.",
+        "Transfer the two half-errors:\n\\[\\begin{aligned}\nf(x)&\\le W(x)\\\\\n&\\le W(w)+\\varepsilon/2\\\\\n&\\le W(z)+\\varepsilon/2\\\\\n&\\le f(z)+\\delta R^2/2+\\varepsilon/2\\\\\n&=f(z)+\\varepsilon.\n\\end{aligned}\\]",
+        "Both budget arguments simplify by equality: \\(2\\beta/\\delta=q\\) and \\(\\delta R^2/(\\varepsilon/2)=2\\). Since \\(0\\le\\log 2\\le1\\) and \\(\\phi(q)\\) is a nonnegative integer, the ceiling of their product is at most \\(\\phi(q)\\). This also covers a zero budget, without assuming such a solver exists.",
+        "The construction sends any uniform solver for the strongly convex class to a uniform solver for the convex class at the same fuel. Consequently impossibility for every deterministic program on the latter class rules out the former contract at these parameters. This is a conditional implication, not a hardness proof. An obstruction for fixed-step gradient descent alone does not exclude every corrected adaptive program."
+      ],
+      "rubric": [
+        {
+          "points": 1,
+          "criterion": "Verifies curvature, the actual gradient and a valid smoothness bound for the declared solver class."
+        },
+        {
+          "points": 1,
+          "criterion": "Proves global attainment and the radius certificate, and transfers the objective gap with both half-errors."
+        },
+        {
+          "points": 1,
+          "criterion": "Gives a uniform one-reply simulation valid under adaptivity, preserving success and the count, including exhaustion."
+        },
+        {
+          "points": 1,
+          "criterion": "Justifies the integer query bound without assuming monotonicity and states the correct conditional impossibility result, including the fixed-method limitation."
+        }
+      ],
+      "dependencies": {
+        "astis": [
+          "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationOracle.run",
+          "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationOracle.simulate_regularized",
+          "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationFirstOrder.curvature_gradient_and_smoothness",
+          "AutoSamplingTheory.TechnicalLemmas.Analysis.QuadraticRegularizationTransfer.exists_minimizer_radius_and_accuracy"
+        ],
+        "mathlib": [
+          "LipschitzWith.of_dist_le_mul",
+          "Differentiable.continuous",
+          "Real.log_le_sub_one_of_pos",
+          "Nat.ceil_le"
+        ]
+      },
+      "lean_explanation": "The first-order lemma supplies the regularized gradient and curvature. The proof weakens the smoothness bound before invoking the solver. The compact-ball lemma supplies the minimizer, radius and accuracy transfer. The simulation lemma identifies the actual execution, including its query count. Finally hratio and hlog normalize the ceiling before hceil bounds it by an integer.",
+      "boundary": "The Lean task proves the forward uniform reduction in the stated positive small-error regime, not the prose contrapositive as a separate theorem. It supplies neither an unconditional lower bound nor a solver. It does not transfer expected costs, randomized guarantees, finite-precision runtime or a restriction to fixed-step methods.",
+      "source_note": "Original Bench audit of Sinho Chewi, Lectures on Optimization, arXiv:2605.07006v1, Sections 1.1 and 4.1, Lemma 4.2 (https://arxiv.org/html/2605.07006v1#S4.SS1). The finite deterministic exact-oracle semantics, properness, gradient-Lipschitz class, natural ceiling and lower-bound diagnostic specify this project version, not a complete restatement of every regime. Samplinglib proof and question under Apache-2.0; not a numbered exercise."
     }
   ]
 }

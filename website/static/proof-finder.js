@@ -48,7 +48,7 @@
     const a = start.selectedIndex, b = end.selectedIndex;
     const path = routes[a][b] || [];
     const example = a === initial[0] && b === initial[1];
-    for (const hint of root.querySelectorAll("[data-hint]")) hint.hidden = !example;
+    for (const hint of root.querySelectorAll("[data-hint], [data-premise]")) hint.hidden = !example;
     root.querySelector("[data-explanation]").hidden = !example;
     root.querySelector("h1").textContent = example ? question : "Trace a proof";
     if (!example) root.querySelector("[data-customize]").open = true;
@@ -93,10 +93,18 @@
     if (save) {
       const location = new URL(window.location.href);
       location.search = example ? "" : new URLSearchParams({from: start.value, ingredient: end.value});
+      location.hash = "";
       history.pushState(null, "", location);
     }
   }
   const question = root.querySelector("h1").textContent;
+  function openStep() {
+    if (!location.hash.startsWith("#why-")) return;
+    const step = document.getElementById(location.hash.slice(1));
+    if (!step || step.hidden || !trace.contains(step) || !step.hasAttribute("data-premise")) return;
+    step.open = true;
+    step.scrollIntoView({block: "start", behavior: "instant"});
+  }
   function restore() {
     const params = new URLSearchParams(window.location.search);
     for (const [select, key, fallback] of [[start, "from", initial[0]], [end, "ingredient", initial[1]]]) {
@@ -104,6 +112,7 @@
       select.selectedIndex = index === -1 ? fallback : index;
     }
     render(false);
+    openStep();
   }
   for (const select of [start, end]) select.addEventListener("change", () => render(true));
   compare.addEventListener("click", () => {
@@ -119,5 +128,6 @@
   });
   root.querySelector("[data-pf-controls]").hidden = false;
   window.addEventListener("popstate", restore);
+  window.addEventListener("hashchange", openStep);
   restore();
 })();

@@ -13,6 +13,20 @@ import sog_bench_readers as study
 
 
 class ReaderComparisonTests(TestCase):
+    def test_expert_handout_url_uses_the_published_site_commit(self):
+        from types import SimpleNamespace
+        import sog_bench_reader as reader
+        git = SimpleNamespace(commit='a'*40, web_root='https://github.com/example/library',
+                              commit_published=True, public_source_links=True, dirty_files=set())
+        with patch.object(reader.astis_site, '_ACTIVE_GIT', git):
+            page = reader.experts_page([],set(),{})
+            path = reader.HUB + 'readers/README.md'
+            href = git.web_root + '/blob/' + git.commit + '/' + path
+            self.assertIn(href, page)
+            self.assertIsNone(reader.astis_site.source_commit_link_error(href,git.commit,git.web_root))
+            git.dirty_files.add(path)
+            self.assertNotIn('Run a reader comparison', reader.experts_page([],set(),{}))
+
     def setUp(self):
         tmp = TemporaryDirectory()
         self.addCleanup(tmp.cleanup)

@@ -371,7 +371,7 @@ def pages(known, graph_ids, hub, marker, *, local_reader=False):
             f'<ol class="pf-trace">{choices}</ol><ol hidden data-unused>{rest}</ol>'
             '<p class="sog-caption">Follow the arrows down: each proof body mentions the next declaration. '
             'This selection omits other constants. It cannot establish necessity or independence.</p>'
-            '<details class="sog-fold"><summary>Evidence and scope</summary>'
+            '<details class="sog-fold"><summary>Evidence and related Bench tasks</summary>'
             + ('' if local_reader else evidence) +
             '<p>The folded calculations explain the example, not every use of a lemma. '
             'A reference to a theorem with several conclusions may use just one of them.</p>'

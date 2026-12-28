@@ -463,6 +463,7 @@ def experts_page(cores: list[dict], graph_ids: set[str], known: dict) -> str:
     return (f'<article class="sog-reader" {MARKER}><h1>Expert review</h1>'
         '<p>Start from a task, inspect its mathematical proof, then locate the real library result. Each core is listed once under its first library; all additional domain memberships remain visible in its task and curriculum.</p>'
         '<p><a href="../downloads/expert-graph-positions.json">Machine-readable graph anchors and coverage boundaries</a> · <a href="../graph-json/index.html">Audited structural graph tasks</a></p>'
+        '<p><a href="https://github.com/DakeBU/Automization-Sampling-Optimisation-Geometry-Lib/blob/main/benchmarks/samplingoptimisationgeometrybench/readers/README.md">Run a reader comparison</a> · Can a colleague locate the proof and explain why the step works?</p>'
         '<p class="sog-caption">An anchor is a location, not a proof edge. Imports, compiled proof-body occurrences and conceptual parallels have different meanings. Existing Lean support does not certify an entire natural-language answer.</p>'
         + ''.join(sections) + '</article>')
 

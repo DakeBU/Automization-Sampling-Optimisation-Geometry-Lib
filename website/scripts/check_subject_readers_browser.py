@@ -76,6 +76,10 @@ def main() -> None:
          'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.BaselineShell.baselineGaussian_measureReal_compl_shell_le'),
         ('slc-lsi-reference-shell', 'referenceLocation_measureReal_compl_shell_le', 'reference-shell',
          'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell.referenceLocation_measureReal_compl_shell_le'),
+        ('slc-lsi-reference-coefficient-slice', 'referenceCoefficientSlice_eq_map_add_shift', 'coefficient-slice',
+         'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice.referenceCoefficientSlice_eq_map_add_shift'),
+        ('slc-lsi-reference-joint-shift', 'referenceJoint_eq_map_shift_and_map_center', 'joint-shift',
+         'AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift.referenceJoint_eq_map_shift_and_map_center'),
     )
     assert {case[3] for case in proof_cases} <= reviewed
     try:

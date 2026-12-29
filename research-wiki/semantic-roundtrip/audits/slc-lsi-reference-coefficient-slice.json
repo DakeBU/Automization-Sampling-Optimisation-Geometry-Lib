@@ -1,0 +1,232 @@
+{
+  "id": "ASTIS-RT-20261110-SlcLsiReferenceCoefficientSlice",
+  "state": "accepted",
+  "source": {
+    "source_id": "slc-lsi-complexity-2026",
+    "anchor": "arXiv:2611.05813v1 Eq. (27), Eq. (70) linear weight and §7.3 fixed-position square completion for Eq. (65)",
+    "url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+    "original_text": "For the original joint standard Gaussian coefficient law μₙ and each deterministic location x, let sᵢ,p(x)=−βᵢΦᵢ,p(x) with the ordered source features, radial cutoff, and zero extension. The map x↦s(x) is measurable, and the inner product with the full coefficient vector is the actual exponent of the linear Eq. (70) weight. Its actual coefficient integral is m(x)=exp(‖s(x)‖²/2). The coefficient measure with density L_Ξ(x)/m(x) relative to μₙ equals the image of μₙ under Ξ↦Ξ+s(x). This is the fixed-position calculation, not the joint Eq. (65) law.",
+    "text_sha256": "acef47cda1660053fc2943f542cd120c07566414e55b60ea593a839eb3ab49eb"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice.referenceCoefficientSlice_eq_map_add_shift",
+    "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceCoefficientSlice.lean",
+    "statement": "let g := fun (n : ℕ+) (h : ℕ) (i : Fin (h + 1))\n    (p : {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    (u : Fin (h - i.val + 1) → EuclideanSpace ℝ (Fin n.val))\n    (ξ : EuclideanSpace ℝ\n      ((Fin p.val × (Σ j : Fin (h - i.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)) ↦\n  let S : ℕ := ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n  let a : ℝ := 1 / ((p.val : ℝ) ^ 4 * (S : ℝ) ^ 2 *\n    Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S)))\n  Real.sqrt n.val * a * ∑ c, ξ c * ∏ s, u s.2.1 (c s);\n∀ (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ),\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, g n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let sCoord := fun (x : X) (k : Σ b : B, C b) ↦\n      let i := k.1.1\n      let p := k.1.2\n      if ∃ j, tail x i j = 0 then 0 else\n        -(β i) * c x i * (Real.sqrt n.val * a i p) *\n          ∏ r, (NormedSpace.normalize (tail x i r.2.1)) (k.2 r)\n    let shift := fun x : X ↦ (WithLp.toLp 2 (sCoord x) : Ω)\n    let w := fun (x : X) (ξ : Ω) ↦ Real.exp (-(∑ i : L, β i * H x ξ i))\n    let m := fun x : X ↦ ∫ ξ, w x ξ ∂μ\n    Measurable shift ∧ (∀ x ξ, inner ℝ (shift x) ξ = -(∑ i : L, β i * H x ξ i)) ∧\n      ∀ x : X, m x = Real.exp (‖shift x‖ ^ 2 / 2) ∧\n        μ.withDensity (fun ξ ↦ ENNReal.ofReal (w x ξ / m x)) =\n          μ.map (fun ξ ↦ ξ + shift x)",
+    "statement_sha256": "a395aa10513a3a62cf92d91f46352588ae09a1d3dea798f4a958632c8e49d023",
+    "compiled": true,
+    "formalizer": "/root",
+    "decoder_context": [
+      "ℕ+ denotes positive integers and Fin m indexes 0,…,m−1. EuclideanSpace ℝ J is real Euclidean space with finite coordinate set J. WithLp.toLp 2 packages the coordinate array without rescaling. Sigma types denote disjoint unions and finite sums and products range over all displayed indices.",
+      "expNegInvGlue(t) is exp(−1/t) if t>0 and zero otherwise. NormedSpace.normalize divides a nonzero vector by its norm and is zero on zero. Real.sqrt is the nonnegative square root and Real.log is the natural logarithm.",
+      "stdGaussian is centered with identity covariance. gaussianReal 0 s is centered on the real line with variance s; Measure.pi and Measure.prod form independent product measures; map is pushforward. Measure.real assigns the real value of a finite measure on a set.",
+      "The displayed integrals are Bochner integrals. A measure withDensity f integrates the nonnegative extended-real density f against the base measure on each measurable set. ENNReal.ofReal is the nonnegative part of a real, represented as an extended nonnegative real. IsProbabilityMeasure means mass one and Prod.snd projects to the second coordinate.",
+      "The real inner product on a finite Euclidean coordinate space is the sum of coordinate products. A translated law is the pushforward of the original measure under vector addition by the displayed shift. Measurable means Borel measurable on the displayed coordinate spaces."
+    ]
+  },
+  "reconstruction": {
+    "text": "For every positive integer n, every integer h ≥ 0, and every real vector (β_i) indexed by L = {0,…,h}, let X = (ℝⁿ)^L, M = 2^(64(h+1)), R = 2^(74(h+1)), and P = {p ∈ ℕ : p is even and 4 ≤ p ≤ M}. For i ∈ L put d_i = h−i+1, J_i = {(j,k) : 0 ≤ j < d_i, 0 ≤ k < R^j}, and S_i = |J_i| = Σ_{j=0}^{d_i−1} R^j. For p ∈ P set a_{i,p} = 1/[p⁴ S_i² √(d_i log(2 M S_i))]. Set T_{i,p} = {0,…,p−1} × J_i, let C_{i,p} be the set of all maps from T_{i,p} to {0,…,n−1}, and equip Ω = ℝ^{⨆_{i∈L,p∈P} C_{i,p}} with the usual Euclidean structure. Write ξ_{i,p,c} for the corresponding coordinate of ξ ∈ Ω and let μ be the centered identity-covariance Gaussian on Ω. Define f(t) = exp(−1/t) for t > 0 and f(t) = 0 otherwise, and χ(r) = [f(r−13/20)/(f(r−13/20)+f(7/10−r))] [f(1−r)/(f(1−r)+f(r−19/20))]. For x ∈ X define b_i(x) = ∏_{j=0}^{d_i−1} χ(‖x_{i+j}‖/√n). If any x_{i+j} in this tail is zero, set H_i(x,ξ) = 0 and set all coordinates of the shift in the i-block to zero. Otherwise put u_{i,j}(x) = x_{i+j}/‖x_{i+j}‖ and K_{i,p,c}(x) = ∏_{r=(ℓ,(j,k))∈T_{i,p}} u_{i,j}(x)_{c(r)}. Define H_i(x,ξ) = b_i(x) Σ_{p∈P} √n a_{i,p} Σ_{c∈C_{i,p}} ξ_{i,p,c} K_{i,p,c}(x), and set s(x)_{i,p,c} = −β_i b_i(x) √n a_{i,p} K_{i,p,c}(x). Write w(x,ξ) = exp(−Σ_i β_i H_i(x,ξ)) and m(x) = ∫_Ω w(x,ξ) μ(dξ). Then s : X → Ω is Borel measurable and, for every x ∈ X and ξ ∈ Ω, ⟨s(x),ξ⟩ = −Σ_i β_i H_i(x,ξ). For every fixed x ∈ X, m(x) = exp(‖s(x)‖²/2), and the measure with density w(x,ξ)/m(x) relative to μ is exactly the pushforward of μ by ξ ↦ ξ+s(x). In particular, the normalized tilt is a Gaussian law with mean s(x) and identity covariance.",
+    "text_sha256": "638c33ccda4bb0bfb021b1232617eef1eaec8357981c61bacbf0cf1bce87577f",
+    "decoder": "/root/anonymous_20261110_q1",
+    "decoder_run_sha256": "42d4ebb690b720fdd0e81e9a5d87136e838b9002ac0fc041124374baec2e647e",
+    "decoder_packet_sha256": "677e53f71abc19e768fb6789bd026e84fe3737afc1529b77125a8418164aba4c",
+    "source_text_visible": false,
+    "lean_statement_sha256": "a395aa10513a3a62cf92d91f46352588ae09a1d3dea798f4a958632c8e49d023",
+    "input_artifacts": [
+      "lean-statement",
+      "approved-definition-context"
+    ],
+    "run_artifact": "runs/semantic-roundtrip/q1-result.json"
+  },
+  "semantic_slots": {
+    "objects": {
+      "original": "The actual tensor blocks, independent standard coefficient tensors, linear reference weight, and their translated law in the fixed-position calculation.",
+      "reconstructed": "The full ordered tensor coordinates, packed standard Gaussian, literal shift and actual coefficient integral and density.",
+      "relation": "explicit-elaboration",
+      "evidence": "For a given level i, the dependent slot set includes K^j copies of direction x_(i+j) for every 0 <= j <= h-i. The outer Fin p indexes p ordered copies. Choosing a spatial index in Fin n for each of the p*S_i slots gives all n^(p*S_i) coordinates, without symmetrization, diagonal reduction, or quotient. Summing over the dependent disjoint union matches the original Euclidean coefficient direct sum. The packed product of independent N(0,1) coordinates is stdGaussian."
+    },
+    "domains": {
+      "original": "All deterministic positions in the ambient block space, with angular directions used only on the participating nonzero tail; the coefficient law lives on the full tensor space.",
+      "reconstructed": "The full product of h+1 Euclidean n-blocks and all coefficients; each level tests only its own tail for zeros.",
+      "relation": "explicit-elaboration",
+      "evidence": "The tail map j -> i+j is the source tail. The cutoff uses the same product of chi(||x_j||/sqrt n), with the two ratios from Eq. (16) and footnote 2. If any participating block vanishes, both field and shift block are zero, as prescribed before Lemma 4.3. A zero earlier block does not zero a later level. If the tail is nonzero but its cutoff vanishes, the ordinary product still gives zero. No shell restriction or almost-everywhere exception is inserted."
+    },
+    "quantifiers": {
+      "original": "For each fixed x and every coefficient vector for the linear value identity; paper parameters have their prescribed depth and amplitude schedule.",
+      "reconstructed": "For each positive n, natural h and deterministic real vector beta, measurability in x, the identity for all x and xi, and the measure equality for each fixed x.",
+      "relation": "explicit-elaboration",
+      "evidence": "The source n,h,beta choices instantiate the result. Arbitrary fixed real beta and depth are a scope-preserving generalization of this algebraic slice, not a new claim about the source asymptotic parameter regime. No quantifier over a random or adaptively chosen x, history, or conditional version is substituted for the deterministic slice."
+    },
+    "assumptions": {
+      "original": "Finite source coordinate family, radial zero-extension convention, original coefficient Gaussian and deterministic linear coefficients; no conditional or target-weight assumptions needed for the square completion itself.",
+      "reconstructed": "Only n : Nat+, h : Nat and beta : Fin (h+1) -> Real; positions, carrier, standard Gaussian, shift, exponent and integral are literal definitions.",
+      "relation": "explicit-elaboration",
+      "evidence": "The coefficient covariance and actual normalizer are not caller-provided hypotheses. Normalized nonzero directions have their usual value, while the zero branch is explicit and Borel. The proof supplies measurability, the linear functional law and its moment internally. Neither positivity of the chosen beta, restriction to the good event, admissibility, nor a bound on beta is needed for this slice."
+    },
+    "conclusion": {
+      "original": "Eq. (27) gives the value identities. At fixed x, the square completion in §7.3 gives the linear tilt normalized by its coefficient integral and mean -beta_i Phi_(i,p)(x).",
+      "reconstructed": "The shift is measurable, its inner product equals the actual negative weighted field, m(x)=exp(||s(x)||^2/2), and withDensity(L_x/m(x)) equals translation by s(x) on the entire coefficient space.",
+      "relation": "explicit-elaboration",
+      "evidence": "For nonzero tails the ordered products and amplitudes reproduce every degree contraction; the zero branch gives 0=0. The exponent -||xi||^2/2+<s,xi> is -||xi-s||^2/2+||s||^2/2, so the translated mean is s=-beta_i Phi, not its opposite. The norm squared in m is the source sum n*sum_(i,p) beta_i^2*a_(i,p)^2*C_i(x)^2 by the unit norm of each normalized tensor, or zero on the zero-tail branch. The theorem takes the actual coefficient integral, which is strictly positive by its exponential value, so ENNReal.ofReal does not change L/m. The Lean proof gets the same identity via the Gaussian MGF at one and the exact finite Gaussian translation density."
+    },
+    "scopes": {
+      "original": "The fixed-position square-completion part of the Eq. (65) route, with the linear L from Eq. (70).",
+      "reconstructed": "A deterministic-position equality of full coefficient measures for the linear weight, with a measurable shift.",
+      "relation": "same",
+      "evidence": "This proves more than a scalar marginal, but not an Eq. (71) joint probability, a conditional kernel or joint pushforward, independence from random x, the law for the nonlinear target weight, warm-input comparison, or the rest of Lemma 7.2. Eq. (27) derivatives and global smoothness are not part of this binding. The formal m is local in x, not the global normalizer integrating over positions."
+    },
+    "constant_dependencies": {
+      "original": "K=2^(74(h+1)), P=2^(64(h+1)), S_i=sum_(j=0)^(h-i) K^j, degrees 4,6,...,P, the exact Eq. (14) amplitude and footnote-2 cutoff constants.",
+      "reconstructed": "The literal finite sets, source amplitude, radial norm scale and rational cutoffs as defined in the module and anonymous expansion.",
+      "relation": "same",
+      "evidence": "Fin (P+1) includes P and excludes larger values; the subtype selects even degrees at least 4. The factors p^4, S_i^2 and sqrt((h-i+1) log(2*P*S_i)) are preserved, with the outer sqrt n amplitude. The cutoff constants 13/20, 7/10, 19/20 and 1 are the exact source values. Both Gaussian covariance I and the coefficient 1/2 in the exponent are unchanged."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "quantifiers",
+      "severity": "informational",
+      "description": "The fixed-position calculation is stated for every finite depth and deterministic real weight vector, rather than only the paper's scheduled instances.",
+      "evidence": "Every paper instance is a specialization; finite-coordinate square completion imposes neither the large-n schedule nor the recursion on beta."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "Lean gives the actual coefficient normalizer in squared-shift norm form, not as a separate explicit radial-block-sum theorem.",
+      "evidence": "Unit-norm tensor products on nonzero tails and the vanishing cutoff at zero tails yield exactly the radial expression of §7.3. The authored lesson expressly defers the formal radial expansion and the global normalizer."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "source_review": {
+    "state": "accepted",
+    "reviewer": "/root/reference_coefficient_slice_compiler_source_review",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "reviewer_packet_sha256": "11d9a6422f6ec4610fed31f0899c65e4343664ac698ef3582e0ed6cdf3d92b6a",
+    "evidence": "Independent primary-source review of the seven slots, exact module and candidate lesson; only the actual fixed-position Eq. (70) tilt is admitted.",
+    "review_run_sha256": "1a9b71835e10289971806fcd3a36dd8e36d8f2b7cfd4bb767192f2686271c738",
+    "run_artifact": "runs/20261110-slc-lsi-reference-coefficient-slice/source-review-result.json"
+  },
+  "repairs": [],
+  "publication_binding_sha256": "b6a2ef47c33fe37fe2c38599f678d9f278b6dd493334b6da81119174c05a5ef2",
+  "publication_context": {
+    "file": "b956df5394926aac56494a6e400f1433b103a3ad2bfcf7bc8f7ed312bc0c20e5",
+    "current_lean_module": "/-\nCopyright (c) 2026 Samplinglib contributors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\n-/\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree\nimport AutoSamplingTheory.TechnicalLemmas.StochasticProcesses.Girsanov\nimport Mathlib.Analysis.Normed.Module.Normalize\n\n/-! The fixed-position coefficient slice in the proof of Zhou–Suzuki\nLemma 7.2, arXiv:2611.05813v1 §7.3 (CC BY 4.0). This uses the linear\nweight from Eq. (70), not the nonlinear target weight. Joining these\nslices into the joint Eq. (65) experiment is separate. -/\n\nnamespace AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice\n\nopen MeasureTheory ProbabilityTheory\nopen scoped BigOperators Classical\nopen AngularDegree RadialEnvelope\nopen AutoSamplingTheory.TechnicalLemmas.Gaussian\nopen AutoSamplingTheory.TechnicalLemmas.StochasticProcesses.Girsanov\n\nnoncomputable section\n\nprivate theorem finiteShiftedGaussianPathMeasure_eq_map_add\n    {ι : Type*} [Fintype ι] (s : ι → ℝ) :\n    finiteShiftedGaussianPathMeasure s =\n      (stdGaussian (EuclideanSpace ℝ ι)).map\n        (fun z ↦ z + (WithLp.toLp 2 s : EuclideanSpace ℝ ι)) := by\n  let T : (ι → ℝ) → (ι → ℝ) := fun z i ↦ z i + s i\n  have hp : (Measure.pi (fun _ : ι ↦ gaussianReal 0 1)).map T =\n      Measure.pi (fun i : ι ↦ gaussianReal (s i) 1) := by\n    have ht (i : ι) : AEMeasurable (fun z : ℝ ↦ z + s i) (gaussianReal 0 1) :=\n      by fun_prop\n    calc\n      (Measure.pi (fun _ : ι ↦ gaussianReal 0 1)).map T =\n          Measure.pi (fun i : ι ↦ (gaussianReal 0 1).map (fun z : ℝ ↦ z + s i)) :=\n        Measure.pi_map_pi ht\n      _ = _ := by simp_rw [gaussianReal_map_add_const, zero_add]\n  have hpack : Measurable (WithLp.toLp 2 : (ι → ℝ) → EuclideanSpace ℝ ι) :=\n    WithLp.measurable_toLp 2 (ι → ℝ)\n  rw [finiteShiftedGaussianPathMeasure, ← hp, ← map_pi_eq_stdGaussian,\n    Measure.map_map hpack (by fun_prop : Measurable T),\n    Measure.map_map (by fun_prop) hpack]\n  rfl\n\n/-- The literal negative weighted tensor features form a measurable shift.\nAt each deterministic position the actual linear weight, divided by its\ncoefficient integral, gives the corresponding translated Gaussian. -/\ntheorem referenceCoefficientSlice_eq_map_add_shift (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let sCoord := fun (x : X) (k : Σ b : B, C b) ↦\n      let i := k.1.1\n      let p := k.1.2\n      if ∃ j, tail x i j = 0 then 0 else\n        -(β i) * c x i * (Real.sqrt n.val * a i p) *\n          ∏ r, (NormedSpace.normalize (tail x i r.2.1)) (k.2 r)\n    let shift := fun x : X ↦ (WithLp.toLp 2 (sCoord x) : Ω)\n    let w := fun (x : X) (ξ : Ω) ↦ Real.exp (-(∑ i : L, β i * H x ξ i))\n    let m := fun x : X ↦ ∫ ξ, w x ξ ∂μ\n    Measurable shift ∧ (∀ x ξ, inner ℝ (shift x) ξ = -(∑ i : L, β i * H x ξ i)) ∧\n      ∀ x : X, m x = Real.exp (‖shift x‖ ^ 2 / 2) ∧\n        μ.withDensity (fun ξ ↦ ENNReal.ofReal (w x ξ / m x)) =\n          μ.map (fun ξ ↦ ξ + shift x) := by\n  intro L X P B C E degree S a χ tail c field Ω H μ sCoord shift w m\n  have hEval {J : Type} [Fintype J] (k : J) :\n      Measurable (fun u : EuclideanSpace ℝ J ↦ u k) :=\n    (measurable_pi_apply k).comp (WithLp.measurable_ofLp 2 (J → ℝ))\n  have hTail (i : L) (j : Fin (h - i.val + 1)) :\n      Measurable (fun x : X ↦ tail x i j) :=\n    measurable_pi_apply (⟨i.val + j.val, by omega⟩ : L)\n  have hNorm (i : L) (j : Fin (h - i.val + 1)) :\n      Measurable (fun x : X ↦ NormedSpace.normalize (tail x i j)) :=\n    (hTail i j).norm.inv.smul (hTail i j)\n  have hZero (i : L) : MeasurableSet {x : X | ∃ j, tail x i j = 0} := by\n    rw [show {x : X | ∃ j, tail x i j = 0} =\n        ⋃ j : Fin (h - i.val + 1), {x : X | tail x i j = 0} by\n      ext x\n      simp]\n    exact MeasurableSet.iUnion (fun j ↦ measurableSet_eq_fun (hTail i j) measurable_const)\n  have hc (i : L) : Measurable (fun x : X ↦ c x i) :=\n    ((radialCutoff_continuous_mem_Icc_eq_one n h i).1).measurable\n  have hsCoord (k : Σ b : B, C b) : Measurable (fun x ↦ sCoord x k) := by\n    rcases k with ⟨⟨i, p⟩, k⟩\n    change Measurable (fun x : X ↦ if ∃ j, tail x i j = 0 then 0 else\n      -(β i) * c x i * (Real.sqrt n.val * a i p) *\n        ∏ r, (NormedSpace.normalize (tail x i r.2.1)) (k r))\n    exact Measurable.ite (hZero i) measurable_const\n      (((measurable_const.mul (hc i)).mul measurable_const).mul\n        (Finset.measurable_fun_prod _ fun r _ ↦ (hEval (k r)).comp (hNorm i r.2.1)))\n  have hs : Measurable shift :=\n    (WithLp.measurable_toLp 2 ((Σ b : B, C b) → ℝ)).comp (measurable_pi_lambda _ hsCoord)\n  have hLinear (x : X) (ξ : Ω) :\n      inner ℝ (shift x) ξ = -(∑ i : L, β i * H x ξ i) := by\n    change inner ℝ (WithLp.toLp 2 (sCoord x) : Ω)\n      (WithLp.toLp 2 (fun k : Σ b : B, C b ↦ ξ k) : Ω) = _\n    rw [inner_toLp_toLp_eq_sum_mul, Fintype.sum_sigma, Fintype.sum_prod_type,\n      ← Finset.sum_neg_distrib]\n    refine Finset.sum_congr rfl (fun i _ ↦ ?_)\n    by_cases hz : ∃ j, tail x i j = 0\n    · simp [sCoord, H, field, hz]\n    · simp only [sCoord, H, field, hz, if_false]\n      have hSlots : ((∑ j : Fin (h - i.val + 1),\n          (2 ^ (74 * (h + 1))) ^ j.val : ℕ) : ℝ) = S i := by\n        simp only [S, Nat.cast_sum, Nat.cast_pow, Nat.cast_ofNat]\n      have hterm (p : P) :\n          angularDegreeComponent n h i (degree p)\n            (fun j ↦ NormedSpace.normalize (tail x i j))\n            (WithLp.toLp 2 fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩) =\n          (Real.sqrt n.val * a i p) *\n            ∑ k : C (i, p), ξ ⟨(i, p), k⟩ *\n              ∏ r, (NormedSpace.normalize (tail x i r.2.1)) (k r) := by\n        dsimp only [angularDegreeComponent, degree]\n        rw [hSlots]\n      simp_rw [hterm]\n      rw [← neg_mul, ← mul_assoc, Finset.mul_sum]\n      refine Finset.sum_congr rfl (fun p _ ↦ ?_)\n      simp only [Finset.mul_sum]\n      refine Finset.sum_congr rfl (fun k _ ↦ ?_)\n      ring\n  refine ⟨hs, hLinear, fun x ↦ ?_⟩\n  have hw : w x = fun ξ ↦ Real.exp (inner ℝ (shift x) ξ) :=\n    funext fun ξ ↦ congrArg Real.exp (hLinear x ξ).symm\n  let l : StrongDual ℝ Ω := innerSL ℝ (shift x)\n  have hmap : μ.map l = gaussianReal 0 (‖shift x‖ ^ 2).toNNReal := by\n    change (stdGaussian Ω).map l = _\n    rw [IsGaussian.map_eq_gaussianReal l, integral_strongDual_stdGaussian,\n      variance_dual_stdGaussian]\n    simp only [l, innerSL_apply_norm]\n  have hm : m x = Real.exp (‖shift x‖ ^ 2 / 2) := by\n    change (∫ ξ, w x ξ ∂μ) = _\n    rw [hw]\n    simpa [mgf, l, Real.toNNReal_of_nonneg (sq_nonneg ‖shift x‖)] using\n      (mgf_gaussianReal hmap (1 : ℝ))\n  refine ⟨hm, ?_⟩\n  rw [← show finiteShiftedGaussianPathMeasure (sCoord x) =\n    μ.map (fun ξ ↦ ξ + shift x) from finiteShiftedGaussianPathMeasure_eq_map_add (sCoord x),\n    finiteGaussianGirsanovCylinderMeasure_eq_withDensity]\n  congr 1\n  funext ξ\n  rw [hw, hm, ← Real.exp_sub]\n  rfl\n\nend\n\nend AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "id": "slc-lsi-complexity-2026",
+      "url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+      "anchor": "Eq. (27), Eq. (70) linear weight, and §7.3 fixed-position square completion for Eq. (65)",
+      "edition": "arXiv:2611.05813v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Zhou and Suzuki, CC BY 4.0. Samplinglib formalizes the coefficient-slice density, without claiming the joint conditional experiment."
+    },
+    "statement": "At each deterministic location x, form the actual ordered tensor feature vector Φ(x), including the radial multipliers and zero extension. Let s(x) be the vector whose (i,p) block is −βᵢΦᵢ,p(x). This shift is measurable in x and its inner product with the coefficient vector is exactly the linear exponent. If μ is the original standard coefficient Gaussian and m(x) is the integral of the actual linear weight, the normalized coefficient slice is the pushforward of μ by translation by s(x).",
+    "formulae": [
+      {
+        "label": "Literal negative shift and actual normalized law",
+        "tex": "s_{i,p}(x)=-\\beta_i\\Phi_{i,p}(x),\\quad\n \\langle s(x),\\xi\\rangle=-\\sum_i\\beta_i H_i^\\xi(x),\\quad\n m(x)=e^{\\|s(x)\\|^2/2},\\quad\n \\frac{L_\\xi(x)}{m(x)}\\,\\mu(d\\xi)=(\\xi\\mapsto\\xi+s(x))_{\\#}\\mu."
+      }
+    ],
+    "assumptions": [
+      "The coefficient carrier contains all ordered tensor slots from Eq. (14)–(15), with their multiplicities; μ is the centered identity-covariance Gaussian on that full carrier.",
+      "Each feature uses exactly its participating location tail, the actual radial cutoff, and the zero extension when a participating block vanishes.",
+      "The statement is for every positive block dimension, natural depth and deterministic real weight vector. This local generalization does not extend the source depth schedule or assert an adaptive or conditional joint law.",
+      "The weight is the linear L of Eq. (70), not the nonlinear target weight. The normalizer is its actual coefficient expectation, not the global position-and-coefficient integral."
+    ],
+    "obligations": [
+      {
+        "id": "reference-coefficient-slice",
+        "label": "Prove the fixed-position normalized coefficient law with its measurable literal shift"
+      }
+    ],
+    "lesson": {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice.referenceCoefficientSlice_eq_map_add_shift",
+      "title": "The actual fixed-position coefficient slice is a translated Gaussian",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S4.E27",
+          "label": "Zhou–Suzuki, Eq. (27)",
+          "scope": "Literal value identities with ordered features and zero extension; no differentiability claim in this packet."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.SS3",
+          "label": "Zhou–Suzuki, §7.3 square completion",
+          "scope": "Only the normalized fixed-position slice in the route to Eq. (65)."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiReferenceCoefficientSlice"
+      ],
+      "assumptions": [
+        "The coefficient carrier contains all ordered tensor slots from Eq. (14)–(15), with their multiplicities; μ is the centered identity-covariance Gaussian on that full carrier.",
+        "Each feature uses exactly its participating location tail, the actual radial cutoff, and the zero extension when a participating block vanishes.",
+        "The statement is for every positive block dimension, natural depth and deterministic real weight vector. This local generalization does not extend the source depth schedule or assert an adaptive or conditional joint law.",
+        "The weight is the linear L of Eq. (70), not the nonlinear target weight. The normalizer is its actual coefficient expectation, not the global position-and-coefficient integral."
+      ],
+      "statement": "At each deterministic location x, form the actual ordered tensor feature vector Φ(x), including the radial multipliers and zero extension. Let s(x) be the vector whose (i,p) block is −βᵢΦᵢ,p(x). This shift is measurable in x and its inner product with the coefficient vector is exactly the linear exponent. If μ is the original standard coefficient Gaussian and m(x) is the integral of the actual linear weight, the normalized coefficient slice is the pushforward of μ by translation by s(x).",
+      "formula": "s_{i,p}(x)=-\\beta_i\\Phi_{i,p}(x),\\quad\n \\langle s(x),\\xi\\rangle=-\\sum_i\\beta_i H_i^\\xi(x),\\quad\n m(x)=e^{\\|s(x)\\|^2/2},\\quad\n \\frac{L_\\xi(x)}{m(x)}\\,\\mu(d\\xi)=(\\xi\\mapsto\\xi+s(x))_{\\#}\\mu.",
+      "reader_note": "The translation identifies all ordered coefficient coordinates together at fixed x, not just the distribution of a one-dimensional weighted field. It is not yet a statement about independence from random x.",
+      "steps": [
+        {
+          "title": "Build the shift from the same ordered tensor coordinates",
+          "text": "For level i, the repeated-slot set Dᵢ has Kʲ slots of trailing block j, for j=0,…,h−i and K=2^(74(h+1)); [p] means p ordered copies of those slots. A coefficient index k assigns a spatial coordinate to each slot r, whose trailing-block label is r_level. For nonzero participating blocks, multiply the displayed product by the source amplitude, cutoff and −βᵢ. If any participating block vanishes, the whole shift block is zero. The zero-block event and normalized coordinates are measurable, so finite products and Euclidean packing give a measurable shift.",
+          "formula": "s_{i,p}(x)_k=-\\beta_i\\,C_i(x)\\sqrt n\\,a_{i,p}\n \\prod_{r\\in[p]\\times D_i}u_{r_{\\rm level}}(k(r)),\n \\qquad u_j=x_{i+j}/\\|x_{i+j}\\|",
+          "lean": "The exact cutoff continuity is reused. The coordinate maps, totalized normalization and measurable zero test prove measurability without removing a null set or restricting x."
+        },
+        {
+          "title": "Identify and normalize the actual linear weight",
+          "text": "Expand the inner product into one sum over the full ordered coefficient carrier. Group it by level and degree; the result is the negative weighted sum of the exact angular contractions times their cutoffs. A linear functional of the standard Gaussian is centered normal with variance equal to the squared norm of the shift. Its moment at one gives the actual coefficient normalizer, including the zero shift.",
+          "formula": "L_\\xi(x)=e^{\\langle s(x),\\xi\\rangle},\\qquad\n \\mathbb E_\\mu L_\\xi(x)=e^{\\|s(x)\\|^2/2}>0.",
+          "lean": "The finite sum is regrouped over dependent coefficient coordinates. Mathlib gives the law and MGF of the actual continuous linear functional; no Gaussian-law or variance premise is supplied."
+        },
+        {
+          "title": "Read the normalized weight as the exact translated law",
+          "text": "After division by m(x), the density is the Gaussian exponential translation density. Complete the square, or apply the existing finite-dimensional density theorem. The shifted coordinate product is the pushforward of the original Gaussian by the same blockwise addition, so this identifies a measure on the full coefficient carrier.",
+          "formula": "-\\tfrac12\\|\\xi\\|^2+\\langle s(x),\\xi\\rangle-\\tfrac12\\|s(x)\\|^2\n =-\\tfrac12\\|\\xi-s(x)\\|^2.",
+          "lean": "Use finiteGaussianGirsanovCylinderMeasure_eq_withDensity and show that its shifted coordinate product equals the packed Gaussian translation. The output is an equality of measures."
+        }
+      ],
+      "lean_statement": "All source coordinates and the coefficient expectation are literal local definitions. The result gives shift measurability, the actual linear value identity, and for every x both the normalizer and exact translated measure.",
+      "lean_proof": "Gaussian linearity and finite product packaging connect the literal weighted tensor to an existing exact shift density. This is not a path-space Girsanov result.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree.angularDegreeComponent",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.RadialEnvelope.radialCutoff_continuous_mem_Icc_eq_one",
+        "AutoSamplingTheory.TechnicalLemmas.StochasticProcesses.Girsanov.finiteGaussianGirsanovCylinderMeasure_eq_withDensity",
+        "AutoSamplingTheory.TechnicalLemmas.Gaussian.inner_toLp_toLp_eq_sum_mul"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.Measure.pi_map_pi",
+        "ProbabilityTheory.gaussianReal_map_add_const",
+        "ProbabilityTheory.map_pi_eq_stdGaussian",
+        "ProbabilityTheory.IsGaussian.map_eq_gaussianReal",
+        "ProbabilityTheory.variance_dual_stdGaussian",
+        "ProbabilityTheory.mgf_gaussianReal"
+      ],
+      "dependency_notes": "The abstract squared norm in m is kept here; evaluation as an explicit radial block sum is not part of this binding. The full Eq. (71) probability and the joint Eq. (65) pushforward need their separate integration."
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice.referenceCoefficientSlice_eq_map_add_shift",
+      "role": "proof-edge",
+      "supports": [
+        "reference-coefficient-slice"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "Actual ordered source tensor with cutoff and zero extension, and shift −βᵢΦᵢ,p(x).",
+        "lean": "Literal ordered coordinates in a dependent direct sum and the same negative shift."
+      },
+      {
+        "source": "Complete the square for each fixed position before identifying the joint experiment.",
+        "lean": "The actual fixed-position normalized measure is precisely the translate of the original coefficient Gaussian, with measurable shift."
+      },
+      {
+        "source": "Recursive β and the prescribed depth schedule are used for the full experiment.",
+        "lean": "Arbitrary deterministic real weights and finite depth for the fixed-slice identity."
+      }
+    ]
+  }
+}

@@ -39,6 +39,7 @@ import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.WeightedRadialMGF
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw
 import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceShell
+import AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift
 import AutoSamplingTheory.TechnicalLemmas.Analysis.Integrability
 import AutoSamplingTheory.TechnicalLemmas.Analysis.SubgradientMethod
 import AutoSamplingTheory.TechnicalLemmas.Analysis.GradientAECongruence
@@ -6460,6 +6461,26 @@ def probabilityMemory : List LemmaMemoryEntry := [
       tags := ["Gaussian", "shell", "density", "lower-bound"],
       saldUse := "Controls the reference initial-position exception in the paper's warm-start localization.",
       note := "Proves positive baseline shell mass, the source ratio, and a finite complement bound; not conditional coefficient concentration or the warm query theorem."
+    },
+    {
+      key := "probability.slc-lsi-reference-coefficient-slice",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice.referenceCoefficientSlice_eq_map_add_shift",
+      upstreamDecl := "Zhou–Suzuki §7.3: completing the Gaussian square at a fixed position in the linear reference model",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S7.SS3",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "density", "translation", "lower-bound"],
+      saldUse := "ReferenceJointShift integrates these fixed-position slices against the actual reference position marginal.",
+      note := "The shift is measurable, including at zero blocks. The slice normalizer is its coefficient integral, not the global normalizer."
+    },
+    {
+      key := "probability.slc-lsi-reference-joint-shift",
+      localDecl := "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift.referenceJoint_eq_map_shift_and_map_center",
+      upstreamDecl := "Zhou–Suzuki Lemma 7.2, Eq. (65): coefficient and position coordinates of the Gaussian reference law",
+      upstreamFile := "https://arxiv.org/html/2611.05813v1#S7.E65",
+      status := LemmaMemoryStatus.formalizedLocal,
+      tags := ["Gaussian", "independence", "pushforward", "lower-bound"],
+      saldUse := "Identifies the reference experiment before adding the independent hidden direction, random seed, or an algorithm.",
+      note := "Subtracting the measurable position shift gives the product of the standard coefficient Gaussian and the reference position marginal. No nonlinear warm initializer or query lower bound."
     },
     {
       key := "probability.slc-lsi-reference-location-law",

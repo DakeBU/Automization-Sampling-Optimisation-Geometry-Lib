@@ -1,0 +1,232 @@
+{
+  "id": "ASTIS-RT-20261110-SlcLsiReferenceJointShift",
+  "state": "accepted",
+  "source": {
+    "source_id": "slc-lsi-complexity-2026",
+    "anchor": "arXiv:2611.05813v1 Eq. (65), coefficient and position in Lemma 7.2; §7.3 proof from the linear reference density Eq. (71)",
+    "url": "https://arxiv.org/html/2611.05813v1#S7.E65",
+    "original_text": "For the literal Zhou–Suzuki ordered tensor features, let μ be the original standard Gaussian on the full coefficient space and γ the product centered Gaussian on positions with block covariance (2/3)I. Write Lξ(x) for the linear Eq. (70) weight, m(x) for its μ-integral, M for the γ-integral of m, and Q for the normalized Eq. (71) law with density Lξ(x)/M against μ⊗γ. Put ρ=(pr₂)₍#₎Q. At each position x let s(x) be the coefficient vector with blocks −βᵢΦᵢ,ₚ(x), using the actual cutoff and zero extension. For T(ξ,x)=(ξ+s(x),x) and C(ξ,x)=(ξ−s(x),x), the Eq. (65) coefficient–position law is Q=T₍#₎(μ⊗ρ), and the inverse gives C₍#₎Q=μ⊗ρ. This identifies the coefficient–position experiment only; the other coordinates and comparison are separate.",
+    "text_sha256": "0e7f741a06b2efda13bb3ebbeaf4d108e5b3c758eda9d50559771ef74a13cb28"
+  },
+  "lean": {
+    "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift.referenceJoint_eq_map_shift_and_map_center",
+    "file": "AutoSamplingTheory/ExampleCases/SlcLsiQueryComplexity/ReferenceJointShift.lean",
+    "statement": "let g := fun (n : ℕ+) (h : ℕ) (i : Fin (h + 1))\n    (p : {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    (u : Fin (h - i.val + 1) → EuclideanSpace ℝ (Fin n.val))\n    (ξ : EuclideanSpace ℝ\n      ((Fin p.val × (Σ j : Fin (h - i.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)) ↦\n  let S : ℕ := ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n  let a : ℝ := 1 / ((p.val : ℝ) ^ 4 * (S : ℝ) ^ 2 *\n    Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S)))\n  Real.sqrt n.val * a * ∑ c, ξ c * ∏ s, u s.2.1 (c s);\n∀ (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ),\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, g n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let sCoord := fun (x : X) (k : Σ b : B, C b) ↦\n      let i := k.1.1\n      let p := k.1.2\n      if ∃ j, tail x i j = 0 then 0 else\n        -(β i) * c x i * (Real.sqrt n.val * a i p) *\n          ∏ r, (NormedSpace.normalize (tail x i r.2.1)) (k.2 r)\n    let shift := fun x : X ↦ (WithLp.toLp 2 (sCoord x) : Ω)\n    let w := fun (x : X) (ξ : Ω) ↦ Real.exp (-(∑ i : L, β i * H x ξ i))\n    let m := fun x : X ↦ ∫ ξ, w x ξ ∂μ\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let M := ∫ x, m x ∂γ\n    let Q := (μ.prod γ).withDensity (fun z ↦ ENNReal.ofReal (w z.2 z.1 / M))\n    let posLaw := Q.map Prod.snd\n    let translate := fun z : Ω × X ↦ (z.1 + shift z.2, z.2)\n    let center := fun z : Ω × X ↦ (z.1 - shift z.2, z.2)\n    Q = (μ.prod posLaw).map translate ∧ Q.map center = μ.prod posLaw",
+    "statement_sha256": "a5809825defe50a2c55ee92a281c41bf57a688b0b3ab2340df2f7282625e2436",
+    "compiled": true,
+    "formalizer": "/root",
+    "decoder_context": [
+      "ℕ+ denotes positive integers and Fin m indexes 0,…,m−1. EuclideanSpace ℝ J is real Euclidean space with finite coordinate set J. WithLp.toLp 2 packages the coordinate array without rescaling. Sigma types denote disjoint unions and finite sums and products range over all displayed indices.",
+      "expNegInvGlue(t) is exp(−1/t) if t>0 and zero otherwise. NormedSpace.normalize divides a nonzero vector by its norm and is zero on zero. Real.sqrt is the nonnegative square root and Real.log is the natural logarithm.",
+      "stdGaussian is centered with identity covariance. gaussianReal 0 s is centered on the real line with variance s; Measure.pi and Measure.prod form independent product measures; map is pushforward. Measure.real assigns the real value of a finite measure on a set.",
+      "The displayed integrals are Bochner integrals. A measure withDensity f integrates the nonnegative extended-real density f against the base measure on each measurable set. ENNReal.ofReal is the nonnegative part of a real, represented as an extended nonnegative real. IsProbabilityMeasure means mass one and Prod.snd projects to the second coordinate.",
+      "The real inner product on a finite Euclidean coordinate space is the sum of coordinate products. A translated law is the pushforward of the original measure under vector addition by the displayed shift. Measurable means Borel measurable on the displayed coordinate spaces.",
+      "Prod.fst and Prod.snd project to the first and second coordinates. Independence of two coordinates means that their joint probability law is the product of their marginal laws."
+    ]
+  },
+  "reconstruction": {
+    "text": "For every positive integer \\(n\\), every nonnegative integer \\(h\\), and every real vector \\(\\beta=(\\beta_0,\\ldots,\\beta_h)\\), the following construction gives a joint law of a Gaussian-coordinate vector and a position vector. Given the position, the Gaussian-coordinate vector has a standard Gaussian law translated by the explicit shift below. Subtracting that shift makes the Gaussian-coordinate vector independent of the position.\n\nLet \\(L=\\{0,\\ldots,h\\}\\), let \\(X=(\\mathbb R^n)^L\\), and set\n\\[\nP_{\\max}=2^{64(h+1)},\\qquad R=2^{74(h+1)},\\qquad\nP=\\{p\\in\\mathbb N:p\\text{ is even},\\ 4\\le p\\le P_{\\max}\\}.\n\\]\nFor \\(i\\in L\\), let \\(d_i=h-i+1\\), \\(S_i=\\sum_{j=0}^{d_i-1}R^j\\), and, for \\(p\\in P\\), set\n\\[\na_{i,p}=\\frac{1}{p^4S_i^2\\sqrt{d_i\\log(2P_{\\max}S_i)}}.\n\\]\nHere the logarithm is natural. Write \\([m]=\\{0,\\ldots,m-1\\}\\). For each pair \\((i,p)\\), form the index set\n\\[\nA_{i,p}=[p]\\times\\bigsqcup_{j=0}^{d_i-1}[R^j],\n\\qquad\nC_{i,p}=\\{\\kappa:A_{i,p}\\to[n]\\}.\n\\]\nThus an element of \\(A_{i,p}\\) is a triple \\((q,j,t)\\) with \\(q\\in[p]\\) and \\(t\\in[R^j]\\). The Gaussian-coordinate space is \\(\\Omega=\\mathbb R^{\\bigsqcup_{(i,p)\\in L\\times P}C_{i,p}}\\), with ordinary Euclidean coordinates. Write \\(\\xi_{i,p}\\) for the block of \\(\\xi\\in\\Omega\\) indexed by \\(C_{i,p}\\). For arbitrary \\(u=(u_j)_{j\\in[d_i]}\\) in \\((\\mathbb R^n)^{[d_i]}\\) and \\(z\\in\\mathbb R^{C_{i,p}}\\), the block polynomial is\n\\[\ng_{n,h,i,p}(u,z)\n=\\sqrt n\\,a_{i,p}\\sum_{\\kappa\\in C_{i,p}} z_\\kappa\n   \\prod_{(q,j,t)\\in A_{i,p}} (u_j)_{\\kappa(q,j,t)} .\n\\]\n\nDefine \\(\\phi(v)=e^{-1/v}\\) for \\(v>0\\), and \\(\\phi(v)=0\\) otherwise. The radial cutoff is\n\\[\n\\chi(r)=\n\\frac{\\phi(r-13/20)}{\\phi(r-13/20)+\\phi(7/10-r)}\n\\frac{\\phi(1-r)}{\\phi(1-r)+\\phi(r-19/20)}.\n\\]\nFor \\(x=(x_0,\\ldots,x_h)\\in X\\), the \\(i\\)-tail is \\((x_{i+j})_{j\\in[d_i]}\\). Let \\(c_i(x)=\\prod_{j=0}^{d_i-1}\\chi(\\|x_{i+j}\\|/\\sqrt n)\\). If any vector in the \\(i\\)-tail is zero, put \\(H_i(x,\\xi)=0\\) and put all coordinates of the \\(i\\)-part of the shift \\(s(x)\\) equal to zero. Otherwise let \\(u_j=x_{i+j}/\\|x_{i+j}\\|\\) and put\n\\[\n\\begin{aligned}\nH_i(x,\\xi)&=c_i(x)\\sum_{p\\in P}g_{n,h,i,p}(u,\\xi_{i,p}),\\\\\ns(x)_{i,p,\\kappa}\n&=-\\beta_i\\,c_i(x)\\,\\sqrt n\\,a_{i,p}\n   \\prod_{(q,j,t)\\in A_{i,p}}(u_j)_{\\kappa(q,j,t)}\n   \\qquad(p\\in P,\\ \\kappa\\in C_{i,p}).\n\\end{aligned}\n\\]\n\nLet \\(\\mu\\) be the centered Gaussian law with identity covariance on \\(\\Omega\\), and let \\(\\gamma\\) be the law on \\(X\\) in which all scalar coordinates are independent centered Gaussians of variance \\(2/3\\). Define\n\\[\nw(x,\\xi)=\\exp\\!\\left(-\\sum_{i\\in L}\\beta_i H_i(x,\\xi)\\right),\n\\qquad m(x)=\\int_\\Omega w(x,\\xi)\\,\\mu(d\\xi),\n\\qquad M=\\int_X m(x)\\,\\gamma(dx).\n\\]\nLet \\(Q\\) be the law on \\(\\Omega\\times X\\) with density \\(w(x,\\xi)/M\\) relative to \\(\\mu\\otimes\\gamma\\), and let \\(\\nu\\) be its position marginal. The normalization is well-defined: \\(w(x,\\xi)=e^{\\langle s(x),\\xi\\rangle}\\), the shift is bounded for each fixed \\(n,h,\\beta\\), and hence \\(m(x)=e^{\\|s(x)\\|^2/2}\\) gives \\(0<M<\\infty\\).\n\nThe two conclusions are:\n\n1. The pushforward of \\(\\mu\\otimes\\nu\\) under \\((g,x)\\mapsto(g+s(x),x)\\) is \\(Q\\). Equivalently, sampling \\(x\\) from its tilted marginal and adding \\(s(x)\\) to an independent standard Gaussian produces the joint law \\(Q\\).\n2. The pushforward of \\(Q\\) under \\((\\xi,x)\\mapsto(\\xi-s(x),x)\\) is exactly \\(\\mu\\otimes\\nu\\). Thus the centered Gaussian coordinate has law \\(\\mu\\) and is independent of the position, whose law remains \\(\\nu\\).\n\nThere is no ambiguity in the displayed finite-dimensional measure identities. Their conditional-law interpretation is for \\(\\nu\\)-almost every position, although the displayed shift is defined at every position, including zero tails. The statement imposes no sign or size condition on \\(\\beta\\) and gives no asymptotic assertion or claim about any larger model or application.",
+    "text_sha256": "b829d0fc1b86bf0ffa2c728d4fdf7e05c403c5ff2dec529ba7a07edaf6100afe",
+    "decoder": "/root/anonymous_20261110_r1",
+    "decoder_run_sha256": "3078313a77ee6145b7eb9c4eac705db5480e357921b980cc756bfe89d90436e6",
+    "decoder_packet_sha256": "9f30ffc987f1f308349eceb504d3c3ee40850795d479277ac505b76e36521444",
+    "source_text_visible": false,
+    "lean_statement_sha256": "a5809825defe50a2c55ee92a281c41bf57a688b0b3ab2340df2f7282625e2436",
+    "input_artifacts": [
+      "lean-statement",
+      "approved-definition-context"
+    ],
+    "run_artifact": "runs/semantic-roundtrip/r1-result.json"
+  },
+  "semantic_slots": {
+    "objects": {
+      "original": "The complete Euclidean coefficient tensors, original independent standard Gaussian law μₙ, variance-2/3 spatial baseline γₙ, actual linear-reference law and its position marginal, and the signed feature shift.",
+      "reconstructed": "The full Euclidean coordinate pack Ω with stdGaussian, the independent scalar Gaussian product packaged into position blocks, the normalized joint law Q, its projection ρ, and the two maps.",
+      "relation": "explicit-elaboration",
+      "evidence": "For each (i,p), an ordered slot comprises a tensor-power index q, tail offset j, and one of K^j repetitions. Assigning a Fin n coordinate to every slot gives all n^(p S_i) coefficient coordinates; there is no symmetric-power quotient. The dependent Euclidean sum packs independent standard coordinates without rescaling. Each scalar factor of γ is gaussianReal 0 (2/3), whose second parameter is variance; WithLp.toLp 2 only repackages coordinates. This gives precisely the baseline N(0,(2/3)I) and not the tilted position law, which is separately Q.map Prod.snd."
+    },
+    "domains": {
+      "original": "The full source coefficient space and all ambient positions, with normalized participating blocks and the zero-extension convention of §4.2.",
+      "reconstructed": "The Borel product of Ω and h+1 Euclidean n-blocks, with level i using x_(i+j) for j from 0 to h−i and zeroing only the affected level when a participating block vanishes.",
+      "relation": "explicit-elaboration",
+      "evidence": "The tail coordinates reproduce the ordered source tail. The literal cutoff multiplies χ(||x_(i+j)||/sqrt n); the field and shift both branch to zero on a vanishing tail block. The other levels are not indiscriminately zeroed. Equality holds on all measurable events in Ω × X, with no shell restriction; the blind conditional interpretation is correctly only ρ-almost everywhere and not an additional conditional-kernel assertion."
+    },
+    "quantifiers": {
+      "original": "The coefficient–position calculation for the paper's prescribed depth and recursive deterministic β, within the stated reference experiment.",
+      "reconstructed": "For every positive block dimension n, every natural depth h, and every deterministic real weight vector β, both joint measure identities; the normalized coefficient slice in the proof holds for each x.",
+      "relation": "explicit-elaboration",
+      "evidence": "Specializing h and β to the source schedule recovers the pinned calculation. For this exact finite identity, square completion and the bounded spatial envelope depend on squared finite weights, not their sign, recursion or asymptotic size. No quantified algorithm, adaptive position, or theorem about all parameter schedules in the asymptotic comparison is substituted."
+    },
+    "assumptions": {
+      "original": "Original independent standard coefficients and Gaussian baseline, the literal finite feature family and fixed linear weights; §7.3 derives the normalization and marginal.",
+      "reconstructed": "The same choices as local definitions under n, h, β, with no probability, positivity, conditional law, or measurable-kernel hypothesis.",
+      "relation": "explicit-elaboration",
+      "evidence": "ReferenceCoefficientSlice supplies measurability, the exact exponent and m(x)=exp(||s(x)||²/2), so m(x)>0. SpatialMoment gives 1≤M and integrability, not a caller premise. ReferenceLocationLaw gives Q of mass one and Q.map Prod.snd=γ.withDensity(m/M), supplying SFinite of the tilted position measure. No admissibility, good-event conditioning, lower bound on β, or run regularity is used."
+    },
+    "conclusion": {
+      "original": "Completing the square in Eq. (71) gives the Eq. (65) translated coefficient tensors with standard centered tensors independent of the actual reference position.",
+      "reconstructed": "Q=T₍#₎(μ⊗ρ) and C₍#₎Q=μ⊗ρ, for the measurable maps T(ξ,x)=(ξ+s(x),x), C(ξ,x)=(ξ−s(x),x).",
+      "relation": "explicit-elaboration",
+      "evidence": "The exponent is ⟨s(x),ξ⟩ with sᵢ,ₚ=−βᵢΦᵢ,ₚ, so the Gaussian mean is s, not −s. The actual slice μ.withDensity(L/m) equals translation of μ for each x. Measurability follows from the measurable shift, inner product, exponential and divisions. Positive m and M give the pointwise nonnegative factorization L/M=(m/M)(L/m), including zero tails. On arbitrary measurable A, Tonelli under μ⊗γ uses the section Aₓ and measurable translated preimage masses, replaces the normalized slice by the translated μ mass, and converts m/M to ρ; the product-section formula then gives (μ⊗ρ)(T⁻¹A). Measure extensionality gives the forward equality. Measurable pushforward composition and C∘T=id give the full centered product, not merely scalar covariances."
+    },
+    "scopes": {
+      "original": "Only the coefficient and position of Eq. (65), identified with the linear Eq. (71) construction in §7.3.",
+      "reconstructed": "Exact coefficient–position law and centered product for the linear reference density; not a result about the nonlinear target, hidden direction, seed or algorithm.",
+      "relation": "same",
+      "evidence": "The normalization uses L in Eq. (70), not the source's different w built from V_h−B or its per-coefficient Z. The hidden direction v uniform on the unit sphere, independent fresh seed, measurable run, transcript and output, good-event/target and actual warm-input comparisons, Eq. (66), shell asymptotics and query lower bound all remain outside this admission. The corrected test comment and candidate lesson state the same pairwise scope."
+    },
+    "constant_dependencies": {
+      "original": "The source powers K=2^(74(h+1)) and P=2^(64(h+1)), sum S_i, exact Eq. (14) amplitude, radial cutoff constants, the two Gaussian covariances and signed β_i shift.",
+      "reconstructed": "Literal finite indexing, exact rational cutoffs, sqrt n aᵢ,ₚ feature scale and standard/variance-2/3 Gaussian factors; both normalizers are actual integrals.",
+      "relation": "same",
+      "evidence": "Fin (P+1) includes P and the subtype retains exactly even p≥4. The amplitude has denominator p⁴ S_i² sqrt((h−i+1) log(2 P S_i)) and numerator sqrt n in the feature. The cutoff thresholds 13/20, 7/10, 19/20 and 1 are the source decimals. The coefficient MGF gives the same 1/2 in exp(||s||²/2); unit norm of the tensor of normalized directions, or the vanishing cutoff at zero tails, yields the §7.3 radial sum. No implicit bound or new free constant enters the identities."
+    }
+  },
+  "deltas": [
+    {
+      "slot": "quantifiers",
+      "severity": "informational",
+      "description": "The local exact identity is stated for all positive n, finite depth h and deterministic real β, beyond the paper's particular scheduled choices.",
+      "evidence": "Each paper instance specializes the statement. The finite positive normalization and square completion do not use the scheduling, and no comparison or asymptotic claim is generalized."
+    },
+    {
+      "slot": "conclusion",
+      "severity": "informational",
+      "description": "The source's conditional-law inference is presented as two unconditional measure equalities, with the position-first outer integral for the global normalizer.",
+      "evidence": "Nonnegative Tonelli and integrability identify the Eq. (70) coefficient-first outer integral with the Lean normalizer. Event sections integrate the actual translated slice against the actual marginal; the inverse recovers precisely the product independence asserted by square completion. No extra regular conditional probability or source repair is needed."
+    }
+  ],
+  "verdict": "equivalent-after-elaboration",
+  "source_review": {
+    "state": "accepted",
+    "reviewer": "/root/reference_joint_shift_compiler_source_review",
+    "independent_from_formalizer": true,
+    "independent_from_decoder": true,
+    "reviewer_packet_sha256": "81c4d5fa8206895724a03de551051ad1a0cb7935c28f6ee86631f0c2e1943ade",
+    "evidence": "Independent primary-source review of all seven slots, the literal anonymous reconstruction, the sealed statement and exact Lean proof, and the candidate formula lesson. Admitted only the Eq. (65)/(71) coefficient–position measure identities.",
+    "review_run_sha256": "7380ad3e738998a2cedeaad31d8c5dc378264dc96ff76c43af6fcb74fb7a5239",
+    "run_artifact": "runs/20261110-slc-lsi-reference-joint-shift/source-review-result.json"
+  },
+  "repairs": [],
+  "publication_binding_sha256": "284a84fc63ab5d474fbce20edfd92f1b34b00e4bbc54455248b9044dc74fb537",
+  "publication_context": {
+    "file": "150122d4f81d35358eee141e784ca5017e5573035ed310e8e4094ff957f675a8",
+    "current_lean_module": "/-\nCopyright (c) 2026 Samplinglib contributors. All rights reserved.\nReleased under Apache 2.0 license as described in the file LICENSE.\n-/\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice\nimport AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw\nimport Mathlib.MeasureTheory.Function.SpecialFunctions.Inner\n\n/-! The coefficient-position part of Zhou–Suzuki Lemma 7.2,\narXiv:2611.05813v1 (CC BY 4.0): Eq. (71) is the joint law of Eq. (65),\nand subtracting the position-dependent shift recovers independence.\nThis does not yet add the algorithm seed, warm-start comparison or run. -/\n\nnamespace AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift\n\nopen MeasureTheory ProbabilityTheory\nopen scoped BigOperators Classical ENNReal\nopen AngularDegree ReferenceCoefficientSlice ReferenceLocationLaw SpatialMoment\n\nnoncomputable section\n\n/-- Assemble measurable translated slices by evaluating both laws on an\narbitrary measurable event and integrating the same sections. -/\nprivate theorem withDensity_prod_eq_map_sections\n    {Ω X : Type*} [MeasurableSpace Ω] [MeasurableSpace X]\n    (μ : Measure Ω) [SFinite μ] (γ : Measure X) [SFinite γ]\n    (d g : Ω × X → ℝ≥0∞) (r : X → ℝ≥0∞) [SFinite (γ.withDensity r)]\n    (hd : Measurable d) (hg : Measurable g) (hr : Measurable r)\n    (T : Ω × X → Ω) (hT : Measurable T)\n    (hfactor : ∀ z, d z = r z.2 * g z)\n    (hSlice : ∀ x, μ.withDensity (fun ξ ↦ g (ξ, x)) =\n      μ.map (fun ξ ↦ T (ξ, x))) :\n    (μ.prod γ).withDensity d =\n      (μ.prod (γ.withDensity r)).map (fun z ↦ (T z, z.2)) := by\n  let F : Ω × X → Ω × X := fun z ↦ (T z, z.2)\n  have hF : Measurable F := hT.prodMk measurable_snd\n  ext A hA\n  let sectionAt (x : X) : Set Ω := (fun ξ ↦ (ξ, x)) ⁻¹' A\n  have hSec (x : X) : MeasurableSet (sectionAt x) := hA.preimage measurable_prodMk_right\n  let mass (x : X) : ℝ≥0∞ := μ ((fun ξ ↦ (ξ, x)) ⁻¹' (F ⁻¹' A))\n  have hm : Measurable mass := measurable_measure_prodMk_right (hA.preimage hF)\n  have hs (x : X) : (∫⁻ ξ, A.indicator d (ξ, x) ∂μ) = r x * mass x := by\n    calc\n      (∫⁻ ξ, A.indicator d (ξ, x) ∂μ) =\n          ∫⁻ ξ, r x * (sectionAt x).indicator (fun η ↦ g (η, x)) ξ ∂μ := by\n        apply lintegral_congr\n        intro ξ\n        by_cases h : (ξ, x) ∈ A <;> simp [sectionAt, h, hfactor]\n      _ = r x * (∫⁻ ξ, (sectionAt x).indicator (fun η ↦ g (η, x)) ξ ∂μ) :=\n        lintegral_const_mul _\n          (Measurable.indicator (hg.comp measurable_prodMk_right) (hSec x))\n      _ = r x * mass x := by\n        have hTx : Measurable (fun ξ : Ω ↦ T (ξ, x)) :=\n          hT.comp measurable_prodMk_right\n        rw [lintegral_indicator (hSec x), ← withDensity_apply _ (hSec x),\n          hSlice x, Measure.map_apply hTx (hSec x)]\n        rfl\n  calc\n    (μ.prod γ).withDensity d A = ∫⁻ z, A.indicator d z ∂μ.prod γ := by\n      rw [withDensity_apply _ hA, lintegral_indicator hA]\n    _ = ∫⁻ x, ∫⁻ ξ, A.indicator d (ξ, x) ∂μ ∂γ :=\n      lintegral_prod_symm' _ (hd.indicator hA)\n    _ = ∫⁻ x, r x * mass x ∂γ := lintegral_congr hs\n    _ = ∫⁻ x, mass x ∂γ.withDensity r :=\n      (lintegral_withDensity_eq_lintegral_mul γ hr hm).symm\n    _ = ((μ.prod (γ.withDensity r)).map F) A := by\n      rw [Measure.map_apply hF hA, Measure.prod_apply_symm (hA.preimage hF)]\n\n/-- The literal linear reference experiment is obtained by shifting an\nindependent standard coefficient draw by the negative weighted features\nat the actual reference position. Centering the joint law reverses it. -/\ntheorem referenceJoint_eq_map_shift_and_map_center (n : ℕ+) (h : ℕ) (β : Fin (h + 1) → ℝ) :\n    let L := Fin (h + 1)\n    let X := L → EuclideanSpace ℝ (Fin n.val)\n    let P := {p : Fin (2 ^ (64 * (h + 1)) + 1) // Even p.val ∧ 4 ≤ p.val}\n    let B := L × P\n    let C := fun b : B ↦\n      ((Fin b.2.val.val × (Σ j : Fin (h - b.1.val + 1),\n        Fin ((2 ^ (74 * (h + 1))) ^ j.val))) → Fin n.val)\n    let E := fun b : B ↦ EuclideanSpace ℝ (C b)\n    let degree := fun p : P ↦\n      (⟨p.val.val, p.property.1, p.property.2, Nat.le_of_lt_succ p.val.isLt⟩ :\n        {p : ℕ // Even p ∧ 4 ≤ p ∧ p ≤ 2 ^ (64 * (h + 1))})\n    let S := fun i : L ↦ ∑ j : Fin (h - i.val + 1), (2 ^ (74 * (h + 1))) ^ j.val\n    let a := fun (i : L) (p : P) ↦ 1 / ((p.val.val : ℝ) ^ 4 * (S i : ℝ) ^ 2 *\n      Real.sqrt ((h - i.val + 1 : ℕ) * Real.log (2 * (2 : ℝ) ^ (64 * (h + 1)) * S i)))\n    let χ := fun r : ℝ ↦\n      expNegInvGlue (r - 13 / 20) /\n        (expNegInvGlue (r - 13 / 20) + expNegInvGlue (7 / 10 - r)) *\n      (expNegInvGlue (1 - r) /\n        (expNegInvGlue (1 - r) + expNegInvGlue (r - 19 / 20)))\n    let tail := fun (x : X) (i : L) (j : Fin (h - i.val + 1)) ↦ x ⟨i.val + j.val, by omega⟩\n    let c := fun (x : X) (i : L) ↦ ∏ j, χ (‖tail x i j‖ / Real.sqrt n.val)\n    let field := fun (x : X) (i : L) (z : (p : P) → E (i, p)) ↦\n      if ∃ j, tail x i j = 0 then 0 else\n        c x i * ∑ p : P, angularDegreeComponent n h i (degree p)\n          (fun j ↦ NormedSpace.normalize (tail x i j)) (z p)\n    let Ω := EuclideanSpace ℝ (Σ b : B, C b)\n    let H := fun (x : X) (ξ : Ω) (i : L) ↦ field x i\n      (fun p ↦ WithLp.toLp 2 (fun k : C (i, p) ↦ ξ ⟨(i, p), k⟩))\n    let μ := stdGaussian Ω\n    let sCoord := fun (x : X) (k : Σ b : B, C b) ↦\n      let i := k.1.1\n      let p := k.1.2\n      if ∃ j, tail x i j = 0 then 0 else\n        -(β i) * c x i * (Real.sqrt n.val * a i p) *\n          ∏ r, (NormedSpace.normalize (tail x i r.2.1)) (k.2 r)\n    let shift := fun x : X ↦ (WithLp.toLp 2 (sCoord x) : Ω)\n    let w := fun (x : X) (ξ : Ω) ↦ Real.exp (-(∑ i : L, β i * H x ξ i))\n    let m := fun x : X ↦ ∫ ξ, w x ξ ∂μ\n    let γ : Measure X := Measure.pi fun _ : L ↦\n      (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n    let M := ∫ x, m x ∂γ\n    let Q := (μ.prod γ).withDensity (fun z ↦ ENNReal.ofReal (w z.2 z.1 / M))\n    let posLaw := Q.map Prod.snd\n    let translate := fun z : Ω × X ↦ (z.1 + shift z.2, z.2)\n    let center := fun z : Ω × X ↦ (z.1 - shift z.2, z.2)\n    Q = (μ.prod posLaw).map translate ∧ Q.map center = μ.prod posLaw := by\n  intro L X P B C E degree S a χ tail c field Ω H μ sCoord shift w m γ M Q posLaw\n    translate center\n  obtain ⟨hs, hInner, hSlice⟩ := referenceCoefficientSlice_eq_map_add_shift n h β\n  have hShift : Measurable shift := hs\n  have hMass (x : X) : m x = Real.exp (‖shift x‖ ^ 2 / 2) := (hSlice x).1\n  have hKernel (x : X) : μ.withDensity (fun ξ ↦ ENNReal.ofReal (w x ξ / m x)) =\n      μ.map (fun ξ ↦ ξ + shift x) := (hSlice x).2\n  have hShiftSnd : Measurable (fun z : Ω × X ↦ shift z.2) :=\n    hShift.comp measurable_snd\n  have hW : Measurable (fun z : Ω × X ↦ w z.2 z.1) := by\n    have hEq : (fun z : Ω × X ↦ w z.2 z.1) =\n        fun z ↦ Real.exp (inner ℝ (shift z.2) z.1) := by\n      funext z\n      exact congrArg Real.exp (hInner z.2 z.1).symm\n    rw [hEq]\n    exact (hShiftSnd.inner measurable_fst).exp\n  have hm : Measurable m := by\n    rw [funext hMass]\n    exact ((hShift.norm.pow_const (2 : ℕ)).div_const 2).exp\n  have hmPos (x : X) : 0 < m x := hMass x ▸ Real.exp_pos _\n  have hMOne : 1 ≤ M := (linearMoment_spatialEnvelope n h β).2.2.2.2.2.1.1\n  have hMPos : 0 < M := zero_lt_one.trans_le hMOne\n  let r : X → ℝ≥0∞ := fun x ↦ ENNReal.ofReal (m x / M)\n  let g : Ω × X → ℝ≥0∞ := fun z ↦ ENNReal.ofReal (w z.2 z.1 / m z.2)\n  let d : Ω × X → ℝ≥0∞ := fun z ↦ ENNReal.ofReal (w z.2 z.1 / M)\n  have hr : Measurable r := ENNReal.measurable_ofReal.comp (hm.div_const M)\n  have hg : Measurable g := ENNReal.measurable_ofReal.comp\n    (hW.div (hm.comp measurable_snd))\n  have hd : Measurable d := ENNReal.measurable_ofReal.comp (hW.div_const M)\n  have hFactor (z : Ω × X) : d z = r z.2 * g z := by\n    change ENNReal.ofReal (w z.2 z.1 / M) =\n      ENNReal.ofReal (m z.2 / M) * ENNReal.ofReal (w z.2 z.1 / m z.2)\n    rw [← ENNReal.ofReal_mul (div_nonneg (hmPos z.2).le hMPos.le)]\n    congr 1\n    field_simp [(hmPos z.2).ne', hMPos.ne']\n  have hProb : IsProbabilityMeasure Q := (referenceLaw_isProbabilityMeasure_map_snd n h β).1\n  have hPos : posLaw = γ.withDensity r := (referenceLaw_isProbabilityMeasure_map_snd n h β).2\n  let _ : IsProbabilityMeasure Q := hProb\n  let _ : IsProbabilityMeasure posLaw :=\n    Measure.isProbabilityMeasure_map measurable_snd.aemeasurable\n  let _ : IsProbabilityMeasure (γ.withDensity r) := hPos ▸ ‹IsProbabilityMeasure posLaw›\n  let ν : Measure (EuclideanSpace ℝ (Fin n.val)) :=\n    (Measure.pi (fun _ : Fin n.val ↦ gaussianReal 0 (2 / 3))).map (WithLp.toLp 2)\n  let _ : IsProbabilityMeasure ν :=\n    Measure.isProbabilityMeasure_map (WithLp.measurable_toLp 2 (Fin n.val → ℝ)).aemeasurable\n  let _ : IsProbabilityMeasure γ :=\n    show IsProbabilityMeasure (Measure.pi fun _ : L ↦ ν) from inferInstance\n  have hAdd : Measurable (fun z : Ω × X ↦ z.1 + shift z.2) :=\n    measurable_fst.add hShiftSnd\n  have hTranslate : Measurable translate := hAdd.prodMk measurable_snd\n  have hCenter : Measurable center :=\n    (measurable_fst.sub hShiftSnd).prodMk measurable_snd\n  have hForward : Q = (μ.prod posLaw).map translate := by\n    rw [hPos]\n    exact withDensity_prod_eq_map_sections μ γ d g r hd hg hr _ hAdd hFactor hKernel\n  have hInverse : center ∘ translate = id := by\n    funext z\n    exact Prod.ext (add_sub_cancel_right z.1 (shift z.2)) rfl\n  refine ⟨hForward, ?_⟩\n  calc\n    Q.map center = ((μ.prod posLaw).map translate).map center :=\n      congrArg (fun U : Measure (Ω × X) ↦ U.map center) hForward\n    _ = μ.prod posLaw := by rw [Measure.map_map hCenter hTranslate, hInverse, Measure.map_id]\n\nend\n\nend AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift\n",
+    "toolchain": "302cd63c54178885b89e669f33b38f12f4dd7ae7e5cac537b3203e3768d8fb2b",
+    "dependencies": "b83ca83b9cf7caa85fa8b023c2ff9a3fb7a7cce7e1c332e810c348535ec49c37",
+    "source": {
+      "id": "slc-lsi-complexity-2026",
+      "url": "https://arxiv.org/html/2611.05813v1#S7.E65",
+      "anchor": "Eq. (65), coefficient and position in Lemma 7.2; §7.3 proof from the linear reference density Eq. (71)",
+      "edition": "arXiv:2611.05813v1",
+      "wording_status": "faithful paraphrase",
+      "attribution": "Zhou and Suzuki, CC BY 4.0. Samplinglib proves the coefficient–position portion of the reference law, not the warm-start comparison."
+    },
+    "statement": "Draw the position from the actual position marginal of the linear reference law, and independently draw the original standard Gaussian coefficient vector. Add the literal negative weighted feature shift at the drawn position. The resulting coefficient–position pair has exactly the joint reference law in Eq. (71). Conversely, subtracting that shift from the coefficients of the reference experiment recovers the independent product law.",
+    "formulae": [
+      {
+        "label": "The joint law and its centered product",
+        "tex": "\\begin{gathered}\nT(\\xi,x)=(\\xi+s(x),x),\\quad C(\\xi,x)=(\\xi-s(x),x),\\quad \\rho=(\\operatorname{pr}_2)_\\#Q,\\\\\nQ=T_\\#(\\mu\\otimes\\rho),\\qquad C_\\#Q=\\mu\\otimes\\rho.\n\\end{gathered}"
+      }
+    ],
+    "assumptions": [
+      "The coefficient space is the finite Euclidean space of all ordered source tensor coordinates, with original centered identity-covariance Gaussian μ. The baseline position law γ has independent centered Gaussian blocks of covariance (2/3)I.",
+      "At position x, each level uses the literal radial cutoff, zero extension and ordered tensor features. With deterministic weights βᵢ, the shift block is sᵢ,ₚ(x)=−βᵢΦᵢ,ₚ(x) and the weight is the linear exponential Lξ(x) of Eq. (70), not the nonlinear potential.",
+      "For positive block dimension and finite depth, the local identities hold for arbitrary deterministic real weights. The theorem assumes neither positive normalizers nor a conditional law: both the mass and the actual position marginal are determined by the same reference density."
+    ],
+    "obligations": [
+      {
+        "id": "reference-coefficient-position-joint",
+        "label": "Identify the Eq. (71) coefficient–position law by the Eq. (65) translation and recover the centered product"
+      }
+    ],
+    "lesson": {
+      "reading_layout": "progressive",
+      "kind": "theorem",
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift.referenceJoint_eq_map_shift_and_map_center",
+      "title": "The coefficient–position reference law is an exact shifted product",
+      "sources": [
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E65",
+          "label": "Zhou–Suzuki, Eq. (65)",
+          "scope": "Independent standard coefficients before the shift; the position is kept unchanged."
+        },
+        {
+          "url": "https://arxiv.org/html/2611.05813v1#S7.E71",
+          "label": "Zhou–Suzuki, §7.3 Eq. (71)",
+          "scope": "The actual normalized linear reference density and its position marginal."
+        }
+      ],
+      "tests": [
+        "lake build Tests.SlcLsiReferenceJointShift"
+      ],
+      "assumptions": [
+        "The coefficient space is the finite Euclidean space of all ordered source tensor coordinates, with original centered identity-covariance Gaussian μ. The baseline position law γ has independent centered Gaussian blocks of covariance (2/3)I.",
+        "At position x, each level uses the literal radial cutoff, zero extension and ordered tensor features. With deterministic weights βᵢ, the shift block is sᵢ,ₚ(x)=−βᵢΦᵢ,ₚ(x) and the weight is the linear exponential Lξ(x) of Eq. (70), not the nonlinear potential.",
+        "For positive block dimension and finite depth, the local identities hold for arbitrary deterministic real weights. The theorem assumes neither positive normalizers nor a conditional law: both the mass and the actual position marginal are determined by the same reference density."
+      ],
+      "statement": "Draw the position from the actual position marginal of the linear reference law, and independently draw the original standard Gaussian coefficient vector. Add the literal negative weighted feature shift at the drawn position. The resulting coefficient–position pair has exactly the joint reference law in Eq. (71). Conversely, subtracting that shift from the coefficients of the reference experiment recovers the independent product law.",
+      "formula": "\\begin{gathered}\nT(\\xi,x)=(\\xi+s(x),x),\\quad C(\\xi,x)=(\\xi-s(x),x),\\quad \\rho=(\\operatorname{pr}_2)_\\#Q,\\\\\nQ=T_\\#(\\mu\\otimes\\rho),\\qquad C_\\#Q=\\mu\\otimes\\rho.\n\\end{gathered}",
+      "reader_note": "The coefficient after the shift need not be independent of the position. Independence holds for the centered coefficient vector. Both equalities are of measures, so they identify the law on all measurable events.",
+      "steps": [
+        {
+          "title": "Separate the position density from the coefficient density",
+          "text": "Write m(x) for the coefficient integral of Lξ(x) and M for the γ-integral of m. The existing square-completion lemma identifies m(x) with an exponential of a squared norm and the spatial estimate gives M ≥ 1. The positive denominators therefore give a pointwise factorization of the density, including positions with vanishing feature blocks. The previously proved position marginal is precisely the first factor against γ.",
+          "formula": "\\begin{gathered}\nm(x)=\\int L_\\xi(x)\\,\\mu(d\\xi)=e^{\\|s(x)\\|^2/2},\\qquad\nM=\\int m(x)\\,\\gamma(dx)\\ge 1,\\\\\n\\frac{L_\\xi(x)}{M}=\\frac{m(x)}{M}\\,\\frac{L_\\xi(x)}{m(x)},\\qquad\n\\rho(dx)=\\frac{m(x)}{M}\\,\\gamma(dx).\n\\end{gathered}",
+          "lean": "Use the fixed-position slice, spatial envelope and actual Eq. (71) position marginal. Rewrite the exponent as the inner product with the measurable shift to prove measurability. The real factorization also holds after passing to nonnegative extended-real densities."
+        },
+        {
+          "title": "Evaluate both measures on the same event",
+          "text": "For any measurable event A of coefficient–position pairs, let Aₓ be its section at x. Tonelli first integrates the normalized slice over Aₓ. The fixed-position shift identity replaces that mass by the probability that ξ+s(x) lands in Aₓ. Tonelli for the product μ⊗ρ then identifies the resulting integral with the mass of the inverse image T⁻¹(A). This uses measurable sections and maps, and nonnegative integrands; it does not assume a conditional distribution exists.",
+          "formula": "\\begin{aligned}\nQ(A)\n&=\\int\\!\\left(\\int_{A_x}\\frac{L_\\xi(x)}{m(x)}\\,\\mu(d\\xi)\\right)\\rho(dx)\\\\\n&=\\int\\mu\\{\\xi:(\\xi+s(x),x)\\in A\\}\\,\\rho(dx)\\\\\n&=(\\mu\\otimes\\rho)(T^{-1}(A)).\n\\end{aligned}",
+          "lean": "The private section calculation uses Mathlib’s Tonelli, measure-of-sections measurability, withDensity and pushforward lemmas. Measure extensionality converts agreement on every measurable event into equality of laws."
+        },
+        {
+          "title": "Center the coefficients to recover independence",
+          "text": "Subtract the same shift at the unchanged position. The two maps compose to the identity, so composing their pushforwards gives the original product measure. This proves independence from the position for the whole centered coefficient vector, not merely zero covariance or independent one-dimensional marginals.",
+          "formula": "C(T(\\xi,x))=(\\xi+s(x)-s(x),x)=(\\xi,x),\\qquad C_\\#Q=(C\\circ T)_\\#(\\mu\\otimes\\rho)=\\mu\\otimes\\rho.",
+          "lean": "Both maps are measurable by the existing measurable shift. Apply Measure.map_map, pointwise addition–subtraction cancellation, and Measure.map_id."
+        }
+      ],
+      "lean_statement": "The literal finite tensor carriers, cutoffs, coefficient Gaussian, baseline position Gaussian, normalizers and shift maps are local definitions. The position law is the pushforward of the actual reference measure, not an input hypothesis.",
+      "lean_proof": "A private measure-level calculation joins the normalized fixed-position slices, and composition of the two measurable maps recovers the product law.",
+      "astis_dependencies": [
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.AngularDegree.angularDegreeComponent",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceCoefficientSlice.referenceCoefficientSlice_eq_map_add_shift",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceLocationLaw.referenceLaw_isProbabilityMeasure_map_snd",
+        "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.SpatialMoment.linearMoment_spatialEnvelope"
+      ],
+      "mathlib_dependencies": [
+        "MeasureTheory.lintegral_prod_symm'",
+        "MeasureTheory.measurable_measure_prodMk_right",
+        "MeasureTheory.Measure.prod_apply_symm",
+        "MeasureTheory.lintegral_withDensity_eq_lintegral_mul",
+        "MeasureTheory.Measure.map_apply",
+        "MeasureTheory.Measure.map_map",
+        "MeasureTheory.Measure.map_id"
+      ],
+      "dependency_notes": "The angular tensor declaration occurs in the literal statement; the three proof inputs supply the exact slice, exact position law and positive global normalizer. The section lemma is private and is not a new independent library leaf."
+    },
+    "binding": {
+      "declaration": "AutoSamplingTheory.ExampleCases.SlcLsiQueryComplexity.ReferenceJointShift.referenceJoint_eq_map_shift_and_map_center",
+      "role": "proof-edge",
+      "supports": [
+        "reference-coefficient-position-joint"
+      ]
+    },
+    "candidate_assumptions": [
+      {
+        "source": "The coefficient and position in Eq. (65) use independent pre-shift standard coefficients, with negative weighted ordered tensor features at the actual reference position.",
+        "lean": "The joint measure is the pushforward of the actual product with that measurable shift, and its inverse centering returns the same product."
+      },
+      {
+        "source": "Eq. (71) normalizes the linear Eq. (70) weight against standard coefficients and the variance-2/3 position baseline.",
+        "lean": "Both normalizers are literal integrals, their positivity is proved, and the actual position marginal is derived before Tonelli."
+      },
+      {
+        "source": "Lemma 7.2 uses the paper's recursive weights and prescribed depth for its full experiment.",
+        "lean": "The local coefficient–position identity applies to arbitrary deterministic finite weights and finite depth."
+      }
+    ]
+  }
+}

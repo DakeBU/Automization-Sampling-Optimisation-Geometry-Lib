@@ -154,6 +154,7 @@ import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicLowerBound
 import AutoSamplingTheory.ExampleCases.ProximalBPS.MacroscopicDerivativeFormula
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineApproximation
 import AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy
+import AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound
 import AutoSamplingTheory.TechnicalLemmas.ProbabilityDistributions.Gaussian
 import AutoSamplingTheory.TechnicalLemmas.StochasticProcesses
 
@@ -198,6 +199,16 @@ def sltSourceAnchor (file decl note : String) : SourceAnchor :=
     note
 
 def analysisMemory : List LemmaMemoryEntry := [
+  {
+    key := "pbps.halfTurnGradientBound"
+    localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.HalfTurnGradientBound.actual_half_turn_gradient_bound"
+    upstreamDecl := "Gradient-product estimate in the proof of Proposition C.5"
+    upstreamFile := "Chen–Chewi–Lu–Zhang, arXiv:2609.06905v1, Appendix C.3, final display A3.Ex70 before the application of (C.28)"
+    status := LemmaMemoryStatus.formalizedLocal
+    tags := ["PBPS", "microscopic half-turn", "closed gradient", "conditional kernel"]
+    saldUse := "Proposition C.5 applies the two bounds (C.28) to this estimate to deduce the upper-spectral interpolation bound (C.14) used in Proposition B.2."
+    note := "For βη ≤ 1/64 and w in the closed gradient domain, the actual conditional half-turn satisfies ‖(I + H_⊥⊥)U_⊥P w‖² ≤ 96η‖∇(I − U_PP)w‖‖∇w‖. The proof identifies the two returned-position kernels from their paths, applies Proposition C.2 on the affine part, and integrates the residual using (C.17) and (C.18)."
+  },
   {
     key := "pbps.conditionalAffineEnergy"
     localDecl := "AutoSamplingTheory.ExampleCases.ProximalBPS.ConditionalAffineEnergy.actual_conditional_affine_energy"

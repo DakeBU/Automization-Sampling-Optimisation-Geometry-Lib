@@ -1,0 +1,50 @@
+{
+  "schema_version": 1,
+  "task": "blind-theorem-reconstruction",
+  "packet_id": "ASTIS-BLIND-ced757d343c5ade3",
+  "non_disclosure": {
+    "source_text_included": false,
+    "source_anchor_included": false,
+    "source_identity_included": false,
+    "audit_identity_included": false,
+    "lean_declaration_identity_included": false,
+    "forbidden_inputs": [
+      "original theorem text",
+      "source title, theorem number, or anchor",
+      "audit id or source-facing Lean declaration name",
+      "source semantic audit or fidelity verdict",
+      "repair proposal"
+    ]
+  },
+  "input_artifacts": [
+    "lean-statement",
+    "approved-definition-context"
+  ],
+  "lean": {
+    "statement": "theorem anonymous_target\n    {E : Type*} [NormedAddCommGroup E] [InnerProductSpace ℝ E]\n    [FiniteDimensional ℝ E] [MeasurableSpace E] [BorelSpace E]\n    {V : E → ℝ} {α β : ℝ≥0} {η : ℝ}\n    (hα : 0 < (α : ℝ)) (hαβ : α ≤ β) (hV : ContDiff ℝ 2 V)\n    (hH : ∀ x v : E, (α : ℝ) * ‖v‖ ^ 2 ≤ fderiv ℝ (fderiv ℝ V) x v v ∧\n      fderiv ℝ (fderiv ℝ V) x v v ≤ (β : ℝ) * ‖v‖ ^ 2)\n    (hη : 0 < η) (hsmall : (β : ℝ) * η ≤ 1 / 64)\n    (ρ : ℝ) (hρ : 0 < ρ) (hρ' : ρ < 1) :\n    let μ := (volume : Measure E).tilted (fun x => -V x)\n    let J := (μ.prod (stdGaussian E)).map (fun p : E × E => (p.1, p.1 + Real.sqrt η • p.2))\n    let ν := J.snd\n    let S := fun y : E => (volume : Measure E).tilted\n      (fun x => -V ((1 / 2 : ℝ) • (y + x)) - ‖y - x‖ ^ 2 / (8 * η))\n    let micro := ActualMicroscopicBlock.actual_microscopic_block hα hαβ hV hH hη\n      (hsmall.trans (by norm_num)) ρ hρ hρ'\n    let ret := micro.2.choose_spec.choose_spec.2.2.2.2.choose_spec.2.2.choose_spec\n    let half := ret.2.2.2.2.2.2.choose_spec.2.2.2.choose_spec\n    let A := half.2.2.2.choose\n    let U := half.2.2.2.choose_spec.2.2.2.2.2.choose\n    let P : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J :=\n      (lpMeas ℝ ℝ (MeasurableSpace.comap Prod.snd (inferInstance : MeasurableSpace E)) 2 J).subtypeL\n        ∘L condExpL2 ℝ ℝ measurable_snd.comap_le\n    let Q : Lp ℝ 2 J →L[ℝ] Lp ℝ 2 J := 1 - P\n    let D := Q ∘L A ∘L Q\n    let M := Lp.compMeasurePreservingₗᵢ ℝ Prod.snd (show MeasurePreserving _ J ν from ⟨measurable_snd, rfl⟩)\n    ∀ T : Lp ℝ 2 ν →L[ℝ] Lp ℝ 2 ν,\n      (∀ u : Lp ℝ 2 ν, (T u : E → ℝ) =ᵐ[ν] fun y => ∫ x, u x ∂S y) →\n      ∀ G : Lp ℝ 2 ν →ₗ.[ℝ] Lp E 2 ν,\n        (∀ (f : Lp ℝ 2 ν) (g : Lp E 2 ν), (f, g) ∈ G.graph ↔\n          ∃ φ : E → ℝ, ContDiff ℝ ∞ φ ∧ HasCompactSupport φ ∧ f =ᵐ[ν] φ ∧ g =ᵐ[ν] gradient φ) →\n        ∀ (w : Lp ℝ 2 ν) (v : Lp E 2 ν), (w, v) ∈ G.closure.graph →\n          ∃ d : Lp E 2 ν, (w - T w, d) ∈ G.closure.graph ∧\n            let b := Q (U (M w))\n            ‖b + D b‖ ^ 2 ≤ 96 * η * ‖d‖ * ‖v‖",
+    "statement_sha256": "ced757d343c5ade3857d890ad46d8948722bef3d702310054c0232237d747746",
+    "compiled": true,
+    "approved_definition_context": [
+      "Measure.tilted m h normalizes exp(h) against m. stdGaussian E denotes the centered identity-covariance Gaussian. Measure.map is pushforward, prod is the product of independent measures, snd is the second marginal.",
+      "Lp denotes the space of almost-everywhere classes of p-integrable functions (here p=2). An arrow with L is a continuous linear map, and an arrow with a dotted subscript l is a partially defined linear operator on a linear subspace. G.closure is its graph closure when G is closable. The gradient is the Hilbert gradient. The Hessian is the iterated Fréchet derivative.",
+      "The symbol ActualMicroscopicBlock.actual_microscopic_block is an earlier proved existence theorem. The choose and choose_spec operations are the witnesses and proofs of their properties. In the selected data an observation is held fixed, a reference is sampled from its conditional position law, a fresh Gaussian momentum and independent rate-one exponential clocks drive a piecewise harmonic trajectory up to time π, and the position at that time is returned. Given joint coordinates (x,y), A integrates f(x′,y) over that returned-position law; U acts by f(x,2x−y). These are bounded operators on the displayed joint law. The parameter ρ selects the same construction from which these witnesses were extracted.",
+      "lpMeas is the closed subspace of functions measurable up to null sets for the indicated smaller sigma-algebra. condExpL2 gives the conditional expectation into that subspace. subtypeL includes it back into the ambient Hilbert space. The comap of the second-coordinate sigma-algebra describes functions of the observation. The isometry compMeasurePreservingₗᵢ pulls a marginal function back along the specified map. Operator 1 is the identity and ∘L is composition read right to left.",
+      "The action formula for T is quantified per input up to a null set. The smooth compactly supported graph equivalence fixes both the domain and the action of G. Integrals are Bochner integrals. An element of either L² space has a representative, and the displayed almost-everywhere equalities are for the indicated marginal or joint law."
+    ]
+  },
+  "output_contract": {
+    "reconstructed_theorem_text": "",
+    "reconstructed_text_sha256": "",
+    "objects": "",
+    "domains": "",
+    "quantifiers": "",
+    "assumptions": "",
+    "conclusion": "",
+    "scopes": "",
+    "constant_dependencies": "",
+    "decoder": "",
+    "decoder_run_sha256": "",
+    "source_text_visible": false
+  },
+  "packet_sha256": "0f3d086a9100a1f2cb4ce4add6599632e9c2a2524cfa827e391b0385043d5f21"
+}

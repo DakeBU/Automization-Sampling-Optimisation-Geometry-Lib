@@ -33,6 +33,12 @@ directly or through their imports. Their statements answer different questions:
 | How does variance about the chain's own mean scale on a fixed time interval? | `SmallStep.NormanVariance` | An ODE limit, or a bound uniform over infinite time |
 | Does an invariant Markov update increase the density's extended Lp seminorm? | `SpectralGapBernstein.BlockMGF` | A strict contraction rate or a cost transfer from TV proximity |
 
+The separate `SpectralGapBernstein.JiangBernstein` module **does** give a tail bound: it assumes
+a strict mean-zero operator-norm gap and the specified process law. Its nonstationary theorem additionally
+requires absolute continuity and a finite density norm; positive burn-in does not guarantee strict improvement.
+The [worked three-state example](examples/NewProof.lean) combines the actual nonreversible witness with the stationary
+tail inequality, keeping its constants. No gap is asserted for an arbitrary sampler.
+
 The external [reader proof](examples/NewProof.lean) applies the barrier to the actual halving kernel and the density estimate to Samplinglib's random-site heat bath. Both libraries compile in the same environment.
 
 | Import suffix | What can be reused | Boundary |

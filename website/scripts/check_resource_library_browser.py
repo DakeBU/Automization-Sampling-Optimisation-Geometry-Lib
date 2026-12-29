@@ -34,7 +34,8 @@ def check_path_law_examples(page):
     for id_, theorem in [('drift-tail', 'prob_ge_le'), ('step-moments', 'smallStepMoments_symmetric_step'),
                          ('return-visits', 'markovChain_ae_frequently_mem_of_uniform_reach'),
                          ('path-safety', 'finiteHorizonSafetyProb_const_ge_of_barrier'),
-                         ('step-variance', 'norman_variance_bound'), ('density-contraction', 'eLpNorm_rnDeriv_comp_le')]:
+                         ('step-variance', 'norman_variance_bound'), ('density-contraction', 'eLpNorm_rnDeriv_comp_le'),
+                         ('bernstein-tail', 'measureReal_sum_ge_le_jiangBernstein_stationary')]:
         card = page.locator('#' + id_)
         card.locator(':scope > summary').click()
         assert card.locator('mjx-container').count() and not card.locator('mjx-merror, [data-mjx-error]').count()
@@ -50,6 +51,9 @@ def check_path_law_examples(page):
             card.get_by_text('Lean: apply this to the actual kernel', exact=True).click()
             expected = 'Kernel.deterministic' if id_ == 'path-safety' else 'randomScan_isReversible'
             assert expected in card.locator('pre:visible').inner_text()
+        elif id_ == 'bernstein-tail':
+            card.get_by_text('Lean: combine the three-state witness with the tail theorem', exact=True).click()
+            assert 'exists_nonReversible_markovChain_jiangBernstein' in card.locator('pre:visible').inner_text()
         assert not page.evaluate('document.documentElement.scrollWidth > innerWidth + 1')
         card.locator(':scope > summary').click()
 

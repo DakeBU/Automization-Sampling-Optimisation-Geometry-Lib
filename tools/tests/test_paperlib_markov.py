@@ -72,12 +72,15 @@ class PaperLibIntake(unittest.TestCase):
         property_name = "TauCeti.Probability.MarkovChain.MarkovProperty"
         self.assertEqual(flat(intake.closed_layers(data, {property_name})) - plain, fixed)
         consumers = {"SmallStep/NormanVariance.lean", "SpectralGapBernstein/BlockMGF.lean"}
-        self.assertEqual(set(intake.validate_vendor(data)), extended | spectral | process | fixed | consumers)
+        prior = extended | spectral | process | fixed | consumers
+        bernstein = {"SpectralGapBernstein/JiangBernstein.lean"}
+        self.assertEqual(flat(intake.closed_layers(data, intake.support_modules() - {"TauCeti.Probability.Kernel.Invariance"})), prior)
+        self.assertEqual(set(intake.validate_vendor(data)), prior | bernstein)
         with tempfile.TemporaryDirectory() as tmp:
             support = Path(tmp) / "support"
             shutil.copytree(intake.SOURCE_ZIP.parent / "support", support)
             self.assertEqual(intake.support_modules(support), intake.support_modules())
-            self.assertEqual(len(intake.support_modules(support)), 11)
+            self.assertEqual(len(intake.support_modules(support)), 14)
             (support / "LICENSE").write_text("wrong license", encoding="utf-8")
             with self.assertRaisesRegex(ValueError, "Wrong source or license"):
                 intake.support_modules(support)
@@ -121,6 +124,8 @@ class PaperLibIntake(unittest.TestCase):
         self.assertIn("eLpNorm_rnDeriv_comp_le (randomScan π)", html)
         self.assertIn("No independent trials, stationary law, or limiting visit frequency", html)
         self.assertIn("does not transfer unbounded costs", html)
+        self.assertIn('id="bernstein-tail"', html)
+        self.assertIn("exists_nonReversible_markovChain_jiangBernstein", html)
 
 
 if __name__ == "__main__":

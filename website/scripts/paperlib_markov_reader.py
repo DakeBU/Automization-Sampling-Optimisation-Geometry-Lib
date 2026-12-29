@@ -48,6 +48,9 @@ def render():
     ]
     rows = "".join(f'<details><summary>{title}</summary><p>{proof}</p><details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name,src)}</code></pre></details></details>' for name,title,proof in proofs)
     native_guides = {
+        "SpectralGapBernstein/JiangBernstein.lean": ("measureReal_sum_ge_le_jiangBernstein_stationary", "When does a dependent sum have a Bernstein tail?",
+            r"Take a process with the actual stationary path law of a Markov kernel with invariant probability \(\pi\). The norm of its real operator on mean-zero \(L^2(\pi)\) must satisfy \(\rho<1\); reversibility is not required. For \(T\ge1\), let each observable \(f_t\) be measurable, centered under \(\pi\) and bounded everywhere by \(|f_t|\le c\), with \(c>0\). Write \(S=\sum_{t<T} f_t(X_t)\) and \(V=\sum_{t<T}\int f_t^2\,d\pi\), the sum of marginal variances, not the variance of the sum. For \(u>0\), \(\Pr(S\ge u)\le\exp[-u^2/(2\alpha_1V+2\alpha_2cu)]\), with \(\alpha_1=(1+\rho)/(1-\rho)\), \(\alpha_2=1/3\) if \(\rho=0\) and \(5/(1-\rho)\) otherwise.",
+            r"Transfer the sum to the canonical path law. The block exponential-moment bound controls \(\mathbb E e^{sS}\); Chernoff’s inequality and an admissible choice of \(s>0\) give the displayed tail. For a different initial probability \(\nu\ll\pi\), the separate burn-in result requires a finite density norm for \(1<p\le\infty\): its prefactor after burn-in is no larger than the original norm and the denominator picks up the conjugate exponent. No strict improvement with burn-in is promised."),
         "SmallStep/UniformReachability.lean": ("markovChain_ae_frequently_mem_of_uniform_reach", "When will the chain return arbitrarily late?",
             r"Start at a point in a measurable region \(S\) that each transition preserves almost surely. For a measurable target \(U\), suppose there is one time \(n_0\ge0\) and one \(\eta>0\) such that \(\Pr_x(X_{n_0}\in U)\ge\eta\) for every \(x\in S\). Then with probability one, for every \(m\) there is a \(t\ge m\) with \(X_t\in U\).",
             r"At a fixed block boundary the Markov property restarts the chain at its current state. For positive block length, missing the target in successive blocks has probability at most \((1-\eta)^j\) after \(j\) trials. Apply the hitting argument after each deterministic time and take the countable intersection; zero block length means the allowed states are already in the target. No independent trials, stationary law, or limiting visit frequency is assumed."),
@@ -119,7 +122,8 @@ def render():
                    'FosterLyapunovDrift.lean': ' id="drift-tail"',
                    'SmallStep/Defs.lean': ' id="step-moments"', 'SmallStep/UniformReachability.lean': ' id="return-visits"',
                    'StochasticBarrier.lean': ' id="path-safety"', 'SmallStep/NormanVariance.lean': ' id="step-variance"',
-                   'SpectralGapBernstein/BlockMGF.lean': ' id="density-contraction"'}.get(file, '')
+                   'SpectralGapBernstein/BlockMGF.lean': ' id="density-contraction"',
+                   'SpectralGapBernstein/JiangBernstein.lean': ' id="bernstein-tail"'}.get(file, '')
         example = ""
         if file == "SpectralGapBernstein/MarkovL2.lean":
             demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
@@ -148,6 +152,13 @@ def render():
                        + escape(demo[demo.index(start_tag):demo.index(end_tag)].strip()) + '</code></pre></details>')
             if file == "SpectralGapBernstein/BlockMGF.lean":
                 example += '<p><a href="../lean-foundations.html?view=functor&amp;focus=transport:proxy-warm-handoff">Compare the proxy warm-start handoff</a>: this is a related mechanism, not a proof of that composition.</p>'
+        elif file == "SpectralGapBernstein/JiangBernstein.lean":
+            demo = (intake.SOURCE_ZIP.parent / "examples/NewProof.lean").read_text(encoding="utf-8")
+            snippet = demo[demo.index("-- The nonreversible three-state witness"):demo.index("-- End of the three-state concentration example.")]
+            example = (r'<p><strong>A nonreversible example.</strong> On the lazy directed three-cycle the norm is \(1/2\); hence \(\alpha_1=3\), \(\alpha_2=10\), and the denominator is \(6V+20cu\). In contrast the reversible identity chain on two states has norm one and a centered observable whose upper tail at threshold \(T\) stays at \(1/2\) for all \(T\ge1\).</p>'
+                       + '<details><summary>Lean: combine the three-state witness with the tail theorem</summary><pre><code class="language-lean">'
+                       + escape(snippet.strip()) + '</code></pre></details>'
+                       + '<p><a href="../lean-foundations.html?view=functor&amp;focus=transport:mcmc-stationary-pair-reversal">Compare reversibility and gap on the graph</a>. Neither replaces the actual path-law assumption.</p>')
         native_rows += (f'<details{card_id}><summary>{question} · {file[:-5]}</summary><p>{statement}</p><p>{proof}</p>'
                         + anchor(f"{file}#L{line}", "Original theorem and proof · The PaperLib contributors")
                         + f' · {status(file)}<details><summary>Exact Lean: {name}</summary><pre><code class="language-lean">{exact(name, local)}</code></pre></details>' + example + '</details>')
